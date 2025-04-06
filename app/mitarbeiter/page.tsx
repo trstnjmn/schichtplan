@@ -1,15 +1,14 @@
 'use client'
 
 import {useEffect, useState} from "react";
-import {collection, deleteDoc, onSnapshot} from "@firebase/firestore";
+import { deleteDoc} from "@firebase/firestore";
 import {db} from "@/app/lib/firebase";
-import AddEditMitarbeiterModal, {Mitarbeiter} from "@/app/mitarbeiter/AddEditMitarbeiter";
+import AddEditMitarbeiterModal from "@/app/mitarbeiter/AddEditMitarbeiter";
 import {doc} from "firebase/firestore";
+import getMitarbeiter, {Mitarbeiter} from "@/app/lib/getMitarbeiter";
 
 export default function Page() {
         const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
-        const [loading, setLoading] = useState(true);
-        const [error, setError] = useState<string | null>(null);
         const [searchTerm, setSearchTerm] = useState('');
         const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState('');
         const [selectedTeam, setSelectedTeam] = useState('');
@@ -20,27 +19,9 @@ export default function Page() {
         const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
 
     useEffect(() => {
-        const mitarbeiterCollection = collection(db, 'mitarbeiter');
-
-        const unsubscribe = onSnapshot(mitarbeiterCollection, (snapshot) => {
-            const fetchedMitarbeiter: Mitarbeiter[] = snapshot.docs.map((doc) => ({
-                mitarbeiterId: doc.id, // ensure mitarbeiterId is captured
-                name: doc.data().name || '', // provide default values if fields are missing
-                extraschicht: doc.data().extraschicht || false,
-                funk: doc.data().funk || false,
-                raeumungsposition: doc.data().raeumungsposition || false,
-                verfuegbareSchichten: doc.data().verfuegbareSchichten || '',
-                details: doc.data().details || '',
-                team: doc.data().team || '',
-            }));
+        getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiter(fetchedMitarbeiter);
-            setLoading(false);
-        }, (err) => {
-            setError('Fehler beim Laden der Daten: ' + err.message);
-            setLoading(false);
         });
-
-        return () => unsubscribe();
     }, []);
 
     const uniqueTeams = Array.from(new Set(mitarbeiter.map(item => item.team)));
@@ -97,15 +78,6 @@ export default function Page() {
                 console.error('Fehler beim Löschen des Mitarbeiters:', error);
             }
         };
-
-        if (loading) {
-            return <p>Daten werden geladen...</p>;
-        }
-
-        if (error) {
-            return <p>Fehler: {error}</p>;
-        }
-
 
     return (
         <div className="px-4">

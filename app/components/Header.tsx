@@ -15,8 +15,9 @@ export default function Header(){
                 </div>
                 <div className="navbar-center max-md:hidden">
                     <ul className="menu menu-horizontal gap-2 p-0 text-base rtl:ml-20">
-                        <li><Link className="btn btn-text btn-secondary" href="/">Schichtplan </Link></li>
-                        <li><Link className="btn btn-text btn-secondary" href="mitarbeiter">Mitarbeiter </Link></li>
+                        <li><Link className="btn btn-text btn-secondary" href="/">Schichtplan</Link></li>
+                        <li><Link className="btn btn-text btn-secondary" href="positionen">Positionen</Link></li>
+                        <li><Link className="btn btn-text btn-secondary" href="mitarbeiter">Mitarbeiter</Link></li>
                     </ul>
                 </div>
                 <div className="navbar-end items-center gap-4">

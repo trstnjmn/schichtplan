@@ -4,18 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { db } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from 'firebase/firestore';
 import getTeams, { Teams} from "@/app/lib/getTeams";
-
-export interface Mitarbeiter {
-    mitarbeiterId?: string;
-    name: string;
-    extraschicht: boolean;
-    funk: boolean;
-    raeumungsposition: boolean;
-    verfuegbareSchichten: string;
-    details: string;
-    team: string;
-    [key: string]: unknown;
-}
+import {Mitarbeiter} from "@/app/lib/getMitarbeiter";
 
 interface AddEditMitarbeiterModalProps {
     isOpen: boolean;
