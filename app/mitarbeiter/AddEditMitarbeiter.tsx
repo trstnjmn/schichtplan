@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from 'firebase/firestore';
+import getTeams, { Teams} from "@/app/lib/getTeams";
 
 export interface Mitarbeiter {
     mitarbeiterId?: string;
@@ -32,8 +33,8 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [verfuegbareSchichten, setVerfuegbareSchichten] = useState<string[]>([]);
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
+    const [teams, setTeams] = useState<Teams[]>([]);
 
-    const teams = ['Rot', 'Blau', 'Gelb'];
 
     const verfuegbarOptions = ['Freitag früh', 'Freitag mittag',   'Freitag spät',    'Freitag Open end',    'Freitag Dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag Open end', 'Samstag Dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag Open end',  'Sonntag Dauer'];
 
@@ -101,7 +102,11 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         }
     };
 
-
+    useEffect(() => {
+        getTeams((fetchedTeams) => {
+            setTeams(fetchedTeams);
+        });
+    }, []);
 
     if (!isOpen) {
         return null;
@@ -171,8 +176,8 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 required
                             >
                                 <option value="">Bitte wählen...</option>
-                                {teams.map((teamName) => (
-                                    <option key={teamName} value={teamName}>{teamName}</option>
+                                {teams.map((team) => (
+                                    <option key={team.teamId} value={team.team}>{team.team}</option>
                                 ))}
                             </select>
                         </div>
