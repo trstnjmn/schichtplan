@@ -54,21 +54,34 @@ export default function Page() {
         }
     };
 
-    const filteredPosition = positionen.filter(item => {
-        const normalizedPosition = item.position ? item.position.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
-        const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const filteredPosition = positionen
+        .filter(item => {
+            const normalizedPosition = item.position ? item.position.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
+            const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-        return (
-            (selectedTeam ? item.team === selectedTeam : true) &&
-            (normalizedPosition.toLowerCase().includes(normalizedSearchTerm.toLowerCase()))
-        );
-    });
+            return (
+                (selectedTeam ? item.team === selectedTeam : true) &&
+                (normalizedPosition.toLowerCase().includes(normalizedSearchTerm.toLowerCase()))
+            );
+        })
+        .sort((a, b) => {
+            const positionA = a.position ? a.position.toLowerCase() : '';
+            const positionB = b.position ? b.position.toLowerCase() : '';
+            if (positionA < positionB) {
+                return -1; // a kommt vor b
+            }
+            if (positionA > positionB) {
+                return 1;  // b kommt vor a
+            }
+            return 0;  // a und b sind gleich
+        });
+
 
 
     return (
         <div className="p-4 bg-base-200">
             <h1 className="text-2xl font-bold mb-4">Positionen</h1>
-            <div className="grid grid-cols-5 grid-rows-1 gap-4">
+            <div className="grid lg:grid-cols-6 gap-4">
                 <div>
                     <button onClick={handleAddPosition}
                             className="btn btn-primary w-full">Neue
@@ -90,44 +103,48 @@ export default function Page() {
 
             </div>
 
-            <div className="grid grid-cols-6 gap-4 mt-4">
+            <div className="grid lg:grid-cols-6 gap-4 mt-4">
                 {filteredPosition.map((pos) => (
                     <div className="card group hover:shadow-sm sm:max-w-sm" key={pos.positionsId}>
-                        <div className="card-body">
-
-                            <div className="flex justify-between items-center">
-                                <h5 className="card-title">{pos?.position}</h5>
-                                <div className="flex justify-end space-x-2">
-                                    {pos?.funk && (
-                                        <span className="icon-[tabler--headset] size-5"></span>
-                                    )}
-                                    {pos?.raeumungsposition && (
-                                        <span className="icon-[tabler--alert-triangle] size-5"></span>
-                                    )}
-                                </div>
+                        <div
+                            className="flex justify-between items-center bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">
+                            <h5 className="card-title">{pos?.position}</h5>
+                            <div className="flex justify-end space-x-4">
+                                <p>{pos?.team}</p>
+                                {pos?.funk && (
+                                    <span className="icon-[tabler--headset] size-6"></span>
+                                )}
+                                {pos?.raeumungsposition && (
+                                    <span className="icon-[tabler--alert-triangle] size-6"></span>
+                                )}
                             </div>
-
-
+                        </div>
+                        <div className="p-4">
                             <div>
+                                <h6>Schichten:</h6>
                                 {positionsTage.map((tag, index) => (
-                                    <div key={index} className="mt-2">
+                                    <div key={index} className="mb-2">
                                         {(pos[tag.id] as Tag).von && (
-                                            <div className="card p-2">
-                                                <p>{tag.label}: {(pos[tag.id] as Tag)?.von} - {(pos[tag.id] as Tag)?.bis}</p>
-                                                <p className="">{(pos[tag.id] as Tag)?.mitarbeiter}</p>
-                                            </div>
+                                            <ul className="border-base-content/25 divide-base-content/25 divide-y rounded-md border *:p-2 *:first:rounded-t-md *:last:rounded-b-md">
+                                                <li className="hover:bg-base-200">
+                                                    <p className="text-sm">{tag.label}: {(pos[tag.id] as Tag)?.von} - {(pos[tag.id] as Tag)?.bis}</p>
+                                                    <p>{(pos[tag.id] as Tag)?.mitarbeiter}</p>
+                                                </li>
+                                            </ul>
                                         )}
                                     </div>
                                 ))}
                             </div>
-
-
-                            <p>{pos?.details}</p>
-                            <div className="card-actions flex justify-between items-center">
-                                <p>Team: {pos?.team}</p>
+                            {pos?.details && (
+                                <>
+                                    <h6>Details:</h6>
+                                    <p className="textarea mb-4">{pos?.details}</p>
+                                </>
+                            )}
+                            <div className="card-actions flex justify-end items-center">
                                 <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
                                         onClick={() => handleEdit(pos)}>
-                                    <span className="icon-[tabler--pencil] size-5"></span>
+                                    <span className="icon-[tabler--pencil] size-6"></span>
                                 </button>
                                 <button
                                     className="btn btn-circle btn-text btn-sm"
@@ -138,7 +155,7 @@ export default function Page() {
                                         }
                                     }}
                                 >
-                                    <span className="icon-[tabler--trash] size-5"></span>
+                                    <span className="icon-[tabler--trash] size-6"></span>
                                 </button>
 
                             </div>

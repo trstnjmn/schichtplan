@@ -204,32 +204,42 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                         {positionsTage.map((tag, index) => (
                             <div key={index} className="card p-4">
                                 <label htmlFor={`${tag.id}_von`} className="text-lg label-text">{tag.label}</label>
-                                    <div className="flex flex-row gap-4">
-                                        <input type="text" id={`${tag.id}_von`} value={eval(tag.id).von}
-                                               onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
-                                                   ...eval(tag.id),
-                                                   von: e.target.value
-                                               })}
-                                               className="input w-full"
-                                               placeholder="Uhrzeit von"/>
-                                        <input type="text" id={`${tag.id}_bis`} value={eval(tag.id).bis}
-                                               onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
-                                                   ...eval(tag.id),
-                                                   bis: e.target.value
-                                               })}
-                                               className="input w-full"
-                                               placeholder="Uhrzeit bis"/>
-                                    </div>
-                                    <select id={`${tag.id}_mitarbeiter`} value={eval(tag.id).mitarbeiter}
-                                            onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
-                                                ...eval(tag.id),
-                                                mitarbeiter: e.target.value
-                                            })}
-                                            className="input w-full mt-4">
-                                        <option value="">Mitarbeiter wählen...</option>
-                                        {mitarbeiter.map((mitarbeiter: Mitarbeiter) => (
-                                            <option key={mitarbeiter.mitarbeiterId}
-                                                    value={mitarbeiter.name}>{mitarbeiter.name}</option>
+                                <div className="flex flex-row gap-4">
+                                    <input
+                                        type="time"
+                                        id={`${tag.id}_von`}
+                                        value={eval(tag.id).von}
+                                        onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
+                                            ...eval(tag.id),
+                                            von: e.target.value
+                                        })}
+                                        className="input w-full"
+                                        placeholder="Uhrzeit von"
+                                    />
+                                    <input
+                                        type="time"
+                                        id={`${tag.id}_bis`}
+                                        value={eval(tag.id).bis}
+                                        onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
+                                            ...eval(tag.id),
+                                            bis: e.target.value
+                                        })}
+                                        className="input w-full"
+                                        placeholder="Uhrzeit bis"
+                                    />
+                                </div>
+
+
+                                <select id={`${tag.id}_mitarbeiter`} value={eval(tag.id).mitarbeiter}
+                                        onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
+                                            ...eval(tag.id),
+                                            mitarbeiter: e.target.value
+                                        })}
+                                        className="input w-full mt-4">
+                                    <option value="">Mitarbeiter wählen...</option>
+                                    {mitarbeiter.map((mitarbeiter: Mitarbeiter) => (
+                                        <option key={mitarbeiter.mitarbeiterId}
+                                                value={mitarbeiter.name}>{mitarbeiter.name}</option>
                                         ))}
                                     </select>
                                 </div>
