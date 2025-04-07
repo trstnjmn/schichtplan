@@ -119,7 +119,7 @@ export default function Page() {
                                 )}
                             </div>
                         </div>
-                        <div className="p-4 flex-grow">
+                        <div className="p-4 flex-grow overflow-auto max-h-[27vh]">
                             <div>
                                 <h6>Schichten:</h6>
                                 {positionsTage.map((tag, index) => (
@@ -127,7 +127,10 @@ export default function Page() {
                                         {(pos[tag.id] as Tag).von && (
                                             <ul className="border-base-content/25 divide-base-content/25 divide-y rounded-md border *:p-2 *:first:rounded-t-md *:last:rounded-b-md">
                                                 <li className="hover:bg-base-200">
-                                                    <p className="text-sm">{tag.label}: {(pos[tag.id] as Tag)?.von} - {(pos[tag.id] as Tag)?.bis}</p>
+                                                    <p className="text-sm">{tag.label}: {(pos[tag.id] as Tag)?.von} - {(pos[tag.id] as Tag)?.bis}{(pos[tag.id] as Tag)?.pause && (
+                                                        <span className="ml-2">+ Pause</span>
+                                                    )}</p>
+
                                                     <p>{(pos[tag.id] as Tag)?.mitarbeiter}</p>
                                                 </li>
                                             </ul>

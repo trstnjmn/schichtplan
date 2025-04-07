@@ -23,21 +23,24 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
     const [team, setTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
-    const [freitag1, setFreitag1] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [freitag2, setFreitag2] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [freitag3, setFreitag3] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [freitag4, setFreitag4] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [freitag5, setFreitag5] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [samstag1, setSamstag1] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [samstag2, setSamstag2] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [samstag3, setSamstag3] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [samstag4, setSamstag4] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [samstag5, setSamstag5] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [sonntag1, setSonntag1] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [sonntag2, setSonntag2] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [sonntag3, setSonntag3] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [sonntag4, setSonntag4] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
-    const [sonntag5, setSonntag5] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
+    const [freitag1, setFreitag1] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [freitag2, setFreitag2] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [freitag3, setFreitag3] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [freitag4, setFreitag4] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [freitag5, setFreitag5] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [freitagDauer, setFreitagDauer] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [samstag1, setSamstag1] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [samstag2, setSamstag2] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [samstag3, setSamstag3] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [samstag4, setSamstag4] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [samstag5, setSamstag5] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [samstagDauer, setSamstagDauer] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [sonntag1, setSonntag1] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [sonntag2, setSonntag2] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [sonntag3, setSonntag3] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [sonntag4, setSonntag4] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [sonntag5, setSonntag5] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
+    const [sonntagDauer, setSonntagDauer] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
 
 
     useEffect(() => {
@@ -52,16 +55,19 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
             setFreitag3(initialData.freitag3);
             setFreitag4(initialData.freitag4);
             setFreitag5(initialData.freitag5);
+            setFreitagDauer(initialData.freitagDauer);
             setSamstag1(initialData.samstag1);
             setSamstag2(initialData.samstag2);
             setSamstag3(initialData.samstag3);
             setSamstag4(initialData.samstag4);
             setSamstag5(initialData.samstag5);
+            setSamstagDauer(initialData.samstagDauer);
             setSonntag1(initialData.sonntag1);
             setSonntag2(initialData.sonntag2);
             setSonntag3(initialData.sonntag3);
             setSonntag4(initialData.sonntag4);
             setSonntag5(initialData.sonntag5);
+            setSonntagDauer(initialData.sonntagDauer);
         } else {
             resetForm();
         }
@@ -73,21 +79,24 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
         setRaeumungsposition(false);
         setDetails('');
         setTeam('');
-        setFreitag1({ von: '', bis: '', mitarbeiter: '' });
-        setFreitag2({ von: '', bis: '', mitarbeiter: '' });
-        setFreitag3({ von: '', bis: '', mitarbeiter: '' });
-        setFreitag4({ von: '', bis: '', mitarbeiter: '' });
-        setFreitag5({ von: '', bis: '', mitarbeiter: '' });
-        setSamstag1({ von: '', bis: '', mitarbeiter: '' });
-        setSamstag2({ von: '', bis: '', mitarbeiter: '' });
-        setSamstag3({ von: '', bis: '', mitarbeiter: '' });
-        setSamstag4({ von: '', bis: '', mitarbeiter: '' });
-        setSamstag5({ von: '', bis: '', mitarbeiter: '' });
-        setSonntag1({ von: '', bis: '', mitarbeiter: '' });
-        setSonntag2({ von: '', bis: '', mitarbeiter: '' });
-        setSonntag3({ von: '', bis: '', mitarbeiter: '' });
-        setSonntag4({ von: '', bis: '', mitarbeiter: '' });
-        setSonntag5({ von: '', bis: '', mitarbeiter: '' });
+        setFreitag1({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setFreitag2({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setFreitag3({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setFreitag4({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setFreitag5({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setFreitagDauer({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSamstag1({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSamstag2({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSamstag3({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSamstag4({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSamstag5({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSamstagDauer({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSonntag1({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSonntag2({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSonntag3({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSonntag4({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSonntag5({ von: '', bis: '', pause: false, mitarbeiter: '' });
+        setSonntagDauer({ von: '', bis: '', pause: false, mitarbeiter: '' });
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -104,16 +113,19 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
             freitag3,
             freitag4,
             freitag5,
+            freitagDauer,
             samstag1,
             samstag2,
             samstag3,
             samstag4,
             samstag5,
+            samstagDauer,
             sonntag1,
             sonntag2,
             sonntag3,
             sonntag4,
             sonntag5,
+            sonntagDauer,
         };
 
 
@@ -227,9 +239,16 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         className="input w-full"
                                         placeholder="Uhrzeit bis"
                                     />
+                                    <label htmlFor="funk" className="label cursor-pointer flex flex-row items-center">
+                                        <input type="checkbox" id={`${tag.id}_pause`} checked={eval(tag.id).pause}
+                                               onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
+                                                   ...eval(tag.id),
+                                                   pause: e.target.value
+                                               })}
+                                               className="checkbox"/>
+                                        <span className="label-text">Pause</span>
+                                    </label>
                                 </div>
-
-
                                 <select id={`${tag.id}_mitarbeiter`} value={eval(tag.id).mitarbeiter}
                                         onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
                                             ...eval(tag.id),
@@ -240,17 +259,17 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                     {mitarbeiter.map((mitarbeiter: Mitarbeiter) => (
                                         <option key={mitarbeiter.mitarbeiterId}
                                                 value={mitarbeiter.name}>{mitarbeiter.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                            ))}
-                        </div>
+                                    ))}
+                                </select>
+                            </div>
+                        ))}
+                    </div>
 
-                        <div className="flex justify-end gap-2 mt-4">
-                            <button type="button" className="btn" onClick={onClose}>Abbrechen</button>
-                            <button type="submit"
-                                    className="btn btn-primary">{initialData ? 'Speichern' : 'Hinzufügen'}</button>
-                        </div>
+                    <div className="flex justify-end gap-2 mt-4">
+                        <button type="button" className="btn" onClick={onClose}>Abbrechen</button>
+                        <button type="submit"
+                                className="btn btn-primary">{initialData ? 'Speichern' : 'Hinzufügen'}</button>
+                    </div>
                     </form>
 
                 </div>
