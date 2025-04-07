@@ -105,21 +105,21 @@ export default function Page() {
 
             <div className="grid lg:grid-cols-6 gap-4 mt-4">
                 {filteredPosition.map((pos) => (
-                    <div className="card group hover:shadow-sm sm:max-w-sm" key={pos.positionsId}>
+                    <div className="card group hover:shadow-sm sm:max-w-sm flex flex-col" key={pos.positionsId}>
                         <div
                             className="flex justify-between items-center bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">
                             <h5 className="card-title">{pos?.position}</h5>
-                            <div className="flex justify-end space-x-4">
+                            <div className="flex justify-end space-x-2">
                                 <p>{pos?.team}</p>
                                 {pos?.funk && (
-                                    <span className="icon-[tabler--headset] size-6"></span>
+                                    <span className="icon-[tabler--headset] size-5"></span>
                                 )}
                                 {pos?.raeumungsposition && (
-                                    <span className="icon-[tabler--alert-triangle] size-6"></span>
+                                    <span className="icon-[tabler--alert-triangle] size-5"></span>
                                 )}
                             </div>
                         </div>
-                        <div className="p-4">
+                        <div className="p-4 flex-grow">
                             <div>
                                 <h6>Schichten:</h6>
                                 {positionsTage.map((tag, index) => (
@@ -137,30 +137,30 @@ export default function Page() {
                             </div>
                             {pos?.details && (
                                 <>
-                                    <h6>Details:</h6>
-                                    <p className="textarea mb-4">{pos?.details}</p>
+                                    <h6 className="mt-4">Details:</h6>
+                                    <p className="textarea">{pos?.details}</p>
                                 </>
                             )}
-                            <div className="card-actions flex justify-end items-center">
-                                <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
-                                        onClick={() => handleEdit(pos)}>
-                                    <span className="icon-[tabler--pencil] size-6"></span>
-                                </button>
-                                <button
-                                    className="btn btn-circle btn-text btn-sm"
-                                    aria-label="Löschen"
-                                    onClick={() => {
-                                        if (pos.positionsId) {
-                                            handleDelete(pos.positionsId).then();
-                                        }
-                                    }}
-                                >
-                                    <span className="icon-[tabler--trash] size-6"></span>
-                                </button>
-
-                            </div>
+                        </div>
+                        <div className="card-actions flex justify-end items-center mt-auto p-2">
+                            <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
+                                    onClick={() => handleEdit(pos)}>
+                                <span className="icon-[tabler--pencil] size-5"></span>
+                            </button>
+                            <button
+                                className="btn btn-circle btn-text btn-sm"
+                                aria-label="Löschen"
+                                onClick={() => {
+                                    if (pos.positionsId) {
+                                        handleDelete(pos.positionsId).then();
+                                    }
+                                }}
+                            >
+                                <span className="icon-[tabler--trash] size-5"></span>
+                            </button>
                         </div>
                     </div>
+
                 ))}
             </div>
 
