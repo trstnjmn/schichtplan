@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className='bg-base-200'>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

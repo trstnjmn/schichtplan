@@ -6,6 +6,7 @@ import {db} from "@/app/lib/firebase";
 import AddEditMitarbeiterModal from "@/app/mitarbeiter/AddEditMitarbeiter";
 import {doc} from "firebase/firestore";
 import getMitarbeiter, {Mitarbeiter} from "@/app/lib/getMitarbeiter";
+import getTeams, {Teams} from "@/app/lib/getTeams";
 
 export default function Page() {
         const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
@@ -17,14 +18,17 @@ export default function Page() {
         const [filterRaeumungsposition, setFilterRaeumungsposition] = useState(false);
         const [isModalOpen, setIsModalOpen] = useState(false);
         const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
+        const [teams, setTeams] = useState<Teams[]>([]);
 
     useEffect(() => {
+        getTeams((fetchedTeams) => {
+            setTeams(fetchedTeams);
+        });
         getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiter(fetchedMitarbeiter);
         });
     }, []);
 
-    const uniqueTeams = Array.from(new Set(mitarbeiter.map(item => item.team)));
 
     const filteredMitarbeiter = mitarbeiter.filter(item => {
         const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
@@ -91,8 +95,8 @@ export default function Page() {
                         </th>
                         <th><select value={selectedTeam} onChange={(e) => setSelectedTeam(e.target.value)}>
                             <option value="">Teams</option>
-                            {uniqueTeams.map((team) => (
-                                <option key={team} value={team}>{team}</option>
+                            {teams.map((team) => (
+                                <option key={team.teamId} value={team.team}>{team.team}</option>
                             ))}
                         </select></th>
                         <th><label>

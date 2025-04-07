@@ -6,11 +6,11 @@ import Link from "next/link";
 export default function Header(){
 
     return (
-        <div className="h-96 max-md:h-[31.25rem]">
+        <div className="">
             <nav className="navbar rounded-box shadow-base-300/20 shadow-sm">
                 <div className="navbar-start">
                     <a className="link text-base-content link-neutral text-xl font-bold no-underline" href="#">
-                        FlyonUI
+                        Schichtplan OD-Bühne
                     </a>
                 </div>
                 <div className="navbar-center max-md:hidden">

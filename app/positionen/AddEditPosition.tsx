@@ -39,6 +39,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
     const [sonntag4, setSonntag4] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
     const [sonntag5, setSonntag5] = useState<Tag>({ von: '', bis: '', mitarbeiter: '' });
 
+
     useEffect(() => {
         if (initialData) {
             setPosition(initialData.position);
@@ -144,65 +145,65 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
         });
     }, []);
 
+
+
     if (!isOpen) {
         return null;
     }
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-base-200 w-3/4 md:w-3/4 rounded-lg shadow-base-300/20 shadow-sm">
+            <div className="bg-base-200 w-full  rounded-lg shadow-base-300/20 shadow-sm m-4">
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Positionen bearbeiten' : 'Neuen Positionen hinzufügen'}</h1>
-                <div className="w-full p-4 overflow-auto max-h-[75vh]">
-                    <form onSubmit={handleSubmit} >
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <input type="text" id="position" value={position}
-                                       onChange={(e) => setPosition(e.target.value)}
-                                       className="input max-w-sm"
-                                       required
-                                       placeholder="Positions Name"/>
-                            </div>
-                            <div>
-                                <select id="team" value={team} onChange={(e) => setTeam(e.target.value)}
-                                        className="input w-full">
-                                    <option value="">Team wählen...</option>
-                                    {teams.map((team) => (
-                                        <option key={team.teamId} value={team.team}>{team.team}</option>
-                                    ))}
-                                </select>
-                            </div>
+                <div className="w-full p-4 overflow-auto max-h-[90vh]">
+                <form onSubmit={handleSubmit} >
+                    <div className="card p-4">
+                    <div className="grid grid-cols-1 md:grid-cols-5 lg:grid-col-5 gap-4">
+                        <div>
+                            <input type="text" id="position" value={position}
+                                   onChange={(e) => setPosition(e.target.value)}
+                                   className="input max-w-sm"
+                                   required
+                                   placeholder="Positions Name"/>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                            <div>
+                        <div>
+                            <select id="team" value={team} onChange={(e) => setTeam(e.target.value)}
+                                    className="input w-full">
+                                <option value="">Team wählen...</option>
+                                {teams.map((team) => (
+                                    <option key={team.teamId} value={team.team}>{team.team}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label htmlFor="funk" className="label cursor-pointer flex flex-row items-center">
+                                <input type="checkbox" id="funk" checked={funk}
+                                       onChange={(e) => setFunk(e.target.checked)}
+                                       className="checkbox"/>
+                                <span className="label-text">Funk</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label htmlFor="raeumungsposition"
+                                   className="label cursor-pointer flex flex-row items-center">
+                                <input type="checkbox" id="raeumungsposition" checked={raeumungsposition}
+                                       onChange={(e) => setRaeumungsposition(e.target.checked)}
+                                       className="checkbox"/>
+                                <span className="label-text">Räumungsposition</span>
+                            </label>
+                        </div>
+                        <div>
                             <textarea id="details" value={details} onChange={(e) => setDetails(e.target.value)}
                                       className="textarea max-w-sm"
                                       placeholder="Details"/>
-                            </div>
-                            <div>
-                                <div>
-                                    <label htmlFor="funk" className="label cursor-pointer flex flex-row items-center">
-                                        <input type="checkbox" id="funk" checked={funk}
-                                               onChange={(e) => setFunk(e.target.checked)}
-                                               className="checkbox"/>
-                                        <span className="label-text">Funk</span>
-                                    </label>
-                                </div>
-                                <div>
-                                    <label htmlFor="raeumungsposition"
-                                           className="label cursor-pointer flex flex-row items-center">
-                                        <input type="checkbox" id="raeumungsposition" checked={raeumungsposition}
-                                               onChange={(e) => setRaeumungsposition(e.target.checked)}
-                                               className="checkbox"/>
-                                        <span className="label-text">Räumungsposition</span>
-                                    </label>
-                                </div>
-                            </div>
                         </div>
+                    </div>
+                    </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
-                            {positionsTage.map((tag, index) => (
-                                <div key={index} className="">
-                                    <label htmlFor={`${tag.id}_von`} className="text-lg label-text">{tag.label}</label>
+                    <div className="grid grid-cols-1 md:grid-cols-5 lg:grid-col-5 gap-4 my-4">
+                        {positionsTage.map((tag, index) => (
+                            <div key={index} className="card p-4">
+                                <label htmlFor={`${tag.id}_von`} className="text-lg label-text">{tag.label}</label>
                                     <div className="flex flex-row gap-4">
                                         <input type="text" id={`${tag.id}_von`} value={eval(tag.id).von}
                                                onChange={(e) => eval(`set${tag.id.charAt(0).toUpperCase() + tag.id.slice(1)}`)({
