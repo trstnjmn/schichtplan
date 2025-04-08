@@ -8,12 +8,10 @@ interface AddPositionProps {
     timeTag: Tag;
     setTimeTag: React.Dispatch<React.SetStateAction<Tag>>;
     mitarbeiter: Mitarbeiter[];
-    freitagSlots: Tag[];
-    samstagSlots: Tag[];
-    sonntagSlots: Tag[];
+    tagesSlots: Tag[];
 }
 
-const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, freitagSlots, samstagSlots, sonntagSlots }: AddPositionProps) => {
+const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, tagesSlots }: AddPositionProps) => {
     const [positionen, setPositionen] = useState<Positionen[]>([]);
 
     useEffect(() => {
@@ -47,13 +45,13 @@ const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, freitagSlots, sa
         }
 
         if (day === 'freitag') {
-            return !freitagSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
+            return !tagesSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
         }
         if (day === 'samstag') {
-            return !samstagSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
+            return !tagesSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
         }
         if (day === 'sonntag') {
-            return !sonntagSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
+            return !tagesSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
         }
 
         return true;

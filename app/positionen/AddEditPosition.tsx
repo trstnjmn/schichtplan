@@ -196,162 +196,126 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         timeTag={freitag1}
                                         setTimeTag={setFreitag1}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag mittag"
                                         timeTag={freitag2}
                                         setTimeTag={setFreitag2}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag mittag"
                                         timeTag={freitag3}
                                         setTimeTag={setFreitag3}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag spät"
                                         timeTag={freitag4}
                                         setTimeTag={setFreitag4}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag open end"
                                         timeTag={freitag5}
                                         setTimeTag={setFreitag5}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag dauer"
                                         timeTag={freitagDauer}
                                         setTimeTag={setFreitagDauer}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag früh"
                                         timeTag={samstag1}
                                         setTimeTag={setSamstag1}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag mittag"
                                         timeTag={samstag2}
                                         setTimeTag={setSamstag2}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag mittag"
                                         timeTag={samstag3}
                                         setTimeTag={setSamstag3}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag abend"
                                         timeTag={samstag4}
                                         setTimeTag={setSamstag4}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag open end"
                                         timeTag={samstag5}
                                         setTimeTag={setSamstag5}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag dauer"
                                         timeTag={samstagDauer}
                                         setTimeTag={setSamstagDauer}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag früh"
                                         timeTag={sonntag1}
                                         setTimeTag={setSonntag1}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag mittag"
                                         timeTag={sonntag2}
                                         setTimeTag={setSonntag2}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag mittag"
                                         timeTag={sonntag3}
                                         setTimeTag={setSonntag3}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag abend"
                                         timeTag={sonntag4}
                                         setTimeTag={setSonntag4}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag open end"
                                         timeTag={sonntag5}
                                         setTimeTag={setSonntag5}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag dauer"
                                         timeTag={sonntagDauer}
                                         setTimeTag={setSonntagDauer}
                                         mitarbeiter={filteredmitarbeiter}
-                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
-                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
-                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
+                                        tagesSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                 </div>
                         )}
