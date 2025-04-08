@@ -1,4 +1,4 @@
-// Card.tsx
+// AddPosition.tsx
 import React from "react";
 import { Tag } from "@/app/lib/getPositionen";
 import { Mitarbeiter } from "@/app/lib/getMitarbeiter";
@@ -8,13 +8,42 @@ interface AddPositionProps {
     timeTag: Tag;
     setTimeTag: React.Dispatch<React.SetStateAction<Tag>>;
     mitarbeiter: Mitarbeiter[];
+    freitagSlots: Tag[];
+    samstagSlots: Tag[];
+    sonntagSlots: Tag[];
 }
 
-const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter }: AddPositionProps) => {
-    // Filter the employees who are available for the given shift (label)
-    const filteredMitarbeiter = mitarbeiter.filter((m) =>
-        m.verfuegbareSchichten.includes(label) // Check if the label exists in the available shifts
-    );
+const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, freitagSlots, samstagSlots, sonntagSlots }: AddPositionProps) => {
+    const getDayFromLabel = (label: string): 'freitag' | 'samstag' | 'sonntag' | null => {
+        if (label.startsWith('Freitag')) return 'freitag';
+        if (label.startsWith('Samstag')) return 'samstag';
+        if (label.startsWith('Sonntag')) return 'sonntag';
+        return null;
+    };
+
+    const day = getDayFromLabel(label);
+
+    const filteredMitarbeiter = mitarbeiter.filter((m) => {
+        if (!m.verfuegbareSchichten.includes(label)) {
+            return false;
+        }
+
+        if (m.extraschicht) {
+            return true;
+        }
+
+        if (day === 'freitag') {
+            return !freitagSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
+        }
+        if (day === 'samstag') {
+            return !samstagSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
+        }
+        if (day === 'sonntag') {
+            return !sonntagSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
+        }
+
+        return true;
+    });
 
     return (
         <div className="card p-4 col-span-1">

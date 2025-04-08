@@ -24,7 +24,6 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
     const [team, setTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
-    const [filteredmitarbeiter, setFilteredMitarbeiter] = useState<Mitarbeiter[]>([]);
     const [freitag1, setFreitag1] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
     const [freitag2, setFreitag2] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
     const [freitag3, setFreitag3] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
@@ -159,6 +158,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
         });
     }, [team, funk, raeumungsposition]);
 
+
     useEffect(() => {
         const filteredMitarbeiter = mitarbeiter.filter(
             (mitarbeiter) =>
@@ -166,9 +166,8 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                 (!funk || mitarbeiter.funk === funk) &&
                 (!raeumungsposition || mitarbeiter.raeumungsposition === raeumungsposition)
         );
-        setFilteredMitarbeiter(filteredMitarbeiter);
-    }, [mitarbeiter, team, funk, raeumungsposition]);
-
+        setMitarbeiter(filteredMitarbeiter);
+    }, [mitarbeiter, team, funk, raeumungsposition, freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer, samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer, sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]);
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
@@ -223,109 +222,163 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Freitag früh"
                                         timeTag={freitag1}
                                         setTimeTag={setFreitag1}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag mittag"
                                         timeTag={freitag2}
                                         setTimeTag={setFreitag2}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag mittag"
                                         timeTag={freitag3}
                                         setTimeTag={setFreitag3}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag spät"
                                         timeTag={freitag4}
                                         setTimeTag={setFreitag4}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag open end"
                                         timeTag={freitag5}
                                         setTimeTag={setFreitag5}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Freitag dauer"
                                         timeTag={freitagDauer}
                                         setTimeTag={setFreitagDauer}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag früh"
                                         timeTag={samstag1}
                                         setTimeTag={setSamstag1}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag mittag"
                                         timeTag={samstag2}
                                         setTimeTag={setSamstag2}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag mittag"
                                         timeTag={samstag3}
                                         setTimeTag={setSamstag3}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag abend"
                                         timeTag={samstag4}
                                         setTimeTag={setSamstag4}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag open end"
                                         timeTag={samstag5}
                                         setTimeTag={setSamstag5}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Samstag dauer"
                                         timeTag={samstagDauer}
                                         setTimeTag={setSamstagDauer}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag früh"
                                         timeTag={sonntag1}
                                         setTimeTag={setSonntag1}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag mittag"
                                         timeTag={sonntag2}
                                         setTimeTag={setSonntag2}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag mittag"
                                         timeTag={sonntag3}
                                         setTimeTag={setSonntag3}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag abend"
                                         timeTag={sonntag4}
                                         setTimeTag={setSonntag4}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag open end"
                                         timeTag={sonntag5}
                                         setTimeTag={setSonntag5}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                     <AddPosition
                                         label="Sonntag dauer"
                                         timeTag={sonntagDauer}
                                         setTimeTag={setSonntagDauer}
-                                        mitarbeiter={filteredmitarbeiter}
+                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
+                                        samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
+                                        sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
                                     />
                                 </div>
                         )}
