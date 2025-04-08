@@ -12,7 +12,7 @@ interface AddPositionProps {
 
 const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter }: AddPositionProps) => {
     return (
-        <div className="card p-4">
+        <div className="card p-4 col-span-1 max-w-96">
             <label className="text-lg label-text">{label}</label>
             <div className="flex flex-row gap-4">
                 <input

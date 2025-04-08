@@ -166,20 +166,18 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-base-200 w-full  rounded-lg shadow-base-300/20 shadow-sm m-4">
+            <div className="bg-base-200 w-2/3  rounded-lg shadow-base-300/20 shadow-sm m-4">
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Positionen bearbeiten' : 'Neuen Positionen hinzufügen'}</h1>
-                <div className="w-full p-4 overflow-auto max-h-[90vh]">
+                <div className=" p-4 overflow-auto max-h-[90vh]">
                     <form onSubmit={handleSubmit}>
                         <div className="card p-4">
-                            <div className="grid grid-cols-1 md:grid-cols-5 lg:grid-col-5 gap-4">
-                                <div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="flex flex-col gap-4">
                                     <input type="text" id="position" value={position}
                                            onChange={(e) => setPosition(e.target.value)}
                                            className="input max-w-sm"
                                            required
                                            placeholder="Positions Name"/>
-                                </div>
-                                <div>
                                     <select id="team" value={team} onChange={(e) => setTeam(e.target.value)}
                                             className="input w-full"
                                             required>
@@ -190,14 +188,17 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                     </select>
                                 </div>
                                 <div>
+                            <textarea id="details" value={details} onChange={(e) => setDetails(e.target.value)}
+                                      className="textarea max-w-sm"
+                                      placeholder="Details"/>
+                                </div>
+                                <div className="flex flex-col gap-4">
                                     <label htmlFor="funk" className="label cursor-pointer flex flex-row items-center">
                                         <input type="checkbox" id="funk" checked={funk}
                                                onChange={(e) => setFunk(e.target.checked)}
                                                className="checkbox"/>
                                         <span className="label-text">Funk</span>
                                     </label>
-                                </div>
-                                <div>
                                     <label htmlFor="raeumungsposition"
                                            className="label cursor-pointer flex flex-row items-center">
                                         <input type="checkbox" id="raeumungsposition" checked={raeumungsposition}
@@ -206,15 +207,11 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         <span className="label-text">Räumungsposition</span>
                                     </label>
                                 </div>
-                                <div>
-                            <textarea id="details" value={details} onChange={(e) => setDetails(e.target.value)}
-                                      className="textarea max-w-sm"
-                                      placeholder="Details"/>
-                                </div>
+
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 my-4">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
                             <AddPosition
                                 label="Freitag früh"
                                 timeTag={freitag1}
@@ -222,9 +219,33 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                 mitarbeiter={mitarbeiter}
                             />
                             <AddPosition
-                                label="Freitag mittag"
+                                label="Freitag vormiitag"
                                 timeTag={freitag2}
                                 setTimeTag={setFreitag2}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Freitag mittag"
+                                timeTag={freitag3}
+                                setTimeTag={setFreitag3}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Freitag nachmittag"
+                                timeTag={freitag4}
+                                setTimeTag={setFreitag4}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Freitag abend"
+                                timeTag={freitag5}
+                                setTimeTag={setFreitag5}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Freitag dauer"
+                                timeTag={freitagDauer}
+                                setTimeTag={setFreitagDauer}
                                 mitarbeiter={mitarbeiter}
                             />
                             <AddPosition
@@ -233,6 +254,73 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                 setTimeTag={setSamstag1}
                                 mitarbeiter={mitarbeiter}
                             />
+                            <AddPosition
+                                label="Samstag vormiitag"
+                                timeTag={samstag2}
+                                setTimeTag={setSamstag2}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Samstag mittag"
+                                timeTag={samstag3}
+                                setTimeTag={setSamstag3}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Samstag nachmittag"
+                                timeTag={samstag4}
+                                setTimeTag={setSamstag4}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Samstag abend"
+                                timeTag={samstag5}
+                                setTimeTag={setSamstag5}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Samstag dauer"
+                                timeTag={samstagDauer}
+                                setTimeTag={setSamstagDauer}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Sonntag früh"
+                                timeTag={sonntag1}
+                                setTimeTag={setSonntag1}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Sonntag vormiitag"
+                                timeTag={sonntag1}
+                                setTimeTag={setSonntag1}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Sonntag mittag"
+                                timeTag={sonntag3}
+                                setTimeTag={setSonntag3}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Sonntag nachmittag"
+                                timeTag={sonntag4}
+                                setTimeTag={setSonntag4}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Sonntag abend"
+                                timeTag={sonntag5}
+                                setTimeTag={setSonntag5}
+                                mitarbeiter={mitarbeiter}
+                            />
+                            <AddPosition
+                                label="Sonntag dauer"
+                                timeTag={sonntagDauer}
+                                setTimeTag={setSonntagDauer}
+                                mitarbeiter={mitarbeiter}
+                            />
+
                         </div>
 
                         <div className="flex justify-end gap-2 mt-4">
