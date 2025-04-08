@@ -154,19 +154,16 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
             setTeams(fetchedTeams);
         });
         getMitarbeiter((fetchedMitarbeiter) => {
-            setMitarbeiter(fetchedMitarbeiter);
+            const filteredMitarbeiter = fetchedMitarbeiter.filter(
+                (mitarbeiter) => mitarbeiter.team === team
+            );
+            setMitarbeiter(filteredMitarbeiter);
         });
-    }, []);
-
-
-
-    if (!isOpen) {
-        return null;
-    }
+    }, [team]);
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-base-200 w-2/3  rounded-lg shadow-base-300/20 shadow-sm m-4">
+            <div className="bg-base-200 rounded-lg shadow-base-300/20 shadow-sm m-4">
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Positionen bearbeiten' : 'Neuen Positionen hinzufügen'}</h1>
                 <div className=" p-4 overflow-auto max-h-[90vh]">
                     <form onSubmit={handleSubmit}>
@@ -211,117 +208,119 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
-                            <AddPosition
-                                label="Freitag früh"
-                                timeTag={freitag1}
-                                setTimeTag={setFreitag1}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Freitag vormiitag"
-                                timeTag={freitag2}
-                                setTimeTag={setFreitag2}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Freitag mittag"
-                                timeTag={freitag3}
-                                setTimeTag={setFreitag3}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Freitag nachmittag"
-                                timeTag={freitag4}
-                                setTimeTag={setFreitag4}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Freitag abend"
-                                timeTag={freitag5}
-                                setTimeTag={setFreitag5}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Freitag dauer"
-                                timeTag={freitagDauer}
-                                setTimeTag={setFreitagDauer}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Samstag früh"
-                                timeTag={samstag1}
-                                setTimeTag={setSamstag1}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Samstag vormiitag"
-                                timeTag={samstag2}
-                                setTimeTag={setSamstag2}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Samstag mittag"
-                                timeTag={samstag3}
-                                setTimeTag={setSamstag3}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Samstag nachmittag"
-                                timeTag={samstag4}
-                                setTimeTag={setSamstag4}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Samstag abend"
-                                timeTag={samstag5}
-                                setTimeTag={setSamstag5}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Samstag dauer"
-                                timeTag={samstagDauer}
-                                setTimeTag={setSamstagDauer}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Sonntag früh"
-                                timeTag={sonntag1}
-                                setTimeTag={setSonntag1}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Sonntag vormiitag"
-                                timeTag={sonntag1}
-                                setTimeTag={setSonntag1}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Sonntag mittag"
-                                timeTag={sonntag3}
-                                setTimeTag={setSonntag3}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Sonntag nachmittag"
-                                timeTag={sonntag4}
-                                setTimeTag={setSonntag4}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Sonntag abend"
-                                timeTag={sonntag5}
-                                setTimeTag={setSonntag5}
-                                mitarbeiter={mitarbeiter}
-                            />
-                            <AddPosition
-                                label="Sonntag dauer"
-                                timeTag={sonntagDauer}
-                                setTimeTag={setSonntagDauer}
-                                mitarbeiter={mitarbeiter}
-                            />
+                        {team.length > 0 && (
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
+                                    <AddPosition
+                                        label="Freitag früh"
+                                        timeTag={freitag1}
+                                        setTimeTag={setFreitag1}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Freitag vormiitag"
+                                        timeTag={freitag2}
+                                        setTimeTag={setFreitag2}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Freitag mittag"
+                                        timeTag={freitag3}
+                                        setTimeTag={setFreitag3}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Freitag nachmittag"
+                                        timeTag={freitag4}
+                                        setTimeTag={setFreitag4}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Freitag abend"
+                                        timeTag={freitag5}
+                                        setTimeTag={setFreitag5}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Freitag dauer"
+                                        timeTag={freitagDauer}
+                                        setTimeTag={setFreitagDauer}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Samstag früh"
+                                        timeTag={samstag1}
+                                        setTimeTag={setSamstag1}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Samstag vormiitag"
+                                        timeTag={samstag2}
+                                        setTimeTag={setSamstag2}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Samstag mittag"
+                                        timeTag={samstag3}
+                                        setTimeTag={setSamstag3}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Samstag nachmittag"
+                                        timeTag={samstag4}
+                                        setTimeTag={setSamstag4}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Samstag abend"
+                                        timeTag={samstag5}
+                                        setTimeTag={setSamstag5}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Samstag dauer"
+                                        timeTag={samstagDauer}
+                                        setTimeTag={setSamstagDauer}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Sonntag früh"
+                                        timeTag={sonntag1}
+                                        setTimeTag={setSonntag1}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Sonntag vormiitag"
+                                        timeTag={sonntag1}
+                                        setTimeTag={setSonntag1}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Sonntag mittag"
+                                        timeTag={sonntag3}
+                                        setTimeTag={setSonntag3}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Sonntag nachmittag"
+                                        timeTag={sonntag4}
+                                        setTimeTag={setSonntag4}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Sonntag abend"
+                                        timeTag={sonntag5}
+                                        setTimeTag={setSonntag5}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                    <AddPosition
+                                        label="Sonntag dauer"
+                                        timeTag={sonntagDauer}
+                                        setTimeTag={setSonntagDauer}
+                                        mitarbeiter={mitarbeiter}
+                                    />
+                                </div>
+                        )}
 
-                        </div>
 
                         <div className="flex justify-end gap-2 mt-4">
                             <button type="button" className="btn" onClick={onClose}>Abbrechen</button>

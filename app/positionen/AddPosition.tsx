@@ -1,7 +1,7 @@
 // Card.tsx
 import React from "react";
 import { Tag } from "@/app/lib/getPositionen";
-import {Mitarbeiter} from "@/app/lib/getMitarbeiter";
+import { Mitarbeiter } from "@/app/lib/getMitarbeiter";
 
 interface AddPositionProps {
     label: string;
@@ -11,8 +11,13 @@ interface AddPositionProps {
 }
 
 const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter }: AddPositionProps) => {
+    // Filter the employees who are available for the given shift (label)
+    const filteredMitarbeiter = mitarbeiter.filter((m) =>
+        m.verfuegbareSchichten.split(";").includes(label) // Check if the label exists in the available shifts
+    );
+
     return (
-        <div className="card p-4 col-span-1 max-w-96">
+        <div className="card p-4 col-span-1">
             <label className="text-lg label-text">{label}</label>
             <div className="flex flex-row gap-4">
                 <input
@@ -45,7 +50,7 @@ const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter }: AddPositionPro
                 className="input w-full mt-4"
             >
                 <option value="">Mitarbeiter wählen...</option>
-                {mitarbeiter.map((m) => (
+                {filteredMitarbeiter.map((m) => (
                     <option key={m.mitarbeiterId} value={m.name}>
                         {m.name}
                     </option>
