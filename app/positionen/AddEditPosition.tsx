@@ -24,6 +24,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
     const [team, setTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
+    const [filteredmitarbeiter, setFilteredMitarbeiter] = useState<Mitarbeiter[]>([]);
     const [freitag1, setFreitag1] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
     const [freitag2, setFreitag2] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
     const [freitag3, setFreitag3] = useState<Tag>({ von: '', bis: '', pause: false, mitarbeiter: '' });
@@ -70,35 +71,8 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
             setSonntag5(initialData.sonntag5);
             setSonntagDauer(initialData.sonntagDauer);
         } else {
-            resetForm();
         }
     }, [initialData, isOpen]);
-
-    const resetForm = () => {
-        setPosition('');
-        setFunk(false);
-        setRaeumungsposition(false);
-        setDetails('');
-        setTeam('');
-        setFreitag1({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setFreitag2({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setFreitag3({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setFreitag4({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setFreitag5({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setFreitagDauer({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSamstag1({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSamstag2({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSamstag3({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSamstag4({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSamstag5({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSamstagDauer({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSonntag1({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSonntag2({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSonntag3({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSonntag4({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSonntag5({ von: '', bis: '', pause: false, mitarbeiter: '' });
-        setSonntagDauer({ von: '', bis: '', pause: false, mitarbeiter: '' });
-    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -143,7 +117,6 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                 onPositionAdded({ positionsId: docRef.id, ...positionsData });
             }
             onClose();
-            resetForm();
         } catch (error) {
             console.error('Fehler beim Hinzufügen/Aktualisieren der Position:', error);
         }
@@ -166,7 +139,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                 (!funk || mitarbeiter.funk === funk) &&
                 (!raeumungsposition || mitarbeiter.raeumungsposition === raeumungsposition)
         );
-        setMitarbeiter(filteredMitarbeiter);
+        setFilteredMitarbeiter(filteredMitarbeiter);
     }, [mitarbeiter, team, funk, raeumungsposition, freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer, samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer, sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]);
 
     return (
@@ -222,7 +195,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Freitag früh"
                                         timeTag={freitag1}
                                         setTimeTag={setFreitag1}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -231,7 +204,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Freitag mittag"
                                         timeTag={freitag2}
                                         setTimeTag={setFreitag2}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -240,7 +213,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Freitag mittag"
                                         timeTag={freitag3}
                                         setTimeTag={setFreitag3}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -249,7 +222,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Freitag spät"
                                         timeTag={freitag4}
                                         setTimeTag={setFreitag4}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -258,7 +231,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Freitag open end"
                                         timeTag={freitag5}
                                         setTimeTag={setFreitag5}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -267,7 +240,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Freitag dauer"
                                         timeTag={freitagDauer}
                                         setTimeTag={setFreitagDauer}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -276,7 +249,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Samstag früh"
                                         timeTag={samstag1}
                                         setTimeTag={setSamstag1}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -285,7 +258,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Samstag mittag"
                                         timeTag={samstag2}
                                         setTimeTag={setSamstag2}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -294,7 +267,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Samstag mittag"
                                         timeTag={samstag3}
                                         setTimeTag={setSamstag3}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -303,7 +276,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Samstag abend"
                                         timeTag={samstag4}
                                         setTimeTag={setSamstag4}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -312,7 +285,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Samstag open end"
                                         timeTag={samstag5}
                                         setTimeTag={setSamstag5}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -321,7 +294,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Samstag dauer"
                                         timeTag={samstagDauer}
                                         setTimeTag={setSamstagDauer}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -330,7 +303,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Sonntag früh"
                                         timeTag={sonntag1}
                                         setTimeTag={setSonntag1}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -339,7 +312,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Sonntag mittag"
                                         timeTag={sonntag2}
                                         setTimeTag={setSonntag2}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -348,7 +321,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Sonntag mittag"
                                         timeTag={sonntag3}
                                         setTimeTag={setSonntag3}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -357,7 +330,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Sonntag abend"
                                         timeTag={sonntag4}
                                         setTimeTag={setSonntag4}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -366,7 +339,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Sonntag open end"
                                         timeTag={sonntag5}
                                         setTimeTag={setSonntag5}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}
@@ -375,7 +348,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         label="Sonntag dauer"
                                         timeTag={sonntagDauer}
                                         setTimeTag={setSonntagDauer}
-                                        mitarbeiter={mitarbeiter.filter(m => m.team === team && (!funk || m.funk === funk) && (!raeumungsposition || m.raeumungsposition === raeumungsposition))}
+                                        mitarbeiter={filteredmitarbeiter}
                                         freitagSlots={[freitag1, freitag2, freitag3, freitag4, freitag5, freitagDauer]}
                                         samstagSlots={[samstag1, samstag2, samstag3, samstag4, samstag5, samstagDauer]}
                                         sonntagSlots={[sonntag1, sonntag2, sonntag3, sonntag4, sonntag5, sonntagDauer]}

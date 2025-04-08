@@ -1,6 +1,6 @@
 // AddPosition.tsx
-import React from "react";
-import { Tag } from "@/app/lib/getPositionen";
+import React, {useEffect, useState} from "react";
+import getPositionen, {Positionen, Tag} from "@/app/lib/getPositionen";
 import { Mitarbeiter } from "@/app/lib/getMitarbeiter";
 
 interface AddPositionProps {
@@ -14,6 +14,20 @@ interface AddPositionProps {
 }
 
 const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, freitagSlots, samstagSlots, sonntagSlots }: AddPositionProps) => {
+    const [positionen, setPositionen] = useState<Positionen[]>([]);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            getPositionen((fetchedPositionen) => {
+                setPositionen(fetchedPositionen);
+            });
+        }
+    }, []);
+
+    useEffect(() => {
+        console.log(positionen);
+    }, [positionen]);
+
     const getDayFromLabel = (label: string): 'freitag' | 'samstag' | 'sonntag' | null => {
         if (label.startsWith('Freitag')) return 'freitag';
         if (label.startsWith('Samstag')) return 'samstag';
