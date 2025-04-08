@@ -107,29 +107,55 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
                 <div className="w-full p-4">
                     <form onSubmit={handleSubmit} className="needs-validation peer grid gap-y-4">
-                        <div>
-                            <label htmlFor="name" className="label-text">Name:</label>
-                            <input type="text" id="name" className="input w-full" value={name}
-                                   onChange={(e) => setName(e.target.value)} required/>
+                        <div className="grid grid-cols-2  gap-2">
+                            <div>
+                                <label htmlFor="name" className="label-text">Name:</label>
+                                <input type="text" id="name" className="input w-full" value={name}
+                                       onChange={(e) => setName(e.target.value)} required/>
+                            </div>
+                            <div>
+                                <label htmlFor="team" className="label-text">Team:</label>
+                                <select
+                                    id="team"
+                                    className="input w-full"
+                                    value={team}
+                                    onChange={(e) => setTeam(e.target.value)}
+                                    required
+                                >
+                                    <option value="">Bitte wählen...</option>
+                                    {teams.map((team) => (
+                                        <option key={team.teamId} value={team.team}>{team.team}</option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
 
                         <div className="w-full">
                             <label className="label-text">Einsetzbar für:</label>
-                            <label className="label cursor-pointer flex flex-row items-center">
-                                <input type="checkbox" className="checkbox" checked={extraschicht}
-                                       onChange={(e) => setExtraschicht(e.target.checked)}/>
-                                <span className="label-text">Extraschicht:</span>
-                            </label>
-                            <label className="label cursor-pointer flex flex-row items-center">
-                                <input type="checkbox" className="checkbox" checked={funk}
-                                       onChange={(e) => setFunk(e.target.checked)}/>
-                                <span className="label-text">Funk:</span>
-                            </label>
-                            <label className="label cursor-pointer flex flex-row items-center">
-                                <input type="checkbox" className="checkbox" checked={raeumungsposition}
-                                       onChange={(e) => setRaeumungsposition(e.target.checked)}/>
-                                <span className="label-text">Räumungsposition:</span>
-                            </label>
+                            <div className="grid grid-cols-2  gap-2">
+                                <div>
+                                    <label className="label cursor-pointer flex flex-row items-center">
+                                        <input type="checkbox" className="checkbox" checked={extraschicht}
+                                               onChange={(e) => setExtraschicht(e.target.checked)}/>
+                                        <span className="label-text">Extraschicht:</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label className="label cursor-pointer flex flex-row items-center">
+                                        <input type="checkbox" className="checkbox" checked={funk}
+                                               onChange={(e) => setFunk(e.target.checked)}/>
+                                        <span className="label-text">Funk:</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label className="label cursor-pointer flex flex-row items-center">
+                                        <input type="checkbox" className="checkbox" checked={raeumungsposition}
+                                               onChange={(e) => setRaeumungsposition(e.target.checked)}/>
+                                        <span className="label-text">Räumungsposition:</span>
+                                    </label>
+                                </div>
+                            </div>
+
                         </div>
 
 
@@ -153,22 +179,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                             <label htmlFor="details" className="label-text">Details:</label>
                             <textarea id="details" className="textarea w-full" value={details}
                                       onChange={(e) => setDetails(e.target.value)}/>
-                        </div>
-
-                        <div>
-                            <label htmlFor="team" className="label-text">Team:</label>
-                            <select
-                                id="team"
-                                className="input w-full"
-                                value={team}
-                                onChange={(e) => setTeam(e.target.value)}
-                                required
-                            >
-                                <option value="">Bitte wählen...</option>
-                                {teams.map((team) => (
-                                    <option key={team.teamId} value={team.team}>{team.team}</option>
-                                ))}
-                            </select>
                         </div>
 
                         <div className="flex justify-end gap-2">

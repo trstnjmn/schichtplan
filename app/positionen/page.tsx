@@ -2,28 +2,36 @@
 
 import React, { useState, useEffect } from 'react';
 import AddEditPosition from "@/app/positionen/AddEditPosition";
-import getPositionen, {Positionen, positionsTage, Tag} from "@/app/lib/getPositionen";
-import {deleteDoc} from "@firebase/firestore";
-import {doc} from "firebase/firestore";
-import {db} from "@/app/lib/firebase";
-import getTeams, {Teams} from "@/app/lib/getTeams";
+import getPositionen, { Positionen, positionsTage, Tag } from "@/app/lib/getPositionen";
+import { deleteDoc } from "@firebase/firestore";
+import { doc } from "firebase/firestore";
+import { db } from "@/app/lib/firebase";
+import getTeams, { Teams } from "@/app/lib/getTeams";
+import DeleteConfirmationModal from "@/app/components/DeleteConfirmationModal";
+import useAuth from "@/app/login/getAuth";
 
 export default function Page() {
+
     const [positionen, setPositionen] = useState<Positionen[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [initialData, setInitialData] = useState<Positionen | undefined>(undefined);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedTeam, setSelectedTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
+    const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
+    const [positionToDelete, setPositionToDelete] = useState<Positionen | null>(null);
+
+    useAuth();
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
-        getPositionen((fetchedPositionen) => {
-            setPositionen(fetchedPositionen);
-        });
-        getTeams((fetchedTeams) => {
-            setTeams(fetchedTeams);
-        }); }
+            getPositionen((fetchedPositionen) => {
+                setPositionen(fetchedPositionen);
+            });
+            getTeams((fetchedTeams) => {
+                setTeams(fetchedTeams);
+            });
+        }
     }, []);
 
     const handleAddPosition = () => {
@@ -44,15 +52,20 @@ export default function Page() {
         setIsModalOpen(true);
     };
 
-    const handleDelete = async (id: string) => {
-        try {
-            await deleteDoc(doc(db, 'position', id));
-            setPositionen(prevPosition => prevPosition.filter(m => m.positionsId !== id)); // Correct property name
-            console.log('Position erfolgreich gelöscht!');
-        } catch (error) {
-            console.error('Fehler beim Löschen der Position:', error);
-        }
-    };
+    const handleDelete = async () => {
+        if (positionToDelete?.positionsId) {
+            try {
+                await deleteDoc(doc(db, 'positionen', positionToDelete.positionsId));
+                setPositionen(prevPosition =>
+                    prevPosition.filter(p => p.positionsId !== positionToDelete.positionsId));
+            } catch (error) {
+                console.error('Fehler beim Löschen des Mitarbeiters:', error);
+            } finally {
+                setIsDeleteConfirmationOpen(false)
+                setPositionToDelete(null);
+            }
+    }}
+
 
     const filteredPosition = positionen
         .filter(item => {
@@ -68,46 +81,49 @@ export default function Page() {
             const positionA = a.position ? a.position.toLowerCase() : '';
             const positionB = b.position ? b.position.toLowerCase() : '';
             if (positionA < positionB) {
-                return -1; // a kommt vor b
+                return -1;
             }
             if (positionA > positionB) {
-                return 1;  // b kommt vor a
+                return 1;
             }
-            return 0;  // a und b sind gleich
+            return 0;
         });
-
-
 
     return (
         <div className="p-4 bg-base-200">
             <h1 className="text-2xl font-bold mb-4">Positionen</h1>
             <div className="grid lg:grid-cols-6 gap-4">
                 <div>
-                    <button onClick={handleAddPosition}
-                            className="btn btn-primary w-full">Neue
-                        Position hinzufügen
-                    </button>
+                    <button onClick={handleAddPosition} className="btn btn-primary w-full">Neue Position hinzufügen</button>
                 </div>
                 <div>
-                    <input type="search" className="input" placeholder="Suche" id="leadingIconDefault"
-                           value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}/>
+                    <input
+                        type="search"
+                        className="input"
+                        placeholder="Suche"
+                        id="leadingIconDefault"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                 </div>
                 <div>
-                    <select className="select max-w-sm appearance-none" value={selectedTeam} onChange={(e) => setSelectedTeam(e.target.value)}>
+                    <select
+                        className="select max-w-sm appearance-none"
+                        value={selectedTeam}
+                        onChange={(e) => setSelectedTeam(e.target.value)}
+                    >
                         <option value="">Filter Teams</option>
                         {teams.map((team) => (
                             <option key={team.teamId} value={team.team}>{team.team}</option>
                         ))}
                     </select>
                 </div>
-
             </div>
 
             <div className="grid lg:grid-cols-6 gap-4 mt-4">
                 {filteredPosition.map((pos) => (
                     <div className="card group hover:shadow-sm sm:max-w-sm flex flex-col" key={pos.positionsId}>
-                        <div
-                            className="flex justify-between items-center bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">
+                        <div className="flex justify-between items-center bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">
                             <h5 className="card-title">{pos?.position}</h5>
                             <div className="flex justify-end space-x-2">
                                 <p>{pos?.team}</p>
@@ -130,7 +146,6 @@ export default function Page() {
                                                     <p className="text-sm">{tag.label}: {(pos[tag.id] as Tag)?.von} - {(pos[tag.id] as Tag)?.bis}{(pos[tag.id] as Tag)?.pause && (
                                                         <span className="ml-2">+ Pause</span>
                                                     )}</p>
-
                                                     <p>{(pos[tag.id] as Tag)?.mitarbeiter}</p>
                                                 </li>
                                             </ul>
@@ -146,39 +161,45 @@ export default function Page() {
                             )}
                         </div>
                         <div className="card-actions flex justify-end items-center mt-auto p-2">
-                            <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
-                                    onClick={() => handleEdit(pos)}>
+                            <button
+                                className="btn btn-circle btn-text btn-sm"
+                                aria-label="Mitarbeiter bearbeiten"
+                                onClick={() => handleEdit(pos)}
+                            >
                                 <span className="icon-[tabler--pencil] size-5"></span>
                             </button>
                             <button
                                 className="btn btn-circle btn-text btn-sm"
                                 aria-label="Löschen"
                                 onClick={() => {
-                                    if (pos.positionsId) {
-                                        handleDelete(pos.positionsId).then();
-                                    }
+                                    setPositionToDelete(pos);
+                                    setIsDeleteConfirmationOpen(true);
                                 }}
                             >
                                 <span className="icon-[tabler--trash] size-5"></span>
                             </button>
                         </div>
                     </div>
-
                 ))}
             </div>
 
-            {
-                isModalOpen && (
-                    <AddEditPosition
-                        isOpen={isModalOpen}
-                        onClose={() => setIsModalOpen(false)}
-                        initialData={initialData}
-                        onPositionAdded={handlePositionAdded}
-                        onPositionUpdated={handlePositionUpdated}
-                    />
-                )
-            }
+            {isModalOpen && (
+                <AddEditPosition
+                    isOpen={isModalOpen}
+                    onClose={() => setIsModalOpen(false)}
+                    initialData={initialData}
+                    onPositionAdded={handlePositionAdded}
+                    onPositionUpdated={handlePositionUpdated}
+                />
+            )}
+
+            <DeleteConfirmationModal
+                isOpen={isDeleteConfirmationOpen}
+                onClose={() => setIsDeleteConfirmationOpen(false)}
+                onConfirm={handleDelete}
+                message="Möchtest du die Position {itemName} wirklich löschen?"
+                itemName={positionToDelete?.position || 'Unbekannte Position'}
+            />
         </div>
-    )
-        ;
+    );
 }
