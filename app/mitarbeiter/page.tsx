@@ -36,6 +36,10 @@ export default function Page() {
         });
     }, []);
 
+    useEffect(() => {
+        console.log(mitarbeiter);
+    }, [mitarbeiter]);
+
     const filteredMitarbeiter = mitarbeiter.filter(item => {
         const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
         const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -145,7 +149,7 @@ export default function Page() {
                     </thead>
                     <tbody>
                     {filteredMitarbeiter.map((mitarbeiterItem) => (
-                        <tr key={mitarbeiterItem.mitarbeiterId} className="row-hover" >
+                        <tr key={mitarbeiterItem.name} className="row-hover" >
                             <td className="max-w-32 truncate">{mitarbeiterItem.name}</td>
                             <td className="truncate">{mitarbeiterItem.team}</td>
                             <td className="truncate" >{mitarbeiterItem.extraschicht ? 'Ja' : ''}</td>

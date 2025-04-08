@@ -217,7 +217,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Freitag vormiitag"
+                                        label="Freitag mittag"
                                         timeTag={freitag2}
                                         setTimeTag={setFreitag2}
                                         mitarbeiter={mitarbeiter}
@@ -229,13 +229,13 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Freitag nachmittag"
+                                        label="Freitag spät"
                                         timeTag={freitag4}
                                         setTimeTag={setFreitag4}
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Freitag abend"
+                                        label="Freitag open end"
                                         timeTag={freitag5}
                                         setTimeTag={setFreitag5}
                                         mitarbeiter={mitarbeiter}
@@ -253,7 +253,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Samstag vormiitag"
+                                        label="Samstag mittag"
                                         timeTag={samstag2}
                                         setTimeTag={setSamstag2}
                                         mitarbeiter={mitarbeiter}
@@ -265,13 +265,13 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Samstag nachmittag"
+                                        label="Samstag abend"
                                         timeTag={samstag4}
                                         setTimeTag={setSamstag4}
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Samstag abend"
+                                        label="Samstag open end"
                                         timeTag={samstag5}
                                         setTimeTag={setSamstag5}
                                         mitarbeiter={mitarbeiter}
@@ -289,7 +289,7 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Sonntag vormiitag"
+                                        label="Sonntag mittag"
                                         timeTag={sonntag1}
                                         setTimeTag={setSonntag1}
                                         mitarbeiter={mitarbeiter}
@@ -301,13 +301,13 @@ const AddEditPositionsModal = ({ isOpen, onClose, initialData, onPositionAdded, 
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Sonntag nachmittag"
+                                        label="Sonntag abend"
                                         timeTag={sonntag4}
                                         setTimeTag={setSonntag4}
                                         mitarbeiter={mitarbeiter}
                                     />
                                     <AddPosition
-                                        label="Sonntag abend"
+                                        label="Sonntag open end"
                                         timeTag={sonntag5}
                                         setTimeTag={setSonntag5}
                                         mitarbeiter={mitarbeiter}

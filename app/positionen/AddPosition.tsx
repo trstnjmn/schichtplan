@@ -13,7 +13,7 @@ interface AddPositionProps {
 const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter }: AddPositionProps) => {
     // Filter the employees who are available for the given shift (label)
     const filteredMitarbeiter = mitarbeiter.filter((m) =>
-        m.verfuegbareSchichten.split(";").includes(label) // Check if the label exists in the available shifts
+        m.verfuegbareSchichten.includes(label) // Check if the label exists in the available shifts
     );
 
     return (

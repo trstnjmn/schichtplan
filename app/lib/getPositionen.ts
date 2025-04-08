@@ -37,24 +37,24 @@ export interface Tag {
 }
 
 export  const positionsTage = [
-    { id: 'freitag1', label: 'Freitag Früh' },
-    { id: 'freitag2', label: 'Freitag Vormittag' },
-    { id: 'freitag3', label: 'Freitag Mittag' },
-    { id: 'freitag4', label: 'Freitag Nachmittag' },
-    { id: 'freitag5', label: 'Freitag Abend' },
-    { id: 'freitagDauer', label: 'Freitag Dauer' },
-    { id: 'samstag1', label: 'Samstag Früh' },
-    { id: 'samstag2', label: 'Samstag Vormittag' },
-    { id: 'samstag3', label: 'Samstag Mittag' },
-    { id: 'samstag4', label: 'Samstag Nachmittag' },
-    { id: 'samstag5', label: 'Samstag Abend' },
-    { id: 'samstagDauer', label: 'Samstag Dauer' },
-    { id: 'sonntag1', label: 'Sonntag Früh' },
-    { id: 'sonntag2', label: 'Sonntag Vormittag' },
-    { id: 'sonntag3', label: 'Sonntag Mittag' },
-    { id: 'sonntag4', label: 'Sonntag Nachmittag' },
-    { id: 'sonntag5', label: 'Sonntag Abend' },
-    { id: 'sonntagDauer', label: 'Sonntag Dauer' }
+    { id: 'freitag1', label: 'Freitag früh' },
+    { id: 'freitag2', label: 'Freitag mittag' },
+    { id: 'freitag3', label: 'Freitag mittag' },
+    { id: 'freitag4', label: 'Freitag abend' },
+    { id: 'freitag5', label: 'Freitag open end' },
+    { id: 'freitagDauer', label: 'Freitag dauer' },
+    { id: 'samstag1', label: 'Samstag früh' },
+    { id: 'samstag2', label: 'Samstag mittag' },
+    { id: 'samstag3', label: 'Samstag mittag' },
+    { id: 'samstag4', label: 'Samstag abend' },
+    { id: 'samstag5', label: 'Samstag open end' },
+    { id: 'samstagDauer', label: 'Samstag dauer' },
+    { id: 'sonntag1', label: 'Sonntag früh' },
+    { id: 'sonntag2', label: 'Sonntag mittag' },
+    { id: 'sonntag3', label: 'Sonntag mittag' },
+    { id: 'sonntag4', label: 'Sonntag abend' },
+    { id: 'sonntag5', label: 'Sonntag open end' },
+    { id: 'sonntagDauer', label: 'Sonntag dauer' }
 ];
 
 export default function getPositionen(callback: (positionen: Positionen[]) => void) {

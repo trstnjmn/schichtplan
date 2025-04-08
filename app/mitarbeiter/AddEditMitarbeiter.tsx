@@ -25,7 +25,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [teams, setTeams] = useState<Teams[]>([]);
 
 
-    const verfuegbarOptions = ['Freitag früh', 'Freitag mittag',   'Freitag spät',    'Freitag Open end',    'Freitag Dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag Open end', 'Samstag Dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag Open end',  'Sonntag Dauer'];
+    const verfuegbarOptions = ['Freitag früh', 'Freitag mittag', 'Freitag spät', 'Freitag open end', 'Freitag dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag open end', 'Samstag dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag open end',  'Sonntag dauer'];
 
     useEffect(() => {
         if (initialData) {
