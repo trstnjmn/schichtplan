@@ -36,27 +36,6 @@ export interface Tag {
     mitarbeiter: string;
 }
 
-export  const positionsTage = [
-    { id: 'freitag1', label: 'Freitag früh' },
-    { id: 'freitag2', label: 'Freitag mittag' },
-    { id: 'freitag3', label: 'Freitag mittag' },
-    { id: 'freitag4', label: 'Freitag abend' },
-    { id: 'freitag5', label: 'Freitag open end' },
-    { id: 'freitagDauer', label: 'Freitag dauer' },
-    { id: 'samstag1', label: 'Samstag früh' },
-    { id: 'samstag2', label: 'Samstag mittag' },
-    { id: 'samstag3', label: 'Samstag mittag' },
-    { id: 'samstag4', label: 'Samstag abend' },
-    { id: 'samstag5', label: 'Samstag open end' },
-    { id: 'samstagDauer', label: 'Samstag dauer' },
-    { id: 'sonntag1', label: 'Sonntag früh' },
-    { id: 'sonntag2', label: 'Sonntag mittag' },
-    { id: 'sonntag3', label: 'Sonntag mittag' },
-    { id: 'sonntag4', label: 'Sonntag abend' },
-    { id: 'sonntag5', label: 'Sonntag open end' },
-    { id: 'sonntagDauer', label: 'Sonntag dauer' }
-];
-
 export default function getPositionen(callback: (positionen: Positionen[]) => void) {
     const teamCollection = collection(db, 'positionen');
 

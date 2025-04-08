@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import AddEditPosition from "@/app/positionen/AddEditPosition";
-import getPositionen, { Positionen, positionsTage, Tag } from "@/app/lib/getPositionen";
+import getPositionen, { Positionen } from "@/app/lib/getPositionen";
 import { deleteDoc } from "@firebase/firestore";
 import { doc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import getTeams, { Teams } from "@/app/lib/getTeams";
 import DeleteConfirmationModal from "@/app/components/DeleteConfirmationModal";
 import useAuth from "@/app/login/getAuth";
+import CardPosition from "@/app/positionen/CardPosition";
 
 export default function Page() {
 
@@ -135,29 +136,31 @@ export default function Page() {
                                 )}
                             </div>
                         </div>
-                        <div className="p-4 flex-grow overflow-auto max-h-[27vh]">
-                            <div>
-                                <h6>Schichten:</h6>
-                                {positionsTage.map((tag, index) => (
-                                    <div key={index} className="mb-2">
-                                        {(pos[tag.id] as Tag).von && (
-                                            <ul className="border-base-content/25 divide-base-content/25 divide-y rounded-md border *:p-2 *:first:rounded-t-md *:last:rounded-b-md">
-                                                <li className="hover:bg-base-200">
-                                                    <p className="text-sm">{tag.label}: {(pos[tag.id] as Tag)?.von} - {(pos[tag.id] as Tag)?.bis}{(pos[tag.id] as Tag)?.pause && (
-                                                        <span className="ml-2">+ Pause</span>
-                                                    )}</p>
-                                                    <p>{(pos[tag.id] as Tag)?.mitarbeiter}</p>
-                                                </li>
-                                            </ul>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
+                        <div className="p-4 flex-grow overflow-auto max-h-[27vh] ">
+                            <h6 className="mb-4">Schichten:</h6>
+                                <CardPosition label='Freitag Früh' timeTag={pos.freitag1} />
+                                <CardPosition label='Freitag Mittag' timeTag={pos.freitag2} />
+                                <CardPosition label='Freitag Mittag' timeTag={pos.freitag3} />
+                                <CardPosition label='Freitag Spät' timeTag={pos.freitag4} />
+                                <CardPosition label='Freitag Open End' timeTag={pos.freitag5} />
+                                <CardPosition label='Freitag Dauerposition' timeTag={pos.freitagDauer} />
+                                <CardPosition label='Samstag Früh' timeTag={pos.samstag1} />
+                                <CardPosition label='Samstag Mittag' timeTag={pos.samstag2} />
+                                <CardPosition label='Samstag Mittag' timeTag={pos.samstag3} />
+                                <CardPosition label='Samstag Spät' timeTag={pos.samstag4} />
+                                <CardPosition label='Samstag Open End' timeTag={pos.samstag5} />
+                                <CardPosition label='Samstag Dauerposition' timeTag={pos.samstagDauer} />
+                                <CardPosition label='Sonntag Früh' timeTag={pos.sonntag1} />
+                                <CardPosition label='Sonntag Mittag' timeTag={pos.sonntag2} />
+                                <CardPosition label='Sonntag Mittag' timeTag={pos.sonntag3} />
+                                <CardPosition label='Sonntag Spät' timeTag={pos.sonntag4} />
+                                <CardPosition label='Sonntag Open End' timeTag={pos.sonntag5} />
+                                <CardPosition label='Sonntag Dauerposition' timeTag={pos.sonntagDauer} />
                             {pos?.details && (
-                                <>
+                                <div>
                                     <h6 className="mt-4">Details:</h6>
                                     <p className="textarea">{pos?.details}</p>
-                                </>
+                                </div>
                             )}
                         </div>
                         <div className="card-actions flex justify-end items-center mt-auto p-2">
