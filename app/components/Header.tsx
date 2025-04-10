@@ -13,8 +13,8 @@ export default function Header(){
                         Schichtplan OD-Bühne
                     </a>
                 </div>
-                <div className="navbar-center max-md:hidden">
-                    <ul className="menu menu-horizontal gap-2 p-0 text-base rtl:ml-20">
+                <div className="navbar-center ">
+                    <ul className="menu menu-horizontal gap-2 p-0 text-base rtl:ml-20 flex flex-col md:flex-row">
                         <li><Link className="btn btn-text btn-secondary" href="schichtplan">Schichtplan</Link></li>
                         <li><Link className="btn btn-text btn-secondary" href="position">Positionen</Link></li>
                         <li><Link className="btn btn-text btn-secondary" href="mitarbeiter">Mitarbeiter</Link></li>

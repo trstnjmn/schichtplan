@@ -21,7 +21,22 @@ const PositionCard: React.FC<PositionCardProps> = ({
             <div className="flex justify-between items-center bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">
                 <h2 className="card-title">{position.position}</h2>
                 <div className="card-actions justify-end">
-                    <button
+                {position.raeumungsposition && (
+                    <span className="icon-[tabler--alert-triangle] size-5"></span>
+                )}
+                {position.funk && (
+                    <span className="icon-[tabler--headset] size-5"></span>
+                )}</div>
+            </div>
+            <div className="p-4">
+                <p><strong>{position.schicht}:</strong> {position.von} - {position.bis}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+                    <p><strong>Team:</strong> {position.team}</p>
+                    <p><strong>Details:</strong> {position.details}</p>
+                    <p><strong>Mitarbeiter:</strong> {position.mitarbeiter}</p>
+                </div>
+                <div className="card-actions justify-end">
+                <button
                         className="btn btn-sm btn-primary"
                         onClick={() => onEditClick(position)}
                     >
@@ -40,19 +55,6 @@ const PositionCard: React.FC<PositionCardProps> = ({
                         <span className="icon-[tabler--trash] size-5"></span>
                     </button>
                 </div>
-            </div>
-            <div className="p-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <p><strong>Team:</strong> {position.team}</p>
-                    <p><strong>Schicht:</strong> {position.schicht}</p>
-                    <p><strong>Von:</strong> {position.von}</p>
-                    <p><strong>Bis:</strong> {position.bis}</p>
-                    <p><strong>Räumungsposition:</strong> {position.raeumungsposition ? 'Ja' : 'Nein'}</p>
-                    <p><strong>Funk:</strong> {position.funk ? 'Ja' : 'Nein'}</p>
-                    <p><strong>Details:</strong> {position.details}</p>
-                    <p><strong>Mitarbeiter:</strong> {position.mitarbeiter}</p>
-                </div>
-
 
             </div>
 

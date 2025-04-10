@@ -115,18 +115,25 @@ export default function Page() {
                         onChange={(e) => setFilter(e.target.value)}
                     />
                 </div>
+                {/* Toggle Button für Cards */}
+                <div className="mb-2">
+                    <button className="btn btn-sm" onClick={() => setAreCardsOpen(!areCardsOpen)}>
+                        Kartenansicht
+                    </button>
+                </div>
+                {/* Toggle Button für Tabelle */}
+                <div className="mb-2">
+                    <button className="btn btn-sm" onClick={() => setIsTableOpen(!isTableOpen)}>
+                        Tabelle
+                    </button>
+                </div>
             </div>
 
-            {/* Toggle Button für Cards */}
-            <div className="mb-2">
-                <button className="btn btn-sm" onClick={() => setAreCardsOpen(!areCardsOpen)}>
-                    Kartenansicht
-                </button>
-            </div>
+
 
             {/* Kartenansicht */}
             {areCardsOpen && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {filteredPositionen.length > 0 ? (
                         filteredPositionen.map((pos) => (
                             <PositionCard
@@ -145,12 +152,7 @@ export default function Page() {
                 </div>
             )}
 
-            {/* Toggle Button für Tabelle */}
-            <div className="mb-2">
-                <button className="btn btn-sm" onClick={() => setIsTableOpen(!isTableOpen)}>
-                    Tabelle
-                </button>
-            </div>
+
 
             {/* Tabelle */}
             {isTableOpen && (
