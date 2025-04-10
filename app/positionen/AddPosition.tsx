@@ -35,11 +35,6 @@ const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, tagesSlots }: Ad
         }
     }, []);
 
-    // Optional: Log positionen to verify its structure after fetch
-    useEffect(() => {
-        console.log("Positionen state:", positionen);
-    }, [positionen]);
-
     const getDayFromLabel = (label: string): 'freitag' | 'samstag' | 'sonntag' | null => {
         if (label.startsWith('Freitag')) return 'freitag';
         if (label.startsWith('Samstag')) return 'samstag';
@@ -126,8 +121,9 @@ const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, tagesSlots }: Ad
                 value={timeTag.mitarbeiter}
                 onChange={(e) => setTimeTag({ ...timeTag, mitarbeiter: e.target.value })}
                 className="input w-full mt-4"
+                disabled={true}
             >
-                <option value="">Mitarbeiter wählen...</option>
+                <option>Mitarbeiter wählen...</option>
                 {filteredMitarbeiter.map((m) => (
                     <option key={m.mitarbeiterId} value={m.name}>
                         {m.name}

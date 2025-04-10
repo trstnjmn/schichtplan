@@ -19,7 +19,7 @@ const CardPosition = ({ label, timeTag }: AddPositionProps) => {
                             {timeTag?.mitarbeiter ? (
                                 <p className="text-sm">{timeTag?.mitarbeiter }</p>
                             ) : (
-                                <p className="text-sm text-error">Fehlender Mitarbiter</p>
+                                <p className="text-sm text-error">Fehlender Mitarbeiter</p>
                             )}
                         </div>
                     </div>

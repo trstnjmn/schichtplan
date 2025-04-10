@@ -36,9 +36,6 @@ export default function Page() {
         });
     }, []);
 
-    useEffect(() => {
-        console.log(mitarbeiter);
-    }, [mitarbeiter]);
 
     const filteredMitarbeiter = mitarbeiter.filter(item => {
         const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';

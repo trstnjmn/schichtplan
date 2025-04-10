@@ -47,7 +47,6 @@ export default function getPositionen(callback: (positionen: Positionen[]) => vo
 
         const fetchedPositionen: Positionen[] = snapshot.docs.map((doc) => {
             const data = doc.data();
-            console.log(data); // Ausgabe der Daten aus Firestore
             return {
                 positionsId: doc.id,
                 position: data.position || '',
