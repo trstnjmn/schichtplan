@@ -171,10 +171,10 @@ export default function Page() {
                     <select
                         id="filterRaeumung"
                         className="select select-bordered w-full max-w-xs"
-                        value={filterRaeumungsposition === null ? '' : filterRaeumungsposition ? 'true' : 'false'}
+                        value={filterRaeumungsposition === false ? '' : filterRaeumungsposition ? 'true' : 'false'}
                         onChange={(e) => {
                             const value = e.target.value;
-                            setFilterRaeumungsposition(value === '' ? null : value === 'true');
+                            setFilterRaeumungsposition(value === '' ? true : value === 'true');
                         }}
                     >
                         <option value="">Alle</option>
@@ -188,10 +188,10 @@ export default function Page() {
                     <select
                         id="filterFunk"
                         className="select select-bordered w-full max-w-xs"
-                        value={filterFunk === null ? '' : filterFunk ? 'true' : 'false'}
+                        value={filterFunk === false ? '' : filterFunk ? 'true' : 'false'}
                         onChange={(e) => {
                             const value = e.target.value;
-                            setFilterFunk(value === '' ? null : value === 'true');
+                            setFilterFunk(value === '' ? true : value === 'true');
                         }}
                     >
                         <option value="">Alle</option>
