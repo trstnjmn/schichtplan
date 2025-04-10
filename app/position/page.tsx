@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import getPosition, { Position } from "@/app/lib/getPosition";
 import PositionModal from "@/app/position/PositionModal";
 import { deleteDoc, doc } from "firebase/firestore";
@@ -12,14 +12,20 @@ export default function Page() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
 
-    useEffect(() => {
+    // useCallback is used here to memoize the getPosition function call
+    // ensuring that the useEffect dependency array only changes when necessary.
+    const fetchData = useCallback(() => {
         getPosition((fetchedPosition) => {
             setPositionen(fetchedPosition);
         });
     }, []);
 
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
+
     const handleOpenModal = () => {
-        setSelectedPosition(null); // Setze selectedPosition zurück für den "Hinzufügen"-Modus
+        setSelectedPosition(null);
         setIsModalOpen(true);
     };
 
@@ -33,23 +39,19 @@ export default function Page() {
     };
 
     const handleCopyClick = (position: Position) => {
-        // Erstelle eine Kopie der Position und setze positionsId auf undefined,
-        // damit das Modal im "Hinzufügen"-Modus mit vorausgefüllten Daten geöffnet wird.
         const copiedPosition = { ...position, positionsId: undefined };
         setSelectedPosition(copiedPosition);
         setIsModalOpen(true);
     };
 
     const handlePositionAdded = (newPosition: Position) => {
-        setPositionen((prev) => [...prev, newPosition]);
+        // No need to update state directly here, fetchData will refresh it
+        fetchData();
     };
 
     const handlePositionUpdated = (updatedPosition: Position) => {
-        setPositionen((prev) =>
-            prev.map((pos) =>
-                pos.positionsId === updatedPosition.positionsId ? updatedPosition : pos
-            )
-        );
+        // No need to update state directly here, fetchData will refresh it
+        fetchData();
     };
 
     const handlePositionDeleted = async (deletedPositionId: string) => {
@@ -57,14 +59,14 @@ export default function Page() {
             try {
                 const positionDocRef = doc(db, 'position', deletedPositionId);
                 await deleteDoc(positionDocRef);
-                setPositionen((prev) => prev.filter((pos) => pos.positionsId !== deletedPositionId));
+                // No need to update state directly here, fetchData will refresh it
+                fetchData();
             } catch (error) {
                 console.error('Fehler beim Löschen der Position:', error);
             }
         }
     };
 
-    // Filtere die Positionen basierend auf dem Input-Wert
     const filteredPositionen = positionen.filter(pos => {
         const searchTerm = filter.toLowerCase();
         return (

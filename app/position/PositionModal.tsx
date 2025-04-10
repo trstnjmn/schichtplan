@@ -79,7 +79,7 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
         try {
             if (initialPosition?.positionsId) {
                 const positionsDocRef = doc(db, 'position', initialPosition.positionsId);
-                await updateDoc(positionsDocRef, positionsDataToUpdate); // Use the plain object
+                await updateDoc(positionsDocRef, positionsDataToUpdate);
                 console.log('Position erfolgreich aktualisiert!');
                 onPositionUpdated?.({ positionsId: initialPosition.positionsId, ...positionsDataToUpdate });
             } else {
@@ -156,6 +156,7 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
                                     <option value="sonntag-open-end">Sonntag Open End</option>
                                     <option value="sonntag-dauer">Sonntag Dauer</option>
                                 </select>
+
                             </div>
                             <div>
                                 <label htmlFor="mitarbeiter"
@@ -165,7 +166,6 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
                                     className="select select-bordered w-full mt-1"
                                     value={mitarbeiter}
                                     onChange={(e) => setMitarbeiter(e.target.value)}
-                                    disabled={true}
                                 >
                                     <option value="">Mitarbeiter auswählen</option>
                                     {alleMitarbeiter.map((mitarbeiter) => (
