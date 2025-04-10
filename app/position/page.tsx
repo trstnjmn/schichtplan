@@ -6,6 +6,7 @@ import PositionModal from "@/app/position/PositionModal";
 import { deleteDoc, doc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import getTeams, { Teams } from "@/app/lib/getTeams";
+import PositionCard from "./PositionCard"; // Import der neuen Komponente
 
 type SortConfig = {
     key: keyof Position | null;
@@ -22,6 +23,8 @@ export default function Page() {
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]);
     const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: null });
+    const [isTableOpen, setIsTableOpen] = useState(false);
+    const [areCardsOpen, setAreCardsOpen] = useState(true);
 
     const fetchData = useCallback(() => {
         getPosition((fetchedPosition) => {
@@ -61,11 +64,11 @@ export default function Page() {
         setIsModalOpen(true);
     };
 
-    const handlePositionAdded = () => { // Entferne newPosition Parameter
+    const handlePositionAdded = () => {
         fetchData();
     };
 
-    const handlePositionUpdated = () => { // Entferne updatedPosition Parameter
+    const handlePositionUpdated = () => {
         fetchData();
     };
 
@@ -226,74 +229,111 @@ export default function Page() {
                 </div>
             </div>
 
-            {/* Tabelle */}
-            <div className="overflow-x-auto shadow-md rounded-lg">
-                <table className="table">
-                    {/* Kopfzeile */}
-                    <thead className="">
-                    <tr className="items-center border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
-                        <th onClick={() => requestSort('position')}>Position {getSortIndicator('position')}</th>
-                        <th onClick={() => requestSort('schicht')}>Schicht {getSortIndicator('schicht')}</th>
-                        <th onClick={() => requestSort('von')}>Von {getSortIndicator('von')}</th>
-                        <th onClick={() => requestSort('bis')}>Bis {getSortIndicator('bis')}</th>
-                        <th onClick={() => requestSort('raeumungsposition')}>Räumungsposition {getSortIndicator('raeumungsposition')}</th>
-                        <th onClick={() => requestSort('funk')}>Funk {getSortIndicator('funk')}</th>
-                        <th>Details</th>
-                        <th onClick={() => requestSort('team')}>Team {getSortIndicator('team')}</th>
-                        <th onClick={() => requestSort('mitarbeiter')}>Mitarbeiter {getSortIndicator('mitarbeiter')}</th>
-                        <th>Aktionen</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {/* Datenzeilen basierend auf gefilterten und sortierten Daten */}
+            {/* Toggle Button für Cards */}
+            <div className="mb-2">
+                <button className="btn btn-sm" onClick={() => setAreCardsOpen(!areCardsOpen)}>
+                    Kartenansicht
+
+                </button>
+            </div>
+
+            {/* Kartenansicht */}
+            {areCardsOpen && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                     {sortedPositionen.length > 0 ? (
                         sortedPositionen.map((pos) => (
-                            <tr
+                            <PositionCard
                                 key={pos.positionsId}
-                                className="hover"
-                            >
-                                <td>{pos.position}</td>
-
-                                <td>{pos.schicht}</td>
-                                <td>{pos.von}</td>
-                                <td>{pos.bis}</td>
-                                <td>{pos.raeumungsposition ? 'Ja' : 'Nein'}</td>
-                                <td>{pos.funk ? 'Ja' : 'Nein'}</td>
-                                <td>{pos.details}</td>
-                                <td>{pos.team}</td>
-                                <td>{pos.mitarbeiter}</td>
-                                <td>
-                                    <button
-                                        className="btn btn-sm btn-primary mr-2"
-                                        onClick={() => handleEditClick(pos)}
-                                    >
-                                        <span className="icon-[tabler--pencil] size-5"></span>
-                                    </button>
-                                    <button
-                                        className="btn btn-sm btn-info mr-2"
-                                        onClick={() => handleCopyClick(pos)}
-                                    >
-                                        <span className="icon-[tabler--clipboard-data] size-5"></span>
-                                    </button>
-                                    <button
-                                        className="btn btn-sm btn-error"
-                                        onClick={() => handlePositionDeleted(pos.positionsId!)}
-                                    >
-                                        <span className="icon-[tabler--trash] size-5"></span>
-                                    </button>
-                                </td>
-                            </tr>
+                                position={pos}
+                                onEditClick={handleEditClick}
+                                onCopyClick={handleCopyClick}
+                                onDeleteClick={handlePositionDeleted}
+                            />
                         ))
                     ) : (
-                        <tr>
-                            <td colSpan={10} className="text-center py-4">
-                                {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
-                            </td>
-                        </tr>
+                        <div className="col-span-full text-center py-4">
+                            {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
+                        </div>
                     )}
-                    </tbody>
-                </table>
+                </div>
+            )}
+
+            {/* Toggle Button für Tabelle */}
+            <div className="mb-2">
+                <button className="btn btn-sm" onClick={() => setIsTableOpen(!isTableOpen)}>
+                    Tabelle
+                </button>
             </div>
+
+            {/* Tabelle */}
+            {isTableOpen && (
+                <div className="overflow-x-auto shadow-md rounded-lg mb-4">
+                    <table className="table">
+                        {/* Kopfzeile */}
+                        <thead className="">
+                        <tr className="items-center border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                            <th onClick={() => requestSort('position')}>Position {getSortIndicator('position')}</th>
+                            <th onClick={() => requestSort('schicht')}>Schicht {getSortIndicator('schicht')}</th>
+                            <th onClick={() => requestSort('von')}>Von {getSortIndicator('von')}</th>
+                            <th onClick={() => requestSort('bis')}>Bis {getSortIndicator('bis')}</th>
+                            <th onClick={() => requestSort('raeumungsposition')}>Räumungsposition {getSortIndicator('raeumungsposition')}</th>
+                            <th onClick={() => requestSort('funk')}>Funk {getSortIndicator('funk')}</th>
+                            <th>Details</th>
+                            <th onClick={() => requestSort('team')}>Team {getSortIndicator('team')}</th>
+                            <th onClick={() => requestSort('mitarbeiter')}>Mitarbeiter {getSortIndicator('mitarbeiter')}</th>
+                            <th>Aktionen</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {/* Datenzeilen basierend auf gefilterten und sortierten Daten */}
+                        {sortedPositionen.length > 0 ? (
+                            sortedPositionen.map((pos) => (
+                                <tr
+                                    key={pos.positionsId}
+                                    className="hover"
+                                >
+                                    <td>{pos.position}</td>
+                                    <td>{pos.schicht}</td>
+                                    <td>{pos.von}</td>
+                                    <td>{pos.bis}</td>
+                                    <td>{pos.raeumungsposition ? 'Ja' : 'Nein'}</td>
+                                    <td>{pos.funk ? 'Ja' : 'Nein'}</td>
+                                    <td>{pos.details}</td>
+                                    <td>{pos.team}</td>
+                                    <td>{pos.mitarbeiter}</td>
+                                    <td>
+                                        <button
+                                            className="btn btn-sm btn-primary mr-2"
+                                            onClick={() => handleEditClick(pos)}
+                                        >
+                                            <span className="icon-[tabler--pencil] size-5"></span>
+                                        </button>
+                                        <button
+                                            className="btn btn-sm btn-info mr-2"
+                                            onClick={() => handleCopyClick(pos)}
+                                        >
+                                            <span className="icon-[tabler--clipboard-data] size-5"></span>
+                                        </button>
+                                        <button
+                                            className="btn btn-sm btn-error"
+                                            onClick={() => handlePositionDeleted(pos.positionsId!)}
+                                        >
+                                            <span className="icon-[tabler--trash] size-5"></span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan={10} className="text-center py-4">
+                                    {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
+                                </td>
+                            </tr>
+                        )}
+                        </tbody>
+                    </table>
+                </div>
+            )}
 
             {/* Modal */}
             <PositionModal
