@@ -140,21 +140,21 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
                                     required
                                 >
                                     <option value="">Schicht auswählen</option>
-                                    <option value="freitag-frueh">Freitag Früh</option>
-                                    <option value="freitag-mittag">Freitag Mittag</option>
-                                    <option value="freitag-spaet">Freitag Spät</option>
-                                    <option value="freitag-open-end">Freitag Open End</option>
-                                    <option value="freitag-dauer">Freitag Dauer</option>
-                                    <option value="samstag-frueh">Samstag Früh</option>
-                                    <option value="samstag-mittag">Samstag Mittag</option>
-                                    <option value="samstag-spaet">Samstag Spät</option>
-                                    <option value="samstag-open-end">Samstag Open End</option>
-                                    <option value="samstag-dauer">Samstag Dauer</option>
-                                    <option value="sonntag-frueh">Sonntag Früh</option>
-                                    <option value="sonntag-mittag">Sonntag Mittag</option>
-                                    <option value="sonntag-spaet">Sonntag Spät</option>
-                                    <option value="sonntag-open-end">Sonntag Open End</option>
-                                    <option value="sonntag-dauer">Sonntag Dauer</option>
+                                    <option value="Freitag Früh">Freitag Früh</option>
+                                    <option value="Freitag Mittag">Freitag Mittag</option>
+                                    <option value="Freitag Spät">Freitag Spät</option>
+                                    <option value="Freitag Open End">Freitag Open End</option>
+                                    <option value="Freitag Dauer">Freitag Dauer</option>
+                                    <option value="Samstag Früh">Samstag Früh</option>
+                                    <option value="Samstag Mittag">Samstag Mittag</option>
+                                    <option value="Samstag Spät">Samstag Spät</option>
+                                    <option value="Samstag Open End">Samstag Open End</option>
+                                    <option value="Samstag Dauer">Samstag Dauer</option>
+                                    <option value="Sonntag Früh">Sonntag Früh</option>
+                                    <option value="Sonntag Mittag">Sonntag Mittag</option>
+                                    <option value="Sonntag Spät">Sonntag Spät</option>
+                                    <option value="Sonntag Open End">Sonntag Open End</option>
+                                    <option value="Sonntag Dauer">Sonntag Dauer</option>
                                 </select>
 
                             </div>
