@@ -1,6 +1,6 @@
 // AddPosition.tsx
 import React, {useEffect, useState} from "react";
-import getPositionen, {Positionen, Tag} from "@/app/lib/getPositionen";
+import getPositionen, {Tag} from "@/app/lib/getPositionen";
 import { Mitarbeiter } from "@/app/lib/getMitarbeiter";
 
 interface AddPositionProps {
@@ -8,22 +8,36 @@ interface AddPositionProps {
     timeTag: Tag;
     setTimeTag: React.Dispatch<React.SetStateAction<Tag>>;
     mitarbeiter: Mitarbeiter[];
-    tagesSlots: Tag[];
+    tagesSlots: Tag[]; // Array of Tag objects for the current day
 }
 
+// Define the expected structure for the positionen state if it's an object map
+// This assumes keys are strings and values are Tag objects. Adjust if needed.
+type PositionenMap = Record<string, Tag>;
+
 const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, tagesSlots }: AddPositionProps) => {
-    const [positionen, setPositionen] = useState<Positionen[]>([]);
+    // --- FIX: Use the correct type for the state and initialize as an object ---
+    const [positionen, setPositionen] = useState<PositionenMap>({});
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
-            getPositionen((fetchedPositionen) => {
-                setPositionen(fetchedPositionen);
+            // Assuming getPositionen's callback provides data matching PositionenMap
+            // You might want to add an explicit type annotation to fetchedPositionen if possible
+            getPositionen((fetchedPositionen /*: PositionenMap */) => {
+                // Basic check if fetched data is an object (optional but good practice)
+                if (typeof fetchedPositionen === 'object' && fetchedPositionen !== null && !Array.isArray(fetchedPositionen)) {
+                    setPositionen(fetchedPositionen);
+                } else {
+                    console.error("Fetched positionen data is not the expected object map:", fetchedPositionen);
+                    setPositionen({}); // Reset to empty object on error
+                }
             });
         }
     }, []);
 
+    // Optional: Log positionen to verify its structure after fetch
     useEffect(() => {
-        console.log(positionen);
+        console.log("Positionen state:", positionen);
     }, [positionen]);
 
     const getDayFromLabel = (label: string): 'freitag' | 'samstag' | 'sonntag' | null => {
@@ -36,35 +50,50 @@ const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, tagesSlots }: Ad
     const day = getDayFromLabel(label);
 
     const filteredMitarbeiter = mitarbeiter.filter((m) => {
+        // Condition 1: Check availability for the specific shift label
         if (!m.verfuegbareSchichten.includes(label)) {
             return false;
         }
 
+        // Condition 2: Allow extraschicht regardless of other assignments
         if (m.extraschicht) {
             return true;
         }
 
-        // Check if the employee is already assigned to any position on the current day in 'positionen'
-        const isAssignedInPositionen = Object.keys(positionen)
-            .filter(key => key.startsWith(day || ''))
-            .some(key => positionen[key]?.mitarbeiter === m.name);
+        // --- FIX: Check day is not null before using it ---
+        if (day) {
+            // Condition 3: Check if already assigned in the global 'positionen' map for the current day
+            const isAssignedInPositionen = Object.keys(positionen)
+                // Filter keys belonging to the current day
+                .filter(key => key.startsWith(day))
+                // Check if any of those positions are assigned to the current mitarbeiter
+                .some(key => positionen[key]?.mitarbeiter === m.name); // Now type-safe
 
-        if (isAssignedInPositionen) {
-            return false;
+            if (isAssignedInPositionen) {
+                return false;
+            }
+
+            // Condition 4: Check if assigned in *other* slots within the *same day* ('tagesSlots')
+            // Ensure comparison excludes the current timeTag being edited
+            const isAssignedInOtherTagesSlots = tagesSlots.some(slot =>
+                slot !== timeTag && // Exclude the exact Tag instance being currently configured
+                slot.mitarbeiter === m.name
+            );
+
+            if (isAssignedInOtherTagesSlots) {
+                return false;
+            }
+        } else {
+            // If day cannot be determined, maybe filter them out? Or handle as needed.
+            console.warn(`Could not determine day from label: ${label}`);
+            // return false; // Decide how to handle shifts with undeterminable days
         }
 
-        if (day === 'freitag') {
-            return !tagesSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
-        }
-        if (day === 'samstag') {
-            return !tagesSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
-        }
-        if (day === 'sonntag') {
-            return !tagesSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
-        }
 
+        // If none of the excluding conditions are met, the mitarbeiter is available
         return true;
     });
+
     return (
         <div className="card p-4 col-span-1">
             <label className="text-lg label-text">{label}</label>
