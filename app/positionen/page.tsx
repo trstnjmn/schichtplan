@@ -157,9 +157,9 @@ export default function Page() {
                                 <CardPosition label='Sonntag Open End' timeTag={pos.sonntag5} />
                                 <CardPosition label='Sonntag Dauerposition' timeTag={pos.sonntagDauer} />
                             {pos?.details && (
-                                <div>
+                                <div >
                                     <h6 className="mt-4">Details:</h6>
-                                    <p className="textarea">{pos?.details}</p>
+                                    <div className="card p-2 text-sm">{pos?.details}</div>
                                 </div>
                             )}
                         </div>

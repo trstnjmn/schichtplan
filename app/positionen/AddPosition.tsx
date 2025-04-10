@@ -44,6 +44,15 @@ const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, tagesSlots }: Ad
             return true;
         }
 
+        // Check if the employee is already assigned to any position on the current day in 'positionen'
+        const isAssignedInPositionen = Object.keys(positionen)
+            .filter(key => key.startsWith(day || ''))
+            .some(key => positionen[key]?.mitarbeiter === m.name);
+
+        if (isAssignedInPositionen) {
+            return false;
+        }
+
         if (day === 'freitag') {
             return !tagesSlots.some(slot => slot !== timeTag && slot.mitarbeiter === m.name);
         }
@@ -56,7 +65,6 @@ const AddPosition = ({ label, timeTag, setTimeTag, mitarbeiter, tagesSlots }: Ad
 
         return true;
     });
-
     return (
         <div className="card p-4 col-span-1">
             <label className="text-lg label-text">{label}</label>
