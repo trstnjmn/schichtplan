@@ -16,7 +16,7 @@ export default function Header(){
                 <div className="navbar-center ">
                     <ul className="menu menu-horizontal gap-2 p-0 text-base rtl:ml-20 flex flex-col md:flex-row">
                         <li><Link className="btn btn-text btn-secondary" href="schichtplan">Schichtplan</Link></li>
-                        <li><Link className="btn btn-text btn-secondary" href="position">Positionen</Link></li>
+                        <li><Link className="btn btn-text btn-secondary" href="positionen">Positionen</Link></li>
                         <li><Link className="btn btn-text btn-secondary" href="mitarbeiter">Mitarbeiter</Link></li>
                     </ul>
                 </div>
