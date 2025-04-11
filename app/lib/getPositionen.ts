@@ -59,19 +59,19 @@ export default function getPositionen(callback: (positionen: Positionen[]) => vo
                 freitag3: data.freitag3 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 freitag4: data.freitag4 || { von: '', bis: '', pause: false,mitarbeiter: '' },
                 freitag5: data.freitag5 || { von: '', bis: '', pause: false,mitarbeiter: '' },
-                freitagDauer: data.freitag5 || { von: '', bis: '', pause: false, mitarbeiter: '' },
+                freitagDauer: data.freitagDauer || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 samstag1: data.samstag1 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 samstag2: data.samstag2 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 samstag3: data.samstag3 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 samstag4: data.samstag4 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 samstag5: data.samstag5 || { von: '', bis: '', pause: false, mitarbeiter: '' },
-                samstagDauer: data.samstag5 || { von: '', bis: '', pause: false, mitarbeiter: '' },
+                samstagDauer: data.samstagDauer || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 sonntag1: data.sonntag1 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 sonntag2: data.sonntag2 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 sonntag3: data.sonntag3 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 sonntag4: data.sonntag4 || { von: '', bis: '', pause: false, mitarbeiter: '' },
                 sonntag5: data.sonntag5 || { von: '', bis: '', pause: false, mitarbeiter: '' },
-                sonntagDauer: data.sonntag5 || { von: '', bis: '',  pause: false, mitarbeiter: '' },
+                sonntagDauer: data.sonntagDauer || { von: '', bis: '',  pause: false, mitarbeiter: '' },
             };
         });
         callback(fetchedPositionen); // Pass the fetched data to the callback
