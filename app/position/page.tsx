@@ -94,6 +94,19 @@ export default function Page() {
         });
     }, [positionen, filter]);
 
+    const groupedPositionen = useMemo(() => {
+        const grouped: { [key: string]: Position[] } = {};
+        filteredPositionen.forEach(pos => {
+            if (pos.position) {
+                if (!grouped[pos.position]) {
+                    grouped[pos.position] = [];
+                }
+                grouped[pos.position].push(pos);
+            }
+        });
+        return grouped;
+    }, [filteredPositionen]);
+
     return (
         <div className="p-4 bg-base-200 min-h-screen">
             <h1 className="text-2xl font-bold mb-4">Positionen Übersicht</h1>
@@ -133,19 +146,26 @@ export default function Page() {
 
             {/* Kartenansicht */}
             {areCardsOpen && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {filteredPositionen.length > 0 ? (
-                        filteredPositionen.map((pos) => (
-                            <PositionCard
-                                key={pos.positionsId}
-                                position={pos}
-                                onEditClick={handleEditClick}
-                                onCopyClick={handleCopyClick}
-                                onDeleteClick={handlePositionDeleted}
-                            />
+                <div>
+                    {Object.keys(groupedPositionen).length > 0 ? (
+                        Object.keys(groupedPositionen).sort().map(positionName => (
+                            <div key={positionName} className="mb-6">
+                                <h2 className="text-xl font-semibold mb-2">{positionName}</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    {groupedPositionen[positionName].map((pos) => (
+                                        <PositionCard
+                                            key={pos.positionsId}
+                                            position={pos}
+                                            onEditClick={handleEditClick}
+                                            onCopyClick={handleCopyClick}
+                                            onDeleteClick={handlePositionDeleted}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
                         ))
                     ) : (
-                        <div className="col-span-full text-center py-4">
+                        <div className="text-center py-4">
                             {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
                         </div>
                     )}
