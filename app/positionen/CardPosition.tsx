@@ -13,7 +13,7 @@ const CardPosition = ({ label, timeTag }: AddPositionProps) => {
                 {timeTag.von && timeTag.bis && (
                     <div className=" card p-2 w-full mb-4 ">
                         <div className="hover:bg-base-200">
-                            <p className="text-sm">{label}: {timeTag.von} - {timeTag.von} {timeTag.pause && (
+                            <p className="text-sm">{label}: {timeTag.von} - {timeTag.bis} {timeTag.pause && (
                                 <span className="ml-2">+ Pause</span>
                             )}</p>
                             {timeTag?.mitarbeiter ? (

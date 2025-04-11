@@ -136,7 +136,7 @@ export default function Page() {
                                 )}
                             </div>
                         </div>
-                        <div className="p-4 flex-grow overflow-auto max-h-[27vh] ">
+                        <div className="p-4 flex-grow overflow-auto ">
                             <h6 className="mb-4">Schichten:</h6>
                                 <CardPosition label='Freitag Früh' timeTag={pos.freitag1} />
                                 <CardPosition label='Freitag Mittag' timeTag={pos.freitag2} />
