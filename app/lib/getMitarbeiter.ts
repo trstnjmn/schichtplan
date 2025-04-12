@@ -11,12 +11,14 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
     onSnapshot(teamCollection, (snapshot) => {
         const fetchedMitarbeiter: Mitarbeiter[] = snapshot.docs.map((doc) => {
             const data = doc.data();
-            const normalizeZuweisung = (zuweisung: any): Omit<Position, 'mitarbeiter'> | null => {
+            // Definiere, was eine Zuweisung ist, wenn es ein Position-Objekt ist
+            const normalizeZuweisung = (zuweisung: Position | null): Omit<Position, 'mitarbeiter'> | null => {
                 if (zuweisung && typeof zuweisung === 'object' && Object.keys(zuweisung).length > 0 && zuweisung.positionsId) {
                     return zuweisung;
                 }
                 return null;
             };
+
 
             return {
                 mitarbeiterId: doc.id,
