@@ -4,7 +4,6 @@ import { db } from "@/app/lib/firebase";
 export interface Position {
     positionsId?: string;
     position: string;
-    mitarbeiter: string;
     schicht: string;
     raeumungsposition: boolean;
     funk: boolean;
@@ -12,6 +11,8 @@ export interface Position {
     team: string;
     von: string;
     bis: string;
+    mitarbeiter: string; // <-- Diese Eigenschaft fehlt in deinem erstellten Objekt
+    // ... möglicherweise weitere Eigenschaften
 }
 
 

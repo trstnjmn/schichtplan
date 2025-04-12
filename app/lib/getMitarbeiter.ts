@@ -12,7 +12,9 @@ export interface Mitarbeiter {
     verfuegbareSchichten: string;
     details: string;
     team: string;
-    zugewiesenePositionen?: Position[]; // Neues Feld für zugewiesene Positionen
+    freitagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
+    samstagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
+    sonntagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
     [key: string]: unknown;
 }
 
@@ -20,17 +22,22 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
     const teamCollection = collection(db, 'mitarbeiter');
 
     onSnapshot(teamCollection, (snapshot) => {
-        const fetchedMitarbeiter: Mitarbeiter[] = snapshot.docs.map((doc) => ({
-            mitarbeiterId: doc.id,
-            name: doc.data().name || '',
-            extraschicht: doc.data().extraschicht || false,
-            funk: doc.data().funk || false,
-            raeumungsposition: doc.data().raeumungsposition || false,
-            verfuegbareSchichten: doc.data().verfuegbareSchichten || '',
-            details: doc.data().details || '',
-            team: doc.data().team || '',
-            zugewiesenePositionen: [], // Initialisieren als leeres Array
-        }));
+        const fetchedMitarbeiter: Mitarbeiter[] = snapshot.docs.map((doc) => {
+            const data = doc.data();
+            return {
+                mitarbeiterId: doc.id,
+                name: data.name || '',
+                extraschicht: data.extraschicht || false,
+                funk: data.funk || false,
+                raeumungsposition: data.raeumungsposition || false,
+                verfuegbareSchichten: data.verfuegbareSchichten || '',
+                details: data.details || '',
+                team: data.team || '',
+                freitagZuweisung: data.freitagZuweisung || null,
+                samstagZuweisung: data.samstagZuweisung || null,
+                sonntagZuweisung: data.sonntagZuweisung || null,
+            };
+        });
         callback(fetchedMitarbeiter);
     }, (err) => {
         console.log('Fehler beim Laden der Mitarbeiterdaten: ' + err.message);
