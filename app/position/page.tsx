@@ -14,8 +14,6 @@ export default function Page() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]);
-    const [isTableOpen, setIsTableOpen] = useState(false);
-    const [areCardsOpen, setAreCardsOpen] = useState(true);
 
     const fetchData = useCallback(() => {
         getPosition((fetchedPosition) => {
@@ -140,29 +138,15 @@ export default function Page() {
                         onChange={(e) => setFilter(e.target.value)}
                     />
                 </div>
-                {/* Toggle Button für Cards */}
-                <div className="mb-2">
-                    <button className="btn btn-sm" onClick={() => setAreCardsOpen(!areCardsOpen)}>
-                        Kartenansicht
-                    </button>
-                </div>
-                {/* Toggle Button für Tabelle */}
-                <div className="mb-2">
-                    <button className="btn btn-sm" onClick={() => setIsTableOpen(!isTableOpen)}>
-                        Tabelle
-                    </button>
-                </div>
             </div>
 
 
-
             {/* Kartenansicht */}
-            {areCardsOpen && (
                 <div>
                     {Object.keys(groupedPositionen).length > 0 ? (
                         Object.keys(groupedPositionen).sort().map(positionName => (
                             <div key={positionName} className="mb-6">
-                                <h2 className="text-xl font-semibold mb-2">{positionName}</h2>
+                                <h2 className="card-title">{positionName}</h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                     {groupedPositionen[positionName].map((pos) => (
                                         <PositionCard
@@ -182,79 +166,6 @@ export default function Page() {
                         </div>
                     )}
                 </div>
-            )}
-
-
-
-            {/* Tabelle */}
-            {isTableOpen && (
-                <div className="overflow-x-auto shadow-md rounded-lg mb-4">
-                    <table className="table">
-                        {/* Kopfzeile */}
-                        <thead className="">
-                        <tr className="items-center border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
-                            <th>Position</th>
-                            <th>Schicht</th>
-                            <th>Von</th>
-                            <th>Bis</th>
-                            <th>Räumungsposition</th>
-                            <th>Funk</th>
-                            <th>Details</th>
-                            <th>Team</th>
-                            <th>Mitarbeiter</th>
-                            <th>Aktionen</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {/* Datenzeilen basierend auf gefilterten und sortierten Daten */}
-                        {filteredPositionen.length > 0 ? (
-                            filteredPositionen.map((pos) => (
-                                <tr
-                                    key={pos.positionsId}
-                                    className="hover"
-                                >
-                                    <td>{pos.position}</td>
-                                    <td>{pos.schicht}</td>
-                                    <td>{pos.von}</td>
-                                    <td>{pos.bis}</td>
-                                    <td>{pos.raeumungsposition ? 'Ja' : 'Nein'}</td>
-                                    <td>{pos.funk ? 'Ja' : 'Nein'}</td>
-                                    <td>{pos.details}</td>
-                                    <td>{pos.team}</td>
-                                    <td>{pos.mitarbeiter}</td>
-                                    <td>
-                                        <button
-                                            className="btn btn-sm btn-primary mr-2"
-                                            onClick={() => handleEditClick(pos)}
-                                        >
-                                            <span className="icon-[tabler--pencil] size-5"></span>
-                                        </button>
-                                        <button
-                                            className="btn btn-sm btn-info mr-2"
-                                            onClick={() => handleCopyClick(pos)}
-                                        >
-                                            <span className="icon-[tabler--clipboard-data] size-5"></span>
-                                        </button>
-                                        <button
-                                            className="btn btn-sm btn-error"
-                                            onClick={() => handlePositionDeleted(pos.positionsId!)}
-                                        >
-                                            <span className="icon-[tabler--trash] size-5"></span>
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))
-                        ) : (
-                            <tr>
-                                <td colSpan={10} className="text-center py-4">
-                                    {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
-                                </td>
-                            </tr>
-                        )}
-                        </tbody>
-                    </table>
-                </div>
-            )}
 
             {/* Modal */}
             <PositionModal
