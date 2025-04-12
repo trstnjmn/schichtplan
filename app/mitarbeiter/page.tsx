@@ -5,10 +5,11 @@ import { deleteDoc } from "@firebase/firestore";
 import {db} from "@/app/lib/firebase";
 import AddEditMitarbeiterModal from "@/app/mitarbeiter/AddEditMitarbeiter";
 import { doc } from "firebase/firestore";
-import getMitarbeiter, { Mitarbeiter } from "@/app/lib/getMitarbeiter";
-import getTeams, { Teams } from "@/app/lib/getTeams";
+import getMitarbeiter from "@/app/lib/getMitarbeiter";
+import getTeams from "@/app/lib/getTeams";
 import DeleteConfirmationModal from "@/app/components/DeleteConfirmationModal";
 import useAuth from "@/app/login/getAuth";
+import {Mitarbeiter, Teams} from "@/app/lib/types";
 
 export default function Page() {
     useAuth();
