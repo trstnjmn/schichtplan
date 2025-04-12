@@ -1,11 +1,10 @@
 'use client';
 
-import { Position } from "@/app/lib/getPosition";
 import React, { useEffect, useState } from "react";
-import getTeams, { Teams } from "@/app/lib/getTeams";
-import getMitarbeiter, { Mitarbeiter } from "@/app/lib/getMitarbeiter";
+import getTeams from "@/app/lib/getTeams";
 import { addDoc, collection, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
+import { Position, Teams} from "@/app/lib/types";
 
 interface PositionModalProbs {
     isOpen: boolean;
@@ -27,7 +26,6 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
     const [von, setVon] = useState('');
     const [bis, setBis] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
-    const [alleMitarbeiter, setAlleMitarbeiter] = useState<Mitarbeiter[]>([]);
 
     useEffect(() => {
         if (initialPosition) {
@@ -37,7 +35,6 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
             setRaeumungsposition(initialPosition.raeumungsposition);
             setDetails(initialPosition.details);
             setTeam(initialPosition.team);
-            setMitarbeiter(initialPosition.mitarbeiter);
             setVon(initialPosition.von);
             setBis(initialPosition.bis);
         } else {
@@ -56,9 +53,6 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
     useEffect(() => {
         getTeams((fetchedTeams) => {
             setTeams(fetchedTeams);
-        });
-        getMitarbeiter((fetchedMitarbeiter) => {
-            setAlleMitarbeiter(fetchedMitarbeiter);
         });
     }, []);
 
@@ -116,18 +110,35 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
                 <div className=" p-4 overflow-auto max-h-[70vh]">
                     <form onSubmit={handleSubmit} className="space-y-4">
+                        <div>
+                            <label htmlFor="position"
+                                   className="block text-sm font-medium text-base-content">Position</label>
+                            <input
+                                type="text"
+                                id="position"
+                                className="input input-bordered w-full mt-1"
+                                value={position}
+                                onChange={(e) => setPosition(e.target.value)}
+                                required
+                            />
+                        </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label htmlFor="position"
-                                       className="block text-sm font-medium text-base-content">Position</label>
-                                <input
-                                    type="text"
-                                    id="position"
-                                    className="input input-bordered w-full mt-1"
-                                    value={position}
-                                    onChange={(e) => setPosition(e.target.value)}
-                                    required
-                                />
+                                <label htmlFor="team"
+                                       className="block text-sm font-medium text-base-content">Team</label>
+                                <select
+                                    id="team"
+                                    className="select select-bordered w-full mt-1"
+                                    value={team}
+                                    onChange={(e) => setTeam(e.target.value)}
+                                >
+                                    <option value="">-- Team auswählen --</option>
+                                    {teams.map((team) => (
+                                        <option key={team.teamId} value={team.team}>
+                                            {team.team}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                             <div>
                                 <label htmlFor="schicht"
@@ -157,40 +168,6 @@ const PositionModal = ({ isOpen, onClose, initialPosition, onPositionAdded, onPo
                                     <option value="Sonntag Dauer">Sonntag Dauer</option>
                                 </select>
 
-                            </div>
-                            <div>
-                                <label htmlFor="mitarbeiter"
-                                       className="block text-sm font-medium text-base-content">Mitarbeiter</label>
-                                <select
-                                    id="mitarbeiter"
-                                    className="select select-bordered w-full mt-1"
-                                    value={mitarbeiter}
-                                    onChange={(e) => setMitarbeiter(e.target.value)}
-                                >
-                                    <option value="">Mitarbeiter auswählen</option>
-                                    {alleMitarbeiter.map((mitarbeiter) => (
-                                        <option key={mitarbeiter.mitarbeiterId} value={mitarbeiter.name}>
-                                            {mitarbeiter.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label htmlFor="team"
-                                       className="block text-sm font-medium text-base-content">Team</label>
-                                <select
-                                    id="team"
-                                    className="select select-bordered w-full mt-1"
-                                    value={team}
-                                    onChange={(e) => setTeam(e.target.value)}
-                                >
-                                    <option value="">-- Team auswählen --</option>
-                                    {teams.map((team) => (
-                                        <option key={team.teamId} value={team.team}>
-                                            {team.team}
-                                        </option>
-                                    ))}
-                                </select>
                             </div>
                             <div>
                                 <label htmlFor="von" className="block text-sm font-medium text-base-content">Von</label>

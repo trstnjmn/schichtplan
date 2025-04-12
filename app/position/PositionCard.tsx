@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Position } from '@/app/lib/getPosition';
+import {Position} from "@/app/lib/types";
 
 interface PositionCardProps {
     position: Position;
@@ -33,7 +33,6 @@ const PositionCard: React.FC<PositionCardProps> = ({
             <div className="p-4">
                 <div>
                     <p><strong>{position.schicht}:</strong> {position.von} - {position.bis}</p>
-                    <p><strong>Mitarbeiter:</strong> {position.mitarbeiter}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <div>

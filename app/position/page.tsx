@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
-import getPosition, { Position } from "@/app/lib/getPosition";
+import getPosition from "@/app/lib/getPosition";
 import PositionModal from "@/app/position/PositionModal";
 import { deleteDoc, doc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
-import getTeams, { Teams } from "@/app/lib/getTeams";
-import PositionCard from "./PositionCard"; // Import der neuen Komponente
+import getTeams from "@/app/lib/getTeams";
+import PositionCard from "./PositionCard";
+import {Position, Teams} from "@/app/lib/types"; // Import der neuen Komponente
 
 export default function Page() {
     const [positionen, setPositionen] = useState<Position[]>([]);
@@ -78,7 +79,6 @@ export default function Page() {
         const searchTerm = filter.toLowerCase();
         return positionen.filter(pos =>
             (pos.position && pos.position.toLowerCase().includes(searchTerm)) ||
-            (pos.mitarbeiter && pos.mitarbeiter.toLowerCase().includes(searchTerm)) ||
             (pos.schicht && pos.schicht.toLowerCase().includes(searchTerm)) ||
             (pos.details && pos.details.toLowerCase().includes(searchTerm)) ||
             (pos.team && pos.team.toLowerCase().includes(searchTerm)) ||

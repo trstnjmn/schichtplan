@@ -1,10 +1,6 @@
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
-
-export interface Teams {
-    teamId: string;
-    team: string;
-}
+import {Teams} from "@/app/lib/types";
 
 export default function getTeams(callback: (teams: Teams[]) => void) {
     const teamCollection = collection(db, 'team');

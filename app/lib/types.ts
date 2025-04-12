@@ -1,0 +1,45 @@
+
+export interface MitarbeiterMitZuweisungen extends Mitarbeiter {
+    freitagZuweisung1?: Position | null;
+    freitagZuweisung2?: Position | null;
+    freitagZuweisung3?: Position | null;
+    samstagZuweisung1?: Position | null;
+    samstagZuweisung2?: Position | null;
+    samstagZuweisung3?: Position | null;
+    sonntagZuweisung1?: Position | null;
+    sonntagZuweisung2?: Position | null;
+    sonntagZuweisung3?: Position | null;
+}
+
+export interface Position {
+    positionsId?: string;
+    position: string;
+    schicht: string;
+    raeumungsposition: boolean;
+    funk: boolean;
+    details: string;
+    team: string;
+    von: string;
+    bis: string;
+    mitarbeiter?: string;
+}
+
+export interface Mitarbeiter {
+    mitarbeiterId?: string;
+    name: string;
+    extraschicht: boolean;
+    funk: boolean;
+    raeumungsposition: boolean;
+    verfuegbareSchichten: string;
+    details: string;
+    team: string;
+    freitagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
+    samstagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
+    sonntagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
+    [key: string]: unknown;
+}
+
+export interface Teams {
+    teamId: string;
+    team: string;
+}

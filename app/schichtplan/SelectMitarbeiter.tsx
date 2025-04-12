@@ -2,7 +2,8 @@
 
 // AddPosition.tsx
 import React, {useEffect, useState} from "react";
-import getMitarbeiter, {Mitarbeiter} from "@/app/lib/getMitarbeiter";
+import getMitarbeiter from "@/app/lib/getMitarbeiter";
+import {Mitarbeiter} from "@/app/lib/types";
 
 const SelectMitarbeiter = () => {
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);

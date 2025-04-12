@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from 'firebase/firestore';
-import getTeams, { Teams} from "@/app/lib/getTeams";
-import {Mitarbeiter} from "@/app/lib/getMitarbeiter";
+import getTeams from "@/app/lib/getTeams";
+import {Mitarbeiter, Teams} from "@/app/lib/types";
 
 interface AddEditMitarbeiterModalProps {
     isOpen: boolean;

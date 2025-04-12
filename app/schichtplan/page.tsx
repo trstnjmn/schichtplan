@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import getMitarbeiter, { Mitarbeiter } from '@/app/lib/getMitarbeiter';
-import getPosition, { Position } from '@/app/lib/getPosition';
+import getMitarbeiter from '@/app/lib/getMitarbeiter';
+import getPosition from '@/app/lib/getPosition';
 import getTeams from '@/app/lib/getTeams';
 import {doc, updateDoc} from "firebase/firestore";
 import {db} from "@/app/lib/firebase";
+import { MitarbeiterMitZuweisungen, Position} from "@/app/lib/types";
 
 const SchichtOption = [
     { tag: 'Freitag' },
@@ -13,23 +14,17 @@ const SchichtOption = [
     { tag: 'Sonntag' },
 ];
 
-interface MitarbeiterMitZuweisungen extends Mitarbeiter {
-    freitagZuweisung1?: Position | null;
-    freitagZuweisung2?: Position | null;
-    freitagZuweisung3?: Position | null;
-    samstagZuweisung1?: Position | null;
-    samstagZuweisung2?: Position | null;
-    samstagZuweisung3?: Position | null;
-    sonntagZuweisung1?: Position | null;
-    sonntagZuweisung2?: Position | null;
-    sonntagZuweisung3?: Position | null;
-}
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
 export default function Page() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>([]);
+
+    function getZuweisung(m: MitarbeiterMitZuweisungen, tag: string, index: number): Position | null {
+        const feldName = `${tag.toLowerCase()}Zuweisung${index >= 0 ? index + 1 : ''}`;
+        return m[feldName] as Position | null;
+    }
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -45,26 +40,33 @@ export default function Page() {
 
     const handleSchichtZuweisen = useCallback(async (mitarbeiterId: string, schichtId: string | null, tag: string, index: number) => {
         const mitarbeiter = mitarbeiterListe.find((m) => m.mitarbeiterId === mitarbeiterId);
-        const position = positionenListe.find((p) => p.positionsId === schichtId);
 
         if (!mitarbeiter) {
             console.error('Mitarbeiter nicht gefunden.');
             return;
         }
 
+        const position = positionenListe.find((p) => p.positionsId === schichtId);
+
+        if (!position) {
+            console.error('Position nicht gefunden.');
+            return;
+        }
+
         const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${index > 0 ? index + 1 : ''}`;
+
 
         // Überprüfung auf doppelte Zuweisung (innerhalb dieses Mitarbeiters und anderer)
         const istPositionBereitsZugewiesen = mitarbeiterListe.some(otherMitarbeiter => {
             if (otherMitarbeiter.mitarbeiterId === mitarbeiterId) {
                 // Überprüfe die anderen Dropdowns dieses Mitarbeiters für denselben Tag
                 return Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).some((_, otherIndex) =>
-                    otherIndex !== index && otherMitarbeiter[`${tag.toLowerCase()}Zuweisung${otherIndex > 0 ? otherIndex + 1 : ''}`]?.positionsId === schichtId
+                    otherIndex !== index && getZuweisung(otherMitarbeiter, tag, otherIndex)?.positionsId === schichtId
                 );
             } else {
                 // Überprüfe die Zuweisungen anderer Mitarbeiter für denselben Tag
                 return Array.from({ length: otherMitarbeiter.extraschicht ? 3 : 1 }).some((_, otherIndex) =>
-                    otherMitarbeiter[`${tag.toLowerCase()}Zuweisung${otherIndex > 0 ? otherIndex + 1 : ''}`]?.positionsId === schichtId
+                    (otherMitarbeiter[`${tag.toLowerCase()}Zuweisung${otherIndex > 0 ? otherIndex + 1 : ''}`] as Position | null)?.positionsId
                 );
             }
         });
@@ -90,10 +92,20 @@ export default function Page() {
 
             // Überprüfung auf Zeitüberschneidungen
             const vorhandeneZuweisungenAmTag = Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 })
-                .map((_, i) => mitarbeiter[`${tag.toLowerCase()}Zuweisung${i > 0 ? i + 1 : ''}`])
+                .map((_, i) => getZuweisung(mitarbeiter, tag, i))
                 .filter((zuweisung, i) => zuweisung && i !== index); // Verwende den Index des filter-Callbacks
 
-            if (vorhandeneZuweisungenAmTag.some(vorhandene => checkTimeOverlap(vorhandene, aktualisierteZuweisung!))) {
+            function checkTimeOverlap(pos1: Position | null, pos2: Position | null): boolean {
+                if (!pos1 || !pos2) return false;
+                const start1 = timeStringToMinutes(pos1.von);
+                const end1 = timeStringToMinutes(pos1.bis);
+                const start2 = timeStringToMinutes(pos2.von);
+                const end2 = timeStringToMinutes(pos2.bis);
+                return (start1 < end2 && end1 > start2);
+            }
+
+
+            if (vorhandeneZuweisungenAmTag.some(vorhandene => checkTimeOverlap(vorhandene as Position, aktualisierteZuweisung!))) {
                 alert(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
                 return;
             }
@@ -113,24 +125,15 @@ export default function Page() {
         // Speichere die aktualisierte Zuweisung in der Datenbank
         try {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
-            const updatePayload: { [key: string]: Partial<Omit<Position, 'mitarbeiter'>> | null } = {};
+            const updatePayload: { [key: string]: Partial<Position> | null } = {};
             updatePayload[zuweisungsFeld] = aktualisierteZuweisung
                 ? { ...aktualisierteZuweisung, mitarbeiter: mitarbeiterId }
                 : null;
             await updateDoc(mitarbeiterRef, updatePayload);
         } catch (error) {
+            console.log(error);
         }
-
     }, [mitarbeiterListe, positionenListe]);
-
-    function checkTimeOverlap(pos1: Position, pos2: Omit<Position, 'mitarbeiter'>): boolean {
-        if (!pos1 || !pos2) return false;
-        const start1 = timeStringToMinutes(pos1.von);
-        const end1 = timeStringToMinutes(pos1.bis);
-        const start2 = timeStringToMinutes(pos2.von);
-        const end2 = timeStringToMinutes(pos2.bis);
-        return (start1 < end2 && end1 > start2);
-    }
 
     function timeStringToMinutes(time: string): number {
         const [hours, minutes] = time.split(':').map(Number);
@@ -159,56 +162,55 @@ export default function Page() {
                                             <select
                                                 key={`${tag}-${index}`}
                                                 className="select select-bordered w-full mt-1"
-                                                value={mitarbeiter[`${tag.toLowerCase()}Zuweisung${index === 1 && !mitarbeiter[`${tag.toLowerCase()}Zuweisung2`] ? '' : index + 1}`]?.positionsId || ''}
+                                                value={getZuweisung(mitarbeiter, tag, index)?.positionsId || ''}
                                                 onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
                                             >
                                                 <option value="">-- Schicht wählen --</option>
-                                                {positionenListe.length > 0 &&
-                                                    positionenListe
-                                                        .filter(
-                                                            (pos) =>
-                                                                mitarbeiter.verfuegbareSchichten
-                                                                    .toLowerCase()
-                                                                    .split('; ')
-                                                                    .map(s => s.trim())
-                                                                    .includes(pos.schicht.toLowerCase()) &&
-                                                                pos.schicht.startsWith(tag) &&
-                                                                pos.team === mitarbeiter.team &&
-                                                                (!pos.funk || mitarbeiter.funk) &&
-                                                                (!pos.raeumungsposition || mitarbeiter.raeumungsposition) &&
-                                                                // Überprüfe, ob die Position bereits einem anderen Mitarbeiter zugewiesen ist
-                                                                !mitarbeiterListe.some(otherMitarbeiter => {
-                                                                    if (otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId) { // Nur andere Mitarbeiter prüfen
-                                                                        for (let i = 1; i <= (otherMitarbeiter.extraschicht ? 3 : 1); i++) {
-                                                                            const otherZuweisungsFeldName = `${tag.toLowerCase()}Zuweisung${i}`;
-                                                                            if (otherMitarbeiter[otherZuweisungsFeldName]?.positionsId === pos.positionsId) {
-                                                                                return true; // Position ist bereits einem anderen Mitarbeiter zugewiesen
-                                                                            }
+                                                {positionenListe
+                                                    .filter((pos) => {
+                                                        const position = pos as Position; // Typ-Assertion auf Position hinzufügen
+                                                        return (
+                                                            mitarbeiter.verfuegbareSchichten
+                                                                .toLowerCase()
+                                                                .split('; ')
+                                                                .map(s => s.trim())
+                                                                .includes(position.schicht.toLowerCase()) &&
+                                                            position.schicht.startsWith(tag) &&
+                                                            position.team === mitarbeiter.team &&
+                                                            (!position.funk || mitarbeiter.funk) &&
+                                                            (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
+                                                            !mitarbeiterListe.some(otherMitarbeiter => {
+                                                                if (otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId) { // Nur andere Mitarbeiter prüfen
+                                                                    for (let i = 1; i <= (otherMitarbeiter.extraschicht ? 3 : 1); i++) {
+                                                                        const otherZuweisungsFeldName = `${tag.toLowerCase()}Zuweisung${i}`;
+                                                                        if (otherMitarbeiter[otherZuweisungsFeldName] === position.positionsId) {
+                                                                            return true;
                                                                         }
                                                                     }
-                                                                    return false; // Position ist diesem Mitarbeiter zugewiesen oder noch nicht zugewiesen
-                                                                })
-                                                        )
-                                                        .map((position) => {
-                                                            const currentValue = mitarbeiter[`${tag.toLowerCase()}Zuweisung${index === 0 && !mitarbeiter[`${tag.toLowerCase()}Zuweisung2`] ? '' : index + 1}`]?.positionsId;
-                                                            const isAlreadySelectedInOther = Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).some((_, otherIndex) => {
-                                                                if (otherIndex !== index) {
-                                                                    const otherZuweisungsFeldName = `${tag.toLowerCase()}Zuweisung${otherIndex === 0 && !mitarbeiter[`${tag.toLowerCase()}Zuweisung2`] ? '' : otherIndex + 1}`;
-                                                                    return mitarbeiter[otherZuweisungsFeldName]?.positionsId === position.positionsId;
                                                                 }
                                                                 return false;
-                                                            });
-
-                                                            // Zeige die Option immer an, wenn sie der aktuelle Wert ist oder noch nicht in einem anderen Dropdown ausgewählt wurde
-                                                            if (position.positionsId === currentValue || !isAlreadySelectedInOther) {
-                                                                return (
-                                                                    <option key={position.positionsId} value={position.positionsId}>
-                                                                        {position.position} ({position.schicht.split(' ')[1]})
-                                                                    </option>
-                                                                );
+                                                            })
+                                                        );
+                                                    })
+                                                    .map((position) => {
+                                                        const currentValue = getZuweisung(mitarbeiter, tag, index)?.positionsId;
+                                                        const isAlreadySelectedInOther = Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).some((_, otherIndex) => {
+                                                            if (otherIndex !== index) {
+                                                                return getZuweisung(mitarbeiter, tag, otherIndex)?.positionsId === position.positionsId;
                                                             }
-                                                            return null; // Blende die Option aus, wenn sie in einem anderen Dropdown ausgewählt ist und nicht der aktuelle Wert
-                                                        })}
+                                                            return false;
+                                                        });
+
+                                                        if (position.positionsId === currentValue || !isAlreadySelectedInOther) {
+                                                            return (
+                                                                <option key={position.positionsId} value={position.positionsId}>
+                                                                    {position.position} ({position.schicht.split(' ')[1]})
+                                                                </option>
+                                                            );
+                                                        }
+                                                        return null;
+                                                    })}
+
                                             </select>
                                         ))}
                                     </div>
