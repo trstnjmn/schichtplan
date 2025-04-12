@@ -11,8 +11,6 @@ export interface Position {
     team: string;
     von: string;
     bis: string;
-    mitarbeiter: string; // <-- Diese Eigenschaft fehlt in deinem erstellten Objekt
-    // ... möglicherweise weitere Eigenschaften
 }
 
 
@@ -32,7 +30,7 @@ export default function getPosition(callback: (positionen: Position[]) => void) 
                 position: data.position || '',
                 schicht: data.schicht || '',
                 raeumungsposition: data.raeumungsposition || false,
-                mitarbeiter: data.mitarbeiter || ` `,
+                // mitarbeiter: data.mitarbeiter || ` `,
                 funk: data.funk || false,
                 details: data.details || '',
                 team: data.team || '',

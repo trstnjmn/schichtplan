@@ -24,6 +24,13 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
     onSnapshot(teamCollection, (snapshot) => {
         const fetchedMitarbeiter: Mitarbeiter[] = snapshot.docs.map((doc) => {
             const data = doc.data();
+            const normalizeZuweisung = (zuweisung: any): Omit<Position, 'mitarbeiter'> | null => {
+                if (zuweisung && typeof zuweisung === 'object' && Object.keys(zuweisung).length > 0 && zuweisung.positionsId) {
+                    return zuweisung;
+                }
+                return null;
+            };
+
             return {
                 mitarbeiterId: doc.id,
                 name: data.name || '',
@@ -33,9 +40,15 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
                 verfuegbareSchichten: data.verfuegbareSchichten || '',
                 details: data.details || '',
                 team: data.team || '',
-                freitagZuweisung: data.freitagZuweisung || null,
-                samstagZuweisung: data.samstagZuweisung || null,
-                sonntagZuweisung: data.sonntagZuweisung || null,
+                freitagZuweisung1: normalizeZuweisung(data.freitagZuweisung),
+                freitagZuweisung2: normalizeZuweisung(data.freitagZuweisung2),
+                freitagZuweisung3: normalizeZuweisung(data.freitagZuweisung3),
+                samstagZuweisung1: normalizeZuweisung(data.samstagZuweisung),
+                samstagZuweisung2: normalizeZuweisung(data.samstagZuweisung2),
+                samstagZuweisung3: normalizeZuweisung(data.samstagZuweisung3),
+                sonntagZuweisung1: normalizeZuweisung(data.sonntagZuweisung),
+                sonntagZuweisung2: normalizeZuweisung(data.sonntagZuweisung2),
+                sonntagZuweisung3: normalizeZuweisung(data.sonntagZuweisung3),
             };
         });
         callback(fetchedMitarbeiter);

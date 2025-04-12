@@ -34,7 +34,8 @@ export default function Page() {
         getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiter(fetchedMitarbeiter);
         });
-    }, []);
+        console.log(mitarbeiter);
+    }, [mitarbeiter]);
 
 
     const filteredMitarbeiter = mitarbeiter.filter(item => {
