@@ -43,3 +43,11 @@ export interface Teams {
     teamId: string;
     team: string;
 }
+
+// types.ts
+export type SchichtZuweisungCallback = (
+    mitarbeiterId: string,
+    schichtId: string | null,
+    tag: string,
+    index: number
+) => Promise<void>;
