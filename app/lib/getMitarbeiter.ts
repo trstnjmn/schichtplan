@@ -1,5 +1,7 @@
+// getMitarbeiter.ts
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
+import { Position } from './getPosition'; // Importiere das Position-Interface
 
 export interface Mitarbeiter {
     mitarbeiterId?: string;
@@ -10,6 +12,7 @@ export interface Mitarbeiter {
     verfuegbareSchichten: string;
     details: string;
     team: string;
+    zugewiesenePositionen?: Position[]; // Neues Feld für zugewiesene Positionen
     [key: string]: unknown;
 }
 
@@ -26,9 +29,10 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
             verfuegbareSchichten: doc.data().verfuegbareSchichten || '',
             details: doc.data().details || '',
             team: doc.data().team || '',
+            zugewiesenePositionen: [], // Initialisieren als leeres Array
         }));
         callback(fetchedMitarbeiter);
     }, (err) => {
-        console.log('Fehler beim Laden der Daten: ' + err.message);
+        console.log('Fehler beim Laden der Mitarbeiterdaten: ' + err.message);
     });
 }
