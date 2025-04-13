@@ -57,8 +57,8 @@ export default function Dashboard() {
                 <PositionenGruppe
                     type="all"
                     mitarbeiterListe={mitarbeiterListe}
-                    positionenListe={positionenListe} // Nutze die gefilterte Positionsliste
-                    teamFilterPositionen={teamFilterPositionen} // Nicht mehr benötigt in PositionenGruppe
+                    positionenListe={positionenListe}
+                    teamFilterPositionen={teamFilterPositionen}
                     searchTerm={searchTermPositionen}
                 />
             </CollapsibleSection>

@@ -46,7 +46,6 @@ export default function Positionen() {
                 setTeams(fetchedTeams);
             });
         }
-        console.log(teams);
     }, [teams]);
 
     useEffect(() => {

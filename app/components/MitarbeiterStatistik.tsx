@@ -56,7 +56,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
 
     return (
 
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="stats mb-4 stats-vertical">
                 <div className="stat place-items-center">
                     <div className="stat-title">Gesamte Mitarbeiter</div>
