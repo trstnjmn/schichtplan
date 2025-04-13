@@ -9,6 +9,7 @@ import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable";
 import SearchInput from "@/app/components/SearchInput";
+import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik"; // Importiere die neue Komponente
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
@@ -30,6 +31,12 @@ export default function Dashboard() {
             setPositionenListe(positionen);
         });
     }, []);
+
+    useEffect(() => {
+        console.log('mitarbeiterListe', mitarbeiterListe);
+        console.log('positionenListe', positionenListe);
+        console.log('teams', teams);
+    }, [teams, positionenListe, mitarbeiterListe]);
 
     return (
         <div className="p-4 bg-base-200">
@@ -60,6 +67,11 @@ export default function Dashboard() {
                 <RaeumungsPositionenTable positionenListe={positionenListe} mitarbeiterListe={mitarbeiterListe}/>
             </CollapsibleSection>
 
+            <h3 className="text-base-content text-2xl">Statistiken:</h3>
+            <MitarbeiterStatistik
+                mitarbeiterListe={mitarbeiterListe}
+                positionenListe={positionenListe} // Übergebe die Positionenliste
+            />
         </div>
     );
 }
