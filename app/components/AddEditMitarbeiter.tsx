@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { db } from '@/app/lib/firebase';
-import { doc, addDoc, updateDoc, collection, getDoc } from 'firebase/firestore';
+import { doc, addDoc, updateDoc, collection } from 'firebase/firestore';
 import getTeams from "@/app/lib/getTeams";
 import { Mitarbeiter, Teams } from "@/app/lib/types";
 
