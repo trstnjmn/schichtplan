@@ -3,16 +3,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
-import {doc, updateDoc} from "firebase/firestore";
-import {db} from "@/app/lib/firebase";
-import { MitarbeiterMitZuweisungen, Position} from "@/app/lib/types";
-
-const SchichtOption = [
-    { tag: 'Freitag' },
-    { tag: 'Samstag' },
-    { tag: 'Sonntag' },
-];
-
+import { doc, updateDoc, writeBatch } from "firebase/firestore";
+import { db } from "@/app/lib/firebase";
+import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
@@ -21,7 +14,7 @@ export default function Page() {
     const [positionenListe, setPositionenListe] = useState<Position[]>([]);
 
     function getZuweisung(m: MitarbeiterMitZuweisungen, tag: string, index: number): Position | null {
-        const feldName = `${tag.toLowerCase()}Zuweisung${index >= 0 ? index + 1 : ''}`;
+        const feldName = `${tag.toLowerCase()}Zuweisung${index + 1}`;
         return m[feldName] as Position | null;
     }
 
@@ -42,7 +35,7 @@ export default function Page() {
             return;
         }
 
-        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${index > 0 ? index + 1 : ''}`;
+        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${index + 1}`;
 
         if (!schichtId) {
             // Wenn keine Schicht ausgewählt ist (leerer Wert), entferne die Zuweisung
@@ -88,7 +81,7 @@ export default function Page() {
             } else {
                 // Überprüfe die Zuweisungen anderer Mitarbeiter für denselben Tag
                 return Array.from({ length: otherMitarbeiter.extraschicht ? 3 : 1 }).some((_, otherIndex) =>
-                    (otherMitarbeiter[`${tag.toLowerCase()}Zuweisung${otherIndex > 0 ? otherIndex + 1 : ''}`] as Position | null)?.positionsId
+                    (otherMitarbeiter[`${tag.toLowerCase()}Zuweisung${otherIndex + 1}`] as Position | null)?.positionsId === schichtId
                 );
             }
         });
@@ -162,9 +155,140 @@ export default function Page() {
         return hours * 60 + minutes;
     }
 
+    const handleAutomatischeZuweisung = useCallback(async () => {
+        const batch = writeBatch(db);
+        const neueMitarbeiterListe = mitarbeiterListe.map(mitarbeiter => {
+            const aktualisierterMitarbeiter = { ...mitarbeiter };
+            const tage = ['Freitag', 'Samstag', 'Sonntag'];
+
+            tage.forEach(tag => {
+                const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung1`;
+                if (!aktualisierterMitarbeiter[zuweisungsFeld]) {
+                    const passendePositionen = positionenListe.filter(position => {
+                        return (
+                            mitarbeiter.verfuegbareSchichten
+                                .toLowerCase()
+                                .split('; ')
+                                .map(s => s.trim())
+                                .includes(position.schicht.toLowerCase()) &&
+                            position.schicht.startsWith(tag) &&
+                            position.team === mitarbeiter.team &&
+                            (!position.funk || mitarbeiter.funk) &&
+                            (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
+                            !mitarbeiterListe.some(otherMitarbeiter =>
+                                otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId &&
+                                (otherMitarbeiter[zuweisungsFeld] as Position)?.positionsId === position.positionsId
+                            )
+                        );
+                    }).sort((a, b) => a.position.localeCompare(b.position));
+
+                    if (passendePositionen.length > 0) {
+                        const erstePassendePosition = passendePositionen[0];
+                        aktualisierterMitarbeiter[zuweisungsFeld] = {
+                            positionsId: erstePassendePosition.positionsId,
+                            position: erstePassendePosition.position,
+                            schicht: erstePassendePosition.schicht,
+                            raeumungsposition: erstePassendePosition.raeumungsposition,
+                            funk: erstePassendePosition.funk,
+                            details: erstePassendePosition.details,
+                            team: erstePassendePosition.team,
+                            von: erstePassendePosition.von,
+                            bis: erstePassendePosition.bis,
+                            mitarbeiter: mitarbeiter.mitarbeiterId,
+                        };
+                        const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiter.mitarbeiterId!);
+                        batch.update(mitarbeiterRef, { [zuweisungsFeld]: aktualisierterMitarbeiter[zuweisungsFeld] as Position | null });
+                    }
+                }
+            });
+            return aktualisierterMitarbeiter;
+        });
+        await batch.commit();
+        setMitarbeiterListe(neueMitarbeiterListe);
+    }, [mitarbeiterListe, positionenListe]);
+
+    const handleAlleZuweisungenLoeschen = useCallback(async () => {
+        if (window.confirm('Möchtest du wirklich alle Zuweisungen löschen?')) {
+            const batch = writeBatch(db);
+            const neueMitarbeiterListe = mitarbeiterListe.map(mitarbeiter => {
+                const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiter.mitarbeiterId!);
+                batch.update(mitarbeiterRef, {
+                    freitagZuweisung1: null,
+                    samstagZuweisung1: null,
+                    sonntagZuweisung1: null,
+                    freitagZuweisung2: null,
+                    samstagZuweisung2: null,
+                    sonntagZuweisung2: null,
+                    freitagZuweisung3: null,
+                    samstagZuweisung3: null,
+                    sonntagZuweisung3: null,
+                });
+                return {
+                    ...mitarbeiter,
+                    freitagZuweisung1: null,
+                    samstagZuweisung1: null,
+                    sonntagZuweisung1: null,
+                    freitagZuweisung2: null,
+                    samstagZuweisung2: null,
+                    sonntagZuweisung2: null,
+                    freitagZuweisung3: null,
+                    samstagZuweisung3: null,
+                    sonntagZuweisung3: null,
+                };
+            });
+            await batch.commit();
+            setMitarbeiterListe(neueMitarbeiterListe);
+        }
+    }, [mitarbeiterListe]);
+
+    const handleEigeneZuweisungenLoeschen = useCallback(async (mitarbeiterId: string) => {
+        if (window.confirm('Möchtest du deine Zuweisungen wirklich löschen?')) {
+            const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
+            await updateDoc(mitarbeiterRef, {
+                freitagZuweisung1: null,
+                samstagZuweisung1: null,
+                sonntagZuweisung1: null,
+                freitagZuweisung2: null,
+                samstagZuweisung2: null,
+                sonntagZuweisung2: null,
+                freitagZuweisung3: null,
+                samstagZuweisung3: null,
+                sonntagZuweisung3: null,
+            });
+            setMitarbeiterListe(prevMitarbeiter =>
+                prevMitarbeiter.map(m =>
+                    m.mitarbeiterId === mitarbeiterId
+                        ? {
+                            ...m,
+                            freitagZuweisung1: null,
+                            samstagZuweisung1: null,
+                            sonntagZuweisung1: null,
+                            freitagZuweisung2: null,
+                            samstagZuweisung2: null,
+                            sonntagZuweisung2: null,
+                            freitagZuweisung3: null,
+                            samstagZuweisung3: null,
+                            sonntagZuweisung3: null,
+                        }
+                        : m
+                )
+            );
+        }
+    }, []);
+
     return (
         <div className="container mx-auto p-4">
             <h1 className="text-2xl font-bold mb-4">Mitarbeiter Schichtzuordnung</h1>
+
+            <div className="mb-4">
+                <button className="btn btn-primary mr-2" onClick={handleAutomatischeZuweisung}>
+                    Automatische Zuweisung (Erste Schicht)
+                </button>
+                <button className="btn btn-error" onClick={handleAlleZuweisungenLoeschen}>
+                    Alle Zuweisungen löschen
+                </button>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {mitarbeiterListe.map((mitarbeiter) => (
                     <div key={mitarbeiter.mitarbeiterId} className="card bg-base-100 shadow-md">
@@ -176,66 +300,151 @@ export default function Page() {
                             <p>Funk: {mitarbeiter.funk ? 'Ja' : 'Nein'}</p>
                             <p>Räumungsposition: {mitarbeiter.raeumungsposition ? 'Ja' : 'Nein'}</p>
 
-                            <div className="mt-4 space-y-2">
-                                {SchichtOption.map(({ tag }) => (
-                                    <div key={tag}>
-                                        <label className="block text-sm font-medium text-gray-700">{tag}</label>
-                                        {Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).map((_, index) => (
-                                            <select
-                                                key={`${tag}-${index}`}
-                                                className="select select-bordered w-full mt-1"
-                                                value={getZuweisung(mitarbeiter, tag, index)?.positionsId || ''}
-                                                onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
-                                            >
-                                                <option value="">-- Schicht wählen --</option>
-                                                {positionenListe
-                                                    .filter((pos) => {
-                                                        const position = pos as Position; // Typ-Assertion auf Position hinzufügen
+                            <button className="btn btn-sm btn-outline mt-2" onClick={() => handleEigeneZuweisungenLoeschen(mitarbeiter.mitarbeiterId!)}>
+                                Eigene Zuweisungen löschen
+                            </button>
 
-                                                        // Prüfe, ob die Position dem Mitarbeiter zugewiesen ist
-                                                        const isPositionAssignedToOther = mitarbeiterListe.some(otherMitarbeiter => {
-                                                            if (otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId) { // Nur andere Mitarbeiter prüfen
-                                                                for (let i = 1; i <= (otherMitarbeiter.extraschicht ? 3 : 1); i++) {
-                                                                    const otherZuweisungsFeldName = `${tag.toLowerCase()}Zuweisung${i}`;
-                                                                    if ((otherMitarbeiter[otherZuweisungsFeldName] as Position)?.positionsId === position.positionsId) {
-                                                                        return true; // Position ist bereits einem anderen Mitarbeiter zugewiesen
-                                                                    }
+                            <div className="mt-4 space-y-2">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700">Freitag</label>
+                                    {Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).map((_, index) => (
+                                        <select
+                                            key={`freitag-${index}`}
+                                            className="select select-bordered w-full mt-1"
+                                            value={getZuweisung(mitarbeiter, 'Freitag', index)?.positionsId || ''}
+                                            onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, 'Freitag', index)}
+                                        >
+                                            <option value="">-- Schicht wählen --</option>
+                                            {positionenListe
+                                                .filter((pos) => {
+                                                    const position = pos as Position;
+                                                    const isPositionAssignedToOther = mitarbeiterListe.some(otherMitarbeiter => {
+                                                        if (otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId) {
+                                                            for (let i = 1; i <= (otherMitarbeiter.extraschicht ? 3 : 1); i++) {
+                                                                const otherZuweisungsFeldName = `freitagZuweisung${i}`;
+                                                                if ((otherMitarbeiter[otherZuweisungsFeldName] as Position)?.positionsId === position.positionsId) {
+                                                                    return true;
                                                                 }
                                                             }
-                                                            return false;
-                                                        });
+                                                        }
+                                                        return false;
+                                                    });
+                                                    return (
+                                                        !isPositionAssignedToOther &&
+                                                        mitarbeiter.verfuegbareSchichten
+                                                            .toLowerCase()
+                                                            .split('; ')
+                                                            .map(s => s.trim())
+                                                            .includes(position.schicht.toLowerCase()) &&
+                                                        position.schicht.startsWith('Freitag') &&
+                                                        position.team === mitarbeiter.team &&
+                                                        (!position.funk || mitarbeiter.funk) &&
+                                                        (!position.raeumungsposition || mitarbeiter.raeumungsposition)
+                                                    );
+                                                })
+                                                .sort((a, b) => (a as Position).position.localeCompare((b as Position).position))
+                                                .map((position) => (
+                                                    <option key={position.positionsId} value={position.positionsId}>
+                                                        {position.position} ({position.schicht.split(' ')[1]})
+                                                    </option>
+                                                ))}
+                                        </select>
+                                    ))}
+                                </div>
 
-                                                        // Wenn die Position nicht bereits zugewiesen wurde und die anderen Filterbedingungen stimmen, wird sie angezeigt
-                                                        return (
-                                                            !isPositionAssignedToOther && // Zeige Position nur, wenn sie nicht zugewiesen wurde
-                                                            mitarbeiter.verfuegbareSchichten
-                                                                .toLowerCase()
-                                                                .split('; ')
-                                                                .map(s => s.trim())
-                                                                .includes(position.schicht.toLowerCase()) &&
-                                                            position.schicht.startsWith(tag) &&
-                                                            position.team === mitarbeiter.team &&
-                                                            (!position.funk || mitarbeiter.funk) &&
-                                                            (!position.raeumungsposition || mitarbeiter.raeumungsposition)
-                                                        );
-                                                    })
-                                                    .sort((a, b) => {
-                                                        const positionA = a as Position;
-                                                        const positionB = b as Position;
-                                                        // Vergleiche die Positionen alphabetisch nach dem `position`-Name
-                                                        return positionA.position.localeCompare(positionB.position);
-                                                    })
-                                                    .map((position) => (
-                                                        <option key={position.positionsId} value={position.positionsId}>
-                                                            {position.position} ({position.schicht.split(' ')[1]})
-                                                        </option>
-                                                    ))}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700">Samstag</label>
+                                    {Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).map((_, index) => (
+                                        <select
+                                            key={`samstag-${index}`}
+                                            className="select select-bordered w-full mt-1"
+                                            value={getZuweisung(mitarbeiter, 'Samstag', index)?.positionsId || ''}
+                                            onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, 'Samstag', index)}
+                                        >
+                                            <option value="">-- Schicht wählen --</option>
+                                            {positionenListe
+                                                .filter((pos) => {
+                                                    const position = pos as Position;
+                                                    const isPositionAssignedToOther = mitarbeiterListe.some(otherMitarbeiter => {
+                                                        if (otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId) {
+                                                            for (let i = 1; i <= (otherMitarbeiter.extraschicht ? 3 : 1); i++) {
+                                                                const otherZuweisungsFeldName = `samstagZuweisung${i}`;
+                                                                if ((otherMitarbeiter[otherZuweisungsFeldName] as Position)?.positionsId === position.positionsId) {
+                                                                    return true;
+                                                                }
+                                                            }
+                                                        }
+                                                        return false;
+                                                    });
+                                                    return (
+                                                        !isPositionAssignedToOther &&
+                                                        mitarbeiter.verfuegbareSchichten
+                                                            .toLowerCase()
+                                                            .split('; ')
+                                                            .map(s => s.trim())
+                                                            .includes(position.schicht.toLowerCase()) &&
+                                                        position.schicht.startsWith('Samstag') &&
+                                                        position.team === mitarbeiter.team &&
+                                                        (!position.funk || mitarbeiter.funk) &&
+                                                        (!position.raeumungsposition || mitarbeiter.raeumungsposition)
+                                                    );
+                                                })
+                                                .sort((a, b) => (a as Position).position.localeCompare((b as Position).position))
+                                                .map((position) => (
+                                                    <option key={position.positionsId} value={position.positionsId}>
+                                                        {position.position} ({position.schicht.split(' ')[1]})
+                                                    </option>
+                                                ))}
+                                        </select>
+                                    ))}
+                                </div>
 
-
-                                            </select>
-                                        ))}
-                                    </div>
-                                ))}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700">Sonntag</label>
+                                    {Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).map((_, index) => (
+                                        <select
+                                            key={`sonntag-${index}`}
+                                            className="select select-bordered w-full mt-1"
+                                            value={getZuweisung(mitarbeiter, 'Sonntag', index)?.positionsId || ''}
+                                            onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, 'Sonntag', index)}
+                                        >
+                                            <option value="">-- Schicht wählen --</option>
+                                            {positionenListe
+                                                .filter((pos) => {
+                                                    const position = pos as Position;
+                                                    const isPositionAssignedToOther = mitarbeiterListe.some(otherMitarbeiter => {
+                                                        if (otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId) {
+                                                            for (let i = 1; i <= (otherMitarbeiter.extraschicht ? 3 : 1); i++) {
+                                                                const otherZuweisungsFeldName = `sonntagZuweisung${i}`;
+                                                                if ((otherMitarbeiter[otherZuweisungsFeldName] as Position)?.positionsId === position.positionsId) {
+                                                                    return true;
+                                                                }
+                                                            }
+                                                        }
+                                                        return false;
+                                                    });
+                                                    return (
+                                                        !isPositionAssignedToOther &&
+                                                        mitarbeiter.verfuegbareSchichten
+                                                            .toLowerCase()
+                                                            .split('; ')
+                                                            .map(s => s.trim())
+                                                            .includes(position.schicht.toLowerCase()) &&
+                                                        position.schicht.startsWith('Sonntag') &&
+                                                        position.team === mitarbeiter.team &&
+                                                        (!position.funk || mitarbeiter.funk) &&
+                                                        (!position.raeumungsposition || mitarbeiter.raeumungsposition)
+                                                    );
+                                                })
+                                                .sort((a, b) => (a as Position).position.localeCompare((b as Position).position))
+                                                .map((position) => (
+                                                    <option key={position.positionsId} value={position.positionsId}>
+                                                        {position.position} ({position.schicht.split(' ')[1]})
+                                                    </option>
+                                                ))}
+                                        </select>
+                                    ))}
+                                </div>
                             </div>
                             {(mitarbeiter.freitagZuweisung1 || mitarbeiter.freitagZuweisung2 || mitarbeiter.freitagZuweisung3 ||
                                 mitarbeiter.samstagZuweisung1 || mitarbeiter.samstagZuweisung2 || mitarbeiter.samstagZuweisung3 ||
