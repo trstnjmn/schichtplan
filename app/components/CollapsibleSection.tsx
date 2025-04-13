@@ -1,12 +1,21 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 
 interface CollapsibleSectionProps {
     title: string;
     children: React.ReactNode;
+    initialState?: boolean;
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children }) => {
-    const [isOpen, setIsOpen] = useState(false);
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children, initialState }) => {
+    const [isOpen, setIsOpen] = useState(initialState ?? false);
+
+    useEffect(() => {
+        if (initialState !== undefined) {
+            setIsOpen(initialState);
+        }
+    }, [initialState]);
 
     return (
         <div className="">

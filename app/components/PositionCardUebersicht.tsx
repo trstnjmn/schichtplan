@@ -27,9 +27,9 @@ const PositionCardUebersicht: React.FC<PositionCardUebersichtProps> = ({ positio
                     <p>{position.schicht}: {position.von} - {position.bis}</p>
                 </div>
                 {zugewiesenAn ? (
-                    <p><strong>{zugewiesenAn}</strong></p>
+                    <p className="badge badge-soft"><strong>{zugewiesenAn}</strong></p>
                 ) : (
-                    <p className="text-error">Nicht zugewiesen</p>
+                    <p className="text-error"><span className="badge badge-soft badge-error text-xs">Nicht zugewiesen</span></p>
                 )}
             </div>
         </div>

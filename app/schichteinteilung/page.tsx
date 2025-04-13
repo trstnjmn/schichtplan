@@ -1,4 +1,3 @@
-// Page.tsx
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -7,8 +6,8 @@ import getPosition from '@/app/lib/getPosition';
 import { doc, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
-import DayAssignment from './DayAssignment';
-import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons"; // Pfad anpassen, falls DayAssignment.tsx in einem anderen Ordner liegt
+import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamIcon} from "@/app/components/Icons";
+import DayAssignment from "@/app/components/DayAssignment";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
@@ -248,7 +247,7 @@ export default function Page() {
     }, []);
 
     return (
-        <div className="container mx-auto p-4">
+        <div className="mx-auto p-4">
             <div className="mb-4">
                 <button className="btn btn-primary mr-2" onClick={handleAutomatischeZuweisung}>
                     Automatische Zuweisung (Erste Schicht)
@@ -264,6 +263,7 @@ export default function Page() {
                         <div
                             className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
                             <h2 className="card-title">{mitarbeiter.name}</h2>
+                            <TeamIcon team={mitarbeiter.team} />
                             <div className="card-actions justify-end items-center">
                                 {mitarbeiter.extraschicht && (
                                     <ExtraSchichtIcon />
@@ -274,7 +274,6 @@ export default function Page() {
                                 {mitarbeiter.funk && (
                                     <FunkIcon />
                                 )}
-                                <span>{mitarbeiter.team}</span>
                             </div>
                         </div>
                         <div className="card-body">
@@ -303,9 +302,7 @@ export default function Page() {
                                     getZuweisung={getZuweisung}
                                     mitarbeiterListe={mitarbeiterListe}
                                 />
-
                             </div>
-
                         </div>
                         <div className="flex justify-end mb-auto pr-6 pb-4">
                             <button className="btn btn-error btn-sm"

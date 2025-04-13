@@ -29,17 +29,17 @@ interface TeamIconProps {
 }
 
 export const TeamIcon: React.FC<TeamIconProps> = ({ team }) => {
-    let textColorClass = '';
+    let textColorClass: string;
 
     switch (team) {
         case "Rot":
-            textColorClass = "text-red-500";
+            textColorClass = "text-red-500 icon-[tabler--users] size-5";
             break;
         case "Blau":
-            textColorClass = "text-blue-500";
+            textColorClass = "text-blue-500 icon-[tabler--users] size-5";
             break;
-        case "Grün":
-            textColorClass = "text-green-500";
+        case "Gelb":
+            textColorClass = "text-yellow-500 icon-[tabler--users] size-5";
             break;
         default:
             textColorClass = "";
@@ -48,8 +48,39 @@ export const TeamIcon: React.FC<TeamIconProps> = ({ team }) => {
 
     return (
         <>
-            <span className={textColorClass} title={`Team: ${team}`}>{team}</span>
+            <span className={textColorClass} title={`Team: ${team}`}></span>
         </>
     )
 }
+
+interface TeamHeaderProps {
+    teamHeader: string;
+}
+
+export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader }) => {
+    let textColorClass: string;
+
+    switch (teamHeader) {
+        case "Rot":
+            textColorClass = "text-red-500";
+            break;
+        case "Blau":
+            textColorClass = "text-blue-500";
+            break;
+        case "Gelb":
+            textColorClass = "text-yellow-500";
+            break;
+        default:
+            textColorClass = "";
+            break;
+    }
+
+    return (
+        <>
+            <h2 className={textColorClass} title={`Team: ${teamHeader}`}>{teamHeader}</h2>
+        </>
+    )
+}
+
+
 

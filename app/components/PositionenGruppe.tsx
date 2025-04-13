@@ -91,7 +91,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             <div>
                 {sortiertePositionenGruppen.map((gruppe) => (
                     <div key={gruppe.positionName} className="mb-4">
-                        <div className={`grid grid-cols-1 md:grid-cols-4 gap-4 mb-4`}>
+                        <div className={`grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4 mb-4`}>
                             {gruppe.positionen.map(position => {
                                 const zugewiesenAnName = (type === 'assigned' || type === 'all') ? mitarbeiterListe.find(mitarbeiter => {
                                     const tage = ['Freitag', 'Samstag', 'Sonntag'];

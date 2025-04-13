@@ -8,7 +8,7 @@ import CollapsibleSection from "@/app/components/CollapsibleSection";
 import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable";
-import SearchInput from "@/app/components/SearchInput"; // Importiere TeamFilter hier
+import SearchInput from "@/app/components/SearchInput";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
@@ -31,40 +31,35 @@ export default function Page() {
         });
     }, []);
 
-
     return (
-        <div className="container mx-auto p-4">
-            <h1 className="text-2xl font-bold mb-4">Übersicht</h1>
-
-            <div className="mb-8">
-                <div className="flex flex-row gap-4 items-center  mb-2">
-                    <TeamFilter
-                        teams={teams}
-                        filterValue={teamFilterPositionen}
-                        onChange={setTeamFilterPositionen}
-                    />
-                    <SearchInput
-                        searchTerm={searchTermPositionen}
-                        setSearchTerm={setSearchTermPositionen}
-                        placeholder="Suche"
-                    />
-                </div>
+        <div className=" mx-auto p-4">
+            <div className="flex flex-row gap-4 items-center  mb-2">
+                <TeamFilter
+                    teams={teams}
+                    filterValue={teamFilterPositionen}
+                    onChange={setTeamFilterPositionen}
+                />
+                <SearchInput
+                    searchTerm={searchTermPositionen}
+                    setSearchTerm={setSearchTermPositionen}
+                    placeholder="Suche"
+                />
             </div>
 
+            <CollapsibleSection title="Schichten" initialState={true}>
+                <PositionenGruppe
+                    type="all"
+                    mitarbeiterListe={mitarbeiterListe}
+                    positionenListe={positionenListe} // Nutze die gefilterte Positionsliste
+                    teamFilterPositionen={teamFilterPositionen} // Nicht mehr benötigt in PositionenGruppe
+                    searchTerm={searchTermPositionen}
+                />
+            </CollapsibleSection>
 
-            <PositionenGruppe
-                type="all"
-                mitarbeiterListe={mitarbeiterListe}
-                positionenListe={positionenListe} // Nutze die gefilterte Positionsliste
-                teamFilterPositionen={teamFilterPositionen} // Nicht mehr benötigt in PositionenGruppe
-                searchTerm={searchTermPositionen}
-            />
+            <CollapsibleSection title="Räumungspositionen">
+                <RaeumungsPositionenTable positionenListe={positionenListe} mitarbeiterListe={mitarbeiterListe}/>
+            </CollapsibleSection>
 
-            <div className="mb-8">
-                <CollapsibleSection title="Räumungspositionen">
-                    <RaeumungsPositionenTable positionenListe={positionenListe} mitarbeiterListe={mitarbeiterListe}/>
-                </CollapsibleSection>
-            </div>
         </div>
     );
 }

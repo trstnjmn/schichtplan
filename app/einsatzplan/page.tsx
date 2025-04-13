@@ -49,7 +49,7 @@ export default function Page() {
         console.log(teamFilterPositionen);
     }, [teamFilterPositionen]);
     return (
-        <div className="container mx-auto p-4">
+        <div className="mx-auto p-4">
             <h1 className="text-2xl font-bold mb-4">Übersicht</h1>
 
             <div className="mb-8">
@@ -70,7 +70,7 @@ export default function Page() {
                         placeholder="Suche"
                     />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4">
                     {gefilterteMitarbeiterNachTeam.filter(m => !teamFilterPositionen || m.team === teamFilterPositionen).filter(mitarbeiter =>
                         !searchTermMitarbeiter || mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
                     ).map(mitarbeiter => (
@@ -86,8 +86,8 @@ export default function Page() {
                 <PositionenGruppe
                     type="unassigned"
                     mitarbeiterListe={mitarbeiterListe}
-                    positionenListe={gefiltertePositionen} // Nutze die gefilterte Positionsliste
-                    teamFilterPositionen={teamFilterPositionen} // Nicht mehr benötigt in PositionenGruppe
+                    positionenListe={gefiltertePositionen}
+                    teamFilterPositionen={teamFilterPositionen}
                     searchTerm={searchTermPositionen}
                 />
             </CollapsibleSection>
