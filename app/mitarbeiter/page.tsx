@@ -2,18 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 import { deleteDoc } from "@firebase/firestore";
-import {db} from "@/app/lib/firebase";
-import AddEditMitarbeiterModal from "@/app/mitarbeiter/AddEditMitarbeiter";
+import {auth, db} from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
 import getTeams from "@/app/lib/getTeams";
-import DeleteConfirmationModal from "@/app/components/DeleteConfirmationModal";
-import useAuth from "@/app/login/getAuth";
-import {Mitarbeiter, Teams} from "@/app/lib/types";
+import { Mitarbeiter, Teams } from "@/app/lib/types";
+import {TeamHeader, TeamIcon} from "@/app/components/Icons";
+import {getAuth} from "@firebase/auth";
+import {useRouter} from "next/navigation";
+import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 
-export default function Page() {
-    useAuth();
-
+export default function MitarbeiterSeite() {
+    const user = getAuth();
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState('');
@@ -24,19 +24,32 @@ export default function Page() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teams, setTeams] = useState<Teams[]>([]);
-    const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
-    const [mitarbeiterToDelete, setMitarbeiterToDelete] = useState<Mitarbeiter | null>(null);
+
+    const router = useRouter();
 
     useEffect(() => {
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (!user) {
+                console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
+                router.push('/login');
+            } else {
+                console.log("Benutzer authentifiziert (Client-Seite Home):", user);
+            }
+        });
 
+        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
+        return () => unsubscribe();
+    }, [router]);
+
+    useEffect(() => {
         getTeams((fetchedTeams) => {
             setTeams(fetchedTeams);
         });
         getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiter(fetchedMitarbeiter);
         });
-        console.log(mitarbeiter);
     }, [mitarbeiter]);
+
 
 
     const filteredMitarbeiter = mitarbeiter.filter(item => {
@@ -78,100 +91,119 @@ export default function Page() {
 
     const handleMitarbeiterUpdated = (updatedMitarbeiter: Mitarbeiter) => {
         setMitarbeiter(prevMitarbeiter =>
-            prevMitarbeiter.map(m => (m.id === updatedMitarbeiter.id ? updatedMitarbeiter : m))
+            prevMitarbeiter.map(m => (m.mitarbeiterId === updatedMitarbeiter.mitarbeiterId ? updatedMitarbeiter : m))
         );
     }
 
-    const handleDelete = async () => {
+    const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
         if (mitarbeiterToDelete?.mitarbeiterId) {
-            try {
-                // Löschen des Mitarbeiters mit einer gültigen ID
-                await deleteDoc(doc(db, 'mitarbeiter', mitarbeiterToDelete.mitarbeiterId));
-
-                // Lokalen Zustand aktualisieren, indem der Mitarbeiter entfernt wird
-                setMitarbeiter(prevMitarbeiter =>
-                    prevMitarbeiter.filter(m => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId)
-                );
-
-                console.log('Mitarbeiter erfolgreich gelöscht!');
-            } catch (error) {
-                console.error('Fehler beim Löschen des Mitarbeiters:', error);
-            } finally {
-                setIsDeleteConfirmationOpen(false);
-                setMitarbeiterToDelete(null);
+            if (window.confirm(`Möchtest du den Mitarbeiter ${mitarbeiterToDelete.name} wirklich löschen?`)) {
+                try {
+                    await deleteDoc(doc(db, 'mitarbeiter', mitarbeiterToDelete.mitarbeiterId));
+                    setMitarbeiter(prevMitarbeiter => prevMitarbeiter.filter(m => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId));
+                    console.log('Mitarbeiter erfolgreich gelöscht!');
+                } catch (error) {
+                    console.error('Fehler beim Löschen des Mitarbeiters:', error);
+                }
             }
         } else {
             console.error('Keine gültige Mitarbeiter-ID zum Löschen vorhanden');
         }
     };
 
-
-
     return (
         <div className="p-4 bg-base-200">
-            <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen</button>
+            {user && (
+                <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen</button>
+            )}
             <div className="">
-                <table className="table">
-                    <thead>
-                    <tr className="items-center border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
-                        <th className="max-w-32 truncate"><input type="search" className="input" placeholder="Name" id="leadingIconDefault"
-                                   value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-                        </th>
-                        <th className="max-w-16 truncate"><select value={selectedTeam} className="input w-full" onChange={(e) => setSelectedTeam(e.target.value)}>
-                            <option value="" >Teams</option>
+                <div className="flex flex-row items-center mb-4 gap-4">
+                    <div>
+                        <input type="search" className="input" placeholder="Name"
+                               id="leadingIconDefault"
+                               value={searchTerm}
+                               onChange={(e) => setSearchTerm(e.target.value)}/>
+                    </div>
+                    <div>
+                        <select value={selectedTeam} className="input w-full"
+                                onChange={(e) => setSelectedTeam(e.target.value)}>
+                            <option value="">Teams</option>
                             {teams.map((team) => (
                                 <option key={team.teamId} value={team.team}>{team.team}</option>
                             ))}
-                        </select></th>
-                        <th className="max-w-16 truncate"><label>
+                        </select>
+                    </div>
+                    <div>
+                        <input type="search" className="input" placeholder="Verfügbar"
+                               id="leadingIconDefault"
+                               value={searchTermVerfuegbar}
+                               onChange={(e) => setSearchTermVerfuegbar(e.target.value)}/>
+                    </div>
+                    <div>
+                        <label>
                             <input className="checkbox mr-2 bg-white" type="checkbox" checked={filterExtraschicht}
-                                   onChange={() => setFilterExtraschicht(!filterExtraschicht)} />
-                            Extraschicht
-                        </label></th>
-                        <th className="max-w-16 truncate"><label>
+                                   onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>Extraschicht</label>
+                    </div>
+                    <div>
+                        <label>
                             <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterFunk}
-                                   onChange={() => setFilterFunk(!filterFunk)} />
+                                   onChange={() => setFilterFunk(!filterFunk)}/>
                             Funk
-                        </label></th>
-                        <th className="max-w-16 truncate"><label>
+                        </label>
+                    </div>
+                    <div>
+                        <label>
                             <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterRaeumungsposition}
-                                   onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)} />
+                                   onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
                             Räumungsposition
-                        </label></th>
-                        <th className="max-w-32 truncate"><input type="search" className="input" placeholder="Verfügbar" id="leadingIconDefault"
-                                   value={searchTermVerfuegbar}
-                                   onChange={(e) => setSearchTermVerfuegbar(e.target.value)} />
-                        </th>
+                        </label>
+                    </div>
+
+                </div>
+                <table className="table">
+                    <thead>
+                    <tr className="items-center border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                        <th className="max-w-32 truncate">Name</th>
+                        <th className="max-w-16 truncate">Team</th>
+                        <th className="max-w-32 truncate">Einsetzbar</th>
+                        <th className="max-w-32 truncate">Verfügbar</th>
                         <th className="max-w-32 truncate">Details</th>
                         <th className="max-w-16 truncate">Aktion</th>
                     </tr>
                     </thead>
                     <tbody>
                     {filteredMitarbeiter.map((mitarbeiterItem) => (
-                        <tr key={mitarbeiterItem.name} className="row-hover" >
+                        <tr key={mitarbeiterItem.mitarbeiterId} className="row-hover">
                             <td className="max-w-32 truncate">{mitarbeiterItem.name}</td>
-                            <td className="truncate">{mitarbeiterItem.team}</td>
-                            <td className="truncate" >{mitarbeiterItem.extraschicht ? 'Ja' : ''}</td>
-                            <td className="truncate">{mitarbeiterItem?.funk && (
-                                <span className="icon-[tabler--headset] size-5"></span>
-                            )}</td>
-                            <td className="truncate">{mitarbeiterItem?.raeumungsposition && (
-                                <span className="icon-[tabler--alert-triangle] size-5"></span>
-                            )}</td>
+                            <td className="flex flex-row gap-4 items-center">
+                                <TeamIcon team={mitarbeiterItem.team}/>
+                                <TeamHeader teamHeader={mitarbeiterItem.team}/>
+                            </td>
+                            <td>{
+                                mitarbeiterItem.extraschicht && (
+                                    <span className="icon-[tabler--clock-plus] size-5 mr-2" title="Extraschicht"></span>)}
+                                {mitarbeiterItem?.funk && (
+                                    <span className="icon-[tabler--headset] size-5 text-green-600 mr-2"
+                                          title="Funk"></span>
+                                )}
+                                {mitarbeiterItem?.raeumungsposition && (
+                                    <span className="icon-[tabler--alert-triangle] size-5 text-orange-600"
+                                          title="Räumungsordner"></span>
+                                )}
+                            </td>
                             <td className="max-w-32 truncate">{mitarbeiterItem.verfuegbareSchichten}</td>
                             <td className="max-w-32 truncate">{mitarbeiterItem.details}</td>
                             <td className="truncate">
                                 <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
+                                        title="Mitarbeiter bearbeiten"
                                         onClick={() => handleEdit(mitarbeiterItem)}>
                                     <span className="icon-[tabler--pencil] size-5"></span>
                                 </button>
                                 <button
                                     className="btn btn-circle btn-text btn-sm"
                                     aria-label="Löschen"
-                                    onClick={() => {
-                                        setMitarbeiterToDelete(mitarbeiterItem);
-                                        setIsDeleteConfirmationOpen(true);
-                                    }}
+                                    title="Löschen"
+                                    onClick={() => handleDelete(mitarbeiterItem)}
                                 >
                                     <span className="icon-[tabler--trash] size-5"></span>
                                 </button>
@@ -181,65 +213,6 @@ export default function Page() {
                     </tbody>
                 </table>
 
-                {/*
-                <div className="grid lg:grid-cols-6 gap-4 mt-4">
-                    {filteredMitarbeiter.map((mitarbeiterItem) => (
-                        <div className="card group hover:shadow-sm sm:max-w-sm flex flex-col"
-                             key={mitarbeiterItem.mitarbeiterId}>
-                            <div className="flex flex-col bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">
-                                <h5 className="card-title">{mitarbeiterItem.name}</h5>
-                                <div className="flex justify-end gap-2 items-center">
-                                    <p className="mr-auto">{mitarbeiterItem.team}</p>
-                                    {mitarbeiterItem?.funk && (
-                                        <span className="icon-[tabler--headset] size-5"></span>
-                                    )}
-                                    {mitarbeiterItem?.raeumungsposition && (
-                                        <span className="icon-[tabler--alert-triangle] size-5"></span>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="p-4 flex-grow overflow-auto max-h-[27vh]">
-                                <h6>Verfügbare Schichten:</h6>
-                                    <div>
-                                        {mitarbeiterItem.verfuegbareSchichten.split(';').map((schicht, index) => (
-                                            <span key={index}
-                                                 className="badge badge-soft badge-secondary mr-2 mb-2">{schicht}</span>
-
-                                        ))}
-                                    </div>
-                                {mitarbeiterItem.details && (
-                                    <div className="mb-4">
-                                        <h6 className="mt-4">Details:</h6>
-                                        <p className="textarea">{mitarbeiterItem.details}</p>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="card-actions flex justify-end items-center mt-auto p-2">
-                                <button
-                                    className="btn btn-circle btn-text btn-sm"
-                                    aria-label="Mitarbeiter bearbeiten"
-                                    onClick={() => handleEdit(mitarbeiterItem)}
-                                >
-                                    <span className="icon-[tabler--pencil] size-5"></span>
-                                </button>
-                                <button
-                                    className="btn btn-circle btn-text btn-sm"
-                                    aria-label="Löschen"
-                                    onClick={() => {
-                                        setMitarbeiterToDelete(mitarbeiterItem);
-                                        setIsDeleteConfirmationOpen(true);
-                                    }}
-                                >
-                                    <span className="icon-[tabler--trash] size-5"></span>
-                                </button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-                */}
-
             </div>
             <AddEditMitarbeiterModal
                 isOpen={isModalOpen}
@@ -247,14 +220,6 @@ export default function Page() {
                 initialData={editingMitarbeiter}
                 onMitarbeiterAdded={handleMitarbeiterAdded}
                 onMitarbeiterUpdated={handleMitarbeiterUpdated}
-            />
-
-            <DeleteConfirmationModal
-                isOpen={isDeleteConfirmationOpen}
-                onClose={() => setIsDeleteConfirmationOpen(false)}
-                onConfirm={handleDelete}
-                message={`Möchtest du den Mitarbeiter ${mitarbeiterToDelete?.name} wirklich löschen?`}
-                itemName={mitarbeiterToDelete?.name || 'Unbekannter Mitarbeiter'} // Dynamischer Name des Mitarbeiters
             />
         </div>
     );

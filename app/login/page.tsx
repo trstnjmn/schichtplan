@@ -7,7 +7,7 @@ import { auth } from "@/app/lib/firebase";
 import { signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from "@firebase/auth";
 import { useRouter } from 'next/navigation';
 
-export default function Page() {
+export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false); // Neuer State für den Checkbox-Wert
@@ -34,7 +34,7 @@ export default function Page() {
             await setPersistence(auth, persistence);
             await signInWithEmailAndPassword(auth, email, password);
             console.log('Benutzer erfolgreich angemeldet!');
-            router.push('/');
+            router.push('schichteinteilung');
         } catch (error) {
             console.error('Fehler bei der Anmeldung:', error);
         }

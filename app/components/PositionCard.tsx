@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {Position} from "@/app/lib/types";
+import {FunkIcon, RaeumungspositionIcon, TeamIcon} from "@/app/components/Icons";
 
 interface PositionCardProps {
     position: Position;
@@ -22,12 +23,12 @@ const PositionCard: React.FC<PositionCardProps> = ({
                 <h2 className="card-title">{position.position}</h2>
                 <div className="card-actions justify-end items-center">
                     {position.raeumungsposition && (
-                        <span className="icon-[tabler--alert-triangle] size-5"></span>
+                        <RaeumungspositionIcon />
                     )}
                     {position.funk && (
-                        <span className="icon-[tabler--headset] size-5"></span>
+                        <FunkIcon />
                     )}
-                    <span>{position.team}</span>
+                    <TeamIcon team={position.team} />
                 </div>
             </div>
             <div className="p-4">

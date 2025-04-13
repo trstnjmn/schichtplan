@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { db } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from 'firebase/firestore';
 import getTeams from "@/app/lib/getTeams";
-import {Mitarbeiter, Teams} from "@/app/lib/types";
+import { Mitarbeiter, Teams } from "@/app/lib/types";
 
 interface AddEditMitarbeiterModalProps {
     isOpen: boolean;
@@ -23,9 +23,10 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
+    const [originalData, setOriginalData] = useState<Mitarbeiter | undefined>(undefined);
 
 
-    const verfuegbarOptions = ['Freitag früh', 'Freitag mittag', 'Freitag spät', 'Freitag open end', 'Freitag dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag open end', 'Samstag dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag open end',  'Sonntag dauer'];
+    const verfuegbarOptions = ['Freitag früh', 'Freitag mittag', 'Freitag spät', 'Freitag open end', 'Freitag dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag open end', 'Samstag dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag open end', 'Sonntag dauer'];
 
     useEffect(() => {
         if (initialData) {
@@ -36,8 +37,10 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             setVerfuegbareSchichten(initialData.verfuegbareSchichten.split(';').map(s => s.trim()).filter(s => s !== ''));
             setDetails(initialData.details);
             setTeam(initialData.team);
+            setOriginalData(initialData);
         } else {
             resetForm();
+            setOriginalData(undefined);
         }
     }, [initialData, isOpen]);
 
@@ -75,7 +78,31 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         try {
             if (initialData?.mitarbeiterId) {
                 const mitarbeiterDocRef = doc(db, 'mitarbeiter', initialData.mitarbeiterId);
-                await updateDoc(mitarbeiterDocRef, mitarbeiterData);
+                let updatePayload: Partial<Mitarbeiter> = mitarbeiterData;
+
+                if (originalData) {
+                    const hasTeamChanged = originalData.team !== team;
+                    const hasVerfuegbareSchichtenChanged = originalData.verfuegbareSchichten !== mitarbeiterData.verfuegbareSchichten;
+                    const hasRaeumungspositionChanged = originalData.raeumungsposition !== raeumungsposition;
+                    const hasExtraschichtChanged = originalData.extraschicht !== extraschicht;
+
+                    if (hasTeamChanged || hasVerfuegbareSchichtenChanged || hasRaeumungspositionChanged || hasExtraschichtChanged) {
+                        updatePayload = {
+                            ...mitarbeiterData,
+                            freitagZuweisung1: null,
+                            freitagZuweisung2: null,
+                            freitagZuweisung3: null,
+                            samstagZuweisung1: null,
+                            samstagZuweisung2: null,
+                            samstagZuweisung3: null,
+                            sonntagZuweisung1: null,
+                            sonntagZuweisung2: null,
+                            sonntagZuweisung3: null,
+                        };
+                    }
+                }
+
+                await updateDoc(mitarbeiterDocRef, updatePayload);
                 console.log('Mitarbeiter erfolgreich aktualisiert!');
                 onMitarbeiterUpdated({ mitarbeiterId: initialData.mitarbeiterId, ...mitarbeiterData });
             } else {
@@ -160,7 +187,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
 
                         <div className="w-full">
-                        <label className="label-text">Verfügbare Schichten:</label>
+                            <label className="label-text">Verfügbare Schichten:</label>
                             <div className="grid grid-cols-2  gap-2">
                                 {verfuegbarOptions.map((shift) => (
                                     <label key={shift} className="label cursor-pointer flex flex-row items-center">
