@@ -9,7 +9,6 @@ interface TeamFilterProps {
 const TeamFilter: React.FC<TeamFilterProps> = ({ teams, filterValue, onChange }) => {
     return (
         <div className="flex items-center mb-2">
-            <label htmlFor="teamFilter" className="mr-2">Team filtern:</label>
             <select
                 id="teamFilter"
                 className="select select-bordered w-full max-w-xs"

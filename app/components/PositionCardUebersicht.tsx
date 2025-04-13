@@ -11,23 +11,23 @@ const PositionCardUebersicht: React.FC<PositionCardUebersichtProps> = ({ positio
     return (
         <div className="card bg-base-100 shadow-md">
             <div className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
-                <h2 className="card-title">{position.position}</h2>
-                <div className="card-actions justify-end items-center">
-                    {position.raeumungsposition && (
+                    <h2 className="card-title">{position.position}</h2>
+                <div className="flex justify-end items-center gap-2">
+                {position.raeumungsposition && (
                         <RaeumungspositionIcon/>
                     )}
                     {position.funk && (
                         <FunkIcon/>
                     )}
-                    <TeamIcon team={position.team} />
+                    <TeamIcon team={position.team}/>
                 </div>
             </div>
             <div className="card-body">
-                <div>
-                    <p><strong>{position.schicht}:</strong> {position.von} - {position.bis}</p>
+                <div className="flex-row">
+                    <p>{position.schicht}: {position.von} - {position.bis}</p>
                 </div>
                 {zugewiesenAn ? (
-                    <p className="text-success">{zugewiesenAn}</p>
+                    <p><strong>{zugewiesenAn}</strong></p>
                 ) : (
                     <p className="text-error">Nicht zugewiesen</p>
                 )}
