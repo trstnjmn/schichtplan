@@ -117,7 +117,7 @@ export default function MitarbeiterSeite() {
                 <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen</button>
             )}
             <div className="">
-                <div className="flex flex-row items-center mb-4 gap-4">
+                <div className="flex flex-col md:flex-row md:items-center mb-4 gap-4">
                     <div>
                         <input type="search" className="input" placeholder="Name"
                                id="leadingIconDefault"
@@ -160,59 +160,55 @@ export default function MitarbeiterSeite() {
                     </div>
 
                 </div>
-                <table className="table">
-                    <thead>
-                    <tr className="items-center border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
-                        <th className="max-w-32 truncate">Name</th>
-                        <th className="max-w-16 truncate">Team</th>
-                        <th className="max-w-32 truncate">Einsetzbar</th>
-                        <th className="max-w-32 truncate">Verfügbar</th>
-                        <th className="max-w-32 truncate">Details</th>
-                        <th className="max-w-16 truncate">Aktion</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {filteredMitarbeiter.map((mitarbeiterItem) => (
-                        <tr key={mitarbeiterItem.mitarbeiterId} className="row-hover">
-                            <td className="max-w-32 truncate">{mitarbeiterItem.name}</td>
-                            <td className="flex flex-row gap-4 items-center">
-                                <TeamIcon team={mitarbeiterItem.team}/>
-                                <TeamHeader teamHeader={mitarbeiterItem.team}/>
-                            </td>
-                            <td>{
-                                mitarbeiterItem.extraschicht && (
-                                    <span className="icon-[tabler--clock-plus] size-5 mr-2" title="Extraschicht"></span>)}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {filteredMitarbeiter.map((mitarbeiterItem) => (
+                    <div key={mitarbeiterItem.mitarbeiterId} className="card">
+                        <div className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
+                            <h2 className="card-title">{mitarbeiterItem.name}</h2>
+                            <div className="flex justify-end items-center gap-2">
+                                {
+                                    mitarbeiterItem.extraschicht && (
+                                        <span className="icon-[tabler--clock-plus] size-5" title="Extraschicht"></span>)}
                                 {mitarbeiterItem?.funk && (
-                                    <span className="icon-[tabler--headset] size-5 text-green-600 mr-2"
+                                    <span className="icon-[tabler--headset] size-5 text-green-600"
                                           title="Funk"></span>
                                 )}
                                 {mitarbeiterItem?.raeumungsposition && (
                                     <span className="icon-[tabler--alert-triangle] size-5 text-orange-600"
                                           title="Räumungsordner"></span>
                                 )}
-                            </td>
-                            <td className="max-w-32 truncate">{mitarbeiterItem.verfuegbareSchichten}</td>
-                            <td className="max-w-32 truncate">{mitarbeiterItem.details}</td>
-                            <td className="truncate">
-                                <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
-                                        title="Mitarbeiter bearbeiten"
-                                        onClick={() => handleEdit(mitarbeiterItem)}>
-                                    <span className="icon-[tabler--pencil] size-5"></span>
-                                </button>
-                                <button
-                                    className="btn btn-circle btn-text btn-sm"
-                                    aria-label="Löschen"
-                                    title="Löschen"
-                                    onClick={() => handleDelete(mitarbeiterItem)}
-                                >
-                                    <span className="icon-[tabler--trash] size-5"></span>
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
+                                <TeamIcon team={mitarbeiterItem.team}/>
+                                <TeamHeader teamHeader={mitarbeiterItem.team}/>
+                            </div>
 
+                        </div>
+                            <div className="">
+                                {mitarbeiterItem.details && (
+                                    <>
+                                        <p>Info:</p>
+                                        <p className="p-4">{mitarbeiterItem.details}</p>
+                                    </>
+                                )}
+                            </div>
+                        <div className="card-actions justify-end items-center px-4 py-2">
+                            <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
+                                    title="Mitarbeiter bearbeiten"
+                                    onClick={() => handleEdit(mitarbeiterItem)}>
+                                <span className="icon-[tabler--pencil] size-5"></span>
+                            </button>
+                            <button
+                                className="btn btn-circle btn-text btn-sm"
+                                aria-label="Löschen"
+                                title="Löschen"
+                                onClick={() => handleDelete(mitarbeiterItem)}
+                            >
+                                <span className="icon-[tabler--trash] size-5"></span>
+                            </button>
+                        </div>
+
+                    </div>
+                ))}
+            </div>
             </div>
             <AddEditMitarbeiterModal
                 isOpen={isModalOpen}

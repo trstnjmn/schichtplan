@@ -11,7 +11,7 @@ export const RaeumungspositionIcon = () => {
 export const FunkIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--headset] size-5" title="Funk"></span>
+            <span className="icon-[tabler--headset] size-5 text-green-600" title="Funk"></span>
         </>
     )
 }

@@ -41,21 +41,21 @@ const PositionCard: React.FC<PositionCardProps> = ({
                     </div>
                     <div className="card-actions justify-end">
                         <button
-                            className="btn btn-sm btn-primary"
+                            className="btn btn-circle btn-text btn-sm"
                             aria-label="Schicht bearbeiten"
                             onClick={() => onEditClick(position)}
                         >
                             <span className="icon-[tabler--pencil] size-5"></span>
                         </button>
                         <button
-                            className="btn btn-sm btn-info"
+                            className="btn btn-circle btn-text btn-sm"
                             aria-label="Schicht kopieren"
                             onClick={() => onCopyClick(position)}
                         >
                             <span className="icon-[tabler--clipboard-data] size-5"></span>
                         </button>
                         <button
-                            className="btn btn-sm btn-error"
+                            className="btn btn-circle btn-text btn-sm"
                             aria-label="Schicht löschen"
                             onClick={() => onDeleteClick(position.positionsId!)}
                         >
