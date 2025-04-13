@@ -2,8 +2,10 @@
 
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
+import { usePathname } from 'next/navigation';
 
 export default function Header(){
+    const pathname = usePathname();
 
     return (
         <div className="">
@@ -14,15 +16,26 @@ export default function Header(){
                     </a>
                 </div>
                 <div className="navbar-center ">
-                    <ul className="menu menu-horizontal gap-2 p-0 text-base rtl:ml-20 flex flex-col md:flex-row">
-                        <li><Link className="btn btn-text btn-secondary" href="einsatzplan">Einsatzplan</Link></li>
-                        <li><Link className="btn btn-text btn-secondary" href="dashboard">Dashboard</Link></li>
-                        <li><Link className="btn btn-text btn-secondary" href="schichteinteilung">Schichtplan</Link></li>
-                        <li><Link className="btn btn-text btn-secondary" href="position">Positionen</Link></li>
-                        <li><Link className="btn btn-text btn-secondary" href="mitarbeiter">Mitarbeiter</Link></li>
-                    </ul>
+
                 </div>
                 <div className="navbar-end items-center gap-4">
+                    <ul className="menu menu-horizontal gap-2 p-0 text-base rtl:ml-20 flex flex-col md:flex-row">
+                        <li><Link
+                            className={`btn btn-text btn-secondary ${pathname === '/einsatzplan' ? 'btn-active' : ''}`}
+                            href="einsatzplan">Einsatzplan</Link></li>
+                        <li><Link
+                            className={`btn btn-text btn-secondary ${pathname === '/dashboard' ? 'btn-active' : ''}`}
+                            href="dashboard">Dashboard</Link></li>
+                        <li><Link
+                            className={`btn btn-text btn-secondary ${pathname === '/schichteinteilung' ? 'btn-active' : ''}`}
+                            href="schichteinteilung">Schichteinteilung</Link></li>
+                        <li><Link
+                            className={`btn btn-text btn-secondary ${pathname === '/position' ? 'btn-active' : ''}`}
+                            href="position">Positionen</Link></li>
+                        <li><Link
+                            className={`btn btn-text btn-secondary ${pathname === '/mitarbeiter' ? 'btn-active' : ''}`}
+                            href="mitarbeiter">Mitarbeiter</Link></li>
+                    </ul>
                     <LogoutButton/>
                 </div>
             </nav>
