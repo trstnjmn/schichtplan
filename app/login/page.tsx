@@ -41,7 +41,7 @@ export default function Login() {
     };
 
     return (
-        <div className="w-screen flex justify-center items-center">
+        <div className="p-4 bg-base-200 flex justify-center items-center">
         <div className="lg:w-1/5 md:w-1/3">
             <div className="bg-base-100 w-full rounded-lg shadow-base-300/20 shadow-sm">
                 <h5 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">Anmelden</h5>

@@ -46,7 +46,7 @@ export default function Dashboard() {
                 />
             </div>
 
-            <CollapsibleSection title="Schichten" initialState={true}>
+            <CollapsibleSection title="Schichten" initialState={false}>
                 <PositionenGruppe
                     type="all"
                     mitarbeiterListe={mitarbeiterListe}
