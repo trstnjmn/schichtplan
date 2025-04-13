@@ -13,7 +13,7 @@ import SearchInput from "@/app/components/SearchInput";
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
 
-export default function Page() {
+export default function Dashboard() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
@@ -32,8 +32,8 @@ export default function Page() {
     }, []);
 
     return (
-        <div className=" mx-auto p-4">
-            <div className="flex flex-row gap-4 items-center  mb-2">
+        <div className="p-4 bg-base-200">
+            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-2">
                 <TeamFilter
                     teams={teams}
                     filterValue={teamFilterPositionen}

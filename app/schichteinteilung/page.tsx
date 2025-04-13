@@ -4,16 +4,33 @@ import React, { useEffect, useState, useCallback } from 'react';
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import { doc, updateDoc, writeBatch } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import {auth, db} from "@/app/lib/firebase";
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamIcon} from "@/app/components/Icons";
 import DayAssignment from "@/app/components/DayAssignment";
+import {useRouter} from "next/navigation";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
-export default function Page() {
+export default function Schichteinteilung() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>([]);
+
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (!user) {
+                console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
+                router.push('/login');
+            } else {
+                console.log("Benutzer authentifiziert (Client-Seite Home):", user);
+            }
+        });
+
+        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
+        return () => unsubscribe();
+    }, [router]);
 
     function getZuweisung(m: MitarbeiterMitZuweisungen, tag: string, index: number): Position | null {
         const feldName = `${tag.toLowerCase()}Zuweisung${index + 1}`;
@@ -247,8 +264,8 @@ export default function Page() {
     }, []);
 
     return (
-        <div className="mx-auto p-4">
-            <div className="mb-4">
+        <div className="p-4 bg-base-200">
+            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-2">
                 <button className="btn btn-primary mr-2" onClick={handleAutomatischeZuweisung}>
                     Automatische Zuweisung (Erste Schicht)
                 </button>
@@ -263,16 +280,16 @@ export default function Page() {
                         <div
                             className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
                             <h2 className="card-title">{mitarbeiter.name}</h2>
-                            <TeamIcon team={mitarbeiter.team} />
+                            <TeamIcon team={mitarbeiter.team}/>
                             <div className="card-actions justify-end items-center">
                                 {mitarbeiter.extraschicht && (
-                                    <ExtraSchichtIcon />
+                                    <ExtraSchichtIcon/>
                                 )}
                                 {mitarbeiter.raeumungsposition && (
                                     <RaeumungspositionIcon/>
                                 )}
                                 {mitarbeiter.funk && (
-                                    <FunkIcon />
+                                    <FunkIcon/>
                                 )}
                             </div>
                         </div>

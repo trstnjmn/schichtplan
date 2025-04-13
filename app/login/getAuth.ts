@@ -1,19 +1,26 @@
-import {auth} from "@/app/lib/firebase";
-import {useRouter} from "next/navigation";
-
+import { auth } from "@/app/lib/firebase"; // Behalten Sie diesen Import für Ihre auth-Instanz bei
+import { User } from '@firebase/auth'; // Importieren Sie User von @firebase/auth
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from 'react';
 
 export default function useAuth() {
+    const [user, setUser] = useState<User | null>(null);
     const router = useRouter();
 
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-        if (!user) {
-            console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
-            router.push('/login');
-        } else {
-            console.log("Benutzer authentifiziert (Client-Seite Home):", user);
-        }
-    });
+    useEffect(() => {
+        const unsubscribe = auth.onAuthStateChanged((authUser) => {
+            if (authUser) {
+                console.log("Benutzer authentifiziert (Client-Seite):", authUser);
+                setUser(authUser);
+            } else {
+                console.log("Benutzer nicht authentifiziert (Client-Seite)");
+                setUser(null);
+                router.push('/login');
+            }
+        });
 
-// Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
-    return () => unsubscribe();
+        return () => unsubscribe();
+    }, [router]);
+
+    return user;
 }

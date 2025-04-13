@@ -2,18 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 import { deleteDoc } from "@firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import {auth, db} from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
 import getTeams from "@/app/lib/getTeams";
-import useAuth from "@/app/login/getAuth";
 import { Mitarbeiter, Teams } from "@/app/lib/types";
-import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import {TeamHeader, TeamIcon} from "@/app/components/Icons";
+import {getAuth} from "@firebase/auth";
+import {useRouter} from "next/navigation";
+import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 
-export default function Page() {
-    useAuth();
-
+export default function MitarbeiterSeite() {
+    const user = getAuth();
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState('');
@@ -24,6 +24,22 @@ export default function Page() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teams, setTeams] = useState<Teams[]>([]);
+
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (!user) {
+                console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
+                router.push('/login');
+            } else {
+                console.log("Benutzer authentifiziert (Client-Seite Home):", user);
+            }
+        });
+
+        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
+        return () => unsubscribe();
+    }, [router]);
 
     useEffect(() => {
         getTeams((fetchedTeams) => {
@@ -97,29 +113,31 @@ export default function Page() {
 
     return (
         <div className="p-4 bg-base-200">
-            <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen</button>
+            {user && (
+                <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen</button>
+            )}
             <div className="">
                 <div className="flex flex-row items-center mb-4 gap-4">
                     <div>
                         <input type="search" className="input" placeholder="Name"
-                                             id="leadingIconDefault"
-                                             value={searchTerm}
-                                             onChange={(e) => setSearchTerm(e.target.value)}/>
+                               id="leadingIconDefault"
+                               value={searchTerm}
+                               onChange={(e) => setSearchTerm(e.target.value)}/>
                     </div>
                     <div>
                         <select value={selectedTeam} className="input w-full"
-                                              onChange={(e) => setSelectedTeam(e.target.value)}>
-                        <option value="">Teams</option>
-                        {teams.map((team) => (
-                            <option key={team.teamId} value={team.team}>{team.team}</option>
-                        ))}
-                    </select>
+                                onChange={(e) => setSelectedTeam(e.target.value)}>
+                            <option value="">Teams</option>
+                            {teams.map((team) => (
+                                <option key={team.teamId} value={team.team}>{team.team}</option>
+                            ))}
+                        </select>
                     </div>
                     <div>
                         <input type="search" className="input" placeholder="Verfügbar"
-                                             id="leadingIconDefault"
-                                             value={searchTermVerfuegbar}
-                                             onChange={(e) => setSearchTermVerfuegbar(e.target.value)}/>
+                               id="leadingIconDefault"
+                               value={searchTermVerfuegbar}
+                               onChange={(e) => setSearchTermVerfuegbar(e.target.value)}/>
                     </div>
                     <div>
                         <label>
@@ -136,7 +154,7 @@ export default function Page() {
                     <div>
                         <label>
                             <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterRaeumungsposition}
-                               onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
+                                   onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
                             Räumungsposition
                         </label>
                     </div>
@@ -155,7 +173,7 @@ export default function Page() {
                     </thead>
                     <tbody>
                     {filteredMitarbeiter.map((mitarbeiterItem) => (
-                        <tr key={mitarbeiterItem.mitarbeiterId} className="row-hover" >
+                        <tr key={mitarbeiterItem.mitarbeiterId} className="row-hover">
                             <td className="max-w-32 truncate">{mitarbeiterItem.name}</td>
                             <td className="flex flex-row gap-4 items-center">
                                 <TeamIcon team={mitarbeiterItem.team}/>
@@ -163,9 +181,10 @@ export default function Page() {
                             </td>
                             <td>{
                                 mitarbeiterItem.extraschicht && (
-                                <span className="icon-[tabler--clock-plus] size-5 mr-2" title="Extraschicht"></span>)}
+                                    <span className="icon-[tabler--clock-plus] size-5 mr-2" title="Extraschicht"></span>)}
                                 {mitarbeiterItem?.funk && (
-                                    <span className="icon-[tabler--headset] size-5 text-green-600 mr-2" title="Funk"></span>
+                                    <span className="icon-[tabler--headset] size-5 text-green-600 mr-2"
+                                          title="Funk"></span>
                                 )}
                                 {mitarbeiterItem?.raeumungsposition && (
                                     <span className="icon-[tabler--alert-triangle] size-5 text-orange-600"
@@ -175,7 +194,8 @@ export default function Page() {
                             <td className="max-w-32 truncate">{mitarbeiterItem.verfuegbareSchichten}</td>
                             <td className="max-w-32 truncate">{mitarbeiterItem.details}</td>
                             <td className="truncate">
-                                <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten" title="Mitarbeiter bearbeiten"
+                                <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
+                                        title="Mitarbeiter bearbeiten"
                                         onClick={() => handleEdit(mitarbeiterItem)}>
                                     <span className="icon-[tabler--pencil] size-5"></span>
                                 </button>
