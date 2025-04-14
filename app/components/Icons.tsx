@@ -76,9 +76,10 @@ export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader }) => {
     }
 
     return (
-        <>
-            <h2 className={textColorClass} title={`Team: ${teamHeader}`}>{teamHeader}</h2>
-        </>
+        <div className="flex gap-2 items-center">
+            <p className={textColorClass} title={`Team: ${teamHeader}`}>{teamHeader}</p>
+            <TeamIcon team={teamHeader}/>
+        </div>
     )
 }
 

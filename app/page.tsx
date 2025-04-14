@@ -50,7 +50,7 @@ export default function Home() {
     return (
         <div className="p-4 bg-base-200">
             <div className="mb-4">
-                <div className="flex flex-row gap-4 items-center  mb-2">
+                <div className="flex flex-row gap-4 items-center mb-4">
                     <TeamFilter
                         filterValue={teamFilterPositionen}
                         onChange={setTeamFilterPositionen}

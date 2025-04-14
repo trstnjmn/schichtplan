@@ -6,10 +6,10 @@ import getPosition from '@/app/lib/getPosition';
 import {deleteField, doc, FieldValue, updateDoc, writeBatch} from "firebase/firestore";
 import {auth, db} from "@/app/lib/firebase";
 import {Mitarbeiter, MitarbeiterMitZuweisungen, Position} from "@/app/lib/types";
-import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamIcon} from "@/app/components/Icons";
 import DayAssignment from "@/app/components/DayAssignment";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
+import {CardHeader} from "@/app/components/CardHeader";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
@@ -294,22 +294,7 @@ export default function Schichteinteilung() {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {filteredMitarbeiter.map((mitarbeiter) => (
                     <div key={mitarbeiter.mitarbeiterId} className="card bg-base-100 shadow-md">
-                        <div
-                            className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
-                            <h2 className="card-title">{mitarbeiter.name}</h2>
-                            <div className="card-actions justify-end items-center">
-                                {mitarbeiter.extraschicht && (
-                                    <ExtraSchichtIcon/>
-                                )}
-                                {mitarbeiter.raeumungsposition && (
-                                    <RaeumungspositionIcon/>
-                                )}
-                                {mitarbeiter.funk && (
-                                    <FunkIcon/>
-                                )}
-                                <TeamIcon team={mitarbeiter.team}/>
-                            </div>
-                        </div>
+                        <CardHeader item={mitarbeiter}/>
                         <div className="card-body">
                             <div className="space-y-2">
                                 <DayAssignment
