@@ -9,7 +9,7 @@ interface MitarbeiterCardUebersichtProps {
 }
 
 const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ mitarbeiter, positionenListe }) => {
-    const zuweisungen = [];
+    const zuweisungen: { tag: string; position: Position | undefined }[] = [];
     const tage = ['Freitag', 'Samstag', 'Sonntag'];
 
     for (const tag of tage) {
@@ -23,6 +23,26 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
         }
     }
 
+    zuweisungen.sort((a, b) => {
+        const schichtA = a.position?.schicht || '';
+        const schichtB = b.position?.schicht || '';
+        if (schichtA < schichtB) {
+            return -1;
+        }
+        if (schichtA > schichtB) {
+            return 1;
+        }
+        const vonA = a.position?.von || '';
+        const vonB = b.position?.von || '';
+        if (vonA < vonB) {
+            return -1;
+        }
+        if (vonA > vonB) {
+            return 1;
+        }
+        return 0;
+    });
+
     return (
         <div className="card bg-base-100 shadow-md">
             <CardHeader item={mitarbeiter} />
@@ -30,10 +50,14 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
                 {zuweisungen.length > 0 ? (
                     <ul className="list-inside list-none">
                         {zuweisungen.map((zuweisung, index) => (
-                            <li key={index} className="flex  gap-2">
-                                <strong>{zuweisung.position?.position}:</strong> {zuweisung.position?.von} - {zuweisung.position?.bis}
-                                {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon/>}
-                                {zuweisung.position?.funk && <FunkIcon/>}
+                            <li key={index} className="flex flex-col">
+                                <div className="flex flex-row gap-2">
+                                    <strong>{zuweisung.position?.position}:</strong>{zuweisung.position?.raeumungsposition && <RaeumungspositionIcon/>}
+                                    {zuweisung.position?.funk && <FunkIcon/>}
+                                </div>
+                                <div className="flex flex-row gap-2 mb-4">
+                                    {zuweisung.position?.schicht} {zuweisung.position?.von} - {zuweisung.position?.bis}
+                                </div>
                             </li>
                         ))}
                     </ul>
