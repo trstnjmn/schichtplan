@@ -50,7 +50,7 @@ export default function Home() {
     return (
         <div className="p-4 bg-base-200">
             <div className="mb-4">
-                <div className="flex flex-row gap-4 items-center mb-4">
+                <div className="flex flex-col md:flex-row gap-4 items-center mb-4">
                     <TeamFilter
                         filterValue={teamFilterPositionen}
                         onChange={setTeamFilterPositionen}
@@ -60,11 +60,13 @@ export default function Home() {
                         setSearchTerm={setSearchTermMitarbeiter}
                         placeholder="Namen eingeben"
                     />
-                    <SearchInput
-                        searchTerm={searchTermPositionen}
-                        setSearchTerm={setSearchTermPositionen}
-                        placeholder="Suche"
-                    />
+                    <div className="hidden">
+                        <SearchInput
+                            searchTerm={searchTermPositionen}
+                            setSearchTerm={setSearchTermPositionen}
+                            placeholder="Suche"
+                        />
+                    </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4">
                     {gefilterteMitarbeiterNachTeam.filter(m => !teamFilterPositionen || m.team === teamFilterPositionen).filter(mitarbeiter =>
