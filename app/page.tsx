@@ -13,40 +13,26 @@ import SearchInput from "@/app/components/SearchInput";
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
 
-const TEAM_FILTER_STORAGE_KEY = 'teamFilterPositionen';
 
 export default function Home() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
-    const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>(() => {
-        // Initialize from sessionStorage if available
-        if (typeof window !== 'undefined') {
-            return sessionStorage.getItem(TEAM_FILTER_STORAGE_KEY) || '';
-        }
-        return '';
-    });
+    const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
     const [searchTermMitarbeiter, setSearchTermMitarbeiter] = useState<string>('');
-    const [teams, setTeams] = useState<string[]>([]);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
             setMitarbeiterListe(mitarbeiter as MitarbeiterMitZuweisungen[]);
-            const allTeams = [...new Set(mitarbeiter.map(m => m.team))];
-            setTeams(allTeams);
         });
         getPosition((positionen) => {
             setPositionenListe(positionen);
         });
-    }, []);
-
-    useEffect(() => {
-        // Update sessionStorage whenever teamFilterPositionen changes
-        if (typeof window !== 'undefined') {
-            sessionStorage.setItem(TEAM_FILTER_STORAGE_KEY, teamFilterPositionen);
+        const savedTeamFilter = sessionStorage.getItem('selectedTeam');
+        if (savedTeamFilter) {
+            setTeamFilterPositionen(savedTeamFilter);
         }
-        console.log(teamFilterPositionen);
-    }, [teamFilterPositionen]);
+    }, []);
 
     const gefiltertePositionen = positionenListe.filter(position =>
         !teamFilterPositionen || position.team === teamFilterPositionen
@@ -65,8 +51,7 @@ export default function Home() {
         <div className="p-4 bg-base-200">
             <div className="mb-4">
                 <div className="flex flex-row gap-4 items-center  mb-2">
-                    <TeamFilter // TeamFilter oben auf der Seite
-                        teams={teams}
+                    <TeamFilter
                         filterValue={teamFilterPositionen}
                         onChange={setTeamFilterPositionen}
                     />

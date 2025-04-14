@@ -9,7 +9,6 @@ interface MitarbeiterStatistikProps {
 }
 
 const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiterListe, positionenListe }) => {
-    // Mitarbeiter Statistiken
     const totalMitarbeiter = mitarbeiterListe.length;
     const mitarbeiterMitExtraschicht = mitarbeiterListe.filter(m => m.extraschicht).length;
     const mitarbeiterMitFunkMitarbeiter = mitarbeiterListe.filter(m => m.funk).length;

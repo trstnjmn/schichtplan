@@ -19,30 +19,24 @@ export default function Dashboard() {
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
-    const [teams, setTeams] = useState<string[]>([]);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
             setMitarbeiterListe(mitarbeiter as MitarbeiterMitZuweisungen[]);
-            const allTeams = [...new Set(mitarbeiter.map(m => m.team))];
-            setTeams(allTeams);
         });
         getPosition((positionen) => {
             setPositionenListe(positionen);
         });
+        const savedTeamFilter = sessionStorage.getItem('selectedTeam');
+        if (savedTeamFilter) {
+            setTeamFilterPositionen(savedTeamFilter);
+        }
     }, []);
-
-    useEffect(() => {
-        console.log('mitarbeiterListe', mitarbeiterListe);
-        console.log('positionenListe', positionenListe);
-        console.log('teams', teams);
-    }, [teams, positionenListe, mitarbeiterListe]);
 
     return (
         <div className="p-4 bg-base-200">
             <div className="flex flex-col md:flex-row gap-4 md:items-center mb-2">
                 <TeamFilter
-                    teams={teams}
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
@@ -70,7 +64,7 @@ export default function Dashboard() {
             <h3 className="text-base-content text-2xl">Statistiken:</h3>
             <MitarbeiterStatistik
                 mitarbeiterListe={mitarbeiterListe}
-                positionenListe={positionenListe} // Übergebe die Positionenliste
+                positionenListe={positionenListe}
             />
         </div>
     );
