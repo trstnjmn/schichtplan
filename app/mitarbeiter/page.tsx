@@ -36,7 +36,6 @@ export default function MitarbeiterSeite() {
             }
         });
 
-        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
         return () => unsubscribe();
     }, [router]);
 

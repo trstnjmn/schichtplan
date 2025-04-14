@@ -9,11 +9,12 @@ import {Position, Teams} from "@/app/lib/types";
 import PositionCard from "@/app/components/PositionCard";
 import PositionModal from "@/app/components/PositionModal";
 import {useRouter} from "next/navigation";
+import TeamFilter from "@/app/components/TeamFilter";
 
 export default function Positionen() {
     const [positionen, setPositionen] = useState<Position[]>([]);
     const [filter, setFilter] = useState<string>('');
-    const [teamFilter, setTeamFilter] = useState<string>(''); // New state for team filter
+    const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>(''); // New state for team filter
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]);
@@ -45,6 +46,10 @@ export default function Positionen() {
             getTeams((fetchedTeams) => {
                 setTeams(fetchedTeams);
             });
+        }
+        const savedTeamFilter = sessionStorage.getItem('selectedTeam');
+        if (savedTeamFilter) {
+            setTeamFilterPositionen(savedTeamFilter);
         }
     }, [teams]);
 
@@ -103,7 +108,7 @@ export default function Positionen() {
                 (pos.von && pos.von.toLowerCase().includes(searchTerm)) ||
                 (pos.bis && pos.bis.toLowerCase().includes(searchTerm));
 
-            const teamMatch = !teamFilter || teamFilter === 'all' || (pos.team && pos.team === teamFilter);
+            const teamMatch = !teamFilterPositionen || teamFilterPositionen === 'all' || (pos.team && pos.team === teamFilterPositionen);
 
             return textMatch && teamMatch;
         }).sort((a, b) => {
@@ -112,7 +117,7 @@ export default function Positionen() {
             }
             return 0;
         });
-    }, [positionen, filter, teamFilter]);
+    }, [positionen, filter, teamFilterPositionen]);
 
     const groupedPositionen = useMemo(() => {
         const grouped: { [key: string]: Position[] } = {};
@@ -139,14 +144,6 @@ export default function Positionen() {
         return grouped;
     }, [filteredPositionen]);
 
-    const uniqueTeams = useMemo(() => {
-        const teamsSet = new Set<string>();
-        teams.forEach(team => {
-            teamsSet.add(team.team);
-        });
-        return ['all', ...Array.from(teamsSet).sort()];
-    }, [teams]);
-
     return (
         <div className="p-4 bg-base-200">
 
@@ -171,18 +168,10 @@ export default function Positionen() {
 
                 {/* Team Filter Select */}
                 <div>
-                    <select
-                        className="select select-bordered w-full max-w-xs"
-                        value={teamFilter}
-                        onChange={(e) => setTeamFilter(e.target.value)}
-                    >
-                        <option value="all">Alle Teams</option>
-                        {uniqueTeams.filter(team => team !== 'all').map((team) => (
-                            <option key={team} value={team}>
-                                {team}
-                            </option>
-                        ))}
-                    </select>
+                    <TeamFilter
+                        filterValue={teamFilterPositionen}
+                        onChange={setTeamFilterPositionen}
+                    />
                 </div>
             </div>
 
