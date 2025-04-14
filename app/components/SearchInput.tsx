@@ -8,7 +8,7 @@ interface SearchInputProps {
 
 const SearchInput: React.FC<SearchInputProps> = ({ searchTerm, setSearchTerm, placeholder }) => {
     return (
-        <div className="flex items-center mb-2">
+        <div className="flex items-center">
             <input
                 type="text"
                 id="searchInput"

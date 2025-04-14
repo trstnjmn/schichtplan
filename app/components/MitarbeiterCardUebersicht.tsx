@@ -1,6 +1,7 @@
 import React from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
-import {FunkIcon, RaeumungspositionIcon, TeamIcon} from "@/app/components/Icons";
+import { FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons";
+import {CardHeader} from "@/app/components/CardHeader";
 
 interface MitarbeiterCardUebersichtProps {
     mitarbeiter: MitarbeiterMitZuweisungen;
@@ -24,18 +25,13 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
 
     return (
         <div className="card bg-base-100 shadow-md">
-            <div className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
-                <h2 className="card-title">{mitarbeiter.name}</h2>
-                <div className="card-actions justify-end items-center">
-                    <TeamIcon team={mitarbeiter.team}/>
-                </div>
-            </div>
+            <CardHeader item={mitarbeiter} />
             <div className="card-body">
                 {zuweisungen.length > 0 ? (
-                    <ul>
+                    <ul className="list-inside list-none">
                         {zuweisungen.map((zuweisung, index) => (
-                            <li key={index} className="flex items-center gap-4">
-                                {zuweisung.tag}: {zuweisung.position?.position} ({zuweisung.position?.schicht})
+                            <li key={index} className="flex  gap-2">
+                                <strong>{zuweisung.position?.position}:</strong> {zuweisung.position?.von} - {zuweisung.position?.bis}
                                 {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon/>}
                                 {zuweisung.position?.funk && <FunkIcon/>}
                             </li>

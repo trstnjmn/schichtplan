@@ -24,7 +24,7 @@ const TeamFilter: React.FC<TeamFilterProps> = ({ filterValue, onChange }) => {
     };
 
     return (
-        <div className="flex items-center mb-2">
+        <div className="flex items-center">
             <select
                 id="teamFilter"
                 className="select select-bordered w-full max-w-xs"

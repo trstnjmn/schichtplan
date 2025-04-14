@@ -6,11 +6,11 @@ import {auth, db} from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
 import { Mitarbeiter} from "@/app/lib/types";
-import {TeamHeader, TeamIcon} from "@/app/components/Icons";
 import {getAuth} from "@firebase/auth";
 import {useRouter} from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
+import {CardHeader} from "@/app/components/CardHeader";
 
 export default function MitarbeiterSeite() {
     const user = getAuth();
@@ -36,7 +36,6 @@ export default function MitarbeiterSeite() {
             }
         });
 
-        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
         return () => unsubscribe();
     }, [router]);
 
@@ -159,33 +158,15 @@ export default function MitarbeiterSeite() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {filteredMitarbeiter.map((mitarbeiterItem) => (
                     <div key={mitarbeiterItem.mitarbeiterId} className="card">
-                        <div className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
-                            <h2 className="card-title">{mitarbeiterItem.name}</h2>
-                            <div className="flex justify-end items-center gap-2">
-                                {
-                                    mitarbeiterItem.extraschicht && (
-                                        <span className="icon-[tabler--clock-plus] size-5" title="Extraschicht"></span>)}
-                                {mitarbeiterItem?.funk && (
-                                    <span className="icon-[tabler--headset] size-5 text-green-600"
-                                          title="Funk"></span>
-                                )}
-                                {mitarbeiterItem?.raeumungsposition && (
-                                    <span className="icon-[tabler--alert-triangle] size-5 text-orange-600"
-                                          title="Räumungsordner"></span>
-                                )}
-                                <TeamIcon team={mitarbeiterItem.team}/>
-                                <TeamHeader teamHeader={mitarbeiterItem.team}/>
-                            </div>
-
+                        <CardHeader item={mitarbeiterItem} />
+                        <div className="">
+                            {mitarbeiterItem.details && (
+                                <>
+                                    <p>Info:</p>
+                                    <p className="p-4">{mitarbeiterItem.details}</p>
+                                </>
+                            )}
                         </div>
-                            <div className="">
-                                {mitarbeiterItem.details && (
-                                    <>
-                                        <p>Info:</p>
-                                        <p className="p-4">{mitarbeiterItem.details}</p>
-                                    </>
-                                )}
-                            </div>
                         <div className="card-actions justify-end items-center px-4 py-2">
                             <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
                                     title="Mitarbeiter bearbeiten"

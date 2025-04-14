@@ -3,22 +3,28 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
-import { doc, updateDoc, writeBatch } from "firebase/firestore";
+import {deleteField, doc, FieldValue, updateDoc, writeBatch} from "firebase/firestore";
 import {auth, db} from "@/app/lib/firebase";
-import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
-import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamIcon} from "@/app/components/Icons";
+import {Mitarbeiter, MitarbeiterMitZuweisungen, Position} from "@/app/lib/types";
 import DayAssignment from "@/app/components/DayAssignment";
 import {useRouter} from "next/navigation";
+import TeamFilter from "@/app/components/TeamFilter";
+import {CardHeader} from "@/app/components/CardHeader";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
 export default function Schichteinteilung() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>([]);
+    const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
 
     const router = useRouter();
 
     useEffect(() => {
+        const savedTeamFilter = sessionStorage.getItem('selectedTeam');
+        if (savedTeamFilter) {
+            setTeamFilterPositionen(savedTeamFilter);
+        }
         const unsubscribe = auth.onAuthStateChanged((user) => {
             if (!user) {
                 console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
@@ -182,7 +188,7 @@ export default function Schichteinteilung() {
                                 .split('; ')
                                 .map(s => s.trim())
                                 .includes(position.schicht.toLowerCase()) &&
-                            position.schicht.startsWith(tag) &&
+                            position.schicht.toLowerCase().includes(tag.toLowerCase()) &&
                             position.team === mitarbeiter.team &&
                             (!position.funk || mitarbeiter.funk) &&
                             (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
@@ -223,10 +229,10 @@ export default function Schichteinteilung() {
             const batch = writeBatch(db);
             const neueMitarbeiterListe = mitarbeiterListe.map(mitarbeiter => {
                 const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiter.mitarbeiterId!);
-                const updates: { [key: string]: null } = {};
+                const updates: { [key: string]: FieldValue } = {};
                 ['freitag', 'samstag', 'sonntag'].forEach(tag => {
                     for (let i = 1; i <= 3; i++) {
-                        updates[`${tag}Zuweisung${i}`] = null;
+                        updates[`${tag}Zuweisung${i}`] = deleteField();
                     }
                 });
                 batch.update(mitarbeiterRef, updates);
@@ -240,13 +246,14 @@ export default function Schichteinteilung() {
         }
     }, [mitarbeiterListe]);
 
+
     const handleEigeneZuweisungenLoeschen = useCallback(async (mitarbeiterId: string) => {
         if (window.confirm('Möchtest du deine Zuweisungen wirklich löschen?')) {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
-            const updates: { [key: string]: null } = {};
+            const updates: { [key: string]: FieldValue } = {}; // Typ von updates korrigieren
             ['freitag', 'samstag', 'sonntag'].forEach(tag => {
                 for (let i = 1; i <= 3; i++) {
-                    updates[`${tag}Zuweisung${i}`] = null;
+                    updates[`${tag}Zuweisung${i}`] = deleteField();
                 }
             });
             await updateDoc(mitarbeiterRef, updates);
@@ -255,7 +262,7 @@ export default function Schichteinteilung() {
                     m.mitarbeiterId === mitarbeiterId
                         ? {
                             ...m,
-                            ...Object.fromEntries(Object.keys(updates).map(key => [key, null]))
+                            ...Object.fromEntries(Object.keys(updates).map(key => [key, undefined]))
                         }
                         : m
                 )
@@ -263,36 +270,31 @@ export default function Schichteinteilung() {
         }
     }, []);
 
+    const filteredMitarbeiter = mitarbeiterListe.filter((item: Mitarbeiter) => {
+        return (
+            (teamFilterPositionen ? item.team === teamFilterPositionen : true)
+        )
+    })
+
     return (
         <div className="p-4 bg-base-200">
-            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-2">
-                <button className="btn btn-primary mr-2" onClick={handleAutomatischeZuweisung}>
+            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-4">
+                <button className="btn btn-primary" onClick={handleAutomatischeZuweisung}>
                     Automatische Zuweisung (Erste Schicht)
                 </button>
                 <button className="btn btn-error" onClick={handleAlleZuweisungenLoeschen}>
                     Alle Zuweisungen löschen
                 </button>
+                    <TeamFilter
+                        filterValue={teamFilterPositionen}
+                        onChange={setTeamFilterPositionen}
+                    />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-                {mitarbeiterListe.map((mitarbeiter) => (
+                {filteredMitarbeiter.map((mitarbeiter) => (
                     <div key={mitarbeiter.mitarbeiterId} className="card bg-base-100 shadow-md">
-                        <div
-                            className="flex justify-between items-center bg-base-300/10 rounded-t-lg px-4 py-2 text-xl font-bold">
-                            <h2 className="card-title">{mitarbeiter.name}</h2>
-                            <TeamIcon team={mitarbeiter.team}/>
-                            <div className="card-actions justify-end items-center">
-                                {mitarbeiter.extraschicht && (
-                                    <ExtraSchichtIcon/>
-                                )}
-                                {mitarbeiter.raeumungsposition && (
-                                    <RaeumungspositionIcon/>
-                                )}
-                                {mitarbeiter.funk && (
-                                    <FunkIcon/>
-                                )}
-                            </div>
-                        </div>
+                        <CardHeader item={mitarbeiter}/>
                         <div className="card-body">
                             <div className="space-y-2">
                                 <DayAssignment
