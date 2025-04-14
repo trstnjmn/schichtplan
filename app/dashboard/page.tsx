@@ -9,7 +9,7 @@ import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable";
 import SearchInput from "@/app/components/SearchInput";
-import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik"; // Importiere die neue Komponente
+import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];

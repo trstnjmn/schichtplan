@@ -34,6 +34,16 @@ export default function Home() {
         }
     }, []);
 
+    mitarbeiterListe.sort((a, b) => {
+        if (a.name < b.name) {
+            return -1;
+        }
+        if (a.name > b.name) {
+            return 1;
+        }
+        return 0;
+    });
+
     const gefiltertePositionen = positionenListe.filter(position =>
         !teamFilterPositionen || position.team === teamFilterPositionen
     );
@@ -79,7 +89,6 @@ export default function Home() {
                 </div>
             </div>
 
-
             <CollapsibleSection title="Liste offener Positionen">
                 <PositionenGruppe
                     type="unassigned"
@@ -89,6 +98,7 @@ export default function Home() {
                     searchTerm={searchTermPositionen}
                 />
             </CollapsibleSection>
+
         </div>
     );
 }
