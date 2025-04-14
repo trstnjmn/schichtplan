@@ -5,25 +5,24 @@ import { deleteDoc } from "@firebase/firestore";
 import {auth, db} from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import getTeams from "@/app/lib/getTeams";
-import { Mitarbeiter, Teams } from "@/app/lib/types";
+import { Mitarbeiter} from "@/app/lib/types";
 import {TeamHeader, TeamIcon} from "@/app/components/Icons";
 import {getAuth} from "@firebase/auth";
 import {useRouter} from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
+import TeamFilter from "@/app/components/TeamFilter";
 
 export default function MitarbeiterSeite() {
     const user = getAuth();
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState('');
-    const [selectedTeam, setSelectedTeam] = useState('');
     const [filterExtraschicht, setFilterExtraschicht] = useState(false);
     const [filterFunk, setFilterFunk] = useState(false);
     const [filterRaeumungsposition, setFilterRaeumungsposition] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
-    const [teams, setTeams] = useState<Teams[]>([]);
+    const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
 
     const router = useRouter();
 
@@ -42,15 +41,15 @@ export default function MitarbeiterSeite() {
     }, [router]);
 
     useEffect(() => {
-        getTeams((fetchedTeams) => {
-            setTeams(fetchedTeams);
-        });
+
         getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiter(fetchedMitarbeiter);
         });
-    }, [mitarbeiter]);
-
-
+        const savedTeamFilter = sessionStorage.getItem('selectedTeam');
+        if (savedTeamFilter) {
+            setTeamFilterPositionen(savedTeamFilter);
+        }
+    }, []);
 
     const filteredMitarbeiter = mitarbeiter.filter(item => {
         const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
@@ -61,7 +60,7 @@ export default function MitarbeiterSeite() {
         const normalizedSearchTermVerfuegbar = searchTermVerfuegbar.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
         return (
-            (selectedTeam ? item.team === selectedTeam : true) &&
+            (teamFilterPositionen ? item.team === teamFilterPositionen : true) &&
             (filterExtraschicht ? item.extraschicht : true) &&
             (filterFunk ? item.funk : true) &&
             (filterRaeumungsposition ? item.raeumungsposition : true) &&
@@ -125,13 +124,10 @@ export default function MitarbeiterSeite() {
                                onChange={(e) => setSearchTerm(e.target.value)}/>
                     </div>
                     <div>
-                        <select value={selectedTeam} className="input w-full"
-                                onChange={(e) => setSelectedTeam(e.target.value)}>
-                            <option value="">Teams</option>
-                            {teams.map((team) => (
-                                <option key={team.teamId} value={team.team}>{team.team}</option>
-                            ))}
-                        </select>
+                        <TeamFilter
+                            filterValue={teamFilterPositionen}
+                            onChange={setTeamFilterPositionen}
+                        />
                     </div>
                     <div>
                         <input type="search" className="input" placeholder="Verfügbar"
