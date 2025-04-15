@@ -12,6 +12,9 @@ import TeamFilter from "@/app/components/TeamFilter";
 import { CardHeader } from "@/app/components/CardHeader";
 import SearchInput from "@/app/components/SearchInput";
 import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
+import Pagination from "@/app/components/Pagination"; // Importiere die Pagination-Komponente
+
+const ITEMS_PER_PAGE = 24; // Definiere die Anzahl der Elemente pro Seite
 
 export default function MitarbeiterSeite() {
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
@@ -24,6 +27,7 @@ export default function MitarbeiterSeite() {
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [isDeletingAll, setIsDeletingAll] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1); // Zustand für die aktuelle Seite
 
     const router = useRouter();
 
@@ -50,23 +54,37 @@ export default function MitarbeiterSeite() {
         }
     }, []);
 
-    const filteredMitarbeiter = mitarbeiter.filter(item => {
-        const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
-        const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        const normalizedVerfuegbareSchichten = item.verfuegbareSchichten
-            ? item.verfuegbareSchichten.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-            : '';
-        const normalizedSearchTermVerfuegbar = searchTermVerfuegbar.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const filteredMitarbeiter = mitarbeiter
+        .filter(item => {
+            const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
+            const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const normalizedVerfuegbareSchichten = item.verfuegbareSchichten
+                ? item.verfuegbareSchichten.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                : '';
+            const normalizedSearchTermVerfuegbar = searchTermVerfuegbar.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-        return (
-            (teamFilterPositionen ? item.team === teamFilterPositionen : true) &&
-            (filterExtraschicht ? item.extraschicht : true) &&
-            (filterFunk ? item.funk : true) &&
-            (filterRaeumungsposition ? item.raeumungsposition : true) &&
-            (normalizedName.toLowerCase().includes(normalizedSearchTerm.toLowerCase())) &&
-            (normalizedVerfuegbareSchichten.toLowerCase().includes(normalizedSearchTermVerfuegbar.toLowerCase()))
-        );
-    });
+            return (
+                (teamFilterPositionen ? item.team === teamFilterPositionen : true) &&
+                (filterExtraschicht ? item.extraschicht : true) &&
+                (filterFunk ? item.funk : true) &&
+                (filterRaeumungsposition ? item.raeumungsposition : true) &&
+                (normalizedName.toLowerCase().includes(normalizedSearchTerm.toLowerCase())) &&
+                (normalizedVerfuegbareSchichten.toLowerCase().includes(normalizedSearchTermVerfuegbar.toLowerCase()))
+            );
+        })
+        .sort((a, b) => {
+            const nameA = a.name ? a.name.toLowerCase() : '';
+            const nameB = b.name ? b.name.toLowerCase() : '';
+            return nameA.localeCompare(nameB);
+        });
+
+    // Funktion, um die aktuelle Seite zu ändern
+    const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
+    // Indizes der Mitarbeiter für die aktuelle Seite berechnen
+    const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
+    const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
+    const currentMitarbeiter = filteredMitarbeiter.slice(indexOfFirstItem, indexOfLastItem);
 
     const openModal = () => {
         setEditingMitarbeiter(undefined);
@@ -85,6 +103,7 @@ export default function MitarbeiterSeite() {
 
     const handleMitarbeiterAdded = (newMitarbeiter: Mitarbeiter) => {
         setMitarbeiter(prevMitarbeiter => [...prevMitarbeiter, newMitarbeiter]);
+        setCurrentPage(1); // Nach dem Hinzufügen zur ersten Seite zurückkehren
     };
 
     const handleMitarbeiterUpdated = (updatedMitarbeiter: Mitarbeiter) => {
@@ -100,6 +119,10 @@ export default function MitarbeiterSeite() {
                     await deleteDoc(doc(db, 'mitarbeiter', mitarbeiterToDelete.mitarbeiterId));
                     setMitarbeiter(prevMitarbeiter => prevMitarbeiter.filter(m => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId));
                     console.log('Mitarbeiter erfolgreich gelöscht!');
+                    // Nach dem Löschen die aktuelle Seite neu bewerten, um leere Seiten zu vermeiden
+                    if (currentMitarbeiter.length === 1 && currentPage > 1) {
+                        setCurrentPage(currentPage - 1);
+                    }
                 } catch (error) {
                     console.error('Fehler beim Löschen des Mitarbeiters:', error);
                 }
@@ -118,6 +141,7 @@ export default function MitarbeiterSeite() {
                 const deletePromises = snapshot.docs.map(docSnapshot => deleteDoc(doc(db, 'mitarbeiter', docSnapshot.id)));
                 await Promise.all(deletePromises);
                 setMitarbeiter([]);
+                setCurrentPage(1); // Nach dem Löschen aller zur ersten Seite zurückkehren
                 console.log('Alle Mitarbeiter erfolgreich gelöscht!');
             } catch (error) {
                 console.error('Fehler beim Löschen aller Mitarbeiter:', error);
@@ -182,7 +206,7 @@ export default function MitarbeiterSeite() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {filteredMitarbeiter.map((mitarbeiterItem) => (
+                {currentMitarbeiter.map((mitarbeiterItem) => (
                     <div key={mitarbeiterItem.mitarbeiterId} className="card">
                         <CardHeader item={mitarbeiterItem}/>
                         <div className="card-actions justify-end items-center px-4 py-2">
@@ -210,6 +234,18 @@ export default function MitarbeiterSeite() {
                     </div>
                 ))}
             </div>
+
+            {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
+                <div className="mt-4 flex justify-center">
+                    <Pagination
+                        itemsPerPage={ITEMS_PER_PAGE}
+                        totalItems={filteredMitarbeiter.length}
+                        paginate={paginate}
+                        currentPage={currentPage}
+                    />
+                </div>
+            )}
+
             <AddEditMitarbeiterModal
                 isOpen={isModalOpen}
                 onClose={closeModal}

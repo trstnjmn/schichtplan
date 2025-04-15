@@ -16,7 +16,7 @@ const Pagination: React.FC<PaginationProps> = ({ itemsPerPage, totalItems, pagin
     }
 
     return (
-        <nav className="flex items-center gap-x-1 mb-4">
+        <nav className="flex items-center gap-x-1 my-4">
             <div className="flex items-center gap-x-1">
                 {pageNumbers.map(number => (
                     <button

@@ -301,17 +301,6 @@ export default function Schichteinteilung() {
                 />
             </div>
 
-            {filteredMitarbeiter.length > itemsPerPage && (
-                <div className="mt-4 flex justify-center">
-                    <Pagination
-                        itemsPerPage={itemsPerPage}
-                        totalItems={filteredMitarbeiter.length}
-                        paginate={paginate}
-                        currentPage={currentPage}
-                    />
-                </div>
-            )}
-
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {currentMitarbeiter.map((mitarbeiter) => (
                     <div key={mitarbeiter.mitarbeiterId} className="card bg-base-100 shadow-md">
@@ -354,6 +343,16 @@ export default function Schichteinteilung() {
                 ))}
             </div>
 
+            {filteredMitarbeiter.length > itemsPerPage && (
+                <div className="mt-4 flex justify-center">
+                    <Pagination
+                        itemsPerPage={itemsPerPage}
+                        totalItems={filteredMitarbeiter.length}
+                        paginate={paginate}
+                        currentPage={currentPage}
+                    />
+                </div>
+            )}
         </div>
     );
 }

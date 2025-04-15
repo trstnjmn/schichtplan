@@ -8,10 +8,12 @@ import TeamFilter from "@/app/components/TeamFilter";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
+import Pagination from "@/app/components/Pagination"; // Importiere die Pagination Komponente
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
 
+const ITEMS_PER_PAGE = 24; // Anzahl der Mitarbeiter pro Seite
 
 export default function Home() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
@@ -20,6 +22,7 @@ export default function Home() {
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
     const [searchTermMitarbeiter, setSearchTermMitarbeiter] = useState<string>('');
     const [openPositions, setOpenPositions] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -48,14 +51,17 @@ export default function Home() {
         !teamFilterPositionen || position.team === teamFilterPositionen
     );
 
-    const gefilterteMitarbeiter = mitarbeiterListe.filter(mitarbeiter =>
+    const gefilterteMitarbeiterNachTeamUndSuche = mitarbeiterListe.filter(mitarbeiter =>
         (!teamFilterPositionen || mitarbeiter.team === teamFilterPositionen) &&
         (!searchTermMitarbeiter || mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()))
     );
 
-    const gefilterteMitarbeiterNachTeam = mitarbeiterListe.filter(mitarbeiter =>
-        !teamFilterPositionen || mitarbeiter.team === teamFilterPositionen
-    );
+    // Pagination Logik für Mitarbeiter
+    const indexOfLastMitarbeiter = currentPage * ITEMS_PER_PAGE;
+    const indexOfFirstMitarbeiter = indexOfLastMitarbeiter - ITEMS_PER_PAGE;
+    const currentMitarbeiter = gefilterteMitarbeiterNachTeamUndSuche.slice(indexOfFirstMitarbeiter, indexOfLastMitarbeiter);
+
+    const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
     return (
         <div className="p-4 bg-base-200">
@@ -93,14 +99,22 @@ export default function Home() {
                     />
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4">
-                    {gefilterteMitarbeiterNachTeam.filter(m => !teamFilterPositionen || m.team === teamFilterPositionen).filter(mitarbeiter =>
-                        !searchTermMitarbeiter || mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
-                    ).map(mitarbeiter => (
+                    {currentMitarbeiter.map(mitarbeiter => (
                         <MitarbeiterCardUebersicht key={mitarbeiter.mitarbeiterId} mitarbeiter={mitarbeiter}
                                                    positionenListe={positionenListe}/>
                     ))}
-                    {gefilterteMitarbeiter.length === 0 && <p>Keine Mitarbeiter gefunden.</p>}
+                    {gefilterteMitarbeiterNachTeamUndSuche.length === 0 && <p>Keine Mitarbeiter gefunden.</p>}
                 </div>
+                {gefilterteMitarbeiterNachTeamUndSuche.length > ITEMS_PER_PAGE && (
+                    <div className="mt-4 flex justify-center">
+                        <Pagination
+                            itemsPerPage={ITEMS_PER_PAGE}
+                            totalItems={gefilterteMitarbeiterNachTeamUndSuche.length}
+                            paginate={paginate}
+                            currentPage={currentPage}
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );
