@@ -251,7 +251,7 @@ export default function Schichteinteilung() {
         if (window.confirm('Möchtest du deine Zuweisungen wirklich löschen?')) {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
             const updates: { [key: string]: FieldValue } = {}; // Typ von updates korrigieren
-            ['freitag', 'samstag', 'sonntag'].forEach(tag => {
+            ['Freitag', 'samstag', 'sonntag'].forEach(tag => {
                 for (let i = 1; i <= 3; i++) {
                     updates[`${tag}Zuweisung${i}`] = deleteField();
                 }

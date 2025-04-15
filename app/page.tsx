@@ -71,11 +71,11 @@ export default function Home() {
                         placeholder="Namen suchen ..."
                     />
                     <div className="hidden">
-                    <SearchInput
-                        searchTerm={searchTermPositionen}
-                        setSearchTerm={setSearchTermPositionen}
-                        placeholder="Suche"
-                    />
+                        <SearchInput
+                            searchTerm={searchTermPositionen}
+                            setSearchTerm={setSearchTermPositionen}
+                            placeholder="Suche"
+                        />
                     </div>
                     <button
                         className="btn"

@@ -1,16 +1,17 @@
 'use client';
 
 import React, { useEffect, useState } from "react";
-import { deleteDoc } from "@firebase/firestore";
-import {auth, db} from "@/app/lib/firebase";
+import { deleteDoc, collection, getDocs } from "@firebase/firestore";
+import { auth, db } from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import { Mitarbeiter} from "@/app/lib/types";
-import {useRouter} from "next/navigation";
+import { Mitarbeiter } from "@/app/lib/types";
+import { useRouter } from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
-import {CardHeader} from "@/app/components/CardHeader";
+import { CardHeader } from "@/app/components/CardHeader";
 import SearchInput from "@/app/components/SearchInput";
+import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
 
 export default function MitarbeiterSeite() {
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
@@ -22,6 +23,7 @@ export default function MitarbeiterSeite() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
+    const [isDeletingAll, setIsDeletingAll] = useState(false);
 
     const router = useRouter();
 
@@ -39,7 +41,6 @@ export default function MitarbeiterSeite() {
     }, [router]);
 
     useEffect(() => {
-
         getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiter(fetchedMitarbeiter);
         });
@@ -108,6 +109,25 @@ export default function MitarbeiterSeite() {
         }
     };
 
+    const handleDeleteAll = async () => {
+        if (window.confirm('Bist du sicher, dass du **alle** Mitarbeiter löschen möchtest? Diese Aktion ist unwiderruflich!')) {
+            setIsDeletingAll(true);
+            try {
+                const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
+                const snapshot = await getDocs(mitarbeiterCollectionRef);
+                const deletePromises = snapshot.docs.map(docSnapshot => deleteDoc(doc(db, 'mitarbeiter', docSnapshot.id)));
+                await Promise.all(deletePromises);
+                setMitarbeiter([]);
+                console.log('Alle Mitarbeiter erfolgreich gelöscht!');
+            } catch (error) {
+                console.error('Fehler beim Löschen aller Mitarbeiter:', error);
+            } finally {
+                setIsDeletingAll(false);
+            }
+        }
+    };
+
+
     return (
         <div className="p-4 bg-base-200">
             <div className="flex flex-col md:flex-row md:items-center mb-4 gap-4">
@@ -115,6 +135,20 @@ export default function MitarbeiterSeite() {
                     <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen
                     </button>
                 </div>
+                <div>
+                    <ImportCSVToFirebase />
+                </div>
+                <div>
+                    <button
+                        className="btn btn-error my-4"
+                        onClick={handleDeleteAll}
+                        disabled={isDeletingAll || mitarbeiter.length === 0}
+                    >
+                        {isDeletingAll ? <span className="loading loading-spinner loading-sm"></span> : 'Alle Mitarbeiter löschen'}
+                    </button>
+                </div>
+            </div>
+            <div className="flex flex-col md:flex-row md:items-center mb-4 gap-4">
                 <SearchInput
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
@@ -151,14 +185,6 @@ export default function MitarbeiterSeite() {
                 {filteredMitarbeiter.map((mitarbeiterItem) => (
                     <div key={mitarbeiterItem.mitarbeiterId} className="card">
                         <CardHeader item={mitarbeiterItem}/>
-                        <div className="">
-                        {mitarbeiterItem.details && (
-                                <>
-                                    <p>Info:</p>
-                                    <p className="p-4">{mitarbeiterItem.details}</p>
-                                </>
-                            )}
-                        </div>
                         <div className="card-actions justify-end items-center px-4 py-2">
                             <button className="btn btn-circle btn-text btn-sm" aria-label="Mitarbeiter bearbeiten"
                                     title="Mitarbeiter bearbeiten"
@@ -174,6 +200,12 @@ export default function MitarbeiterSeite() {
                                 <span className="icon-[tabler--trash] size-5"></span>
                             </button>
                         </div>
+                        {mitarbeiterItem.details && (
+                            <div className="p-4">
+                                <p><strong>Info:</strong></p>
+                                <p>{mitarbeiterItem.details}</p>
+                            </div>
+                        )}
 
                     </div>
                 ))}
