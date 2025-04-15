@@ -10,6 +10,7 @@ import DayAssignment from "@/app/components/DayAssignment";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import {CardHeader} from "@/app/components/CardHeader";
+import Pagination from "@/app/components/Pagination"; // Importiere die Pagination Komponente
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
@@ -17,6 +18,8 @@ export default function Schichteinteilung() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>([]);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(12); // Setze die Anzahl der Elemente pro Seite auf 12
 
     const router = useRouter();
 
@@ -38,10 +41,10 @@ export default function Schichteinteilung() {
         return () => unsubscribe();
     }, [router]);
 
-    const getZuweisung = useCallback((m: MitarbeiterMitZuweisungen, tag: string, index: number): Position | null => {
+    function getZuweisung(m: MitarbeiterMitZuweisungen, tag: string, index: number): Position | null {
         const feldName = `${tag.toLowerCase()}Zuweisung${index + 1}`;
         return m[feldName] as Position | null;
-    }, []); // useCallback für getZuweisung, falls es als Prop weitergegeben wird
+    }
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -164,7 +167,7 @@ export default function Schichteinteilung() {
         } catch (error) {
             console.log(error);
         }
-    }, [mitarbeiterListe, positionenListe, getZuweisung]);
+    }, [mitarbeiterListe, positionenListe]);
 
 
     function timeStringToMinutes(time: string): number {
@@ -274,7 +277,14 @@ export default function Schichteinteilung() {
         return (
             (teamFilterPositionen ? item.team === teamFilterPositionen : true)
         )
-    })
+    });
+
+    // Pagination Logik
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentMitarbeiter = filteredMitarbeiter.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
     return (
         <div className="p-4 bg-base-200">
@@ -285,14 +295,25 @@ export default function Schichteinteilung() {
                 <button className="btn btn-error" onClick={handleAlleZuweisungenLoeschen}>
                     Alle Zuweisungen löschen
                 </button>
-                    <TeamFilter
-                        filterValue={teamFilterPositionen}
-                        onChange={setTeamFilterPositionen}
-                    />
+                <TeamFilter
+                    filterValue={teamFilterPositionen}
+                    onChange={setTeamFilterPositionen}
+                />
             </div>
 
+            {filteredMitarbeiter.length > itemsPerPage && (
+                <div className="mt-4 flex justify-center">
+                    <Pagination
+                        itemsPerPage={itemsPerPage}
+                        totalItems={filteredMitarbeiter.length}
+                        paginate={paginate}
+                        currentPage={currentPage}
+                    />
+                </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-                {filteredMitarbeiter.map((mitarbeiter) => (
+                {currentMitarbeiter.map((mitarbeiter) => (
                     <div key={mitarbeiter.mitarbeiterId} className="card bg-base-100 shadow-md">
                         <CardHeader item={mitarbeiter}/>
                         <div className="card-body">
@@ -332,6 +353,7 @@ export default function Schichteinteilung() {
                     </div>
                 ))}
             </div>
+
         </div>
     );
 }
