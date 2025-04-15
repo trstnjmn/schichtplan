@@ -1,15 +1,39 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '@/app/lib/firebase';
-import { parse } from 'papaparse';
 import { addDoc, collection } from 'firebase/firestore';
 import getTeams from "@/app/lib/getTeams";
 import { Teams } from "@/app/lib/types";
+import { parse, } from "papaparse";
+
+interface MitarbeiterCSVRow {
+    Vorname?: string;
+    Nachname?: string;
+    extraschicht?: string;
+    funk?: string;
+    raeumungsposition?: string;
+    'Freitag früh'?: string;
+    'Freitag mittag'?: string;
+    'Freitag spät'?: string;
+    'Freitag open end'?: string;
+    'Freitag dauer'?: string;
+    'Samstag früh'?: string;
+    'Samstag mittag'?: string;
+    'Samstag spät'?: string;
+    'Samstag open end'?: string;
+    'Samstag dauer'?: string;
+    'Sonntag früh'?: string;
+    'Sonntag mittag'?: string;
+    'Sonntag spät'?: string;
+    'Sonntag open end'?: string;
+    'Sonntag dauer'?: string;
+    details?: string;
+}
 
 const ImportCSVToFirebase = () => {
-    const [csvFile, setCsvFile] = useState(null);
-    const [uploading, setUploading] = useState(false);
-    const [uploadSuccess, setUploadSuccess] = useState(false);
-    const [uploadError, setUploadError] = useState(null);
+    const [csvFile, setCsvFile] = useState<File | null>(null);
+    const [uploading, setUploading] = useState<boolean>(false);
+    const [uploadSuccess, setUploadSuccess] = useState<boolean>(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]); // Zustand für die Teams
 
     useEffect(() => {
@@ -18,8 +42,10 @@ const ImportCSVToFirebase = () => {
         });
     }, []); // Leere Abhängigkeitsliste, um nur beim Mounten aufgerufen zu werden
 
-    const handleFileChange = (event) => {
-        setCsvFile(event.target.files[0]);
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (event.target.files && event.target.files.length > 0) {
+            setCsvFile(event.target.files[0]);
+        }
     };
 
     const handleImport = async () => {
@@ -37,19 +63,27 @@ const ImportCSVToFirebase = () => {
             const reader = new FileReader();
 
             reader.onload = async (e) => {
-                const tsvData = e.target.result;
-                const { data, error } = parse(tsvData, {
+                if (!e.target?.result) {
+                    console.error('Fehler beim Lesen der Datei: Kein Ergebnis erhalten.');
+                    setUploadError('Fehler beim Lesen der Datei.');
+                    setUploading(false);
+                    return;
+                }
+                const tsvData = e.target.result as string;
+                const result = parse<MitarbeiterCSVRow>(tsvData, {
                     header: true,
                     skipEmptyLines: true,
                     delimiter: '\t',
                 });
 
-                if (error) {
-                    console.error('Fehler beim Parsen der TSV-Datei:', error);
+                if (result.errors && result.errors.length > 0) {
+                    console.error('Fehler beim Parsen der TSV-Datei:', result.errors);
                     setUploadError('Fehler beim Lesen der TSV-Datei.');
                     setUploading(false);
                     return;
                 }
+
+                const data = result.data;
 
                 if (teams.length === 0) {
                     alert('Es sind keine Teams in der Datenbank vorhanden. Bitte fügen Sie zuerst Teams hinzu.');
@@ -60,10 +94,10 @@ const ImportCSVToFirebase = () => {
                 const mitarbeiterCollection = collection(db, 'mitarbeiter');
 
                 for (const row of data) {
-                    const name = `${row['Vorname'] || ''} ${row['Nachname'] || ''}`.trim();
-                    const verfuegbareSchichtenArray = [];
+                    const name = `${row.Vorname || ''} ${row.Nachname || ''}`.trim();
+                    const verfuegbareSchichtenArray: string[] = [];
 
-                    const schichtMapping = {
+                    const schichtMapping: { [key: string]: string } = {
                         'Freitag früh': 'Freitag früh',
                         'Freitag mittag': 'Freitag mittag',
                         'Freitag spät': 'Freitag spät',
@@ -82,6 +116,8 @@ const ImportCSVToFirebase = () => {
                     };
 
                     for (const key in schichtMapping) {
+                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                        // @ts-expect-error
                         if (row[key] && row[key].toLowerCase() === 'x') {
                             verfuegbareSchichtenArray.push(schichtMapping[key]);
                         }
@@ -93,11 +129,11 @@ const ImportCSVToFirebase = () => {
 
                     await addDoc(mitarbeiterCollection, {
                         name: name,
-                        extraschicht: row['extraschicht'] ? row['extraschicht'].toLowerCase() === 'ja' : false,
-                        funk: row['funk'] ? row['funk'].toLowerCase() === 'ja' : false,
-                        raeumungsposition: row['raeumungsposition'] ? row['raeumungsposition'].toLowerCase() === 'ja' : false,
+                        extraschicht: row.extraschicht ? row.extraschicht.toLowerCase() === 'ja' : false,
+                        funk: row.funk ? row.funk.toLowerCase() === 'ja' : false,
+                        raeumungsposition: row.raeumungsposition ? row.raeumungsposition.toLowerCase() === 'ja' : false,
                         verfuegbareSchichten: verfuegbareSchichtenArray.join('; '),
-                        details: row['details'] || '',
+                        details: row.details || '',
                         team: assignedTeam,
                     });
                 }
@@ -113,7 +149,7 @@ const ImportCSVToFirebase = () => {
             };
 
             reader.readAsText(csvFile);
-        } catch (error) {
+        } catch (error: unknown) {
             console.error('Fehler beim Importieren in Firebase:', error);
             setUploadError('Fehler beim Importieren der Daten.');
             setUploading(false);
