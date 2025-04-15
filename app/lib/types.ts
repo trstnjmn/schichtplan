@@ -44,10 +44,8 @@ export interface Teams {
     team: string;
 }
 
-// types.ts
-export type SchichtZuweisungCallback = (
-    mitarbeiterId: string,
-    schichtId: string | null,
-    tag: string,
-    index: number
-) => Promise<void>;
+export interface PositionenTableProps {
+    positionenListe: Position[];
+    mitarbeiterListe: MitarbeiterMitZuweisungen[];
+    teamFilterPositionen?: string;
+}

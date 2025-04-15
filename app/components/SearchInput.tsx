@@ -8,15 +8,17 @@ interface SearchInputProps {
 
 const SearchInput: React.FC<SearchInputProps> = ({ searchTerm, setSearchTerm, placeholder }) => {
     return (
-        <div className="flex items-center">
+        <div className="relative">
             <input
                 type="text"
                 id="searchInput"
                 placeholder={placeholder}
-                className="input input-bordered w-full max-w-xs"
+                className="input ps-8"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
             />
+            <span
+                className="icon-[tabler--search] text-base-content absolute start-3 top-1/2 size-4 shrink-0 -translate-y-1/2"></span>
         </div>
     );
 };

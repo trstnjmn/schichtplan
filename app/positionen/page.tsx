@@ -10,6 +10,7 @@ import PositionCard from "@/app/components/PositionCard";
 import PositionModal from "@/app/components/PositionModal";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
+import SearchInput from "@/app/components/SearchInput";
 
 export default function Positionen() {
     const [positionen, setPositionen] = useState<Position[]>([]);
@@ -148,31 +149,19 @@ export default function Positionen() {
         <div className="p-4 bg-base-200">
 
             <div className="flex flex-col md:flex-row gap-4 md:items-center mb-2">
-                <div>
+                <h3 className="text-base-content text-2xl my-4">Schichten:</h3>
                     <button className="btn btn-primary" onClick={handleOpenModal}>
-                        Neue Position hinzufügen
+                        Neue Schicht hinzufügen
                     </button>
-                </div>
-
-                {/* Text Filter Input */}
-                <div>
-                    <input
-                        type="text"
-                        placeholder="Positionen durchsuchen..."
-                        className="input input-bordered w-full max-w-md"
-                        value={filter}
-                        onChange={(e) => setFilter(e.target.value)}
-                    />
-
-                </div>
-
-                {/* Team Filter Select */}
-                <div>
-                    <TeamFilter
-                        filterValue={teamFilterPositionen}
-                        onChange={setTeamFilterPositionen}
-                    />
-                </div>
+                <SearchInput
+                    searchTerm={filter}
+                    setSearchTerm={setFilter}
+                    placeholder="Schicht suchen ..."
+                />
+                <TeamFilter
+                    filterValue={teamFilterPositionen}
+                    onChange={setTeamFilterPositionen}
+                />
             </div>
 
 

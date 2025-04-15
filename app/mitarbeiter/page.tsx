@@ -6,14 +6,13 @@ import {auth, db} from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
 import { Mitarbeiter} from "@/app/lib/types";
-import {getAuth} from "@firebase/auth";
 import {useRouter} from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
 import {CardHeader} from "@/app/components/CardHeader";
+import SearchInput from "@/app/components/SearchInput";
 
 export default function MitarbeiterSeite() {
-    const user = getAuth();
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState('');
@@ -111,56 +110,49 @@ export default function MitarbeiterSeite() {
 
     return (
         <div className="p-4 bg-base-200">
-            {user && (
-                <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen</button>
-            )}
-            <div className="">
-                <div className="flex flex-col md:flex-row md:items-center mb-4 gap-4">
-                    <div>
-                        <input type="search" className="input" placeholder="Name"
-                               id="leadingIconDefault"
-                               value={searchTerm}
-                               onChange={(e) => setSearchTerm(e.target.value)}/>
-                    </div>
-                    <div>
-                        <TeamFilter
-                            filterValue={teamFilterPositionen}
-                            onChange={setTeamFilterPositionen}
-                        />
-                    </div>
-                    <div>
-                        <input type="search" className="input" placeholder="Verfügbar"
-                               id="leadingIconDefault"
-                               value={searchTermVerfuegbar}
-                               onChange={(e) => setSearchTermVerfuegbar(e.target.value)}/>
-                    </div>
-                    <div>
-                        <label>
-                            <input className="checkbox mr-2 bg-white" type="checkbox" checked={filterExtraschicht}
-                                   onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>Extraschicht</label>
-                    </div>
-                    <div>
-                        <label>
-                            <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterFunk}
-                                   onChange={() => setFilterFunk(!filterFunk)}/>
-                            Funk
-                        </label>
-                    </div>
-                    <div>
-                        <label>
-                            <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterRaeumungsposition}
-                                   onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
-                            Räumungsposition
-                        </label>
-                    </div>
-
+            <div className="flex flex-col md:flex-row md:items-center mb-4 gap-4">
+                <div>
+                    <button className="btn btn-primary my-4" onClick={openModal}>Neuen Mitarbeiter hinzufügen
+                    </button>
                 </div>
+                <SearchInput
+                    searchTerm={searchTerm}
+                    setSearchTerm={setSearchTerm}
+                    placeholder="Ordner suchen ..."
+                />
+                <SearchInput
+                    searchTerm={searchTermVerfuegbar}
+                    setSearchTerm={setSearchTermVerfuegbar}
+                    placeholder="Schicht suchen ..."
+                />
+                <TeamFilter
+                    filterValue={teamFilterPositionen}
+                    onChange={setTeamFilterPositionen}
+                />
+                <div className="flex md:flex-row gap-4">
+                    <label className="flex flex-row">
+                        <input className="checkbox mr-2 bg-white" type="checkbox" checked={filterExtraschicht}
+                               onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>Extraschicht</label>
+                    <label className="flex flex-row">
+                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterFunk}
+                               onChange={() => setFilterFunk(!filterFunk)}/>
+                        Funk
+                    </label>
+
+                    <label className="flex flex-row">
+                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterRaeumungsposition}
+                               onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
+                        Räumungsposition
+                    </label>
+                </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {filteredMitarbeiter.map((mitarbeiterItem) => (
                     <div key={mitarbeiterItem.mitarbeiterId} className="card">
-                        <CardHeader item={mitarbeiterItem} />
+                        <CardHeader item={mitarbeiterItem}/>
                         <div className="">
-                            {mitarbeiterItem.details && (
+                        {mitarbeiterItem.details && (
                                 <>
                                     <p>Info:</p>
                                     <p className="p-4">{mitarbeiterItem.details}</p>
@@ -185,7 +177,6 @@ export default function MitarbeiterSeite() {
 
                     </div>
                 ))}
-            </div>
             </div>
             <AddEditMitarbeiterModal
                 isOpen={isModalOpen}

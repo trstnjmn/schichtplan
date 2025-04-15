@@ -1,15 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Position } from "@/app/lib/types";
-import { MitarbeiterMitZuweisungen } from '@/app/lib/types';
+import {Position, PositionenTableProps} from "@/app/lib/types";
 
-interface RaeumungsPositionenTableProps {
-    positionenListe: Position[];
-    mitarbeiterListe: MitarbeiterMitZuweisungen[];
-}
-
-const RaeumungsPositionenTable: React.FC<RaeumungsPositionenTableProps> = ({ positionenListe, mitarbeiterListe }) => {
+const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe }) => {
     const raeumungsPositionen = positionenListe
         .filter(position => position.raeumungsposition)
         .sort((a, b) => {
@@ -81,6 +75,7 @@ const RaeumungsPositionenTable: React.FC<RaeumungsPositionenTableProps> = ({ pos
     return (
         <div className="w-full rounded-lg pb-2">
             <div className="flex justify-start mb-2 gap-2">
+                <h3 className="text-base-content text-2xl">Räumungspositionen:</h3>
                 <button className="btn btn-sm" onClick={() => downloadTable('csv')}>
                     Als CSV herunterladen
                 </button>

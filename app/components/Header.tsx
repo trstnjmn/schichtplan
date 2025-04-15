@@ -18,10 +18,10 @@ export default function Header(){
 
     const navigationItems: NavItem[] = [
         { label: 'Einsatzplan', href: '/' },
-        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Übersicht', href: '/dashboard' },
         ...(user ? [
             { label: 'Schichteinteilung', href: '/schichteinteilung' },
-            { label: 'Positionen', href: '/positionen' },
+            { label: 'Schichten', href: '/positionen' },
             { label: 'Mitarbeiter', href: '/mitarbeiter' },
         ] : []),
     ];

@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
-import CollapsibleSection from "@/app/components/CollapsibleSection";
 import TeamFilter from "@/app/components/TeamFilter";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
@@ -20,6 +19,7 @@ export default function Home() {
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
     const [searchTermMitarbeiter, setSearchTermMitarbeiter] = useState<string>('');
+    const [openPositions, setOpenPositions] = useState(false);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -68,16 +68,30 @@ export default function Home() {
                     <SearchInput
                         searchTerm={searchTermMitarbeiter}
                         setSearchTerm={setSearchTermMitarbeiter}
-                        placeholder="Namen eingeben"
+                        placeholder="Namen suchen ..."
                     />
                     <div className="hidden">
-                        <SearchInput
-                            searchTerm={searchTermPositionen}
-                            setSearchTerm={setSearchTermPositionen}
-                            placeholder="Suche"
-                        />
+                    <SearchInput
+                        searchTerm={searchTermPositionen}
+                        setSearchTerm={setSearchTermPositionen}
+                        placeholder="Suche"
+                    />
                     </div>
+                    <button
+                        className="btn"
+                        onClick={() => setOpenPositions(!openPositions)}>
+                        {openPositions ? 'offene Schichten schließen' : 'offene Schichten anzeigen'}
+                    </button>
                 </div>
+                {openPositions && (
+                    <PositionenGruppe
+                        type="unassigned"
+                        mitarbeiterListe={mitarbeiterListe}
+                        positionenListe={gefiltertePositionen}
+                        teamFilterPositionen={teamFilterPositionen}
+                        searchTerm={searchTermPositionen}
+                    />
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4">
                     {gefilterteMitarbeiterNachTeam.filter(m => !teamFilterPositionen || m.team === teamFilterPositionen).filter(mitarbeiter =>
                         !searchTermMitarbeiter || mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
@@ -88,17 +102,6 @@ export default function Home() {
                     {gefilterteMitarbeiter.length === 0 && <p>Keine Mitarbeiter gefunden.</p>}
                 </div>
             </div>
-
-            <CollapsibleSection title="Liste offener Positionen">
-                <PositionenGruppe
-                    type="unassigned"
-                    mitarbeiterListe={mitarbeiterListe}
-                    positionenListe={gefiltertePositionen}
-                    teamFilterPositionen={teamFilterPositionen}
-                    searchTerm={searchTermPositionen}
-                />
-            </CollapsibleSection>
-
         </div>
     );
 }

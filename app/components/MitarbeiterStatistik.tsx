@@ -46,77 +46,74 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         }
     }
 
-    const teamsPositionen = [...new Set(positionenListe.map(p => p.team))];
-    const anzahlTeamsPositionen = teamsPositionen.length;
     const positionenProTeam = positionenListe.reduce((acc, position) => {
         acc[position.team] = (acc[position.team] || 0) + 1;
         return acc;
     }, {} as { [key: string]: number });
 
     return (
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="stats mb-4 stats-vertical">
-                <div className="stat place-items-center">
-                    <div className="stat-title">Gesamte Mitarbeiter</div>
-                    <div className="stat-value">{totalMitarbeiter}</div>
-                </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">Mitarbeiter mit Extraschicht</div>
-                    <div className="stat-value">{mitarbeiterMitExtraschicht}</div>
-                </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">Mitarbeiter mit Funk</div>
-                    <div className="stat-value">{mitarbeiterMitFunkMitarbeiter}</div>
-                </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">Mitarbeiter mit Räumungsposition</div>
-                    <div className="stat-value">{mitarbeiterMitRaeumungsposition}</div>
-                </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">Anzahl der Teams (Mitarbeiter)</div>
-                    <div className="stat-value">{anzahlTeamsMitarbeiter}</div>
-                </div>
-            </div>
-
-            <div className="stats mb-4 stats-vertical">
-                <div className="stat place-items-center">
-                    <div className="stat-title">Gesamte Positionen</div>
-                    <div className="stat-value">{totalPositionen}</div>
-                </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">Räumungsposition</div>
-                    <div className="stat-value">{anzahlEindeutigerRaeumungspositionen}</div>
-                </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">FunkPositionen</div>
-                    <div className="stat-value">{anzahlEindeutigerFunkPositionen}</div>
-                </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">Anzahl der Teams (Positionen)</div>
-                    <div className="stat-value">{anzahlTeamsPositionen}</div>
-                </div>
-            </div>
-
-            <div className="stats  mb-4 stats-vertical">
-                <div className="stat place-items-center">
-                    <div className="stat-title">Mitarbeiter pro Team</div>
-                    <div>
-                        {Object.entries(mitarbeiterProTeam).map(([team, anzahl]) => (
-                            <div key={team} className="stat-value">{team}: {anzahl}</div>
-                        ))}
+        <>
+            <h3 className="text-base-content text-2xl my-4">Statistiken:</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="stats mb-4 stats-vertical">
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Ordner Gesamt</div>
+                        <div className="stat-value">{totalMitarbeiter}</div>
+                    </div>
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Ordner mit Extraschicht</div>
+                        <div className="stat-value">{mitarbeiterMitExtraschicht}</div>
+                    </div>
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Ordner mit Funkschulung</div>
+                        <div className="stat-value">{mitarbeiterMitFunkMitarbeiter}</div>
+                    </div>
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Räumungsordner</div>
+                        <div className="stat-value">{mitarbeiterMitRaeumungsposition}</div>
+                    </div>
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Anzahl der Teams</div>
+                        <div className="stat-value">{anzahlTeamsMitarbeiter}</div>
                     </div>
                 </div>
-                <div className="stat place-items-center">
-                    <div className="stat-title">Positionen pro Team</div>
-                    <div>
-                        {Object.entries(positionenProTeam).map(([team, anzahl]) => (
-                            <div key={team} className="stat-value">{team}: {anzahl}</div>
-                        ))}
+
+                <div className="stats mb-4 stats-vertical">
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Schichten Gesamt</div>
+                        <div className="stat-value">{totalPositionen}</div>
+                    </div>
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Räumungsposition Gesamt</div>
+                        <div className="stat-value">{anzahlEindeutigerRaeumungspositionen}</div>
+                    </div>
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Funkpositionen Gesamt</div>
+                        <div className="stat-value">{anzahlEindeutigerFunkPositionen}</div>
+                    </div>
+                </div>
+
+                <div className="stats  mb-4 stats-vertical">
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Ordner pro Team</div>
+                        <div>
+                            {Object.entries(mitarbeiterProTeam).map(([team, anzahl]) => (
+                                <div key={team} className="stat-value">{team}: {anzahl}</div>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="stat place-items-center">
+                        <div className="stat-title">Schichten pro Team</div>
+                        <div>
+                            {Object.entries(positionenProTeam).map(([team, anzahl]) => (
+                                <div key={team} className="stat-value">{team}: {anzahl}</div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </>
+
     );
 };
 
