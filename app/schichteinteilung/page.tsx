@@ -38,10 +38,10 @@ export default function Schichteinteilung() {
         return () => unsubscribe();
     }, [router]);
 
-    function getZuweisung(m: MitarbeiterMitZuweisungen, tag: string, index: number): Position | null {
+    const getZuweisung = useCallback((m: MitarbeiterMitZuweisungen, tag: string, index: number): Position | null => {
         const feldName = `${tag.toLowerCase()}Zuweisung${index + 1}`;
         return m[feldName] as Position | null;
-    }
+    }, []); // useCallback für getZuweisung, falls es als Prop weitergegeben wird
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -164,7 +164,7 @@ export default function Schichteinteilung() {
         } catch (error) {
             console.log(error);
         }
-    }, [mitarbeiterListe, positionenListe]);
+    }, [mitarbeiterListe, positionenListe, getZuweisung]);
 
 
     function timeStringToMinutes(time: string): number {
