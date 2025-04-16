@@ -23,6 +23,13 @@ export const ExtraSchichtIcon = () => {
         </>
     )
 }
+export const InfoIcon = () => {
+    return (
+        <>
+            <span className="icon-[tabler--info-circle] size-5" title="Info"></span>
+        </>
+    )
+}
 
 interface TeamIconProps {
     team: string;

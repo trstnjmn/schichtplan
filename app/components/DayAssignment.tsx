@@ -59,7 +59,7 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                     {Array.from({length: numSchichten}).map((_, index) => (
                         (index === 0 || (index === 1 && getZuweisung(mitarbeiter, tag, 0)) || (index === 2 && getZuweisung(mitarbeiter, tag, 0) && getZuweisung(mitarbeiter, tag, 1))) && (
                             <select
-                                key={`<span class="math-inline">\{tag\.toLowerCase\(\)\}\-</span>{index}`}
+                                key={`${mitarbeiter.mitarbeiterId}-${tag.toLowerCase()}-${index}`}
                                 className="select select-bordered w-full mt-1"
                                 value={getZuweisung(mitarbeiter, tag, index)?.positionsId || ''}
                                 onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
@@ -85,8 +85,9 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
             prevProps.positionenListe === nextProps.positionenListe &&
             prevProps.mitarbeiterListe === nextProps.mitarbeiterListe &&
             prevProps.handleSchichtZuweisen === nextProps.handleSchichtZuweisen &&
+            prevProps.getZuweisung === nextProps.getZuweisung // Ensure getZuweisung is also included in the comparison
 
-            true
+            // prevProps.children === nextProps.children, // If there are any other props that affect rendering
         );
     }
 );

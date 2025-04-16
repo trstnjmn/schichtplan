@@ -10,7 +10,8 @@ import DayAssignment from "@/app/components/DayAssignment";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import {CardHeader} from "@/app/components/CardHeader";
-import Pagination from "@/app/components/Pagination"; // Importiere die Pagination Komponente
+import Pagination from "@/app/components/Pagination";
+import PositionenGruppe from "@/app/components/PositionenGruppe"; // Importiere die Pagination Komponente
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
@@ -20,7 +21,7 @@ export default function Schichteinteilung() {
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(12); // Setze die Anzahl der Elemente pro Seite auf 12
-
+    const [openPositions, setOpenPositions] = useState(false);
     const router = useRouter();
 
     useEffect(() => {
@@ -184,6 +185,7 @@ export default function Schichteinteilung() {
             tage.forEach(tag => {
                 const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung1`;
                 if (!aktualisierterMitarbeiter[zuweisungsFeld]) {
+                    // Schritt 1: Filtere nach allen passenden Kriterien (verfügbare Schichten, Tag, Team, keine vorherige Zuweisung)
                     const passendePositionen = positionenListe.filter(position => {
                         return (
                             mitarbeiter.verfuegbareSchichten
@@ -193,27 +195,50 @@ export default function Schichteinteilung() {
                                 .includes(position.schicht.toLowerCase()) &&
                             position.schicht.toLowerCase().includes(tag.toLowerCase()) &&
                             position.team === mitarbeiter.team &&
-                            (!position.funk || mitarbeiter.funk) &&
-                            (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
                             !mitarbeiterListe.some(otherMitarbeiter =>
                                 otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId &&
                                 (otherMitarbeiter[zuweisungsFeld] as Position)?.positionsId === position.positionsId
                             )
                         );
-                    }).sort((a, b) => a.position.localeCompare(b.position));
+                    });
 
-                    if (passendePositionen.length > 0) {
-                        const erstePassendePosition = passendePositionen[0];
+                    // Schritt 2: Priorisiere nach Räumungsposition und dann nach Funk
+                    const raeumungsFunkPassend = passendePositionen.filter(
+                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && p.funk === mitarbeiter.funk
+                    );
+                    const raeumungPassend = passendePositionen.filter(
+                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && !p.funk
+                    );
+                    const funkPassend = passendePositionen.filter(
+                        p => !p.raeumungsposition && p.funk === mitarbeiter.funk
+                    );
+                    const keinePassend = passendePositionen.filter(
+                        p => !p.raeumungsposition && !p.funk
+                    );
+
+                    let zuweisungsKandidat: Position | undefined;
+
+                    if (raeumungsFunkPassend.length > 0) {
+                        zuweisungsKandidat = raeumungsFunkPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
+                    } else if (raeumungPassend.length > 0 && mitarbeiter.raeumungsposition) {
+                        zuweisungsKandidat = raeumungPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
+                    } else if (funkPassend.length > 0 && mitarbeiter.funk) {
+                        zuweisungsKandidat = funkPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
+                    } else if (keinePassend.length > 0) {
+                        zuweisungsKandidat = keinePassend.sort((a, b) => a.position.localeCompare(b.position))[0];
+                    }
+
+                    if (zuweisungsKandidat) {
                         aktualisierterMitarbeiter[zuweisungsFeld] = {
-                            positionsId: erstePassendePosition.positionsId,
-                            position: erstePassendePosition.position,
-                            schicht: erstePassendePosition.schicht,
-                            raeumungsposition: erstePassendePosition.raeumungsposition,
-                            funk: erstePassendePosition.funk,
-                            details: erstePassendePosition.details,
-                            team: erstePassendePosition.team,
-                            von: erstePassendePosition.von,
-                            bis: erstePassendePosition.bis,
+                            positionsId: zuweisungsKandidat.positionsId,
+                            position: zuweisungsKandidat.position,
+                            schicht: zuweisungsKandidat.schicht,
+                            raeumungsposition: zuweisungsKandidat.raeumungsposition,
+                            funk: zuweisungsKandidat.funk,
+                            details: zuweisungsKandidat.details,
+                            team: zuweisungsKandidat.team,
+                            von: zuweisungsKandidat.von,
+                            bis: zuweisungsKandidat.bis,
                             mitarbeiter: mitarbeiter.mitarbeiterId,
                         };
                         const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiter.mitarbeiterId!);
@@ -286,6 +311,11 @@ export default function Schichteinteilung() {
 
     const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
+    const gefiltertePositionen = positionenListe.filter(position =>
+        !teamFilterPositionen || position.team === teamFilterPositionen
+    );
+
+
     return (
         <div className="p-4 bg-base-200">
             <div className="flex flex-col md:flex-row gap-4 md:items-center mb-4">
@@ -295,11 +325,26 @@ export default function Schichteinteilung() {
                 <button className="btn btn-error" onClick={handleAlleZuweisungenLoeschen}>
                     Alle Zuweisungen löschen
                 </button>
+                <button
+                    className="btn"
+                    onClick={() => setOpenPositions(!openPositions)}>
+                    {openPositions ? 'offene Schichten schließen' : 'offene Schichten anzeigen'}
+                </button>
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
             </div>
+
+            {openPositions && (
+                <PositionenGruppe
+                    type="unassigned"
+                    mitarbeiterListe={mitarbeiterListe}
+                    positionenListe={gefiltertePositionen}
+                    teamFilterPositionen={teamFilterPositionen}
+                />
+            )}
+
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {currentMitarbeiter.map((mitarbeiter) => (

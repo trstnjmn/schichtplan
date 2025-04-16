@@ -78,8 +78,11 @@ export default function MitarbeiterSeite() {
             return nameA.localeCompare(nameB);
         });
 
-    // Funktion, um die aktuelle Seite zu ändern
-    const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+    // Funktion, um die aktuelle Seite zu ändern und nach oben zu scrollen
+    const paginate = (pageNumber: number) => {
+        setCurrentPage(pageNumber);
+        window.scrollTo({ top: 0, behavior: 'smooth' }); // Füge diese Zeile hinzu
+    };
 
     // Indizes der Mitarbeiter für die aktuelle Seite berechnen
     const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
@@ -224,13 +227,6 @@ export default function MitarbeiterSeite() {
                                 <span className="icon-[tabler--trash] size-5"></span>
                             </button>
                         </div>
-                        {mitarbeiterItem.details && (
-                            <div className="p-4">
-                                <p><strong>Info:</strong></p>
-                                <p>{mitarbeiterItem.details}</p>
-                            </div>
-                        )}
-
                     </div>
                 ))}
             </div>
