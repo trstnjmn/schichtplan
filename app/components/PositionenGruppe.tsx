@@ -9,7 +9,7 @@ interface PositionenGruppeProps {
     mitarbeiterListe: MitarbeiterMitZuweisungen[];
     positionenListe: Position[];
     teamFilterPositionen: string;
-    searchTerm: string;
+    searchTerm?: string;
     type: 'unassigned' | 'assigned' | 'all';
 }
 
@@ -89,7 +89,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
     return (
         <div>
-            <h3 className="text-base-content text-2xl my-4">Schichten:</h3>
+            <h3 className="text-base-content text-2xl my-4">{sortiertePositionenGruppen.length} offene Schichten:</h3>
             {sortiertePositionenGruppen.map((gruppe) => (
                 <div key={gruppe.positionName} className="mb-4">
                     <div className={`grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4 mb-4`}>
