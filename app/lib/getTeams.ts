@@ -10,7 +10,13 @@ export default function getTeams(callback: (teams: Teams[]) => void) {
             teamId: doc.id,
             team: doc.data().team || '',
         }));
-        callback(fetchedTeams); // Pass the fetched data to the callback
+
+        // Sortiere das fetchedTeams Array nach dem Teamnamen
+        const sortierteTeams = fetchedTeams.sort((a, b) =>
+            a.team.localeCompare(b.team)
+        );
+
+        callback(sortierteTeams); // Pass the sorted data to the callback
     }, (err) => {
         console.log('Fehler beim Laden der Daten: ' + err.message);
     });

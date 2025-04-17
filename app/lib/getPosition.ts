@@ -25,7 +25,13 @@ export default function getPosition(callback: (positionen: Position[]) => void) 
                 bis: data.bis || '',
             };
         });
-        callback(fetchedPositionen); // Pass the fetched data to the callback
+
+        // Sortiere das fetchedPositionen Array nach der Position
+        const sortiertePositionen = fetchedPositionen.sort((a, b) =>
+            a.position.localeCompare(b.position)
+        );
+
+        callback(sortiertePositionen); // Pass the sorted data to the callback
     }, (err) => {
         console.log('Fehler beim Laden der Daten: ' + err.message);
     });

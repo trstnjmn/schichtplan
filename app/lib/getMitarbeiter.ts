@@ -3,8 +3,6 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
 import {Mitarbeiter, Position} from "@/app/lib/types";
 
-
-
 export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) => void) {
     const teamCollection = collection(db, 'mitarbeiter');
 
@@ -18,7 +16,6 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
                 }
                 return null;
             };
-
 
             return {
                 mitarbeiterId: doc.id,
@@ -40,7 +37,13 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
                 sonntagZuweisung3: normalizeZuweisung(data.sonntagZuweisung3),
             };
         });
-        callback(fetchedMitarbeiter);
+
+        // Sortiere das fetchedMitarbeiter Array nach dem Namen
+        const sortierteMitarbeiter = fetchedMitarbeiter.sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+
+        callback(sortierteMitarbeiter);
     }, (err) => {
         console.log('Fehler beim Laden der Mitarbeiterdaten: ' + err.message);
     });
