@@ -8,7 +8,7 @@ interface DayAssignmentProps {
     positionenListe: Position[];
     handleSchichtZuweisen: (mitarbeiterId: string, schichtId: string | null, tag: string, index: number) => Promise<void>;
     getZuweisung: (m: MitarbeiterMitZuweisungen, tag: string, index: number) => Position | null;
-    mitarbeiterListe: MitarbeiterMitZuweisungen[];
+    alreadyAssignedPositions: string[]; // Receive the prop here
 }
 
 const DayAssignment: React.FC<DayAssignmentProps> = memo(
@@ -18,7 +18,7 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
          positionenListe,
          handleSchichtZuweisen,
          getZuweisung,
-         mitarbeiterListe,
+         alreadyAssignedPositions, // Destructure the prop here
      }) => {
         const numSchichten = mitarbeiter.extraschicht ? 3 : 1;
 
@@ -26,31 +26,27 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
         const filteredPositionen = React.useMemo(() => {
             return positionenListe.filter((pos) => {
                 const position = pos as Position;
-                const isPositionAssignedToOther = mitarbeiterListe.some(otherMitarbeiter => {
-                    if (otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId) {
-                        for (let i = 0; i < (otherMitarbeiter.extraschicht ? 3 : 1); i++) {
-                            const otherZuweisungsFeldName = `<span class="math-inline">\{tag\.toLowerCase\(\)\}Zuweisung</span>{i + 1}`;
-                            if ((otherMitarbeiter[otherZuweisungsFeldName] as Position)?.positionsId === position.positionsId) {
-                                return true;
-                            }
-                        }
-                    }
-                    return false;
-                });
+                const isPositionCurrentlyAssigned = getZuweisung(mitarbeiter, tag, 0)?.positionsId === position.positionsId || getZuweisung(mitarbeiter, tag, 1)?.positionsId === position.positionsId || getZuweisung(mitarbeiter, tag, 2)?.positionsId === position.positionsId;
+
                 return (
-                    !isPositionAssignedToOther &&
+                    position.positionsId !== undefined && // Ensure position.positionsId is defined
+                    (!alreadyAssignedPositions.includes(position.positionsId) || isPositionCurrentlyAssigned) && // Use the prop for filtering
                     mitarbeiter.verfuegbareSchichten
-                        .toLowerCase()
-                        .split('; ')
-                        .map(s => s.trim())
-                        .includes(position.schicht.toLowerCase()) &&
-                    position.schicht.startsWith(tag) &&
+                        ?.toLowerCase()
+                        ?.split('; ')
+                        ?.map(s => s.trim())
+                        ?.includes(position.schicht?.toLowerCase()) &&
+                    position.schicht?.toLowerCase().includes(tag.toLowerCase()) &&
                     position.team === mitarbeiter.team &&
                     (!position.funk || mitarbeiter.funk) &&
                     (!position.raeumungsposition || mitarbeiter.raeumungsposition)
                 );
-            }).sort((a, b) => (a as Position).position.localeCompare((b as Position).position));
-        }, [tag, mitarbeiter, positionenListe, mitarbeiterListe]); // Dependencies for memoization
+            }).sort((a, b) => {
+                const posA = a as Position;
+                const posB = b as Position;
+                return (posA.position || '').localeCompare(posB.position || '');
+            });
+        }, [tag, mitarbeiter, positionenListe, alreadyAssignedPositions, getZuweisung]); // Add alreadyAssignedPositions and getZuweisung to dependencies
 
         return (
             <div>
@@ -78,16 +74,14 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
         );
     },
     (prevProps, nextProps) => {
-        // Custom comparison function for memoization
         return (
             prevProps.tag === nextProps.tag &&
             prevProps.mitarbeiter === nextProps.mitarbeiter &&
             prevProps.positionenListe === nextProps.positionenListe &&
-            prevProps.mitarbeiterListe === nextProps.mitarbeiterListe &&
+            prevProps.mitarbeiter === nextProps.mitarbeiter &&
             prevProps.handleSchichtZuweisen === nextProps.handleSchichtZuweisen &&
-            prevProps.getZuweisung === nextProps.getZuweisung // Ensure getZuweisung is also included in the comparison
-
-            // prevProps.children === nextProps.children, // If there are any other props that affect rendering
+            prevProps.getZuweisung === nextProps.getZuweisung &&
+            prevProps.alreadyAssignedPositions === nextProps.alreadyAssignedPositions
         );
     }
 );

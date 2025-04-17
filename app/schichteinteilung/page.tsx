@@ -56,6 +56,19 @@ export default function Schichteinteilung() {
         });
     }, []);
 
+    const getAlreadyAssignedPositionsForTag = useCallback((tag: string): string[] => {
+        const assignedPositions: string[] = [];
+        mitarbeiterListe.forEach(mitarbeiter => {
+            Array.from({ length: mitarbeiter.extraschicht ? 3 : 1 }).forEach((_, index) => {
+                const zuweisung = getZuweisung(mitarbeiter, tag, index);
+                if (zuweisung?.positionsId) {
+                    assignedPositions.push(zuweisung.positionsId);
+                }
+            });
+        });
+        return assignedPositions;
+    }, [mitarbeiterListe]);
+
     const handleSchichtZuweisen = useCallback(async (mitarbeiterId: string, schichtId: string | null, tag: string, index: number) => {
         const mitarbeiter = mitarbeiterListe.find((m) => m.mitarbeiterId === mitarbeiterId);
 
@@ -318,8 +331,8 @@ export default function Schichteinteilung() {
 
     return (
         <div className="p-4 bg-base-200">
-            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-4">
-                <button className="btn btn-primary" onClick={handleAutomatischeZuweisung}>
+            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-4 ">
+                <button className="btn btn-primary hidden" onClick={handleAutomatischeZuweisung}>
                     Automatische Zuweisung (Erste Schicht)
                 </button>
                 <button className="btn btn-error" onClick={handleAlleZuweisungenLoeschen}>
@@ -358,7 +371,7 @@ export default function Schichteinteilung() {
                                     positionenListe={positionenListe}
                                     handleSchichtZuweisen={handleSchichtZuweisen}
                                     getZuweisung={getZuweisung}
-                                    mitarbeiterListe={mitarbeiterListe}
+                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Freitag")}
                                 />
                                 <DayAssignment
                                     tag="Samstag"
@@ -366,7 +379,7 @@ export default function Schichteinteilung() {
                                     positionenListe={positionenListe}
                                     handleSchichtZuweisen={handleSchichtZuweisen}
                                     getZuweisung={getZuweisung}
-                                    mitarbeiterListe={mitarbeiterListe}
+                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Samstag")}
                                 />
                                 <DayAssignment
                                     tag="Sonntag"
@@ -374,7 +387,7 @@ export default function Schichteinteilung() {
                                     positionenListe={positionenListe}
                                     handleSchichtZuweisen={handleSchichtZuweisen}
                                     getZuweisung={getZuweisung}
-                                    mitarbeiterListe={mitarbeiterListe}
+                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Sonntag")}
                                 />
                             </div>
                         </div>
