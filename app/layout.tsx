@@ -25,12 +25,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de" className='bg-base-200'>
-      <body
+    <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-      <Header/>
-        {children}
-      </body>
+    >
+    <Header/>
+    {children}
+    <footer>
+        <div className="flex justify-end p-4 bg-base-200">
+            <a className="link" href="https://trstn-landing-page.vercel.app/" target="_blank">created by
+                Torsten Jamin</a>
+        </div>
+    </footer>
+    </body>
     </html>
   );
 }
