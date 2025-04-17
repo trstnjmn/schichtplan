@@ -32,7 +32,7 @@ export default function RootLayout({
     {children}
     <footer>
         <div className="flex justify-end p-4 bg-base-200">
-            <a className="link" href="https://trstn-landing-page.vercel.app/" target="_blank">created by
+            <a className="link link-neutral link-animated" href="https://trstn-landing-page.vercel.app/" target="_blank">created by
                 Torsten Jamin</a>
         </div>
     </footer>
