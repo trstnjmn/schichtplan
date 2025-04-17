@@ -73,8 +73,8 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
     };
 
     return (
-        <div className="w-full rounded-lg pb-2">
-            <div className="flex justify-start mb-2 gap-2">
+        <>
+            <div className="flex flex-col md:flex-row mb-2 gap-2">
                 <h3 className="text-base-content text-2xl">Räumungspositionen:</h3>
                 <button className="btn btn-sm" onClick={() => downloadTable('csv')}>
                     Als CSV herunterladen
@@ -83,61 +83,65 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                     Als Tabelle herunterladen
                 </button>
             </div>
-            <div className="overflow-x-auto">
-                <table className="table">
-                    <thead>
-                    <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
-                        <th>Räumungsposition</th>
-                        <th>Position</th>
-                        <th>Räumungsordner</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {raeumungsPositionen.map(position => {
-                        let zugewiesenerMitarbeiterName: string | null = null;
-                        const zugewiesenerMitarbeiter = mitarbeiterListe.find(mitarbeiter => {
-                            const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                            for (const tag of tage) {
-                                for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                                    const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                                    const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                                    if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                                        return true;
+            <div className="rounded-lg pb-2">
+                <div className="overflow-x-auto">
+                    <table className="table">
+                        <thead>
+                        <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                            <th>Räum..</th>
+                            <th>Position</th>
+                            <th>Ordner</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {raeumungsPositionen.map(position => {
+                            let zugewiesenerMitarbeiterName: string | null = null;
+                            const zugewiesenerMitarbeiter = mitarbeiterListe.find(mitarbeiter => {
+                                const tage = ['Freitag', 'Samstag', 'Sonntag'];
+                                for (const tag of tage) {
+                                    for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
+                                        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
+                                        const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
+                                        if (zuweisung && zuweisung.positionsId === position.positionsId) {
+                                            return true;
+                                        }
                                     }
                                 }
+                                return false;
+                            });
+                            if (zugewiesenerMitarbeiter) {
+                                zugewiesenerMitarbeiterName = zugewiesenerMitarbeiter.name;
                             }
-                            return false;
-                        });
-                        if (zugewiesenerMitarbeiter) {
-                            zugewiesenerMitarbeiterName = zugewiesenerMitarbeiter.name;
-                        }
 
-                        return (
-                            <tr key={position.positionsId}>
-                                <td>{position.details}</td>
-                                <td>{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
-                                {zugewiesenerMitarbeiter ? (
-                                    <td><span
-                                        className="badge badge-soft badge-success text-xs">{zugewiesenerMitarbeiterName}</span>
-                                    </td>
-                                ) : (
-                                    <td><span className="badge badge-soft badge-error text-xs">Nicht zugewiesen</span>
-                                    </td>
-                                )}
+                            return (
+                                <tr key={position.positionsId}>
+                                    <td>{position.details}</td>
+                                    <td>{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
+                                    {zugewiesenerMitarbeiter ? (
+                                        <td><span
+                                            className="badge badge-soft badge-success text-xs">{zugewiesenerMitarbeiterName}</span>
+                                        </td>
+                                    ) : (
+                                        <td><span
+                                            className="badge badge-soft badge-error text-xs">Nicht zugewiesen</span>
+                                        </td>
+                                    )}
 
+                                </tr>
+                            );
+                        })}
+                        {raeumungsPositionen.length === 0 && (
+                            <tr>
+                                <td colSpan={3} className="text-center">Keine Räumungspositionen vorhanden.</td>
                             </tr>
-                        );
-                    })}
-                    {raeumungsPositionen.length === 0 && (
-                        <tr>
-                            <td colSpan={3} className="text-center">Keine Räumungspositionen vorhanden.</td>
-                        </tr>
-                    )}
-                    </tbody>
-                </table>
-            </div>
+                        )}
+                        </tbody>
+                    </table>
+                </div>
 
-        </div>
+            </div>
+        </>
+
     );
 };
 

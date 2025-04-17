@@ -53,7 +53,17 @@ export default function Home() {
 
     const gefilterteMitarbeiterNachTeamUndSuche = mitarbeiterListe.filter(mitarbeiter =>
         (!teamFilterPositionen || mitarbeiter.team === teamFilterPositionen) &&
-        (!searchTermMitarbeiter || mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()))
+        (!searchTermMitarbeiter || mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.freitagZuweisung1?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.freitagZuweisung2?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.freitagZuweisung3?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.samstagZuweisung1?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.samstagZuweisung2?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.samstagZuweisung3?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.sonntagZuweisung1?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.sonntagZuweisung2?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+        mitarbeiter.sonntagZuweisung3?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
+        )
     );
 
     // Pagination Logik für Mitarbeiter
@@ -74,7 +84,7 @@ export default function Home() {
                     <SearchInput
                         searchTerm={searchTermMitarbeiter}
                         setSearchTerm={setSearchTermMitarbeiter}
-                        placeholder="Namen suchen ..."
+                        placeholder="Suchen ..."
                     />
                     <div className="hidden">
                         <SearchInput
