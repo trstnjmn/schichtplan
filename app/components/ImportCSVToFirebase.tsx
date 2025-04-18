@@ -57,7 +57,7 @@ const ImportCSVToFirebase = () => {
         setUploading(true);
         setUploadSuccess(false);
         setUploadError(null);
-        let teamIndex = 0; // Reset des Team-Index bei jedem Import
+        // let teamIndex = 0; // Reset des Team-Index bei jedem Import
 
         try {
             const reader = new FileReader();
