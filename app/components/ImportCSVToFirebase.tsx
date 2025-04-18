@@ -124,8 +124,8 @@ const ImportCSVToFirebase = () => {
                     }
 
                     // Weisen Sie immer ein Team zu
-                    const assignedTeam = teams[teamIndex % teams.length]?.team || '';
-                    teamIndex++;
+                    // const assignedTeam = teams[teamIndex % teams.length]?.team || '';
+                    // teamIndex++;
 
                     await addDoc(mitarbeiterCollection, {
                         name: name,
@@ -134,7 +134,7 @@ const ImportCSVToFirebase = () => {
                         raeumungsposition: row.raeumungsposition ? row.raeumungsposition.toLowerCase() === 'ja' : false,
                         verfuegbareSchichten: verfuegbareSchichtenArray.join('; '),
                         details: row.details || '',
-                        team: assignedTeam,
+                        team: '',
                     });
                 }
 
