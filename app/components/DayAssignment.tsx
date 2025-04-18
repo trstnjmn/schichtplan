@@ -64,6 +64,8 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                                 {filteredPositionen.map((position) => (
                                     <option key={position.positionsId} value={position.positionsId}>
                                         {position.position}: {position.schicht.split(' ')[1]} {position.von} - {position.bis}
+                                        {position.raeumungsposition ? ' (R)' : ''}
+                                        {position.funk ? ' (F)' : ''}
                                     </option>
                                 ))}
                             </select>
