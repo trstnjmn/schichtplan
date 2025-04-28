@@ -1,15 +1,32 @@
 'use client';
 
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {Position, PositionenTableProps} from "@/app/lib/types";
 import {TeamHeader} from "@/app/components/Icons";
+import {useRouter} from "next/navigation";
+import {auth} from "@/app/lib/firebase";
 
 const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe, teamFilterPositionen }) => {
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (user) {
+                setIsAdmin(true);
+            } else {
+                setIsAdmin(false);
+            }
+        });
+
+        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
+        return () => unsubscribe();
+    }, [router]);
+
     const gefiltertePositionenNachTeam = positionenListe.filter(position =>
         !teamFilterPositionen || position.team === teamFilterPositionen
     );
-
-
 
     const fruehPositionen = gefiltertePositionenNachTeam
         .filter(position => position.schicht?.toLowerCase().includes('früh'))
@@ -26,14 +43,75 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                 return dayComparison;
             }
 
-            // Sekundäre Sortierung nach der ursprünglichen Logik (Position, Schicht, Von)
-            const aString = `${a.position} (${a.schicht || ''}, ${a.von || ''}`;
-            const bString = `${b.position} (${b.schicht || ''}, ${b.von || ''}`;
+            const aString = `${a.position} (${a.schicht || ''}, ${a.von || ''})`;
+            const bString = `${b.position} (${b.schicht || ''}, ${b.von || ''})`;
             return aString.localeCompare(bString);
         });
 
+    // Berechnung der Früh-Positionen pro Team am Freitag
+    const freitagFruehPositionenProTeam: { [team: string]: number } = {};
+    fruehPositionen.forEach(position => {
+        if (position.schicht?.toLowerCase().includes('freitag')) {
+            freitagFruehPositionenProTeam[position.team] =
+                (freitagFruehPositionenProTeam[position.team] || 0) + 1;
+        }
+    });
+
     return (
-        <>
+        <div>
+            {isAdmin && (
+                <div>
+                    {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
+                    <div className="w-full rounded-lg mt-4 pb-2">
+                        <h4 className="text-base-content text-lg mb-2">Anzahl der Parkausweise:</h4>
+                        <div className="overflow-x-auto">
+                            <table className="table">
+                                <thead>
+                                <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                                    <th>Team</th>
+                                    <th>Anzahl</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {Object.entries(freitagFruehPositionenProTeam).map(([team, anzahl]) => (
+                                    <tr key={team}>
+                                        <td><TeamHeader teamHeader={team} /></td>
+                                        <td>{anzahl}</td>
+                                    </tr>
+                                ))}
+                                <tr>
+                                    <td>Aufseher</td>
+                                    <td>3</td>
+                                </tr>
+                                <tr>
+                                    <td>Admin Team</td>
+                                    <td>3</td>
+                                </tr>
+                                {Object.keys(freitagFruehPositionenProTeam).map(team => (
+                                    <tr key={`hauptordner-${team}`}>
+                                        <td>Hauptordner ({team})</td>
+                                        <td>2</td>
+                                    </tr>
+                                ))}
+                                <tr className="font-bold">
+                                    <td>Gesamt</td>
+                                    <td>
+                                        {Object.values(freitagFruehPositionenProTeam).reduce((summe, anzahl) => summe + anzahl, 0) +
+                                            3 /* Aufseher */ +
+                                            3 /* Admin Team */ +
+                                            Object.keys(freitagFruehPositionenProTeam).length * 2 /* Hauptordner */}
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    )}
+
+                </div>
+            )}
+
+
             <h3 className="text-base-content text-2xl my-4">Parkausweise:</h3>
             <div className="w-full rounded-lg pb-2">
                 <div className="overflow-x-auto">
@@ -83,16 +161,14 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                         })}
                         {fruehPositionen.length === 0 && (
                             <tr>
-                                <td colSpan={3} className="text-center">Keine Früh-Positionen für das ausgewählte Team
-                                    vorhanden.
-                                </td>
+                                <td colSpan={3} className="text-center">Keine Früh-Positionen für das ausgewählte Team vorhanden.</td>
                             </tr>
                         )}
                         </tbody>
                     </table>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 
