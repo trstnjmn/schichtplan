@@ -6,9 +6,7 @@ import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
-import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable";
 import SearchInput from "@/app/components/SearchInput";
-import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
 import Parkausweise from "@/app/components/Parkausweise";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
