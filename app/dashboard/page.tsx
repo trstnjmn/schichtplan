@@ -19,10 +19,8 @@ export default function Dashboard() {
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
-    const [openSchichten, setOpenSchichten] = useState(false);
-    const [openRaeumung, setOpenRaeumung] = useState(false);
+    const [openSchichten, setOpenSchichten] = useState(true);
     const [openParkausweis, setOpenParkausweis] = useState(false);
-    const [openStats, setOpenStats] = useState(true);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -39,30 +37,12 @@ export default function Dashboard() {
 
     const handleOpenSchichten = () => {
         setOpenSchichten(!openSchichten);
-        setOpenRaeumung(false);
         setOpenParkausweis(false);
-        setOpenStats(false);
     };
     const handleOpenParkausweis = () => {
         setOpenSchichten(false);
-        setOpenRaeumung(false);
         setOpenParkausweis(!openParkausweis);
-        setOpenStats(false);
     };
-    const handleOpenRaeumung = () => {
-        setOpenSchichten(false);
-        setOpenRaeumung(!openRaeumung);
-        setOpenParkausweis(false);
-        setOpenStats(false);
-    };
-
-    const handleOpenStats = () => {
-        setOpenSchichten(false);
-        setOpenRaeumung(false);
-        setOpenParkausweis(false);
-        setOpenStats(!openStats);
-    };
-
 
     return (
         <div className="p-4 bg-base-200">
@@ -86,16 +66,6 @@ export default function Dashboard() {
                     onClick={() => handleOpenParkausweis()}>
                     {openParkausweis ? 'Parkausweise schließen' : 'Parkausweise anzeigen'}
                 </button>
-                <button
-                    className="btn"
-                    onClick={() => handleOpenRaeumung()}>
-                    {openRaeumung ? 'Räumungspositionen schließen' : 'Räumungspositionen anzeigen'}
-                </button>
-                <button
-                    className="btn"
-                    onClick={() => handleOpenStats()}>
-                    {openStats ? 'Statistik schließen' : 'Statistik anzeigen'}
-                </button>
             </div>
 
             {openSchichten && (
@@ -113,20 +83,6 @@ export default function Dashboard() {
                         positionenListe={positionenListe}
                         mitarbeiterListe={mitarbeiterListe}
                         teamFilterPositionen={teamFilterPositionen}/>
-            )}
-
-            {openRaeumung && (
-                    <RaeumungsPositionenTable
-                        positionenListe={positionenListe}
-                        mitarbeiterListe={mitarbeiterListe}/>
-
-            )}
-
-            {openStats && (
-                    <MitarbeiterStatistik
-                        mitarbeiterListe={mitarbeiterListe}
-                        positionenListe={positionenListe}
-                    />
             )}
         </div>
     );

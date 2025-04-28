@@ -20,6 +20,7 @@ export default function Header(){
         { label: 'Einsatzplan', href: '/' },
         { label: 'Übersicht', href: '/dashboard' },
         ...(user ? [
+            { label: 'HO-Dashboard', href: '/HoDashboard' },
             { label: 'Schichteinteilung', href: '/schichteinteilung' },
             { label: 'Schichten', href: '/positionen' },
             { label: 'Mitarbeiter', href: '/mitarbeiter' },

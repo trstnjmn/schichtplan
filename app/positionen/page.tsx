@@ -164,6 +164,20 @@ export default function Positionen() {
                 />
             </div>
 
+            {/* Tabellenansicht (Alternative zur Kartenansicht)
+            {Object.keys(groupedPositionen).length > 0 ? (
+                <PositionTable
+                    groupedPositionen={groupedPositionen}
+                    onEditClick={handleEditClick}
+                    onCopyClick={handleCopyClick}
+                    onDeleteClick={handlePositionDeleted}
+                />
+            ) : (
+                <div className="text-center py-4">
+                    {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
+                </div>
+            )}
+            */}
 
             {/* Kartenansicht */}
             {Object.keys(groupedPositionen).length > 0 ? (
