@@ -5,7 +5,7 @@ import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import {deleteField, doc, FieldValue, updateDoc, writeBatch} from "firebase/firestore";
 import {auth, db} from "@/app/lib/firebase";
-import {Mitarbeiter, MitarbeiterMitZuweisungen, Position} from "@/app/lib/types";
+import { MitarbeiterMitZuweisungen, Position} from "@/app/lib/types";
 import DayAssignment from "@/app/components/DayAssignment";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
@@ -16,13 +16,15 @@ import PositionenGruppe from "@/app/components/PositionenGruppe"; // Importiere 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
 export default function Schichteinteilung() {
+    const router = useRouter();
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>([]);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(12); // Setze die Anzahl der Elemente pro Seite auf 12
     const [openPositions, setOpenPositions] = useState(false);
-    const router = useRouter();
+    const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
+    const [filterRaeumungspositionMitarbeiter, setFilterRaeumungspositionMitarbeiter] = useState(false);
 
     useEffect(() => {
         const savedTeamFilter = sessionStorage.getItem('selectedTeam');
@@ -31,10 +33,7 @@ export default function Schichteinteilung() {
         }
         const unsubscribe = auth.onAuthStateChanged((user) => {
             if (!user) {
-                console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
                 router.push('/login');
-            } else {
-                console.log("Benutzer authentifiziert (Client-Seite Home):", user);
             }
         });
 
@@ -311,10 +310,16 @@ export default function Schichteinteilung() {
         }
     }, []);
 
-    const filteredMitarbeiter = mitarbeiterListe.filter((item: Mitarbeiter) => {
+    const filteredMitarbeiter = mitarbeiterListe.filter((item: MitarbeiterMitZuweisungen) => {
+        const teamMatch = teamFilterPositionen ? item.team === teamFilterPositionen : true;
+        const funkMatch = filterFunkMitarbeiter ? item.funk : true;
+        const raeumungspositionMatch = filterRaeumungspositionMitarbeiter ? item.raeumungsposition : true;
+
         return (
-            (teamFilterPositionen ? item.team === teamFilterPositionen : true)
-        )
+            teamMatch &&
+            (filterFunkMitarbeiter ? funkMatch : true) &&
+            (filterRaeumungspositionMitarbeiter ? raeumungspositionMatch : true)
+        );
     });
 
     // Pagination Logik
@@ -347,6 +352,26 @@ export default function Schichteinteilung() {
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
+                <div className="flex gap-2">
+                    <label className="flex items-center">
+                        <input
+                            type="checkbox"
+                            className="checkbox mr-2"
+                            checked={filterFunkMitarbeiter}
+                            onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
+                        />
+                        Funk
+                    </label>
+                    <label className="flex items-center">
+                        <input
+                            type="checkbox"
+                            className="checkbox mr-2"
+                            checked={filterRaeumungspositionMitarbeiter}
+                            onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
+                        />
+                        Räumungsposition
+                    </label>
+                </div>
             </div>
 
             {openPositions && (
