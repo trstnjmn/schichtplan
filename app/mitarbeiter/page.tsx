@@ -34,10 +34,7 @@ export default function MitarbeiterSeite() {
     useEffect(() => {
         const unsubscribe = auth.onAuthStateChanged((user) => {
             if (!user) {
-                console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
                 router.push('/login');
-            } else {
-                console.log("Benutzer authentifiziert (Client-Seite Home):", user);
             }
         });
 
