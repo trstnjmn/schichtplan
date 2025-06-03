@@ -12,15 +12,19 @@ import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import PositionTable from "@/app/components/PositionsTable";
+import Pagination from "@/app/components/Pagination"; // Import the Pagination component
+
+const ITEMS_PER_PAGE = 4; // Define how many position groups you want per page
 
 export default function Positionen() {
     const [positionen, setPositionen] = useState<Position[]>([]);
     const [filter, setFilter] = useState<string>('');
-    const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>(''); // New state for team filter
+    const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]);
     const [tableOpen, setTableOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1); // State for current page
 
     const router = useRouter();
 
@@ -34,13 +38,13 @@ export default function Positionen() {
             }
         });
 
-        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
         return () => unsubscribe();
     }, [router]);
 
     const fetchData = useCallback(() => {
         getPosition((fetchedPosition) => {
             setPositionen(fetchedPosition);
+            setCurrentPage(1); // Reset to first page on data fetch/refresh
         });
     }, []);
 
@@ -94,6 +98,10 @@ export default function Positionen() {
                 const positionDocRef = doc(db, 'position', deletedPositionId);
                 await deleteDoc(positionDocRef);
                 fetchData();
+                // After deletion, re-evaluate the current page to avoid empty pages
+                // if (currentGroups.length === 1 && currentPage > 1) { // This check can be made more robust
+                //     setCurrentPage(currentPage - 1);
+                // }
             } catch (error) {
                 console.error('Fehler beim Löschen der Position:', error);
             }
@@ -133,7 +141,6 @@ export default function Positionen() {
             }
         });
 
-        // Sortiere die Positionen innerhalb jeder Gruppe
         for (const positionName in grouped) {
             grouped[positionName].sort((a, b) => {
                 const schichtComparison = (a.schicht || '').localeCompare(b.schicht || '');
@@ -143,9 +150,42 @@ export default function Positionen() {
                 return (a.von || '').localeCompare(b.von || '');
             });
         }
-
         return grouped;
     }, [filteredPositionen]);
+
+    // Get the keys (names) of the grouped positions for pagination
+    const sortedGroupNames = useMemo(() => {
+        return Object.keys(groupedPositionen).sort();
+    }, [groupedPositionen]);
+
+
+    // Pagination Logic
+    const indexOfLastGroup = currentPage * ITEMS_PER_PAGE;
+    const indexOfFirstGroup = indexOfLastGroup - ITEMS_PER_PAGE;
+    // Get the group names for the current page
+    const currentGroupNames = sortedGroupNames.slice(indexOfFirstGroup, indexOfLastGroup);
+
+    // Filter groupedPositionen to only include groups for the current page
+    const currentGroupedPositions = useMemo(() => {
+        const newGrouped: { [key: string]: Position[] } = {};
+        currentGroupNames.forEach(groupName => {
+            newGrouped[groupName] = groupedPositionen[groupName];
+        });
+        return newGrouped;
+    }, [currentGroupNames, groupedPositionen]);
+
+
+    // Function to change the current page and scroll to top
+    const paginate = (pageNumber: number) => {
+        setCurrentPage(pageNumber);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Reset currentPage when filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [filter, teamFilterPositionen]);
+
 
     return (
         <div className="p-4 bg-base-200">
@@ -155,8 +195,8 @@ export default function Positionen() {
                 <button className="btn btn-primary" onClick={handleOpenModal}>
                     Neue Schicht hinzufügen
                 </button>
-                    <button className="btn btn-primary" onClick={() => setTableOpen(!tableOpen)}>Ansicht wechseln
-                    </button>
+                <button className="btn btn-primary" onClick={() => setTableOpen(!tableOpen)}>Ansicht wechseln
+                </button>
                 <SearchInput
                     searchTerm={filter}
                     setSearchTerm={setFilter}
@@ -168,17 +208,17 @@ export default function Positionen() {
                 />
             </div>
 
-            {tableOpen && (
+            {!tableOpen && (
                 <>
-                    {Object.keys(groupedPositionen).length > 0 ? (
-                            <PositionTable
-                                groupedPositionen={groupedPositionen}
-                                onEditClick={handleEditClick}
-                                onCopyClick={handleCopyClick}
-                                onDeleteClick={handlePositionDeleted}
-                            />
+                    {Object.keys(currentGroupedPositions).length > 0 ? ( // Use currentGroupedPositions here
+                        <PositionTable
+                            groupedPositionen={currentGroupedPositions} // Pass the paginated groups
+                            onEditClick={handleEditClick}
+                            onCopyClick={handleCopyClick}
+                            onDeleteClick={handlePositionDeleted}
+                        />
                     ) : (
-                        <div className="text-center py-4 w-full"> {/* Added w-full for full width on small screens */}
+                        <div className="text-center py-4 w-full">
                             {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
                         </div>
                     )}
@@ -186,14 +226,14 @@ export default function Positionen() {
             )}
 
 
-            {!tableOpen && (
+            {tableOpen && (
                 <>
                     {/* Kartenansicht */}
-                    {Object.keys(groupedPositionen).length > 0 ? (
-                        Object.keys(groupedPositionen).sort().map(positionName => (
+                    {Object.keys(currentGroupedPositions).length > 0 ? ( // Use currentGroupedPositions here
+                        Object.keys(currentGroupedPositions).sort().map(positionName => (
                             <div key={positionName} className="mb-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    {groupedPositionen[positionName].map((pos) => (
+                                    {currentGroupedPositions[positionName].map((pos) => ( // Use currentGroupedPositions here
                                         <PositionCard
                                             key={pos.positionsId}
                                             position={pos}
@@ -212,6 +252,18 @@ export default function Positionen() {
                         </div>
                     )}
                 </>
+            )}
+
+            {/* Pagination component */}
+            {sortedGroupNames.length > ITEMS_PER_PAGE && ( // Only show pagination if there are more groups than fit on one page
+                <div className="mt-4 flex justify-center">
+                    <Pagination
+                        itemsPerPage={ITEMS_PER_PAGE}
+                        totalItems={sortedGroupNames.length} // Total number of position groups
+                        paginate={paginate}
+                        currentPage={currentPage}
+                    />
+                </div>
             )}
 
 

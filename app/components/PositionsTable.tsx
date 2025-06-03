@@ -84,8 +84,11 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                     <tbody>
                     {positionen.map((pos) => (
                         <tr key={pos.positionsId}>
-                            <td><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</td>
-                            <td>{pos.details}</td>
+                            <td>
+                                <p><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</p>
+                                <p className="md:hidden">{pos.details}</p>
+                            </td>
+                            <td className="hidden md:table-cell">{pos.details}</td>
                             <td>
                                 <div className="flex justify-center space-x-2">
                                     <button onClick={() => onEditClick(pos)}
