@@ -238,7 +238,7 @@ export default function MitarbeiterSeite() {
                         <div className="overflow-x-auto mt-2 w-full">
                             <table className="table-striped table">
                                 <thead>
-                                <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                                    <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
                                     <th>Name</th>
                                     <th>Einsatz</th>
                                     <th>Verfügbare Schichten</th>
