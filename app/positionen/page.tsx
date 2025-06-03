@@ -11,6 +11,7 @@ import PositionModal from "@/app/components/PositionModal";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
+import PositionTable from "@/app/components/PositionsTable";
 
 export default function Positionen() {
     const [positionen, setPositionen] = useState<Position[]>([]);
@@ -19,6 +20,7 @@ export default function Positionen() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]);
+    const [tableOpen, setTableOpen] = useState(false);
 
     const router = useRouter();
 
@@ -148,10 +150,12 @@ export default function Positionen() {
     return (
         <div className="p-4 bg-base-200">
 
-            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-2">
+            <div className="flex flex-wrap items-center mb-2 gap-4">
                 <h3 className="text-base-content text-2xl my-4">Schichten:</h3>
-                    <button className="btn btn-primary" onClick={handleOpenModal}>
-                        Neue Schicht hinzufügen
+                <button className="btn btn-primary" onClick={handleOpenModal}>
+                    Neue Schicht hinzufügen
+                </button>
+                    <button className="btn btn-primary" onClick={() => setTableOpen(!tableOpen)}>Ansicht wechseln
                     </button>
                 <SearchInput
                     searchTerm={filter}
@@ -164,44 +168,52 @@ export default function Positionen() {
                 />
             </div>
 
-            {/* Tabellenansicht (Alternative zur Kartenansicht)
-            {Object.keys(groupedPositionen).length > 0 ? (
-                <PositionTable
-                    groupedPositionen={groupedPositionen}
-                    onEditClick={handleEditClick}
-                    onCopyClick={handleCopyClick}
-                    onDeleteClick={handlePositionDeleted}
-                />
-            ) : (
-                <div className="text-center py-4">
-                    {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
-                </div>
-            )}
-            */}
-
-            {/* Kartenansicht */}
-            {Object.keys(groupedPositionen).length > 0 ? (
-                Object.keys(groupedPositionen).sort().map(positionName => (
-                    <div key={positionName} className="mb-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                            {groupedPositionen[positionName].map((pos) => (
-                                <PositionCard
-                                    key={pos.positionsId}
-                                    position={pos}
-                                    onEditClick={handleEditClick}
-                                    onCopyClick={handleCopyClick}
-                                    onDeleteClick={handlePositionDeleted}
-                                />
-
-                            ))}
+            {tableOpen && (
+                <>
+                    {Object.keys(groupedPositionen).length > 0 ? (
+                            <PositionTable
+                                groupedPositionen={groupedPositionen}
+                                onEditClick={handleEditClick}
+                                onCopyClick={handleCopyClick}
+                                onDeleteClick={handlePositionDeleted}
+                            />
+                    ) : (
+                        <div className="text-center py-4 w-full"> {/* Added w-full for full width on small screens */}
+                            {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
                         </div>
-                    </div>
-                ))
-            ) : (
-                <div className="text-center py-4">
-                    {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
-                </div>
+                    )}
+                </>
             )}
+
+
+            {!tableOpen && (
+                <>
+                    {/* Kartenansicht */}
+                    {Object.keys(groupedPositionen).length > 0 ? (
+                        Object.keys(groupedPositionen).sort().map(positionName => (
+                            <div key={positionName} className="mb-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    {groupedPositionen[positionName].map((pos) => (
+                                        <PositionCard
+                                            key={pos.positionsId}
+                                            position={pos}
+                                            onEditClick={handleEditClick}
+                                            onCopyClick={handleCopyClick}
+                                            onDeleteClick={handlePositionDeleted}
+                                        />
+
+                                    ))}
+                                </div>
+                            </div>
+                        ))
+                    ) : (
+                        <div className="text-center py-4">
+                            {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
+                        </div>
+                    )}
+                </>
+            )}
+
 
             {/* Modal */}
             <PositionModal

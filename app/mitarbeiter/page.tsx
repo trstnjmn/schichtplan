@@ -241,9 +241,9 @@ export default function MitarbeiterSeite() {
 
             {tableOpen && (
                 <>
-                    <div className="rounded-lg pb-2">
+                    <div className="rounded-lg pb-2 bg-white">
                         <div className="overflow-x-auto mt-2 w-full">
-                            <table className="table">
+                            <table className="table-striped table">
                                 <thead>
                                 <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
                                     <th>Name</th>
