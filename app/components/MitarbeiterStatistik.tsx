@@ -13,8 +13,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
     const mitarbeiterMitExtraschicht = mitarbeiterListe.filter(m => m.extraschicht).length;
     const mitarbeiterMitFunkMitarbeiter = mitarbeiterListe.filter(m => m.funk).length;
     const mitarbeiterMitRaeumungsposition = mitarbeiterListe.filter(m => m.raeumungsposition).length;
-    const teamsMitarbeiter = [...new Set(mitarbeiterListe.map(m => m.team))];
-    const anzahlTeamsMitarbeiter = teamsMitarbeiter.length;
     const mitarbeiterProTeam = mitarbeiterListe.reduce((acc, mitarbeiter) => {
         acc[mitarbeiter.team] = (acc[mitarbeiter.team] || 0) + 1;
         return acc;
