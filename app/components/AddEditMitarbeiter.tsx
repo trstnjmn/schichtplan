@@ -147,7 +147,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     className="input w-full"
                                     value={team}
                                     onChange={(e) => setTeam(e.target.value)}
-                                    required
                                 >
                                     <option value="">Bitte wählen...</option>
                                     {teams.map((team) => (
