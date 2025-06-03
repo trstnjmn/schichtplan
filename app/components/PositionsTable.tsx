@@ -66,12 +66,11 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
     }, [setOpenBody]);
 
     return (
-        <div>
-        <div className="border-base-content/25 bg-white overflow-x-auto my-4 border rounded-lg">
+        <div className="p-4 bg-white border-base border rounded-lg mb-4">
             <table className="table-striped table">
                 <thead onClick={toggleBody} className="cursor-pointer">
                 <tr>
-                    <th className='flex flex-row gap-2 items-center'>
+                    <th className='flex flex-row gap-2 items-center '>
                         {openBody ? <span className="icon-[tabler--chevron-up] size-5"></span> :
                             <span className="icon-[tabler--chevron-down] size-5"></span>}
                         <strong className='text-lg'>{positionName}</strong>
@@ -85,8 +84,11 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                     <tbody>
                     {positionen.map((pos) => (
                         <tr key={pos.positionsId}>
-                            <td><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</td>
-                            <td>{pos.details}</td>
+                            <td>
+                                <p><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</p>
+                                <p className="md:hidden">{pos.details}</p>
+                            </td>
+                            <td className="hidden md:table-cell">{pos.details}</td>
                             <td>
                                 <div className="flex justify-center space-x-2">
                                     <button onClick={() => onEditClick(pos)}
@@ -114,7 +116,6 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                     </tbody>
                 )}
             </table>
-        </div>
         </div>
     );
 };

@@ -40,13 +40,13 @@ export const TeamIcon: React.FC<TeamIconProps> = ({ team }) => {
 
     switch (team) {
         case "Rot":
-            textColorClass = "text-red-500 icon-[tabler--users] size-5";
+            textColorClass = "text-red-500 icon-[tabler--users] size-4";
             break;
         case "Blau":
-            textColorClass = "text-blue-500 icon-[tabler--users] size-5";
+            textColorClass = "text-blue-500 icon-[tabler--users] size-4";
             break;
         case "Gelb":
-            textColorClass = "text-yellow-500 icon-[tabler--users] size-5";
+            textColorClass = "text-yellow-500 icon-[tabler--users] size-4";
             break;
         default:
             textColorClass = "";

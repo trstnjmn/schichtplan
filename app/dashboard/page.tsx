@@ -19,6 +19,7 @@ export default function Dashboard() {
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
     const [openSchichten, setOpenSchichten] = useState(true);
     const [openParkausweis, setOpenParkausweis] = useState(false);
+    const [showUnassignedOnly, setShowUnassignedOnly] = useState(false); // New state for the checkbox
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -42,9 +43,13 @@ export default function Dashboard() {
         setOpenParkausweis(!openParkausweis);
     };
 
+    const handleShowUnassignedOnlyChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setShowUnassignedOnly(event.target.checked);
+    };
+
     return (
         <div className="p-4 bg-base-200">
-            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-2">
+            <div className="flex flex-wrap gap-4 items-center mb-2">
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
@@ -64,23 +69,28 @@ export default function Dashboard() {
                     onClick={() => handleOpenParkausweis()}>
                     {openParkausweis ? 'Parkausweise schließen' : 'Parkausweise anzeigen'}
                 </button>
+                <label className="flex flex-row">
+                    <input className="checkbox mr-2  bg-white" type="checkbox" checked={showUnassignedOnly}
+                           onChange={handleShowUnassignedOnlyChange}/>
+                    Nicht zugewiesene Anzeigen
+                </label>
             </div>
 
             {openSchichten && (
-                    <PositionenGruppe
-                        type="all"
-                        mitarbeiterListe={mitarbeiterListe}
-                        positionenListe={positionenListe}
-                        teamFilterPositionen={teamFilterPositionen}
-                        searchTerm={searchTermPositionen}
-                    />
+                <PositionenGruppe
+                    type={showUnassignedOnly ? "unassigned" : "all"} // Pass 'unassigned' based on checkbox
+                    mitarbeiterListe={mitarbeiterListe}
+                    positionenListe={positionenListe}
+                    teamFilterPositionen={teamFilterPositionen}
+                    searchTerm={searchTermPositionen}
+                />
             )}
 
             {openParkausweis && (
-                    <Parkausweise
-                        positionenListe={positionenListe}
-                        mitarbeiterListe={mitarbeiterListe}
-                        teamFilterPositionen={teamFilterPositionen}/>
+                <Parkausweise
+                    positionenListe={positionenListe}
+                    mitarbeiterListe={mitarbeiterListe}
+                    teamFilterPositionen={teamFilterPositionen}/>
             )}
         </div>
     );

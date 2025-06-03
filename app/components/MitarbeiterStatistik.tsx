@@ -72,10 +72,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                         <div className="stat-title">Räumungsordner</div>
                         <div className="stat-value">{mitarbeiterMitRaeumungsposition}</div>
                     </div>
-                    <div className="stat place-items-center">
-                        <div className="stat-title">Anzahl der Teams</div>
-                        <div className="stat-value">{anzahlTeamsMitarbeiter}</div>
-                    </div>
                 </div>
 
                 <div className="stats mb-4 stats-vertical">
@@ -98,7 +94,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                         <div className="stat-title">Ordner pro Team</div>
                         <div>
                             {Object.entries(mitarbeiterProTeam).map(([team, anzahl]) => (
-                                <div key={team} className="stat-value">{team}: {anzahl}</div>
+                                <div key={team} className="stat-value">{team || 'Nicht zugewiesen'}: {anzahl}</div>
                             ))}
                         </div>
                     </div>
@@ -106,7 +102,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                         <div className="stat-title">Schichten pro Team</div>
                         <div>
                             {Object.entries(positionenProTeam).map(([team, anzahl]) => (
-                                <div key={team} className="stat-value">{team}: {anzahl}</div>
+                                <div key={team} className="stat-value">{team || 'Nicht zugewiesen'}: {anzahl}</div>
                             ))}
                         </div>
                     </div>

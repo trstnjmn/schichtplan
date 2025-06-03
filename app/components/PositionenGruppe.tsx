@@ -2,8 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { Position, MitarbeiterMitZuweisungen } from "@/app/lib/types";
-import PositionCardUebersicht from "@/app/components/PositionCardUebersicht";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
+import { FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
+import Pagination from "@/app/components/Pagination";
+
+const ITEMS_PER_PAGE = 2; // Define the number of elements per page
 
 interface PositionenGruppeProps {
     mitarbeiterListe: MitarbeiterMitZuweisungen[];
@@ -21,6 +24,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                type,
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
+    const [currentPage, setCurrentPage] = useState(1); // State for the current page
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -28,6 +32,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
     }, []);
 
+    // --- Filtering Logic ---
     const gefiltertePositionenNachTeam = initialPositionenListe.filter(position =>
         !teamFilterPositionen || position.team === teamFilterPositionen
     );
@@ -64,10 +69,10 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     } else if (type === 'assigned') {
         positionenToShow = zugewiesenePositionen;
     } else {
-        positionenToShow = gefiltertePositionenNachSuche; // Zeige alle gefilterten Positionen
+        positionenToShow = gefiltertePositionenNachSuche; // Show all filtered positions
     }
 
-    // Gruppieren und Sortieren der Positionen
+    // --- Grouping and Sorting Logic ---
     const positionenGruppiert = positionenToShow.reduce((acc, position) => {
         acc[position.position] = acc[position.position] || [];
         acc[position.position].push(position);
@@ -87,40 +92,124 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             }),
         }));
 
+    // --- Pagination Logic (Crucial change here) ---
+    // Calculate the indices for slicing the array
+    const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
+    const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
+    // Slice the array to get only the items for the current page
+    const currentItems = sortiertePositionenGruppen.slice(indexOfFirstItem, indexOfLastItem);
+
+    // Function to change the current page and scroll to top
+    const paginate = (pageNumber: number) => {
+        setCurrentPage(pageNumber);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     return (
         <div>
-            <h3 className="text-base-content text-2xl my-4">Schichten:</h3>
-            {sortiertePositionenGruppen.map((gruppe) => (
-                <div key={gruppe.positionName} className="mb-4">
-                    <div className={`grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4 mb-4`}>
-                        {gruppe.positionen.map(position => {
-                            const zugewiesenAnName = (type === 'assigned' || type === 'all') ? mitarbeiterListe.find(mitarbeiter => {
-                                const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                                for (const tag of tage) {
-                                    for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                                        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                                        const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                                        if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                                            return true;
+            <h3 className="text-base-content text-2xl my-4"></h3>
+            <div className="rounded-lg pb-2 bg-white">
+                <div className="overflow-x-auto mt-2 w-full">
+                    <table className="table-striped table">
+                        <thead>
+                        <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                            <th>Schicht</th>
+                            <th className="hidden md:table-cell">Zeit</th>
+                            <th className="hidden md:table-cell">Zugewiesen an</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {/* Iterate over currentItems for the table rows */}
+                        {currentItems.map((gruppe) => (
+                            <React.Fragment key={gruppe.positionName}>
+                                {gruppe.positionen.map((position) => {
+                                    // Find assigned Mitarbeiter if available
+                                    const zugewiesenAnName = (type === 'assigned' || type === 'all') ? mitarbeiterListe.find(mitarbeiter => {
+                                        const tage = ['Freitag', 'Samstag', 'Sonntag'];
+                                        for (const tag of tage) {
+                                            for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
+                                                const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
+                                                const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
+                                                if (zuweisung && zuweisung.positionsId === position.positionsId) {
+                                                    return true;
+                                                }
+                                            }
+                                        }
+                                        return false;
+                                    })?.name : null;
+
+                                    return (
+                                        <tr key={position.positionsId}>
+                                            <td>
+                                                <div className="flex flex-row items-center gap-1 mb-1">
+                                                    <p><strong>{position.position}</strong></p>
+                                                    <TeamHeader teamHeader={position.team}/>
+                                                    {position.funk && <FunkIcon/>}
+                                                    {position.raeumungsposition && <RaeumungspositionIcon/>}
+                                                </div>
+                                                <p className="md:hidden mb-1">{position.schicht} {position.von} {position.bis}</p>
+                                                <p className="md:hidden">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>} </p>
+                                            </td>
+                                            <td className="hidden md:table-cell">{position.schicht} {position.von} {position.bis}</td>
+                                            <td className="hidden md:table-cell">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </React.Fragment>
+                        ))
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                {/*
+                <h3 className="text-base-content text-2xl my-4">Schichten:</h3>
+                {currentItems.map((gruppe) => (
+                    <div key={gruppe.positionName} className="mb-4">
+                        <div className={`grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4 mb-4`}>
+                            {gruppe.positionen.map(position => {
+                                const zugewiesenAnName = (type === 'assigned' || type === 'all') ? mitarbeiterListe.find(mitarbeiter => {
+                                    const tage = ['Freitag', 'Samstag', 'Sonntag'];
+                                    for (const tag of tage) {
+                                        for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
+                                            const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
+                                            const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
+                                            if (zuweisung && zuweisung.positionsId === position.positionsId) {
+                                                return true;
+                                            }
                                         }
                                     }
-                                }
-                                return false;
-                            })?.name : null;
+                                    return false;
+                                })?.name : null;
 
-                            return (
-                                <PositionCardUebersicht
-                                    key={position.positionsId}
-                                    position={position}
-                                    zugewiesenAn={zugewiesenAnName || ''}
-                                />
-                            );
-                        })}
+                                return (
+                                    <PositionCardUebersicht
+                                        key={position.positionsId}
+                                        position={position}
+                                        zugewiesenAn={zugewiesenAnName || ''}
+                                    />
+                                );
+                            })}
+                        </div>
                     </div>
+                ))}
+                {currentItems.length === 0 && (
+                    <p>{`Keine ${type === 'unassigned' ? 'nicht zugewiesenen' : type === 'assigned' ? 'zugewiesenen' : 'Positionen'} in diesem Filter.`}</p>
+                )}
+                */}
+            </div>
+
+
+            {/* Conditionally render Pagination if there are more items than fit on one page */}
+            {sortiertePositionenGruppen.length > ITEMS_PER_PAGE && (
+                <div className="mt-4 flex justify-center">
+                    <Pagination
+                        itemsPerPage={ITEMS_PER_PAGE}
+                        totalItems={sortiertePositionenGruppen.length} // Pass the total count of all filtered and grouped items
+                        paginate={paginate}
+                        currentPage={currentPage}
+                    />
                 </div>
-            ))}
-            {sortiertePositionenGruppen.length === 0 && (
-                <p>{`Keine ${type === 'unassigned' ? 'nicht zugewiesenen' : type === 'assigned' ? 'zugewiesenen' : 'Positionen'} in diesem Filter.`}</p>
             )}
         </div>
     );
