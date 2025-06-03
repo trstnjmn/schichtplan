@@ -19,10 +19,10 @@ export default function HoDashboard() {
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
-    const [openSchichten, setOpenSchichten] = useState(false);
+    const [openSchichten, setOpenSchichten] = useState(true);
     const [openRaeumung, setOpenRaeumung] = useState(false);
     const [openParkausweis, setOpenParkausweis] = useState(false);
-    const [openStats, setOpenStats] = useState(true);
+    const [openStats, setOpenStats] = useState(false);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
