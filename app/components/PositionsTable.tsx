@@ -66,11 +66,11 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
     }, [setOpenBody]);
 
     return (
-        <div className="p-4 bg-white border-base border rounded-lg mb-4">
+        <div className="overflow-x-auto mt-6 w-full">
             <table className="table-striped table">
                 <thead onClick={toggleBody} className="cursor-pointer">
                 <tr>
-                    <th className='flex flex-row gap-2 items-center '>
+                    <th className='flex flex-row gap-2 items-center'>
                         {openBody ? <span className="icon-[tabler--chevron-up] size-5"></span> :
                             <span className="icon-[tabler--chevron-down] size-5"></span>}
                         <strong className='text-lg'>{positionName}</strong>
@@ -90,7 +90,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                             </td>
                             <td className="hidden md:table-cell">{pos.details}</td>
                             <td>
-                                <div className="flex justify-center space-x-2">
+                                <div className="flex felx-wrap gap-1">
                                     <button onClick={() => onEditClick(pos)}
                                             className="btn btn-circle btn-text btn-sm"
                                             aria-label="Schicht bearbeiten"

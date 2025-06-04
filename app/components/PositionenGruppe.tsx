@@ -6,7 +6,7 @@ import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import { FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
 
-const ITEMS_PER_PAGE = 2; // Define the number of elements per page
+const ITEMS_PER_PAGE = 4; // Define the number of elements per page
 
 interface PositionenGruppeProps {
     mitarbeiterListe: MitarbeiterMitZuweisungen[];
