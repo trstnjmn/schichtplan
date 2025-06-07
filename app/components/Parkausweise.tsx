@@ -58,16 +58,14 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
     });
 
     return (
-        <div>
+        <>
             {isAdmin && (
-                <div>
+                <div className="card rounded-lg my-4">
                     {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
-                    <div className="w-full rounded-lg mt-4 pb-2">
-                        <h4 className="text-base-content text-lg mb-2">Anzahl der Parkausweise:</h4>
-                        <div className="overflow-x-auto">
-                            <table className="table">
+                    <div className="overflow-x-auto w-full rounded-lg">
+                            <table className="table-striped table">
                                 <thead>
-                                <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                                <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
                                     <th>Team</th>
                                     <th>Anzahl</th>
                                 </tr>
@@ -105,20 +103,18 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                 </tbody>
                             </table>
                         </div>
-                    </div>
                     )}
 
                 </div>
             )}
 
 
-            <h3 className="text-base-content text-2xl my-4">Parkausweise:</h3>
-            <div className="w-full rounded-lg pb-2">
-                <div className="overflow-x-auto">
-                    <table className="table">
+            <div className="card rounded-lg my-4 border">
+                <div className="overflow-x-auto w-full rounded-lg">
+                    <table className="table-striped table">
                         <thead>
-                        <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
-                            <th>Position</th>
+                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
+                            <th>Parkausweise für Position</th>
                             <th>Ordner</th>
                             <th>Team</th>
                         </tr>
@@ -168,7 +164,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                     </table>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 

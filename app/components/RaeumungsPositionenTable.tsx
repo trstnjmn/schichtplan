@@ -74,20 +74,19 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
 
     return (
         <>
-            <div className="flex flex-col md:flex-row mb-2 gap-2">
-                <h3 className="text-base-content text-2xl">Räumungspositionen:</h3>
-                <button className="btn btn-sm" onClick={() => downloadTable('csv')}>
+            <div className="flex flex-col md:flex-row my-4 gap-2">
+                <button className="btn btn-primary" onClick={() => downloadTable('csv')}>
                     Als CSV herunterladen
                 </button>
-                <button className="btn btn-sm" onClick={() => downloadTable('tsv')}>
+                <button className="btn btn-primary" onClick={() => downloadTable('tsv')}>
                     Als Tabelle herunterladen
                 </button>
             </div>
-            <div className="rounded-lg pb-2">
-                <div className="overflow-x-auto">
-                    <table className="table">
+            <div className="rcard rounded-lg my-4">
+                <div className="overflow-x-auto w-full rounded-lg">
+                    <table className="table-striped table">
                         <thead>
-                        <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
                             <th>Räum..</th>
                             <th>Position</th>
                             <th>Ordner</th>

@@ -44,7 +44,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
     });
 
     return (
-        <div className="card col-span-1">
+        <div className="card col-span-1 border hover:border-secondary hover:bg-secondary-content">
             <div className="card-title mb-2.5">
                 <CardHeader item={mitarbeiter} />
             </div>

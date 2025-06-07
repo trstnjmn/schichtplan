@@ -51,12 +51,12 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
             <div className="relative">
                 <div
                     ref={triggerRef} // Ref for the trigger element
-                    className="flex flex-col bg-base-300/10 rounded-t-lg p-2 text-xl font-bold cursor-pointer"
+                    className="flex flex-col bg-base-300/10 rounded-t-lg py-2 px-4 text-center items-center text-xl font-bold cursor-pointer"
                     onClick={handleTooltipToggle}
                     data-tip={item.details} // Use DaisyUI's data-tip for tooltip content
                 >
-                    <div className="flex flex-row gap-2">
-                            <h2 className="card-title">{item.name}{item.position}</h2>
+                    <div className="flex flex-row gap-2 ">
+                            <h2 className="">{item.name}{item.position}</h2>
                             <div className="flex justify-start items-center gap-2">
                                 <TeamHeader teamHeader={item.team}/>
                                 {item.extraschicht && (
