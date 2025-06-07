@@ -51,15 +51,16 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
 
             <div className="card-body">
                 {zuweisungen.length > 0 ? (
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-2 ">
                         {zuweisungen.map((zuweisung, index) => (
-                            <div key={index} className="flex flex-row gap-2">
-                                    <strong>{zuweisung.position?.position}:</strong>{zuweisung.position?.raeumungsposition &&
-                                    <RaeumungspositionIcon/>}
-                                    {zuweisung.position?.funk && <FunkIcon/>}
-                                    <p>
+                            <div key={index} className="items-center space-x-2">
+                                <strong>{zuweisung.position?.position}:</strong>
+                                <span>
                                         {zuweisung.position?.schicht} {zuweisung.position?.von} - {zuweisung.position?.bis}
-                                    </p>
+                                    </span>
+                                {zuweisung.position?.raeumungsposition &&
+                                    <RaeumungspositionIcon/>}
+                                {zuweisung.position?.funk && <FunkIcon/>}
                             </div>
                         ))}
                     </div>
