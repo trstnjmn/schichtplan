@@ -146,21 +146,21 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                         <div className="md:hidden md:mb-1 flex flex-row gap-2 mt-2">
                                             {zugewiesenerMitarbeiter ? (
                                                 <span
-                                                    className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
+                                                    className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
                                             ) : (
                                               <span
-                                                    className="badge badge-soft badge-error">Nicht zugewiesen</span>
+                                                    className="badge badge-error">Nicht zugewiesen</span>
                                             )}
                                             <TeamHeader  teamHeader={position.team}/>
                                         </div>
                                     </td>
                                     {zugewiesenerMitarbeiter ? (
                                         <td className="hidden md:table-cell"><span
-                                            className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
+                                            className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
                                         </td>
                                     ) : (
                                         <td className="hidden md:table-cell"><span
-                                            className="badge badge-soft badge-error">Nicht zugewiesen</span>
+                                            className="badge badge-error">Nicht zugewiesen</span>
                                         </td>
                                     )}
                                     <td className="hidden md:table-cell"><TeamHeader  teamHeader={position.team}/></td>

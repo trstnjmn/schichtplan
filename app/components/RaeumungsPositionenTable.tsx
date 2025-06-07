@@ -121,22 +121,22 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                                             </p>
                                             {zugewiesenerMitarbeiter ? (
                                                <span
-                                                    className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
+                                                    className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
 
                                             ) : (
                                                <span
-                                                    className="badge badge-soft badge-error">Nicht zugewiesen</span>
+                                                    className="badge badge-error">Nicht zugewiesen</span>
                                             )}
                                         </div>
                                     </td>
                                     <td className="hidden md:table-cell">{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
                                     {zugewiesenerMitarbeiter ? (
                                         <td className="hidden md:table-cell"><span
-                                            className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
+                                            className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
                                         </td>
                                     ) : (
                                         <td className="hidden md:table-cell"><span
-                                            className="badge badge-soft badge-error">Nicht zugewiesen</span>
+                                            className="badge badge-error">Nicht zugewiesen</span>
                                         </td>
                                     )}
 
