@@ -6,7 +6,6 @@ import { deleteDoc, doc } from "firebase/firestore";
 import {auth, db} from "@/app/lib/firebase";
 import getTeams from "@/app/lib/getTeams";
 import {Position, Teams} from "@/app/lib/types";
-import PositionCard from "@/app/components/PositionCard";
 import PositionModal from "@/app/components/PositionModal";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
@@ -23,7 +22,6 @@ export default function Positionen() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]);
-    const [tableOpen, setTableOpen] = useState(false);
     const [currentPage, setCurrentPage] = useState(1); // State for current page
 
     const router = useRouter();
@@ -189,13 +187,9 @@ export default function Positionen() {
 
     return (
         <div className="p-4 bg-base-200">
-
-            <div className="flex flex-wrap items-center mb-2 gap-4">
-                <h3 className="text-base-content text-2xl my-4">Schichten:</h3>
+            <div className="flex flex-wrap gap-4 items-center mb-2">
                 <button className="btn btn-primary" onClick={handleOpenModal}>
                     Neue Schicht hinzufügen
-                </button>
-                <button className="btn btn-primary" onClick={() => setTableOpen(!tableOpen)}>Ansicht wechseln
                 </button>
                 <SearchInput
                     searchTerm={filter}
@@ -208,51 +202,20 @@ export default function Positionen() {
                 />
             </div>
 
-            {!tableOpen && (
-                <>
+                <div>
                     {Object.keys(currentGroupedPositions).length > 0 ? ( // Use currentGroupedPositions here
-                        <PositionTable
-                            groupedPositionen={currentGroupedPositions} // Pass the paginated groups
-                            onEditClick={handleEditClick}
-                            onCopyClick={handleCopyClick}
-                            onDeleteClick={handlePositionDeleted}
-                        />
+                            <PositionTable
+                                groupedPositionen={currentGroupedPositions} // Pass the paginated groups
+                                onEditClick={handleEditClick}
+                                onCopyClick={handleCopyClick}
+                                onDeleteClick={handlePositionDeleted}
+                            />
                     ) : (
                         <div className="text-center py-4 w-full">
                             {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
                         </div>
                     )}
-                </>
-            )}
-
-
-            {tableOpen && (
-                <>
-                    {/* Kartenansicht */}
-                    {Object.keys(currentGroupedPositions).length > 0 ? ( // Use currentGroupedPositions here
-                        Object.keys(currentGroupedPositions).sort().map(positionName => (
-                            <div key={positionName} className="mb-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    {currentGroupedPositions[positionName].map((pos) => ( // Use currentGroupedPositions here
-                                        <PositionCard
-                                            key={pos.positionsId}
-                                            position={pos}
-                                            onEditClick={handleEditClick}
-                                            onCopyClick={handleCopyClick}
-                                            onDeleteClick={handlePositionDeleted}
-                                        />
-
-                                    ))}
-                                </div>
-                            </div>
-                        ))
-                    ) : (
-                        <div className="text-center py-4">
-                            {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
-                        </div>
-                    )}
-                </>
-            )}
+                </div>
 
             {/* Pagination component */}
             {sortedGroupNames.length > ITEMS_PER_PAGE && ( // Only show pagination if there are more groups than fit on one page

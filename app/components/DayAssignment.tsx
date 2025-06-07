@@ -50,13 +50,13 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
 
         return (
             <div>
-                <label className="block text-sm font-medium text-gray-700">{tag}</label>
+                <label><strong>{tag}</strong></label>
                 <div>
                     {Array.from({length: numSchichten}).map((_, index) => (
                         (index === 0 || (index === 1 && getZuweisung(mitarbeiter, tag, 0)) || (index === 2 && getZuweisung(mitarbeiter, tag, 0) && getZuweisung(mitarbeiter, tag, 1))) && (
                             <select
                                 key={`${mitarbeiter.mitarbeiterId}-${tag.toLowerCase()}-${index}`}
-                                className="select select-bordered w-full mt-1"
+                                className="select select-bordered w-full my-1 bg-base-200"
                                 value={getZuweisung(mitarbeiter, tag, index)?.positionsId || ''}
                                 onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
                             >

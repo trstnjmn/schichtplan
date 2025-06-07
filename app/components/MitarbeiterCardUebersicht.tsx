@@ -44,23 +44,25 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
     });
 
     return (
-        <div className="card bg-base-100 shadow-md">
-            <CardHeader item={mitarbeiter} />
+        <div className="card col-span-1 border hover:border-secondary hover:bg-secondary-content">
+            <div className="card-title mb-2.5">
+                <CardHeader item={mitarbeiter} />
+            </div>
+
             <div className="card-body">
                 {zuweisungen.length > 0 ? (
-                    <ul className="list-inside list-none">
+                    <div className="flex flex-col gap-2">
                         {zuweisungen.map((zuweisung, index) => (
-                            <li key={index} className="flex flex-col">
-                                <div className="flex flex-row gap-2">
-                                    <strong>{zuweisung.position?.position}:</strong>{zuweisung.position?.raeumungsposition && <RaeumungspositionIcon/>}
+                            <div key={index} className="flex flex-row gap-2">
+                                    <strong>{zuweisung.position?.position}:</strong>{zuweisung.position?.raeumungsposition &&
+                                    <RaeumungspositionIcon/>}
                                     {zuweisung.position?.funk && <FunkIcon/>}
-                                </div>
-                                <div className="flex flex-row gap-2 mb-4">
-                                    {zuweisung.position?.schicht} {zuweisung.position?.von} - {zuweisung.position?.bis}
-                                </div>
-                            </li>
+                                    <p>
+                                        {zuweisung.position?.schicht} {zuweisung.position?.von} - {zuweisung.position?.bis}
+                                    </p>
+                            </div>
                         ))}
-                    </ul>
+                    </div>
                 ) : (
                     <p>Keine Schichten zugewiesen.</p>
                 )}

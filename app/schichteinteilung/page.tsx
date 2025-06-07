@@ -11,7 +11,7 @@ import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import {CardHeader} from "@/app/components/CardHeader";
 import Pagination from "@/app/components/Pagination";
-import PositionenGruppe from "@/app/components/PositionenGruppe"; // Importiere die Pagination Komponente
+import PositionenGruppe from "@/app/components/PositionenGruppe";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
@@ -343,11 +343,6 @@ export default function Schichteinteilung() {
                 <button className="btn btn-error" onClick={handleAlleZuweisungenLoeschen}>
                     Alle Zuweisungen löschen
                 </button>
-                <button
-                    className="btn"
-                    onClick={() => setOpenPositions(!openPositions)}>
-                    {openPositions ? 'offene Schichten schließen' : 'offene Schichten anzeigen'}
-                </button>
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
@@ -371,6 +366,11 @@ export default function Schichteinteilung() {
                         />
                         Räumungsposition
                     </label>
+                    <label className="flex flex-row">
+                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={openPositions}
+                               onChange={() => setOpenPositions(!openPositions)}/>
+                        Offene Schichten Anzeigen
+                    </label>
                 </div>
             </div>
 
@@ -384,12 +384,13 @@ export default function Schichteinteilung() {
             )}
 
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 {currentMitarbeiter.map((mitarbeiter) => (
-                    <div key={mitarbeiter.mitarbeiterId} className="card bg-base-100 shadow-md">
-                        <CardHeader item={mitarbeiter}/>
-                        <div className="card-body">
-                            <div className="space-y-2">
+                    <div key={mitarbeiter.mitarbeiterId} className="card col-span-1 border hover:border-secondary hover:bg-secondary-content">
+                        <div className="card-title mb-2.5">
+                            <CardHeader item={mitarbeiter}/>
+                        </div>
+                        <div className="card-body space-y-2">
                                 <DayAssignment
                                     tag="Freitag"
                                     mitarbeiter={mitarbeiter}
@@ -414,7 +415,6 @@ export default function Schichteinteilung() {
                                     getZuweisung={getZuweisung}
                                     alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Sonntag")}
                                 />
-                            </div>
                         </div>
                         <div className="flex justify-end mb-auto pr-6 pb-4">
                             <button className="btn btn-error btn-sm"

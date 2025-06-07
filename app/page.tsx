@@ -93,22 +93,24 @@ export default function Home() {
                             placeholder="Suche"
                         />
                     </div>
-                    <button
-                        className="btn"
-                        onClick={() => setOpenPositions(!openPositions)}>
-                        {openPositions ? 'offene Schichten schließen' : 'offene Schichten anzeigen'}
-                    </button>
+                    <label className="flex flex-row">
+                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={openPositions}
+                               onChange={() => setOpenPositions(!openPositions)}/>
+                        Offene Schichten Anzeigen
+                    </label>
                 </div>
                 {openPositions && (
-                    <PositionenGruppe
-                        type="unassigned"
-                        mitarbeiterListe={mitarbeiterListe}
-                        positionenListe={gefiltertePositionen}
-                        teamFilterPositionen={teamFilterPositionen}
-                        searchTerm={searchTermPositionen}
-                    />
+                    <div className="mb-4">
+                        <PositionenGruppe
+                            type="unassigned"
+                            mitarbeiterListe={mitarbeiterListe}
+                            positionenListe={gefiltertePositionen}
+                            teamFilterPositionen={teamFilterPositionen}
+                            searchTerm={searchTermPositionen}
+                        />
+                    </div>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                     {currentMitarbeiter.map(mitarbeiter => (
                         <MitarbeiterCardUebersicht key={mitarbeiter.mitarbeiterId} mitarbeiter={mitarbeiter}
                                                    positionenListe={positionenListe}/>

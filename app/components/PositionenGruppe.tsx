@@ -107,12 +107,11 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
     return (
         <div>
-            <h3 className="text-base-content text-2xl my-4"></h3>
-            <div className="rounded-lg pb-2 bg-white">
-                <div className="overflow-x-auto mt-2 w-full">
+            <div className="card rounded-lg my-4 border">
+                <div className="overflow-x-auto w-full rounded-lg">
                     <table className="table-striped table">
                         <thead>
-                        <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
                             <th>Schicht</th>
                             <th className="hidden md:table-cell">Zeit</th>
                             <th className="hidden md:table-cell">Zugewiesen an</th>
@@ -147,7 +146,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                     {position.funk && <FunkIcon/>}
                                                     {position.raeumungsposition && <RaeumungspositionIcon/>}
                                                 </div>
-                                                <p className="md:hidden mb-1">{position.schicht} {position.von} {position.bis}</p>
+                                                <p className="md:hidden md:mb-1">{position.schicht} {position.von} {position.bis}</p>
                                                 <p className="md:hidden">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>} </p>
                                             </td>
                                             <td className="hidden md:table-cell">{position.schicht} {position.von} {position.bis}</td>
@@ -162,41 +161,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                     </table>
                 </div>
 
-                {/*
-                <h3 className="text-base-content text-2xl my-4">Schichten:</h3>
-                {currentItems.map((gruppe) => (
-                    <div key={gruppe.positionName} className="mb-4">
-                        <div className={`grid grid-cols-1 md:grid-cols-4 lg:col-spans-6 gap-4 mb-4`}>
-                            {gruppe.positionen.map(position => {
-                                const zugewiesenAnName = (type === 'assigned' || type === 'all') ? mitarbeiterListe.find(mitarbeiter => {
-                                    const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                                    for (const tag of tage) {
-                                        for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                                            const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                                            const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                                            if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                                                return true;
-                                            }
-                                        }
-                                    }
-                                    return false;
-                                })?.name : null;
-
-                                return (
-                                    <PositionCardUebersicht
-                                        key={position.positionsId}
-                                        position={position}
-                                        zugewiesenAn={zugewiesenAnName || ''}
-                                    />
-                                );
-                            })}
-                        </div>
-                    </div>
-                ))}
-                {currentItems.length === 0 && (
-                    <p>{`Keine ${type === 'unassigned' ? 'nicht zugewiesenen' : type === 'assigned' ? 'zugewiesenen' : 'Positionen'} in diesem Filter.`}</p>
-                )}
-                */}
             </div>
 
 

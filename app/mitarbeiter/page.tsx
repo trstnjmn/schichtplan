@@ -234,11 +234,11 @@ export default function MitarbeiterSeite() {
                 </>
             */}
 
-                    <div className="rounded-lg pb-2 bg-white hidden md:block">
-                        <div className="overflow-x-auto mt-2 w-full">
+                    <div className="card rounded-lg my-4 hidden md:block">
+                        <div className="overflow-x-auto w-full rounded-lg">
                             <table className="table-striped table">
                                 <thead>
-                                    <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                                    <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
                                     <th>Name</th>
                                     <th>Einsatz</th>
                                     <th>Verfügbare Schichten</th>
@@ -303,11 +303,11 @@ export default function MitarbeiterSeite() {
                             </table>
                         </div>
                     </div>
-                    <div className="rounded-lg pb-2 bg-white md:hidden">
-                        <div className="overflow-x-auto mt-2 w-full">
+                    <div className="card rounded-lg my-4 md:hidden">
+                        <div className="overflow-x-auto w-full rounded-lg">
                             <table className="table-striped table">
                                 <thead>
-                                <tr className="border-0 bg-base-300/20 *:first:rounded-s-md *:last:rounded-e-md">
+                                <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
                                     <th>Mitarbeiter</th>
                                 </tr>
                                 </thead>
