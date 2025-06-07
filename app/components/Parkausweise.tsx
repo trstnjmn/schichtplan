@@ -114,9 +114,9 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                     <table className="table-striped table">
                         <thead>
                         <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
-                            <th>Parkausweise für Position</th>
-                            <th>Ordner</th>
-                            <th>Team</th>
+                            <th>Position</th>
+                            <th className="hidden md:table-cell">Ordner</th>
+                            <th className="hidden md:table-cell">Team</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -141,17 +141,29 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
 
                             return (
                                 <tr key={position.positionsId}>
-                                    <td>{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
+                                    <td>
+                                        {position.position} ({position.schicht}, {position.von}-{position.bis})
+                                        <div className="md:hidden md:mb-1 flex flex-row gap-2 mt-2">
+                                            {zugewiesenerMitarbeiter ? (
+                                                <span
+                                                    className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
+                                            ) : (
+                                              <span
+                                                    className="badge badge-soft badge-error">Nicht zugewiesen</span>
+                                            )}
+                                            <TeamHeader  teamHeader={position.team}/>
+                                        </div>
+                                    </td>
                                     {zugewiesenerMitarbeiter ? (
-                                        <td><span
-                                            className="badge badge-soft badge-success text-xs">{zugewiesenerMitarbeiterName}</span>
+                                        <td className="hidden md:table-cell"><span
+                                            className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
                                         </td>
                                     ) : (
-                                        <td><span
-                                            className="badge badge-soft badge-error text-xs">Nicht zugewiesen</span>
+                                        <td className="hidden md:table-cell"><span
+                                            className="badge badge-soft badge-error">Nicht zugewiesen</span>
                                         </td>
                                     )}
-                                    <td><TeamHeader  teamHeader={position.team}/></td>
+                                    <td className="hidden md:table-cell"><TeamHeader  teamHeader={position.team}/></td>
                                 </tr>
                             );
                         })}

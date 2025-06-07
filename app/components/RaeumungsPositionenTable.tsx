@@ -87,9 +87,9 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                     <table className="table-striped table">
                         <thead>
                         <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
-                            <th>Räum..</th>
+                            <th className="hidden md:table-cell">Räum..</th>
                             <th>Position</th>
-                            <th>Ordner</th>
+                            <th className="hidden md:table-cell">Ordner</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -114,15 +114,29 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
 
                             return (
                                 <tr key={position.positionsId}>
-                                    <td>{position.details}</td>
-                                    <td>{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
+                                    <td>{position.details}
+                                        <div className="md:hidden md:mb-1 flex flex-col gap-2 mt-2">
+                                            <p>
+                                                {position.position} ({position.schicht}, {position.von}-{position.bis})
+                                            </p>
+                                            {zugewiesenerMitarbeiter ? (
+                                               <span
+                                                    className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
+
+                                            ) : (
+                                               <span
+                                                    className="badge badge-soft badge-error">Nicht zugewiesen</span>
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td className="hidden md:table-cell">{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
                                     {zugewiesenerMitarbeiter ? (
-                                        <td><span
-                                            className="badge badge-soft badge-success text-xs">{zugewiesenerMitarbeiterName}</span>
+                                        <td className="hidden md:table-cell"><span
+                                            className="badge badge-soft badge-success">{zugewiesenerMitarbeiterName}</span>
                                         </td>
                                     ) : (
-                                        <td><span
-                                            className="badge badge-soft badge-error text-xs">Nicht zugewiesen</span>
+                                        <td className="hidden md:table-cell"><span
+                                            className="badge badge-soft badge-error">Nicht zugewiesen</span>
                                         </td>
                                     )}
 
