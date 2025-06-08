@@ -54,8 +54,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
                     <div className="flex flex-col gap-2 ">
                         {zuweisungen.map((zuweisung, index) => (
                             <div key={index} className="items-center space-x-2">
-                                    <strong>{zuweisung.position?.position}:</strong>
-                                    <span>
+                                <strong>{zuweisung.position?.position}:</strong>
+                                <span>
                                         {zuweisung.position?.schicht} {zuweisung.position?.von} - {zuweisung.position?.bis}
                                     </span>
                                 {zuweisung.position?.raeumungsposition &&
