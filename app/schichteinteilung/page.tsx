@@ -336,7 +336,7 @@ export default function Schichteinteilung() {
 
     return (
         <div className="p-4 bg-base-200">
-            <div className="flex flex-col md:flex-row gap-4 md:items-center mb-4 ">
+            <div className="flex flex-wrap gap-4 items-center mb-4">
                 <button className="btn btn-primary hidden" onClick={handleAutomatischeZuweisung}>
                     Automatische Zuweisung (Erste Schicht)
                 </button>
@@ -347,31 +347,29 @@ export default function Schichteinteilung() {
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
-                <div className="flex gap-2">
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            className="checkbox mr-2"
-                            checked={filterFunkMitarbeiter}
-                            onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
-                        />
-                        Funk
-                    </label>
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            className="checkbox mr-2"
-                            checked={filterRaeumungspositionMitarbeiter}
-                            onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
-                        />
-                        Räumungsposition
-                    </label>
-                    <label className="flex flex-row">
-                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={openPositions}
-                               onChange={() => setOpenPositions(!openPositions)}/>
-                        Offene Schichten Anzeigen
-                    </label>
-                </div>
+                <label className="flex items-center">
+                    <input
+                        type="checkbox"
+                        className="checkbox mr-2 bg-white"
+                        checked={filterFunkMitarbeiter}
+                        onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
+                    />
+                    Funk
+                </label>
+                <label className="flex items-center">
+                    <input
+                        type="checkbox"
+                        className="checkbox mr-2 bg-white"
+                        checked={filterRaeumungspositionMitarbeiter}
+                        onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
+                    />
+                    Räumungsposition
+                </label>
+                <label className="flex flex-row">
+                    <input className="checkbox mr-2  bg-white" type="checkbox" checked={openPositions}
+                           onChange={() => setOpenPositions(!openPositions)}/>
+                    Offene Schichten Anzeigen
+                </label>
             </div>
 
             {openPositions && (

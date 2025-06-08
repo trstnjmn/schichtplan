@@ -8,18 +8,18 @@ import TeamFilter from "@/app/components/TeamFilter";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
-import Pagination from "@/app/components/Pagination"; // Importiere die Pagination Komponente
+import Pagination from "@/app/components/Pagination";
+import Link from "next/link";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
 
-const ITEMS_PER_PAGE = 24; // Anzahl der Mitarbeiter pro Seite
+const ITEMS_PER_PAGE = 24;
 
 export default function Home() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
-    const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
     const [searchTermMitarbeiter, setSearchTermMitarbeiter] = useState<string>('');
     const [openPositions, setOpenPositions] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
@@ -75,8 +75,34 @@ export default function Home() {
 
     return (
         <div className="p-4 bg-base-200">
-            <div className="mb-4">
-                <div className="flex flex-col md:flex-row gap-4 md:items-center mb-4">
+                <div className="flex flex-wrap gap-4 items-center mb-4">
+                    {(teamFilterPositionen === '' || teamFilterPositionen === 'Blau') && (
+                        <Link
+                            href='https://drive.google.com/drive/folders/1VRGjuPUksf4v5PN4b5qnpn1mYTeQ0sqs?usp=drive_link'
+                            target='_blank'
+                            className='btn btn-accent'
+                        >
+                            <span>Infos Team Blau</span>
+                        </Link>
+                    )}
+                    {(teamFilterPositionen === '' || teamFilterPositionen === 'Rot') && (
+                        <Link
+                            href='https://drive.google.com/drive/folders/1k1I6oxm7OJxfi_3Yw5ryXUeAGAjFi2cN?usp=drive_link'
+                            target='_blank'
+                            className='btn btn-accent'
+                        >
+                            <span>Infos Team Rot</span>
+                        </Link>
+                    )}
+                    {(teamFilterPositionen === '' || teamFilterPositionen === 'Gelb') && (
+                        <Link
+                            href='https://drive.google.com/drive/folders/1f0hnWX8Rmz6U_aMjjezktCuK4p5eNjPa?usp=drive_link'
+                            target='_blank'
+                            className='btn btn-accent'
+                        >
+                            <span>Infos Team Gelb</span>
+                        </Link>
+                    )}
                     <TeamFilter
                         filterValue={teamFilterPositionen}
                         onChange={setTeamFilterPositionen}
@@ -86,15 +112,8 @@ export default function Home() {
                         setSearchTerm={setSearchTermMitarbeiter}
                         placeholder="Suchen ..."
                     />
-                    <div className="hidden">
-                        <SearchInput
-                            searchTerm={searchTermPositionen}
-                            setSearchTerm={setSearchTermPositionen}
-                            placeholder="Suche"
-                        />
-                    </div>
                     <label className="flex flex-row">
-                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={openPositions}
+                        <input className="checkbox mr-2 bg-white" type="checkbox" checked={openPositions}
                                onChange={() => setOpenPositions(!openPositions)}/>
                         Offene Schichten Anzeigen
                     </label>
@@ -106,7 +125,6 @@ export default function Home() {
                             mitarbeiterListe={mitarbeiterListe}
                             positionenListe={gefiltertePositionen}
                             teamFilterPositionen={teamFilterPositionen}
-                            searchTerm={searchTermPositionen}
                         />
                     </div>
                 )}
@@ -127,7 +145,6 @@ export default function Home() {
                         />
                     </div>
                 )}
-            </div>
         </div>
     );
 }
