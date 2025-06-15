@@ -42,6 +42,7 @@ export interface Mitarbeiter {
 export interface Teams {
     teamId: string;
     team: string;
+    link: string;
 }
 
 export interface PositionenTableProps {

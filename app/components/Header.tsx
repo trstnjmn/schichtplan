@@ -24,6 +24,7 @@ export default function Header(){
             { label: 'Schichteinteilung', href: '/schichteinteilung' },
             { label: 'Positionen', href: '/positionen' },
             { label: 'Mitarbeiter', href: '/mitarbeiter' },
+            { label: 'Teams', href: '/teams' },
         ] : []),
     ];
 
