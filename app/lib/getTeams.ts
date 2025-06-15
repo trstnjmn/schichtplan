@@ -9,6 +9,7 @@ export default function getTeams(callback: (teams: Teams[]) => void) {
         const fetchedTeams: Teams[] = snapshot.docs.map((doc) => ({
             teamId: doc.id,
             team: doc.data().team || '',
+            link: doc.data().link || '',
         }));
 
         // Sortiere das fetchedTeams Array nach dem Teamnamen
