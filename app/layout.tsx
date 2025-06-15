@@ -46,7 +46,7 @@ export default function RootLayout({
   // Note: For a production environment, hardcoding passwords client-side is NOT secure.
   // Consider server-side authentication for real security.
 
-  const CORRECT_PASSWORD = 'Matthäus 4:10'; // <--- Bitte hier dein Passwort ändern!
+    const CORRECT_PASSWORD = process.env.NEXT_PUBLIC_APP_PASSWORD;
 
   // Effect to check authentication status from localStorage on component mount
   useEffect(() => {
