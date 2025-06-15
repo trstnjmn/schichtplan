@@ -52,7 +52,7 @@ export default function Header(){
             <nav className="navbar rounded-box shadow-base-300/20 shadow-sm">
                 <div className="navbar-start">
                     <a className="link text-base-content link-neutral text-xl font-bold no-underline" href="#">
-                        Schichtplan OD-Bühne
+                        Schichtplan
                     </a>
                 </div>
                 <div className="navbar-center flex flex-row gap-4 hidden md:flex">
