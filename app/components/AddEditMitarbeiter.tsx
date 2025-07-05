@@ -130,7 +130,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white m-4 md:w-1/3 rounded-lg shadow-base-300/20 shadow-sm">
+            <div className="bg-white m-4 w-full md:w-2/3 rounded-lg shadow-base-300/20 shadow-sm">
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
                 <div className="w-full p-4">
                     <form onSubmit={handleSubmit} className="needs-validation peer grid gap-y-4">
@@ -158,23 +158,23 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
                         <div className="w-full">
                             <label className="label-text">Einsetzbar für:</label>
-                            <div className="grid grid-cols-2  gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <div>
-                                    <label className="label cursor-pointer flex flex-row items-center">
+                                    <label className="label cursor-pointer flex flex-row items-center  w-[150px]">
                                         <input type="checkbox" className="checkbox" checked={extraschicht}
                                                onChange={(e) => setExtraschicht(e.target.checked)}/>
                                         <span className="label-text">Extraschicht:</span>
                                     </label>
                                 </div>
                                 <div>
-                                    <label className="label cursor-pointer flex flex-row items-center">
+                                    <label className="label cursor-pointer flex flex-row items-center w-[150px]">
                                         <input type="checkbox" className="checkbox" checked={funk}
                                                onChange={(e) => setFunk(e.target.checked)}/>
                                         <span className="label-text">Funk:</span>
                                     </label>
                                 </div>
                                 <div>
-                                    <label className="label cursor-pointer flex flex-row items-center">
+                                    <label className="label cursor-pointer flex flex-row items-center  w-[150px]">
                                         <input type="checkbox" className="checkbox" checked={raeumungsposition}
                                                onChange={(e) => setRaeumungsposition(e.target.checked)}/>
                                         <span className="label-text">Räumungsposition:</span>
@@ -187,9 +187,9 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
                         <div className="w-full">
                             <label className="label-text">Verfügbare Schichten:</label>
-                            <div className="grid grid-cols-2  gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 {verfuegbarOptions.map((shift) => (
-                                    <label key={shift} className="label cursor-pointer flex flex-row items-center">
+                                    <label key={shift} className="label cursor-pointer flex flex-row items-center w-[150px]">
                                         <input
                                             type="checkbox"
                                             className="checkbox"
