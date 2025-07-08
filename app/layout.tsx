@@ -128,11 +128,7 @@ export default function RootLayout({
       <Header/>
       {children}
       </body>
-    <footer>
-        <div className="flex justify-end p-4 bg-base-200">
-          <a className="link link-neutral link-animated" href="https://trstn-landing-page.vercel.app/" target="_blank" rel="noopener noreferrer">created by Torsten Jamin</a>
-        </div>
-      </footer>
+ 
       </html>
   );
 }
