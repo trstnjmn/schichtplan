@@ -1,12 +1,9 @@
+'use client';
+
 import React, { useRef, useEffect } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 import { FunkIcon, InfoIcon, RaeumungspositionIcon } from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
-// Assuming Dialog from 'next/dist/client/components/react-dev-overlay/ui/components/dialog'
-// is intended for a specific Next.js overlay. For a generic modal,
-// you might not need this import directly for the structure below,
-// unless it provides specific components or utilities you wish to use.
-// For this example, we'll build a simple modal using basic HTML/CSS.
 
 interface MitarbeiterCardUebersichtProps {
     mitarbeiter: MitarbeiterMitZuweisungen;
@@ -15,9 +12,8 @@ interface MitarbeiterCardUebersichtProps {
 
 const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ mitarbeiter, positionenListe }) => {
     const zuweisungen: { tag: string; position: Position | undefined }[] = [];
-    const [openModalIndex, setOpenModalIndex] = React.useState<number | null>(null); // State to track which modal is open
-
-    const modalRef = useRef<HTMLDivElement>(null); // Ref for the currently open modal
+    const [openModalIndex, setOpenModalIndex] = React.useState<number | null>(null);
+    const modalRef = useRef<HTMLDivElement>(null);
 
     const tage = ['Freitag', 'Samstag', 'Sonntag'];
 
@@ -82,7 +78,17 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
             document.removeEventListener('keydown', handleEscape);
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [openModalIndex]); // Re-run effect when openModalIndex changes
+    }, [openModalIndex]);
+
+    const renderDetailsWithLineBreaks = (text: string | undefined) => {
+        if (!text) return null;
+        return text.split('\n').map((line, index) => (
+            <React.Fragment key={index}>
+                {line}
+                {index < text.split('\n').length - 1 && <br />}
+            </React.Fragment>
+        ));
+    };
 
     return (
         <>
@@ -114,14 +120,13 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
                                         )}
                                     </div>
 
-                                    {/* Modal Dialog */}
                                     {openModalIndex === index && (
                                         <div
                                             className="fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-4"
                                             onClick={closeModal}
                                         >
                                             <div
-                                                className="bg-white rounded-xl shadow-xl max-w-sm w-full relative flex flex-col max-h-[90vh]" // <-- Key Changes Here: Removed h-full, added flex flex-col, and max-h-[90vh]
+                                                className="bg-white rounded-xl shadow-xl max-w-sm w-full relative flex flex-col max-h-[90vh]"
                                                 onClick={(e) => e.stopPropagation()}
                                                 ref={modalRef}
                                             >
@@ -138,7 +143,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
                                                     </button>
                                                 </div>
                                                 <div
-                                                    className="p-4 flex flex-col gap-2 overflow-y-auto flex-grow"> {/* <-- This section remains the same, correctly handling inner scroll */}
+                                                    className="p-4 flex flex-col gap-2 overflow-y-auto flex-grow">
                                                     {zuweisung.position?.raeumungsposition &&
                                                         <p className='flex items-center'>
                                                             <span
@@ -151,9 +156,13 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
                                                                 className='mr-1 font-semibold'>Funkposition:</span><FunkIcon/>
                                                         </p>
                                                     }
-                                                    <p><span
-                                                        className='font-semibold'>Hinweis:</span> {zuweisung.position?.details}
-                                                    </p>
+                                                    {zuweisung.position?.details && (
+                                                        <div className='flex flex-col'>
+                                                            <p className='font-semibold'>Hinweis:</p>
+                                                            <p>{renderDetailsWithLineBreaks(zuweisung.position?.details)}</p>
+                                                        </div>
+
+                                                    )}
                                                 </div>
                                                 <div className="p-4 flex justify-end gap-2 flex-shrink-0">
                                                     <button type="button" className="btn btn-secondary"
