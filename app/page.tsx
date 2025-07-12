@@ -219,7 +219,6 @@ export default function Home() {
             {/* FAVORITES SECTION */}
             {favoritedMitarbeiter.length > 0 && (
                 <div className="mb-8">
-                    <h2 className="text-2xl font-bold mb-4">Favoriten</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                         {favoritedMitarbeiter.map(mitarbeiter => (
                             <MitarbeiterCardUebersicht
@@ -234,7 +233,6 @@ export default function Home() {
                 </div>
             )}
 
-            <h2 className="text-2xl font-bold mb-4">Alle Mitarbeiter</h2> {/* Überschrift angepasst */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 {currentNonFavoritedMitarbeiter.map(mitarbeiter => (
                     <MitarbeiterCardUebersicht
