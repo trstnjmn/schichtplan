@@ -116,13 +116,17 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
 
                                     {/* Modal Dialog */}
                                     {openModalIndex === index && (
-                                        <div className="fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
+                                        <div
+                                            className="fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-4"
+                                            onClick={closeModal}
+                                        >
                                             <div
-                                                className="bg-white rounded-xl shadow-xl max-w-sm w-full relative"
-                                                onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the modal content
+                                                className="bg-white rounded-xl shadow-xl max-w-sm w-full relative flex flex-col max-h-[90vh]" // <-- Key Changes Here: Removed h-full, added flex flex-col, and max-h-[90vh]
+                                                onClick={(e) => e.stopPropagation()}
                                                 ref={modalRef}
                                             >
-                                                <div className="p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl">
+                                                <div
+                                                    className="p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl flex-shrink-0">
                                                     <h3 className="text-lg font-bold">{zuweisung.position?.position}</h3>
                                                     <button
                                                         type="button"
@@ -133,23 +137,27 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
                                                         <span className="icon-[tabler--x] size-5"></span>
                                                     </button>
                                                 </div>
-                                                <div className="p-4 flex flex-col gap-2">
+                                                <div
+                                                    className="p-4 flex flex-col gap-2 overflow-y-auto flex-grow"> {/* <-- This section remains the same, correctly handling inner scroll */}
                                                     {zuweisung.position?.raeumungsposition &&
                                                         <p className='flex items-center'>
-                                                            <span className='mr-1 font-semibold'>Räumungsposition:</span><RaeumungspositionIcon />
+                                                            <span
+                                                                className='mr-1 font-semibold'>Räumungsposition:</span><RaeumungspositionIcon/>
                                                         </p>
                                                     }
                                                     {zuweisung.position?.funk &&
                                                         <p className='flex items-center'>
-                                                            <span className='mr-1 font-semibold'>Funkposition:</span><FunkIcon />
+                                                            <span
+                                                                className='mr-1 font-semibold'>Funkposition:</span><FunkIcon/>
                                                         </p>
                                                     }
-                                                        <p><span
-                                                            className='font-semibold'>Hinweis:</span> {zuweisung.position?.details}
-                                                        </p>
+                                                    <p><span
+                                                        className='font-semibold'>Hinweis:</span> {zuweisung.position?.details}
+                                                    </p>
                                                 </div>
-                                                <div className="p-4 flex justify-end gap-2">
-                                                    <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                                                <div className="p-4 flex justify-end gap-2 flex-shrink-0">
+                                                    <button type="button" className="btn btn-secondary"
+                                                            onClick={closeModal}>
                                                         Schließen
                                                     </button>
                                                 </div>

@@ -84,16 +84,16 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                 {/* Modal Dialog */}
                 {isModalOpen && (
                     <div
-                        className="fixed inset-0 bg-base-300/10 bg-opacity-50 flex items-center justify-center z-50 p-4"
+                        className="fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-"
                         onClick={closeModal} // Closes modal if clicking on the overlay
                     >
                         <div
-                            className="bg-white rounded-xl shadow-xl max-w-sm w-full relative"
+                            className="bg-white rounded-xl shadow-xl max-w-sm w-full relative flex flex-col max-h-[90vh]"
                             onClick={(e) => e.stopPropagation()} // Prevents closing when clicking inside the modal
                             ref={modalRef} // Assign ref to the modal content for outside click detection
                         >
                             {/* Modal Header */}
-                            <div className="p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl">
+                            <div className="p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl flex-shrink-0">
                                 <h3 className="text-lg font-semibold">{item.name || item.position}</h3>
                                 <button
                                     type="button"
@@ -106,7 +106,7 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                             </div>
 
                             {/* Modal Body */}
-                            <div className="p-4 flex flex-col gap-2 text-base">
+                            <div className="p-4 flex flex-col gap-2 text-base flex-shrink-0">
                                 {item.details &&
                                     <div className="flex flex-col">
                                         <p className="font-semibold">Info:</p>
