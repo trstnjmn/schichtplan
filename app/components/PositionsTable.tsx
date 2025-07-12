@@ -79,7 +79,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                             {isRaeumungsposition && <RaeumungspositionIcon />}
                             {hasFunk && <FunkIcon />}
                         </th>
-                        <th className="hidden md:table-cell"></th>
+                        <th className="hidden md:table-cell max-w-sm"></th>
                         <th></th>
                     </tr>
                     </thead>
@@ -89,9 +89,9 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                             <tr key={pos.positionsId}>
                                 <td>
                                     <p><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</p>
-                                    <p className="md:hidden">{pos.details}</p>
+                                    <p className="md:hidden max-w-[200px] overflow-hidden">{pos.details}</p>
                                 </td>
-                                <td className="hidden md:table-cell">{pos.details}</td>
+                                <td className="hidden md:table-cell max-w-sm overflow-hidden">{pos.details}</td>
                                 <td>
                                     <div className="flex felx-wrap gap-1">
                                         <button onClick={() => onEditClick(pos)}
