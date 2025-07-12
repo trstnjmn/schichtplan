@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef, useEffect } from "react";
 import { Position } from "@/app/lib/types";
 import { FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/components/Icons";
 
@@ -9,16 +9,90 @@ interface PositionTableProps {
     onEditClick: (position: Position) => void;
     onCopyClick: (position: Position) => void;
     onDeleteClick: (positionId: string) => void;
+    onBulkEditClick?: (selectedPositions: Position[]) => void; // Optional machen
+    enableSelection?: boolean; // NEU: Optionale Prop zur Steuerung der Auswahl
 }
 
-const PositionTable: React.FC<PositionTableProps> = ({ groupedPositionen, onEditClick, onCopyClick, onDeleteClick }) => {
+const PositionTable: React.FC<PositionTableProps> = ({
+                                                         groupedPositionen,
+                                                         onEditClick,
+                                                         onCopyClick,
+                                                         onDeleteClick,
+                                                         onBulkEditClick, // Destrukturieren
+                                                         enableSelection = false // Standardwert ist false
+                                                     }) => {
+    const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
+
+    // Wenn Auswahl deaktiviert wird, Auswahl zurücksetzen
+    useEffect(() => {
+        if (!enableSelection) {
+            setSelectedPositionIds(new Set());
+        }
+    }, [enableSelection]);
+
+
+    const handleSelectPosition = useCallback((positionId: string, isSelected: boolean) => {
+        setSelectedPositionIds(prev => {
+            const newSet = new Set(prev);
+            if (isSelected) {
+                newSet.add(positionId);
+            } else {
+                newSet.delete(positionId);
+            }
+            return newSet;
+        });
+    }, []);
+
+    const handleSelectAllInGroup = useCallback((positionIds: string[], selectAll: boolean) => {
+        setSelectedPositionIds(prev => {
+            const newSet = new Set(prev);
+            positionIds.forEach(id => {
+                if (selectAll) {
+                    newSet.add(id);
+                } else {
+                    newSet.delete(id);
+                }
+            });
+            return newSet;
+        });
+    }, []);
+
+    const handleBulkEdit = () => {
+        if (!onBulkEditClick) return; // Sicherstellen, dass die Funktion existiert
+
+        const selectedPositions: Position[] = [];
+        Object.values(groupedPositionen).flat().forEach(pos => {
+            if (pos.positionsId && selectedPositionIds.has(pos.positionsId)) {
+                selectedPositions.push(pos);
+            }
+        });
+        if (selectedPositions.length > 0) {
+            onBulkEditClick(selectedPositions);
+            setSelectedPositionIds(new Set()); // Auswahl nach dem Öffnen des Modals löschen
+        }
+    };
+
+    const totalSelectedCount = selectedPositionIds.size;
+
     return (
         <div className="">
+            {enableSelection && totalSelectedCount > 0 && ( // Bedingtes Rendern des Buttons
+                <div className="flex justify-end p-2">
+                    <button className="btn btn-primary" onClick={handleBulkEdit}>
+                        {`Ausgewählte ${totalSelectedCount} Position(en) bearbeiten`}
+                    </button>
+                </div>
+            )}
             {Object.keys(groupedPositionen).sort().map(positionName => {
                 const positionen = groupedPositionen[positionName];
                 const firstTeam = positionen.length > 0 ? positionen[0].team : '';
                 const hasFunk = positionen.length > 0 ? positionen[0].funk : false;
                 const isRaeumungsposition = positionen.length > 0 ? positionen[0].raeumungsposition : false;
+
+                const groupPositionIds = positionen.map(pos => pos.positionsId!).filter(Boolean);
+                const allSelectedInGroup = groupPositionIds.every(id => selectedPositionIds.has(id));
+                const indeterminate = groupPositionIds.some(id => selectedPositionIds.has(id)) && !allSelectedInGroup;
+
 
                 return (
                     <CollapsiblePositionTable
@@ -31,6 +105,13 @@ const PositionTable: React.FC<PositionTableProps> = ({ groupedPositionen, onEdit
                         onEditClick={onEditClick}
                         onCopyClick={onCopyClick}
                         onDeleteClick={onDeleteClick}
+                        // Nur weiterleiten, wenn enableSelection true ist
+                        selectedPositionIds={enableSelection ? selectedPositionIds : new Set()}
+                        onSelectPosition={enableSelection ? handleSelectPosition : () => {}}
+                        onSelectAllInGroup={enableSelection ? handleSelectAllInGroup : () => {}}
+                        allSelectedInGroup={enableSelection ? allSelectedInGroup : false}
+                        indeterminate={enableSelection ? indeterminate : false}
+                        enableSelection={enableSelection} // Prop an CollapsiblePositionTable weiterleiten
                     />
                 );
             })}
@@ -47,6 +128,12 @@ interface CollapsiblePositionTableProps {
     onEditClick: (position: Position) => void;
     onCopyClick: (position: Position) => void;
     onDeleteClick: (positionId: string) => void;
+    selectedPositionIds: Set<string>;
+    onSelectPosition: (positionId: string, isSelected: boolean) => void;
+    onSelectAllInGroup: (positionIds: string[], selectAll: boolean) => void;
+    allSelectedInGroup: boolean;
+    indeterminate: boolean;
+    enableSelection: boolean; // NEU: Prop von PositionTable
 }
 
 const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
@@ -57,13 +144,29 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                                                                                isRaeumungsposition,
                                                                                onEditClick,
                                                                                onCopyClick,
-                                                                               onDeleteClick
+                                                                               onDeleteClick,
+                                                                               selectedPositionIds,
+                                                                               onSelectPosition,
+                                                                               onSelectAllInGroup,
+                                                                               allSelectedInGroup,
+                                                                               indeterminate,
+                                                                               enableSelection // Destrukturieren
                                                                            }) => {
     const [openBody, setOpenBody] = useState(true);
+    const checkboxRef = useRef<HTMLInputElement>(null); // Für indeterminate state
 
     const toggleBody = useCallback(() => {
         setOpenBody(prevOpenBody => !prevOpenBody);
     }, [setOpenBody]);
+
+    // Setzt den indeterminate Zustand der "Alle auswählen"-Checkbox
+    useEffect(() => {
+        if (checkboxRef.current) {
+            checkboxRef.current.indeterminate = indeterminate;
+        }
+    }, [indeterminate]);
+
+    const groupPositionIds = positionen.map(pos => pos.positionsId!).filter(Boolean);
 
     return (
         <div className="card rounded-lg my-4 border">
@@ -72,6 +175,16 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                     <thead onClick={toggleBody} className="cursor-pointer">
                     <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg w-full">
                         <th className='flex flex-row gap-2 items-center'>
+                            {enableSelection && ( // Bedingtes Rendern der "Alle auswählen"-Checkbox
+                                <input
+                                    type="checkbox"
+                                    className="checkbox"
+                                    checked={allSelectedInGroup}
+                                    onChange={(e) => onSelectAllInGroup(groupPositionIds, e.target.checked)}
+                                    ref={checkboxRef} // Referenz für indeterminate state
+                                    onClick={(e) => e.stopPropagation()} // Verhindert das Einklappen beim Klicken der Checkbox
+                                />
+                            )}
                             {openBody ? <span className="icon-[tabler--chevron-up] size-5"></span> :
                                 <span className="icon-[tabler--chevron-down] size-5"></span>}
                             <strong className='text-lg'>{positionName}</strong>
@@ -88,8 +201,20 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                         {positionen.map((pos) => (
                             <tr key={pos.positionsId}>
                                 <td>
-                                    <p><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</p>
-                                    <p className="md:hidden max-w-[200px] overflow-hidden">{pos.details}</p>
+                                    <label className="flex items-center gap-2">
+                                        {enableSelection && ( // Bedingtes Rendern der individuellen Checkbox
+                                            <input
+                                                type="checkbox"
+                                                className="checkbox"
+                                                checked={pos.positionsId ? selectedPositionIds.has(pos.positionsId) : false}
+                                                onChange={(e) => pos.positionsId && onSelectPosition(pos.positionsId, e.target.checked)}
+                                            />
+                                        )}
+                                        <div>
+                                            <p><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</p>
+                                            <p className="md:hidden max-w-[200px] overflow-hidden">{pos.details}</p>
+                                        </div>
+                                    </label>
                                 </td>
                                 <td className="hidden md:table-cell max-w-sm overflow-hidden">{pos.details}</td>
                                 <td>

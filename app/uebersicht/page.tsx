@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
@@ -39,7 +39,6 @@ export default function Uebersicht() {
             }
         });
 
-        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
         return () => unsubscribe();
     }, [router]);
 
@@ -86,6 +85,11 @@ export default function Uebersicht() {
     const handleShowUnassignedOnlyChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setShowUnassignedOnly(event.target.checked);
     };
+
+    // Leere/No-Op-Funktionen für die Props, die PositionenGruppe erwartet, aber hier nicht verwendet werden
+    const noopPosition = useCallback(() => {}, []);
+    const noopPositionId = useCallback(() => {}, []);
+
 
     return (
         <div className="p-4 bg-base-200">
@@ -134,11 +138,17 @@ export default function Uebersicht() {
 
             {openSchichten && (
                 <PositionenGruppe
-                    type={showUnassignedOnly ? "unassigned" : "all"} // Pass 'unassigned' based on checkbox
+                    type={showUnassignedOnly ? "unassigned" : "all"}
                     mitarbeiterListe={mitarbeiterListe}
                     positionenListe={positionenListe}
                     teamFilterPositionen={teamFilterPositionen}
                     searchTerm={searchTermPositionen}
+                    enableSelection={false} // NEU: Auswahl hier deaktivieren
+                    // Leere Funktionen für die erforderlichen Props
+                    onEditClick={noopPosition}
+                    onCopyClick={noopPosition}
+                    onDeleteClick={noopPositionId}
+                    // onBulkEditClick muss nicht übergeben werden, da es optional ist
                 />
             )}
 

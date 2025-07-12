@@ -7,13 +7,14 @@ import {auth, db} from "@/app/lib/firebase";
 import getTeams from "@/app/lib/getTeams";
 import {Position, Teams} from "@/app/lib/types";
 import PositionModal from "@/app/components/PositionModal";
+import BulkEditPositionModal from "@/app/components/BulkEditPositionModal";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import PositionTable from "@/app/components/PositionsTable";
-import Pagination from "@/app/components/Pagination"; // Import the Pagination component
+import Pagination from "@/app/components/Pagination";
 
-const ITEMS_PER_PAGE = 4; // Define how many position groups you want per page
+const ITEMS_PER_PAGE = 4;
 
 export default function Positionen() {
     const [positionen, setPositionen] = useState<Position[]>([]);
@@ -22,7 +23,10 @@ export default function Positionen() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
     const [teams, setTeams] = useState<Teams[]>([]);
-    const [currentPage, setCurrentPage] = useState(1); // State for current page
+    const [currentPage, setCurrentPage] = useState(1);
+
+    const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
+    const [positionsToBulkEdit, setPositionsToBulkEdit] = useState<Position[]>([]);
 
     const router = useRouter();
 
@@ -42,7 +46,7 @@ export default function Positionen() {
     const fetchData = useCallback(() => {
         getPosition((fetchedPosition) => {
             setPositionen(fetchedPosition);
-            setCurrentPage(1); // Reset to first page on data fetch/refresh
+            setCurrentPage(1);
         });
     }, []);
 
@@ -96,15 +100,21 @@ export default function Positionen() {
                 const positionDocRef = doc(db, 'position', deletedPositionId);
                 await deleteDoc(positionDocRef);
                 fetchData();
-                // After deletion, re-evaluate the current page to avoid empty pages
-                // if (currentGroups.length === 1 && currentPage > 1) { // This check can be made more robust
-                //     setCurrentPage(currentPage - 1);
-                // }
             } catch (error) {
                 console.error('Fehler beim Löschen der Position:', error);
             }
         }
     };
+
+    const handleBulkEditClick = useCallback((selectedPositions: Position[]) => {
+        setPositionsToBulkEdit(selectedPositions);
+        setIsBulkEditModalOpen(true);
+    }, []);
+
+    const handleBulkPositionsUpdated = useCallback(() => {
+        fetchData();
+    }, [fetchData]);
+
 
     const filteredPositionen = useMemo(() => {
         const searchTerm = filter.toLowerCase();
@@ -151,19 +161,14 @@ export default function Positionen() {
         return grouped;
     }, [filteredPositionen]);
 
-    // Get the keys (names) of the grouped positions for pagination
     const sortedGroupNames = useMemo(() => {
         return Object.keys(groupedPositionen).sort();
     }, [groupedPositionen]);
 
-
-    // Pagination Logic
     const indexOfLastGroup = currentPage * ITEMS_PER_PAGE;
     const indexOfFirstGroup = indexOfLastGroup - ITEMS_PER_PAGE;
-    // Get the group names for the current page
     const currentGroupNames = sortedGroupNames.slice(indexOfFirstGroup, indexOfLastGroup);
 
-    // Filter groupedPositionen to only include groups for the current page
     const currentGroupedPositions = useMemo(() => {
         const newGrouped: { [key: string]: Position[] } = {};
         currentGroupNames.forEach(groupName => {
@@ -172,14 +177,11 @@ export default function Positionen() {
         return newGrouped;
     }, [currentGroupNames, groupedPositionen]);
 
-
-    // Function to change the current page and scroll to top
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Reset currentPage when filters change
     useEffect(() => {
         setCurrentPage(1);
     }, [filter, teamFilterPositionen]);
@@ -202,35 +204,36 @@ export default function Positionen() {
                 />
             </div>
 
-                <div>
-                    {Object.keys(currentGroupedPositions).length > 0 ? ( // Use currentGroupedPositions here
-                            <PositionTable
-                                groupedPositionen={currentGroupedPositions} // Pass the paginated groups
-                                onEditClick={handleEditClick}
-                                onCopyClick={handleCopyClick}
-                                onDeleteClick={handlePositionDeleted}
-                            />
-                    ) : (
-                        <div className="text-center py-4 w-full">
-                            {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
-                        </div>
-                    )}
-                </div>
+            <div>
+                {Object.keys(currentGroupedPositions).length > 0 ? (
+                    <PositionTable
+                        groupedPositionen={currentGroupedPositions}
+                        onEditClick={handleEditClick}
+                        onCopyClick={handleCopyClick}
+                        onDeleteClick={handlePositionDeleted}
+                        onBulkEditClick={handleBulkEditClick}
+                        enableSelection={true} 
+                    />
+                ) : (
+                    <div className="text-center py-4 w-full">
+                        {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
+                    </div>
+                )}
+            </div>
 
-            {/* Pagination component */}
-            {sortedGroupNames.length > ITEMS_PER_PAGE && ( // Only show pagination if there are more groups than fit on one page
+            {/* Paginierungskomponente */}
+            {sortedGroupNames.length > ITEMS_PER_PAGE && (
                 <div className="mt-4 flex justify-center">
                     <Pagination
                         itemsPerPage={ITEMS_PER_PAGE}
-                        totalItems={sortedGroupNames.length} // Total number of position groups
+                        totalItems={sortedGroupNames.length}
                         paginate={paginate}
                         currentPage={currentPage}
                     />
                 </div>
             )}
 
-
-            {/* Modal */}
+            {/* Modal für Einzelbearbeitung */}
             <PositionModal
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
@@ -238,6 +241,14 @@ export default function Positionen() {
                 onPositionAdded={handlePositionAdded}
                 onPositionUpdated={handlePositionUpdated}
                 onPositionDeleted={handlePositionDeleted}
+            />
+
+            {/* Modal für Sammelbearbeitung */}
+            <BulkEditPositionModal
+                isOpen={isBulkEditModalOpen}
+                onClose={() => setIsBulkEditModalOpen(false)}
+                positionsToEdit={positionsToBulkEdit}
+                onPositionsUpdated={handleBulkPositionsUpdated}
             />
         </div>
     );
