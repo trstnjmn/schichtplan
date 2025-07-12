@@ -1,18 +1,27 @@
+// app/components/MitarbeiterCardUebersicht.tsx
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 import { FunkIcon, InfoIcon, RaeumungspositionIcon } from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
+import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
 
 interface MitarbeiterCardUebersichtProps {
     mitarbeiter: MitarbeiterMitZuweisungen;
     positionenListe: Position[];
+    isFavorite: boolean; // Prop to indicate if it's a favorite
+    onToggleFavorite: (mitarbeiterId: string) => void; // Callback for toggling favorite
 }
 
-const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ mitarbeiter, positionenListe }) => {
+const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
+                                                                                 mitarbeiter,
+                                                                                 positionenListe,
+                                                                                 isFavorite,
+                                                                                 onToggleFavorite
+                                                                             }) => {
     const zuweisungen: { tag: string; position: Position | undefined }[] = [];
-    const [openModalIndex, setOpenModalIndex] = React.useState<number | null>(null);
+    const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
     const modalRef = useRef<HTMLDivElement>(null);
 
     const tage = ['Freitag', 'Samstag', 'Sonntag'];
@@ -90,9 +99,18 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
         ));
     };
 
+    // Handler for favorite button click
+    const handleFavoriteClick = useCallback((e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent card click event from firing if any
+        // Assuming mitarbeiter.mitarbeiterId is always a string here.
+        // If there's still a TypeScript error, refer to the previous solution
+        // regarding `mitarbeiter.mitarbeiterId!` or a conditional check.
+        onToggleFavorite(mitarbeiter.mitarbeiterId!);
+    }, [mitarbeiter.mitarbeiterId, onToggleFavorite]);
+
     return (
         <>
-            <div className="card col-span-1 border hover:border-secondary">
+            <div className="card col-span-1 border hover:border-secondary relative"> {/* Added relative positioning */}
                 <div className="card-title mb-2.5">
                     <CardHeader item={mitarbeiter} />
                 </div>
@@ -180,6 +198,15 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
                         <p>Keine Schichten zugewiesen.</p>
                     )}
                 </div>
+
+                {/* NEW: Favorite button positioned at the bottom right */}
+                <button
+                    onClick={handleFavoriteClick}
+                    className="btn btn-ghost btn-circle absolute bottom-2 right-2 z-10" // positioned absolutely
+                    aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                >
+                    {isFavorite ? <HeartIcon /> : <HeartIconOutline />}
+                </button>
             </div>
         </>
     );
