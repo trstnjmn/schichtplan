@@ -100,6 +100,10 @@ export default function Home() {
 
     const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
+    // Leere/No-Op-Funktionen für die Props, die PositionenGruppe erwartet, aber hier nicht verwendet werden
+    const noopPosition = useCallback(() => {}, []);
+    const noopPositionId = useCallback(() => {}, []);
+
     return (
         <div className="p-4 bg-base-200">
             <div className="flex flex-wrap gap-4 items-center mb-4">
@@ -139,6 +143,11 @@ export default function Home() {
                         mitarbeiterListe={mitarbeiterListe}
                         positionenListe={gefiltertePositionen}
                         teamFilterPositionen={teamFilterPositionen}
+                        enableSelection={false} // NEU: Auswahl hier deaktivieren
+                        // Leere Funktionen für die erforderlichen Props
+                        onEditClick={noopPosition}
+                        onCopyClick={noopPosition}
+                        onDeleteClick={noopPositionId}
                     />
                 </div>
             )}

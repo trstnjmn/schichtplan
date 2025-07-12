@@ -333,6 +333,9 @@ export default function Schichteinteilung() {
         !teamFilterPositionen || position.team === teamFilterPositionen
     );
 
+    // Leere/No-Op-Funktionen für die Props, die PositionenGruppe erwartet, aber hier nicht verwendet werden
+    const noopPosition = useCallback(() => {}, []);
+    const noopPositionId = useCallback(() => {}, []);
 
     return (
         <div className="p-4 bg-base-200">
@@ -378,6 +381,11 @@ export default function Schichteinteilung() {
                     mitarbeiterListe={mitarbeiterListe}
                     positionenListe={gefiltertePositionen}
                     teamFilterPositionen={teamFilterPositionen}
+                    enableSelection={false} // NEU: Auswahl hier deaktivieren
+                    // Leere Funktionen für die erforderlichen Props
+                    onEditClick={noopPosition}
+                    onCopyClick={noopPosition}
+                    onDeleteClick={noopPositionId}
                 />
             )}
 
