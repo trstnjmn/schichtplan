@@ -1,7 +1,12 @@
-import React, {useRef, useEffect} from 'react';
+import React, { useRef, useEffect } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
-import {FunkIcon, InfoIcon, RaeumungspositionIcon} from "@/app/components/Icons";
-import {CardHeader} from "@/app/components/CardHeader";
+import { FunkIcon, InfoIcon, RaeumungspositionIcon } from "@/app/components/Icons";
+import { CardHeader } from "@/app/components/CardHeader";
+// Assuming Dialog from 'next/dist/client/components/react-dev-overlay/ui/components/dialog'
+// is intended for a specific Next.js overlay. For a generic modal,
+// you might not need this import directly for the structure below,
+// unless it provides specific components or utilities you wish to use.
+// For this example, we'll build a simple modal using basic HTML/CSS.
 
 interface MitarbeiterCardUebersichtProps {
     mitarbeiter: MitarbeiterMitZuweisungen;
@@ -9,12 +14,10 @@ interface MitarbeiterCardUebersichtProps {
 }
 
 const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ mitarbeiter, positionenListe }) => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     const zuweisungen: { tag: string; position: Position | undefined }[] = [];
-    const [openHints, setOpenHints] = React.useState<Record<number, boolean>>({});
+    const [openModalIndex, setOpenModalIndex] = React.useState<number | null>(null); // State to track which modal is open
 
-    // FIX: Allow null in the RefObject type for tooltipRefs
-    const tooltipRefs = useRef<Record<number, React.RefObject<HTMLDivElement | null>>>({});
+    const modalRef = useRef<HTMLDivElement>(null); // Ref for the currently open modal
 
     const tage = ['Freitag', 'Samstag', 'Sonntag'];
 
@@ -49,100 +52,106 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({ m
         return 0;
     });
 
-    const toggleHint = (index: number) => {
-        setOpenHints(prevHints => ({
-            ...prevHints,
-            [index]: !prevHints[index]
-        }));
+    const openModal = (index: number) => {
+        setOpenModalIndex(index);
+    };
+
+    const closeModal = () => {
+        setOpenModalIndex(null);
     };
 
     useEffect(() => {
-        zuweisungen.forEach((_, index) => {
-            // Ensure you create the ref with the correct type: React.createRef<HTMLDivElement | null>()
-            if (!tooltipRefs.current[index]) {
-                tooltipRefs.current[index] = React.createRef<HTMLDivElement | null>();
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                closeModal();
             }
-        });
-    }, [zuweisungen]);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            Object.keys(openHints).forEach(key => {
-                const index = parseInt(key);
-                if (openHints[index]) {
-                    const tooltipRef = tooltipRefs.current[index]?.current;
-
-                    // The null check for tooltipRef.current is already handled by optional chaining `?.`
-                    // and the subsequent `if (tooltipRef)`
-                    if (tooltipRef && !tooltipRef.contains(event.target as Node)) {
-                        setOpenHints(prevHints => ({
-                            ...prevHints,
-                            [index]: false
-                        }));
-                    }
-                }
-            });
         };
 
-        document.addEventListener('mousedown', handleClickOutside);
+        const handleClickOutside = (event: MouseEvent) => {
+            if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+                closeModal();
+            }
+        };
+
+        if (openModalIndex !== null) {
+            document.addEventListener('keydown', handleEscape);
+            document.addEventListener('mousedown', handleClickOutside);
+        }
 
         return () => {
+            document.removeEventListener('keydown', handleEscape);
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [openHints]);
+    }, [openModalIndex]); // Re-run effect when openModalIndex changes
 
     return (
         <>
-            <div className="card col-span-1 border hover:border-secondary hover:bg-secondary-content">
+            <div className="card col-span-1 border hover:border-secondary">
                 <div className="card-title mb-2.5">
                     <CardHeader item={mitarbeiter} />
                 </div>
 
                 <div className="card-body">
                     {zuweisungen.length > 0 ? (
-                        <div className="flex flex-col gap-2 ">
+                        <div className="flex flex-col">
                             {zuweisungen.map((zuweisung, index) => (
                                 <div key={index}>
                                     <div
-                                        className="flex flex-wrap items-center space-x-2"
+                                        className="flex flex-wrap items-center space-x-2 hover:bg-base-300/10 rounded-lg p-2"
                                         style={{ cursor: zuweisung.position?.details ? 'pointer' : 'default' }}
-                                        onClick={zuweisung.position?.details ? () => toggleHint(index) : undefined}
+                                        onClick={() => openModal(index)}
                                     >
                                         <strong>{zuweisung.position?.position}:</strong>
                                         <span>
                                             {zuweisung.position?.schicht} {zuweisung.position?.von} - {zuweisung.position?.bis}
                                         </span>
-                                        {zuweisung.position?.raeumungsposition &&
-                                            <RaeumungspositionIcon/>}
-                                        {zuweisung.position?.funk && <FunkIcon/>}
+                                        {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon />}
+                                        {zuweisung.position?.funk && <FunkIcon />}
                                         {zuweisung.position?.details && (
                                             <span className="icon-[tabler--info-circle] size-5" title="Info">
-                                                <InfoIcon/>
+                                                <InfoIcon />
                                             </span>
                                         )}
                                     </div>
-                                    {openHints[index] && (
-                                        <div
-                                            // Assign the specific ref for this tooltip
-                                            ref={tooltipRefs.current[index]}
-                                            className="tooltip tooltip-bottom tooltip-secondary absolute z-10 left-1/2 -translate-x-1/2 "
-                                            data-tip={zuweisung.position?.details}
-                                        >
-                                            <div className="tooltip-open">
-                                                <div className="" role="popover">
-                                                    <div
-                                                        className="tooltip-body tooltip-secondary max-w-xs rounded-lg p-4 text-start flex flex-col gap-1">
-                                                        <strong><span className='mr-1'>Position:</span>{zuweisung.position?.position}:</strong>
 
-                                                        {zuweisung.position?.raeumungsposition &&
-                                                            <p className='flex flex-wrap items-center'><span className='mr-1'>Räumungspostion:</span><RaeumungspositionIcon/> </p>
-                                                            }
-                                                        {zuweisung.position?.funk &&
-                                                            <p className='flex flex-wrap items-center'><span className='mr-1'>Funkposition:</span><FunkIcon/>
-                                                            </p>
-                                                        }
-                                                        <p>Hinweis: {zuweisung.position?.details}</p>
-                                                    </div>
+                                    {/* Modal Dialog */}
+                                    {openModalIndex === index && (
+                                        <div className="fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
+                                            <div
+                                                className="bg-white rounded-xl shadow-xl max-w-sm w-full relative"
+                                                onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the modal content
+                                                ref={modalRef}
+                                            >
+                                                <div className="p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl">
+                                                    <h3 className="text-lg font-bold">{zuweisung.position?.position}</h3>
+                                                    <button
+                                                        type="button"
+                                                        className="text-gray-500 hover:text-gray-700"
+                                                        aria-label="Close"
+                                                        onClick={closeModal}
+                                                    >
+                                                        <span className="icon-[tabler--x] size-5"></span>
+                                                    </button>
+                                                </div>
+                                                <div className="p-4 flex flex-col gap-2">
+                                                    {zuweisung.position?.raeumungsposition &&
+                                                        <p className='flex items-center'>
+                                                            <span className='mr-1 font-semibold'>Räumungsposition:</span><RaeumungspositionIcon />
+                                                        </p>
+                                                    }
+                                                    {zuweisung.position?.funk &&
+                                                        <p className='flex items-center'>
+                                                            <span className='mr-1 font-semibold'>Funkposition:</span><FunkIcon />
+                                                        </p>
+                                                    }
+                                                        <p><span
+                                                            className='font-semibold'>Hinweis:</span> {zuweisung.position?.details}
+                                                        </p>
+                                                </div>
+                                                <div className="p-4 flex justify-end gap-2">
+                                                    <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                                                        Schließen
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
