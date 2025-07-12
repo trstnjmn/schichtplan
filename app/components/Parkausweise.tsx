@@ -82,22 +82,20 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                     <td>3</td>
                                 </tr>
                                 <tr>
+                                    <td>Hauptordner</td>
+                                    <td>6</td>
+                                </tr>
+                                <tr>
                                     <td>Admin Team</td>
                                     <td>3</td>
                                 </tr>
-                                {Object.keys(freitagFruehPositionenProTeam).map(team => (
-                                    <tr key={`hauptordner-${team}`}>
-                                        <td>Hauptordner ({team})</td>
-                                        <td>2</td>
-                                    </tr>
-                                ))}
                                 <tr className="font-bold">
                                     <td>Gesamt</td>
                                     <td>
                                         {Object.values(freitagFruehPositionenProTeam).reduce((summe, anzahl) => summe + anzahl, 0) +
                                             3 /* Aufseher */ +
                                             3 /* Admin Team */ +
-                                            Object.keys(freitagFruehPositionenProTeam).length * 2 /* Hauptordner */}
+                                            6 /* Hauptordner */}
                                     </td>
                                 </tr>
                                 </tbody>
@@ -107,7 +105,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
 
                 </div>
             )}
-
 
             <div className="card rounded-lg my-4 border">
                 <div className="overflow-x-auto w-full rounded-lg">

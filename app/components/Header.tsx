@@ -19,7 +19,7 @@ export default function Header(){
 
     const navigationItems: NavItem[] = [
         { label: 'Einsatzplan', href: '/' },
-        { label: 'Übersicht', href: '/overview' },
+        { label: 'Übersicht', href: '/uebersicht' },
         ...(user ? [
             { label: 'Schichteinteilung', href: '/schichteinteilung' },
             { label: 'Positionen', href: '/positionen' },
