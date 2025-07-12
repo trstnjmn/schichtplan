@@ -25,7 +25,7 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
         const now = new Date();
         const currentDate = `Download Datum: ${now.toLocaleDateString('de-DE')} ${now.toLocaleTimeString('de-DE')}`;
 
-        const headers = ["Räumungsposition", "Position", "Schicht", "Von", "Bis", "Zugewiesener Mitarbeiter"];
+        const headers = ["Position", "Schicht", "Von", "Bis", "Zugewiesener Mitarbeiter"];
         const dataRows = [
             headers.join(delimiter)
         ];
@@ -50,7 +50,6 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
             }
 
             const rowData = [
-                position.details,
                 position.position,
                 position.schicht,
                 position.von,
@@ -87,7 +86,6 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                     <table className="table-striped table">
                         <thead>
                         <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
-                            <th className="hidden md:table-cell">Räum..</th>
                             <th>Position</th>
                             <th className="hidden md:table-cell">Ordner</th>
                         </tr>
@@ -114,21 +112,7 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
 
                             return (
                                 <tr key={position.positionsId}>
-                                    <td>{position.details}
-                                        <div className="md:hidden md:mb-1 flex flex-col gap-2 mt-2">
-                                            <p>
-                                                {position.position} ({position.schicht}, {position.von}-{position.bis})
-                                            </p>
-                                            {zugewiesenerMitarbeiter ? (
-                                               <span
-                                                    className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
 
-                                            ) : (
-                                               <span
-                                                    className="badge badge-error">Nicht zugewiesen</span>
-                                            )}
-                                        </div>
-                                    </td>
                                     <td className="hidden md:table-cell">{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
                                     {zugewiesenerMitarbeiter ? (
                                         <td className="hidden md:table-cell"><span
