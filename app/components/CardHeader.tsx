@@ -1,7 +1,7 @@
 'use client';
 
 import {ExtraSchichtIcon, FunkIcon, InfoIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
-import {useState, useRef, useEffect} from "react";
+import React, {useState, useRef, useEffect} from "react";
 
 interface CardHeaderProbs {
     item: {
@@ -17,101 +17,139 @@ interface CardHeaderProbs {
 }
 
 export const CardHeader = ({ item }: CardHeaderProbs) => {
-    const [openTooltip, setOpenTooltip] = useState(false);
-    const tooltipRef = useRef<HTMLDivElement>(null);
-    const triggerRef = useRef<HTMLDivElement>(null);
+    // We'll use a boolean state for simplicity, as there's only one potential tooltip/modal
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const modalRef = useRef<HTMLDivElement>(null); // Ref for the modal's content
 
-    const handleTooltipToggle = () => {
-        setOpenTooltip(!openTooltip);
+    const handleModalToggle = () => {
+        setIsModalOpen(!isModalOpen);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
     };
 
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (openTooltip && tooltipRef.current && triggerRef.current &&
-                !tooltipRef.current.contains(event.target as Node) &&
-                !triggerRef.current.contains(event.target as Node)
-            ) {
-                setOpenTooltip(false);
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                closeModal();
             }
         };
 
-        if (openTooltip) {
+        const handleClickOutside = (event: MouseEvent) => {
+            // Close if clicking outside the modal content, but not on the trigger itself
+            if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+                closeModal();
+            }
+        };
+
+        if (isModalOpen) {
+            document.addEventListener('keydown', handleEscape);
             document.addEventListener('mousedown', handleClickOutside);
-        } else {
-            document.removeEventListener('mousedown', handleClickOutside);
         }
 
         return () => {
+            document.removeEventListener('keydown', handleEscape);
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [openTooltip]);
+    }, [isModalOpen]); // Re-run effect when modal state changes
 
     return (
         <>
             <div className="relative">
                 <div
-                    ref={triggerRef} // Ref for the trigger element
                     className="flex flex-col bg-base-300/10 rounded-t-lg py-2 px-4 text-center items-center text-xl font-bold cursor-pointer"
-                    onClick={handleTooltipToggle}
-                    data-tip={item.details} // Use DaisyUI's data-tip for tooltip content
+                    onClick={handleModalToggle}
                 >
                     <div className="flex flex-row gap-2 ">
-                            <h2 className="">{item.name}{item.position}</h2>
-                            <div className="flex justify-start items-center gap-2">
-                                <TeamHeader teamHeader={item.team}/>
-                                {item.extraschicht && (
-                                    <ExtraSchichtIcon/>
-                                )}
-                                {item.raeumungsposition && (
-                                    <RaeumungspositionIcon/>
-                                )}
-                                {item.funk && (
-                                    <FunkIcon/>
-                                )}
-                                {item.details && (
-                                    <InfoIcon/>
-                                )}
-                            </div>
+                        <h2 className="">{item.name}{item.position}</h2>
+                        <div className="flex justify-start items-center gap-2">
+                            <TeamHeader teamHeader={item.team}/>
+                            {item.extraschicht && (
+                                <ExtraSchichtIcon/>
+                            )}
+                            {item.raeumungsposition && (
+                                <RaeumungspositionIcon/>
+                            )}
+                            {item.funk && (
+                                <FunkIcon/>
+                            )}
+                            {item.details && (
+                                <InfoIcon/>
+                            )}
+                        </div>
                     </div>
                 </div>
-                {/* Conditionally render the tooltip based on openTooltip state */}
-                {openTooltip && (
-                    <div ref={tooltipRef} className="tooltip tooltip-bottom tooltip-secondary absolute z-10" data-tip={item.details}>
-                        <div className="tooltip-open">
-                            <div className="" role="popover">
-                                <div className="tooltip-body tooltip-secondary max-w-xs rounded-lg p-4 text-start flex flex-col gap-4">
-                                    {item.details && (
-                                        <p><strong>Info: </strong>{item.details}</p>
-                                    )}
-                                    {item.verfuegbareSchichten && (
-                                        <p><strong>Verfügbare Schichten: </strong>{item.verfuegbareSchichten}</p>
-                                    )}
-                                    {item.team && (
-                                        <div className="flex flex-row gap-4">
-                                            <p><strong>Team:</strong></p>
-                                            <TeamHeader teamHeader={item.team}/>
-                                        </div>
-                                    )}
-                                    {item.extraschicht && (
-                                        <div className="flex flex-row gap-4">
-                                            <p><strong>Extraschicht:</strong></p>
-                                            <ExtraSchichtIcon/>
-                                        </div>
-                                    )}
-                                    {item.raeumungsposition && (
-                                        <div className="flex flex-row gap-4">
-                                            <p><strong>Räumungsposition:</strong></p>
-                                            <RaeumungspositionIcon/>
-                                        </div>
-                                    )}
-                                    {item.funk && (
-                                        <div className="flex flex-row gap-4">
-                                            <p><strong>Funkposition:</strong></p>
-                                            <FunkIcon/>
-                                        </div>
-                                    )}
 
-                                </div>
+                {/* Modal Dialog */}
+                {isModalOpen && (
+                    <div
+                        className="fixed inset-0 bg-base-300/10 bg-opacity-50 flex items-center justify-center z-50 p-4"
+                        onClick={closeModal} // Closes modal if clicking on the overlay
+                    >
+                        <div
+                            className="bg-white rounded-xl shadow-xl max-w-sm w-full relative"
+                            onClick={(e) => e.stopPropagation()} // Prevents closing when clicking inside the modal
+                            ref={modalRef} // Assign ref to the modal content for outside click detection
+                        >
+                            {/* Modal Header */}
+                            <div className="p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl">
+                                <h3 className="text-lg font-semibold">{item.name || item.position}</h3>
+                                <button
+                                    type="button"
+                                    className="text-gray-500 hover:text-gray-700"
+                                    aria-label="Close"
+                                    onClick={closeModal}
+                                >
+                                    <span className="icon-[tabler--x] size-5"></span>
+                                </button>
+                            </div>
+
+                            {/* Modal Body */}
+                            <div className="p-4 flex flex-col gap-2 text-base">
+                                {item.details &&
+                                    <div className="flex flex-col">
+                                        <p className="font-semibold">Info:</p>
+                                        <p className="font-medium">{item.details}</p>
+                                    </div>
+                                }
+                                {item.verfuegbareSchichten &&
+                                    <div className="flex flex-col">
+                                        <p className="font-semibold">Verfügbare Schichten:</p>
+                                        <p className="font-medium">{item.verfuegbareSchichten}</p>
+                                    </div>
+                                }
+                                {item.team && (
+                                    <div className="flex items-center gap-2">
+                                        <p><strong className="font-semibold">Team:</strong></p>
+                                        <TeamHeader teamHeader={item.team}/>
+                                    </div>
+                                )}
+                                {item.extraschicht && (
+                                    <div className="flex items-center gap-2">
+                                        <p><strong className="font-semibold">Extraschicht:</strong></p>
+                                        <ExtraSchichtIcon/>
+                                    </div>
+                                )}
+                                {item.raeumungsposition && (
+                                    <div className="flex items-center gap-2">
+                                        <p><strong className="font-semibold">Räumungshelfer:</strong></p>
+                                        <RaeumungspositionIcon/>
+                                    </div>
+                                )}
+                                {item.funk && (
+                                    <div className="flex items-center gap-2">
+                                        <p><strong className="font-semibold">Funkposition:</strong></p>
+                                        <FunkIcon/>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Modal Footer */}
+                            <div className="p-4  flex justify-end">
+                                <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                                    Schließen
+                                </button>
                             </div>
                         </div>
                     </div>
