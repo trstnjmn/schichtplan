@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Position, MitarbeiterMitZuweisungen } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import { FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
@@ -14,6 +14,12 @@ interface PositionenGruppeProps {
     teamFilterPositionen: string;
     searchTerm?: string;
     type: 'unassigned' | 'assigned' | 'all';
+    // Props für Bearbeitungsfunktionen (onBulkEditClick ist jetzt optional)
+    onEditClick: (position: Position) => void;
+    onCopyClick: (position: Position) => void;
+    onDeleteClick: (positionId: string) => void;
+    onBulkEditClick?: (selectedPositions: Position[]) => void; // Optional machen
+    enableSelection?: boolean; // NEU: Optionale Prop zur Steuerung der Auswahl
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -22,9 +28,22 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                teamFilterPositionen,
                                                                searchTerm,
                                                                type,
+                                                               onEditClick,
+                                                               onCopyClick,
+                                                               onDeleteClick,
+                                                               onBulkEditClick, // Destrukturieren
+                                                               enableSelection = false, // Standardwert ist false
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
-    const [currentPage, setCurrentPage] = useState(1); // State for the current page
+    const [currentPage, setCurrentPage] = useState(1);
+    const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
+
+    // Wenn Auswahl deaktiviert wird, Auswahl zurücksetzen
+    useEffect(() => {
+        if (!enableSelection) {
+            setSelectedPositionIds(new Set());
+        }
+    }, [enableSelection]);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -92,37 +111,128 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             }),
         }));
 
-    // --- Pagination Logic (Crucial change here) ---
-    // Calculate the indices for slicing the array
+    // --- Pagination Logic ---
     const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
     const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
-    // Slice the array to get only the items for the current page
     const currentItems = sortiertePositionenGruppen.slice(indexOfFirstItem, indexOfLastItem);
 
-    // Function to change the current page and scroll to top
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    // --- LOGIK für Auswahl und Sammelbearbeitung ---
+    const handleSelectPosition = useCallback((positionId: string, isSelected: boolean) => {
+        setSelectedPositionIds(prev => {
+            const newSet = new Set(prev);
+            if (isSelected) {
+                newSet.add(positionId);
+            } else {
+                newSet.delete(positionId);
+            }
+            return newSet;
+        });
+    }, []);
+
+    const handleSelectAllVisible = useCallback((selectAll: boolean) => {
+        setSelectedPositionIds(prev => {
+            const newSet = new Set(prev);
+            currentItems.forEach(group => {
+                group.positionen.forEach(pos => {
+                    if (pos.positionsId) {
+                        if (selectAll) {
+                            newSet.add(pos.positionsId);
+                        } else {
+                            newSet.delete(pos.positionsId);
+                        }
+                    }
+                });
+            });
+            return newSet;
+        });
+    }, [currentItems]);
+
+    const handleBulkEdit = () => {
+        if (!onBulkEditClick || !enableSelection) return; // Sicherstellen, dass die Funktion existiert und Auswahl aktiviert ist
+
+        const allPositionsFlat = positionenToShow.flat(); // Alle gefilterten Positionen
+        const selectedPositions: Position[] = [];
+        allPositionsFlat.forEach(pos => {
+            if (pos.positionsId && selectedPositionIds.has(pos.positionsId)) {
+                selectedPositions.push(pos);
+            }
+        });
+        if (selectedPositions.length > 0) {
+            onBulkEditClick(selectedPositions);
+            setSelectedPositionIds(new Set()); // Auswahl nach dem Öffnen des Modals löschen
+        }
+    };
+
+    const totalSelectedCount = selectedPositionIds.size;
+
+    // Bestimme den Zustand der "Alle auswählen"-Checkbox für die sichtbaren Elemente
+    const visiblePositionIds = new Set<string>();
+    currentItems.forEach(group => {
+        group.positionen.forEach(pos => {
+            if (pos.positionsId) {
+                visiblePositionIds.add(pos.positionsId);
+            }
+        });
+    });
+
+    const allVisibleSelected = Array.from(visiblePositionIds).every(id => selectedPositionIds.has(id));
+    const someVisibleSelected = Array.from(visiblePositionIds).some(id => selectedPositionIds.has(id));
+    const indeterminateVisible = someVisibleSelected && !allVisibleSelected;
+
+    const checkboxRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (checkboxRef.current) {
+            checkboxRef.current.indeterminate = indeterminateVisible;
+        }
+    }, [indeterminateVisible]);
+
+
     return (
         <div>
+            {enableSelection && totalSelectedCount > 0 && ( // Bedingtes Rendern des Buttons
+                <div className="flex justify-end p-2">
+                    <button className="btn btn-primary" onClick={handleBulkEdit}>
+                        {`Ausgewählte ${totalSelectedCount} Position(en) bearbeiten`}
+                    </button>
+                </div>
+            )}
             <div className="card rounded-lg my-4 border">
                 <div className="overflow-x-auto w-full rounded-lg">
                     <table className="table-striped table">
                         <thead>
                         <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
-                            <th>Schicht</th>
+                            <th>
+                                {enableSelection && ( // Bedingtes Rendern der "Alle auswählen"-Checkbox
+                                    <label className="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            className="checkbox"
+                                            checked={allVisibleSelected}
+                                            onChange={(e) => handleSelectAllVisible(e.target.checked)}
+                                            ref={checkboxRef}
+                                        />
+                                        Schicht
+                                    </label>
+                                )}
+                                {!enableSelection && ( // Wenn Auswahl nicht aktiviert ist, nur "Schicht" anzeigen
+                                    <span>Schicht</span>
+                                )}
+                            </th>
                             <th className="hidden md:table-cell">Zeit</th>
                             <th className="hidden md:table-cell">Zugewiesen an</th>
+                            <th>Aktionen</th> {/* Spalte für Bearbeitungs-Buttons */}
                         </tr>
                         </thead>
                         <tbody>
-                        {/* Iterate over currentItems for the table rows */}
                         {currentItems.map((gruppe) => (
                             <React.Fragment key={gruppe.positionName}>
                                 {gruppe.positionen.map((position) => {
-                                    // Find assigned Mitarbeiter if available
                                     const zugewiesenAnName = (type === 'assigned' || type === 'all') ? mitarbeiterListe.find(mitarbeiter => {
                                         const tage = ['Freitag', 'Samstag', 'Sonntag'];
                                         for (const tag of tage) {
@@ -140,36 +250,66 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                     return (
                                         <tr key={position.positionsId}>
                                             <td>
-                                                <div className="flex flex-row items-center gap-1 mb-1">
-                                                    <p><strong>{position.position}</strong></p>
-                                                    <TeamHeader teamHeader={position.team}/>
-                                                    {position.funk && <FunkIcon/>}
-                                                    {position.raeumungsposition && <RaeumungspositionIcon/>}
-                                                </div>
-                                                <p className="md:hidden md:mb-1">{position.schicht} {position.von} {position.bis}</p>
-                                                <p className="md:hidden">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>} </p>
+                                                <label className="flex items-center gap-2">
+                                                    {enableSelection && ( // Bedingtes Rendern der individuellen Checkbox
+                                                        <input
+                                                            type="checkbox"
+                                                            className="checkbox"
+                                                            checked={position.positionsId ? selectedPositionIds.has(position.positionsId) : false}
+                                                            onChange={(e) => position.positionsId && handleSelectPosition(position.positionsId, e.target.checked)}
+                                                        />
+                                                    )}
+                                                    <div>
+                                                        <div className="flex flex-row items-center gap-1 mb-1">
+                                                            <p><strong>{position.position}</strong></p>
+                                                            <TeamHeader teamHeader={position.team}/>
+                                                            {position.funk && <FunkIcon/>}
+                                                            {position.raeumungsposition && <RaeumungspositionIcon/>}
+                                                        </div>
+                                                        <p className="md:hidden md:mb-1">{position.schicht} {position.von} {position.bis}</p>
+                                                        <p className="md:hidden">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>} </p>
+                                                    </div>
+                                                </label>
                                             </td>
                                             <td className="hidden md:table-cell">{position.schicht} {position.von} {position.bis}</td>
                                             <td className="hidden md:table-cell">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>}</td>
+                                            <td>
+                                                <div className="flex flex-wrap gap-1">
+                                                    <button onClick={() => onEditClick(position)}
+                                                            className="btn btn-circle btn-text btn-sm"
+                                                            aria-label="Schicht bearbeiten"
+                                                    >
+                                                        <span className="icon-[tabler--pencil] size-5"></span>
+                                                    </button>
+                                                    <button onClick={() => onCopyClick(position)}
+                                                            className="btn btn-circle btn-text btn-sm"
+                                                            aria-label="Schicht kopieren"
+                                                    >
+                                                        <span className="icon-[tabler--clipboard-data] size-5"></span>
+                                                    </button>
+                                                    <button onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
+                                                            className="btn btn-circle btn-text btn-sm"
+                                                            aria-label="Schicht löschen"
+                                                    >
+                                                        <span className="icon-[tabler--trash] size-5"></span>
+                                                    </button>
+                                                </div>
+                                            </td>
                                         </tr>
                                     );
                                 })}
                             </React.Fragment>
-                        ))
-                        }
+                        ))}
                         </tbody>
                     </table>
                 </div>
-
             </div>
 
-
-            {/* Conditionally render Pagination if there are more items than fit on one page */}
             {sortiertePositionenGruppen.length > ITEMS_PER_PAGE && (
                 <div className="mt-4 flex justify-center">
                     <Pagination
                         itemsPerPage={ITEMS_PER_PAGE}
-                        totalItems={sortiertePositionenGruppen.length} // Pass the total count of all filtered and grouped items
+                        totalItems={sortiertePositionenGruppen.length}
                         paginate={paginate}
                         currentPage={currentPage}
                     />
