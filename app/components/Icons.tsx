@@ -102,5 +102,15 @@ export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader }) => {
     )
 }
 
+// Gefülltes Herz (Favorit)
+export const HeartIcon = () => (
+    <span className="icon-[tabler--heart-filled] size-6 text-red-500" title="Als Favorit markiert"></span>
+);
+
+// Umrandetes Herz (Nicht Favorit)
+export const HeartIconOutline = () => (
+    <span className="icon-[tabler--heart] size-6 text-white" title="Als Favorit markieren"></span>
+);
+
 
 
