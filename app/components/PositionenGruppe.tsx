@@ -5,6 +5,8 @@ import { Position, MitarbeiterMitZuweisungen } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import { FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
+import {auth} from "@/app/lib/firebase";
+import {useRouter} from "next/navigation";
 
 const ITEMS_PER_PAGE = 4; // Define the number of elements per page
 
@@ -34,9 +36,24 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                onBulkEditClick, // Destrukturieren
                                                                enableSelection = false, // Standardwert ist false
                                                            }) => {
+    const [isAdmin, setIsAdmin] = useState(false);
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
+
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (user) {
+                setIsAdmin(true);
+            } else {
+                setIsAdmin(false);
+            }
+        });
+
+        return () => unsubscribe();
+    }, [router]);
 
     // Wenn Auswahl deaktiviert wird, Auswahl zurücksetzen
     useEffect(() => {
@@ -226,7 +243,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                             </th>
                             <th className="hidden md:table-cell">Zeit</th>
                             <th className="hidden md:table-cell">Zugewiesen an</th>
-                            <th>Aktionen</th> {/* Spalte für Bearbeitungs-Buttons */}
+                            {isAdmin && (
+                                <th>Aktionen</th>
+                            )}
                         </tr>
                         </thead>
                         <tbody>
@@ -273,28 +292,32 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                             </td>
                                             <td className="hidden md:table-cell">{position.schicht} {position.von} {position.bis}</td>
                                             <td className="hidden md:table-cell">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>}</td>
-                                            <td>
-                                                <div className="flex flex-wrap gap-1">
-                                                    <button onClick={() => onEditClick(position)}
-                                                            className="btn btn-circle btn-text btn-sm"
-                                                            aria-label="Schicht bearbeiten"
-                                                    >
-                                                        <span className="icon-[tabler--pencil] size-5"></span>
-                                                    </button>
-                                                    <button onClick={() => onCopyClick(position)}
-                                                            className="btn btn-circle btn-text btn-sm"
-                                                            aria-label="Schicht kopieren"
-                                                    >
-                                                        <span className="icon-[tabler--clipboard-data] size-5"></span>
-                                                    </button>
-                                                    <button onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
+                                            {isAdmin && (
+                                                <td>
+                                                    <div className="flex flex-wrap gap-1">
+                                                        <button onClick={() => onEditClick(position)}
+                                                                className="btn btn-circle btn-text btn-sm"
+                                                                aria-label="Schicht bearbeiten"
+                                                        >
+                                                            <span className="icon-[tabler--pencil] size-5"></span>
+                                                        </button>
+                                                        <button onClick={() => onCopyClick(position)}
+                                                                className="btn btn-circle btn-text btn-sm"
+                                                                aria-label="Schicht kopieren"
+                                                        >
+                                                            <span
+                                                                className="icon-[tabler--clipboard-data] size-5"></span>
+                                                        </button>
+                                                        <button
+                                                            onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
                                                             className="btn btn-circle btn-text btn-sm"
                                                             aria-label="Schicht löschen"
-                                                    >
-                                                        <span className="icon-[tabler--trash] size-5"></span>
-                                                    </button>
-                                                </div>
-                                            </td>
+                                                        >
+                                                            <span className="icon-[tabler--trash] size-5"></span>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            )}
                                         </tr>
                                     );
                                 })}
