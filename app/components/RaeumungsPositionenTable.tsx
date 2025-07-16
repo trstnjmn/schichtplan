@@ -87,7 +87,7 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                         <thead>
                         <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
                             <th>Position</th>
-                            <th className="hidden md:table-cell">Ordner</th>
+                            <th className="">Ordner</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -112,14 +112,13 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
 
                             return (
                                 <tr key={position.positionsId}>
-
-                                    <td className="hidden md:table-cell">{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
+                                    <td className="">{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
                                     {zugewiesenerMitarbeiter ? (
-                                        <td className="hidden md:table-cell"><span
+                                        <td className=""><span
                                             className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
                                         </td>
                                     ) : (
-                                        <td className="hidden md:table-cell"><span
+                                        <td className=""><span
                                             className="badge badge-error">Nicht zugewiesen</span>
                                         </td>
                                     )}
