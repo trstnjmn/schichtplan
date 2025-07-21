@@ -56,6 +56,12 @@ export default function Schichteinteilung() {
         });
     }, []);
 
+    // --- NEW: Reset currentPage for Mitarbeiter pagination when filters change ---
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [teamFilterPositionen, searchTermPositionen, filterFunkMitarbeiter, filterRaeumungspositionMitarbeiter]);
+
+
     const getAlreadyAssignedPositionsForTag = useCallback((tag: string): string[] => {
         const assignedPositions: string[] = [];
         mitarbeiterListe.forEach(mitarbeiter => {
@@ -295,7 +301,7 @@ export default function Schichteinteilung() {
     const handleEigeneZuweisungenLoeschen = useCallback(async (mitarbeiterId: string) => {
         if (window.confirm('Möchtest du deine Zuweisungen wirklich löschen?')) {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
-            const updates: { [key: string]: FieldValue } = {}; // Typ von updates korrigieren
+            const updates: { [key: string]: FieldValue } = {};
             ['Freitag', 'samstag', 'sonntag'].forEach(tag => {
                 for (let i = 1; i <= 3; i++) {
                     updates[`${tag}Zuweisung${i}`] = deleteField();

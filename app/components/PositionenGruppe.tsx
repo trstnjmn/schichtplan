@@ -49,6 +49,14 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
     }, []);
 
+    // --- NEW: Reset currentPage when filtering parameters change ---
+    // This ensures that when filters (team, search, type) or the underlying position list change,
+    // the pagination resets to the first page, providing a consistent user experience.
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe]);
+
+
     // --- Filtering Logic ---
     const gefiltertePositionenNachTeam = initialPositionenListe.filter(position =>
         !teamFilterPositionen || position.team === teamFilterPositionen
@@ -153,13 +161,16 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     const handleBulkEdit = () => {
         if (!onBulkEditClick || !enableSelection) return;
 
-        const allPositionsFlat = positionenToShow.flat();
+        // Flatten sortiertePositionenGruppen to find the selected positions
         const selectedPositions: Position[] = [];
-        allPositionsFlat.forEach(pos => {
-            if (pos.positionsId && selectedPositionIds.has(pos.positionsId)) {
-                selectedPositions.push(pos);
-            }
+        sortiertePositionenGruppen.forEach(group => {
+            group.positionen.forEach(pos => {
+                if (pos.positionsId && selectedPositionIds.has(pos.positionsId)) {
+                    selectedPositions.push(pos);
+                }
+            });
         });
+
         if (selectedPositions.length > 0) {
             onBulkEditClick(selectedPositions);
             setSelectedPositionIds(new Set());

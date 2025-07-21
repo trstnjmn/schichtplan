@@ -1,4 +1,4 @@
-// Pagination.tsx (Unverändert, da die Logik im Eltern-Komponente liegt)
+// Pagination.tsx
 import React from 'react';
 
 interface PaginationProps {
