@@ -49,9 +49,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
     }, []);
 
-    // --- NEW: Reset currentPage when filtering parameters change ---
-    // This ensures that when filters (team, search, type) or the underlying position list change,
-    // the pagination resets to the first page, providing a consistent user experience.
     useEffect(() => {
         setCurrentPage(1);
     }, [teamFilterPositionen, searchTerm, type, initialPositionenListe]);
@@ -229,7 +226,12 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                     </label>
                                 )}
                                 {!enableSelection && (
-                                    <span>Positionen</span>
+                                    <span className="flex items-center gap-2">
+                                        Positionen
+                                        {type === 'unassigned' && (
+                                            <span className="badge badge-outline badge-error">{unzugewiesenePositionen.length} nicht zugewiesen</span>
+                                        )}
+                                    </span>
                                 )}
                             </th>
                         </tr>
