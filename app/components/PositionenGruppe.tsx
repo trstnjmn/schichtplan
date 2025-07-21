@@ -5,10 +5,8 @@ import { Position, MitarbeiterMitZuweisungen } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import { FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
-import {auth} from "@/app/lib/firebase";
-import {useRouter} from "next/navigation";
 
-const ITEMS_PER_PAGE = 4; // Define the number of elements per page
+const ITEMS_PER_PAGE = 16;
 
 interface PositionenGruppeProps {
     mitarbeiterListe: MitarbeiterMitZuweisungen[];
@@ -16,12 +14,11 @@ interface PositionenGruppeProps {
     teamFilterPositionen: string;
     searchTerm?: string;
     type: 'unassigned' | 'assigned' | 'all';
-    // Props für Bearbeitungsfunktionen (onBulkEditClick ist jetzt optional)
     onEditClick: (position: Position) => void;
     onCopyClick: (position: Position) => void;
     onDeleteClick: (positionId: string) => void;
-    onBulkEditClick?: (selectedPositions: Position[]) => void; // Optional machen
-    enableSelection?: boolean; // NEU: Optionale Prop zur Steuerung der Auswahl
+    onBulkEditClick?: (selectedPositions: Position[]) => void;
+    enableSelection?: boolean;
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -33,29 +30,13 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                onEditClick,
                                                                onCopyClick,
                                                                onDeleteClick,
-                                                               onBulkEditClick, // Destrukturieren
-                                                               enableSelection = false, // Standardwert ist false
+                                                               onBulkEditClick,
+                                                               enableSelection = false,
                                                            }) => {
-    const [isAdmin, setIsAdmin] = useState(false);
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
 
-    const router = useRouter();
-
-    useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
-            if (user) {
-                setIsAdmin(true);
-            } else {
-                setIsAdmin(false);
-            }
-        });
-
-        return () => unsubscribe();
-    }, [router]);
-
-    // Wenn Auswahl deaktiviert wird, Auswahl zurücksetzen
     useEffect(() => {
         if (!enableSelection) {
             setSelectedPositionIds(new Set());
@@ -138,7 +119,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // --- LOGIK für Auswahl und Sammelbearbeitung ---
+    // --- Selection and Bulk Edit Logic ---
     const handleSelectPosition = useCallback((positionId: string, isSelected: boolean) => {
         setSelectedPositionIds(prev => {
             const newSet = new Set(prev);
@@ -170,9 +151,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     }, [currentItems]);
 
     const handleBulkEdit = () => {
-        if (!onBulkEditClick || !enableSelection) return; // Sicherstellen, dass die Funktion existiert und Auswahl aktiviert ist
+        if (!onBulkEditClick || !enableSelection) return;
 
-        const allPositionsFlat = positionenToShow.flat(); // Alle gefilterten Positionen
+        const allPositionsFlat = positionenToShow.flat();
         const selectedPositions: Position[] = [];
         allPositionsFlat.forEach(pos => {
             if (pos.positionsId && selectedPositionIds.has(pos.positionsId)) {
@@ -181,13 +162,12 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
         if (selectedPositions.length > 0) {
             onBulkEditClick(selectedPositions);
-            setSelectedPositionIds(new Set()); // Auswahl nach dem Öffnen des Modals löschen
+            setSelectedPositionIds(new Set());
         }
     };
 
     const totalSelectedCount = selectedPositionIds.size;
 
-    // Bestimme den Zustand der "Alle auswählen"-Checkbox für die sichtbaren Elemente
     const visiblePositionIds = new Set<string>();
     currentItems.forEach(group => {
         group.positionen.forEach(pos => {
@@ -212,7 +192,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
     return (
         <div>
-            {enableSelection && totalSelectedCount > 0 && ( // Bedingtes Rendern des Buttons
+            {enableSelection && totalSelectedCount > 0 && (
                 <div className="flex justify-end p-2">
                     <button className="btn btn-primary" onClick={handleBulkEdit}>
                         {`Ausgewählte ${totalSelectedCount} Position(en) bearbeiten`}
@@ -224,8 +204,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                     <table className="table-striped table">
                         <thead>
                         <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
-                            <th>
-                                {enableSelection && ( // Bedingtes Rendern der "Alle auswählen"-Checkbox
+                            <th> {/* This will be the only header */}
+                                {enableSelection && (
                                     <label className="flex items-center gap-2">
                                         <input
                                             type="checkbox"
@@ -234,94 +214,87 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                             onChange={(e) => handleSelectAllVisible(e.target.checked)}
                                             ref={checkboxRef}
                                         />
-                                        Schicht
+                                        Positionen
                                     </label>
                                 )}
-                                {!enableSelection && ( // Wenn Auswahl nicht aktiviert ist, nur "Schicht" anzeigen
-                                    <span>Schicht</span>
+                                {!enableSelection && (
+                                    <span>Positionen</span>
                                 )}
                             </th>
-                            <th className="hidden md:table-cell">Zeit</th>
-                            <th className="hidden md:table-cell">Zugewiesen an</th>
-                            {isAdmin && (
-                                <th>Aktionen</th>
-                            )}
                         </tr>
                         </thead>
                         <tbody>
                         {currentItems.map((gruppe) => (
-                            <React.Fragment key={gruppe.positionName}>
-                                {gruppe.positionen.map((position) => {
-                                    const zugewiesenAnName = (type === 'assigned' || type === 'all') ? mitarbeiterListe.find(mitarbeiter => {
-                                        const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                                        for (const tag of tage) {
-                                            for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                                                const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                                                const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                                                if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                                                    return true;
-                                                }
-                                            }
-                                        }
-                                        return false;
-                                    })?.name : null;
+                            <tr key={gruppe.positionName}>
+                                <td>
+                                    <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
+                                        <div className="flex items-center gap-2">
+                                            <p className="text-lg font-bold">{gruppe.positionName}</p>
+                                            {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team}/>}
+                                            {gruppe.positionen[0]?.funk && <FunkIcon/>}
+                                            {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon/>}
+                                        </div>
+                                    </div>
 
-                                    return (
-                                        <tr key={position.positionsId}>
-                                            <td>
-                                                <label className="flex items-center gap-2">
-                                                    {enableSelection && ( // Bedingtes Rendern der individuellen Checkbox
-                                                        <input
-                                                            type="checkbox"
-                                                            className="checkbox"
-                                                            checked={position.positionsId ? selectedPositionIds.has(position.positionsId) : false}
-                                                            onChange={(e) => position.positionsId && handleSelectPosition(position.positionsId, e.target.checked)}
-                                                        />
-                                                    )}
-                                                    <div>
-                                                        <div className="flex flex-row items-center gap-1 mb-1">
-                                                            <p><strong>{position.position}</strong></p>
-                                                            <TeamHeader teamHeader={position.team}/>
-                                                            {position.funk && <FunkIcon/>}
-                                                            {position.raeumungsposition && <RaeumungspositionIcon/>}
+                                    <div className="flex flex-wrap gap-4">
+                                        {gruppe.positionen.map((position) => {
+                                            const zugewiesenAnName = mitarbeiterListe.find(mitarbeiter => {
+                                                const tage = ['Freitag', 'Samstag', 'Sonntag'];
+                                                for (const tag of tage) {
+                                                    for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
+                                                        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
+                                                        const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
+                                                        if (zuweisung && zuweisung.positionsId === position.positionsId) {
+                                                            return true;
+                                                        }
+                                                    }
+                                                }
+                                                return false;
+                                            })?.name;
+
+                                            return (
+                                                <div key={position.positionsId} className="border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px]">
+                                                    <p className="font-semibold">{position.schicht}</p>
+                                                    <p>{position.von} - {position.bis}</p>
+                                                    <p>{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>}</p>
+                                                    {enableSelection && (
+                                                        <div className="flex flex-wrap gap-1 mt-2">
+                                                            <label className="flex items-center gap-2 text-sm">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    className="checkbox checkbox-sm"
+                                                                    checked={position.positionsId ? selectedPositionIds.has(position.positionsId) : false}
+                                                                    onChange={(e) => position.positionsId && handleSelectPosition(position.positionsId, e.target.checked)}
+                                                                />
+                                                                Auswählen
+                                                            </label>
+                                                            <button onClick={() => onEditClick(position)}
+                                                                    className="btn btn-circle btn-text btn-sm"
+                                                                    aria-label="Schicht bearbeiten"
+                                                            >
+                                                                <span className="icon-[tabler--pencil] size-4"></span>
+                                                            </button>
+                                                            <button onClick={() => onCopyClick(position)}
+                                                                    className="btn btn-circle btn-text btn-sm"
+                                                                    aria-label="Schicht kopieren"
+                                                            >
+                                                                <span className="icon-[tabler--clipboard-data] size-4"></span>
+                                                            </button>
+                                                            <button
+                                                                onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
+                                                                className="btn btn-circle btn-text btn-sm"
+                                                                aria-label="Schicht löschen"
+                                                            >
+                                                                <span className="icon-[tabler--trash] size-4"></span>
+                                                            </button>
                                                         </div>
-                                                        <p className="md:hidden md:mb-1">{position.schicht} {position.von} {position.bis}</p>
-                                                        <p className="md:hidden">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>} </p>
-                                                    </div>
-                                                </label>
-                                            </td>
-                                            <td className="hidden md:table-cell">{position.schicht} {position.von} {position.bis}</td>
-                                            <td className="hidden md:table-cell">{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>}</td>
-                                            {isAdmin && (
-                                                <td>
-                                                    <div className="flex flex-wrap gap-1">
-                                                        <button onClick={() => onEditClick(position)}
-                                                                className="btn btn-circle btn-text btn-sm"
-                                                                aria-label="Schicht bearbeiten"
-                                                        >
-                                                            <span className="icon-[tabler--pencil] size-5"></span>
-                                                        </button>
-                                                        <button onClick={() => onCopyClick(position)}
-                                                                className="btn btn-circle btn-text btn-sm"
-                                                                aria-label="Schicht kopieren"
-                                                        >
-                                                            <span
-                                                                className="icon-[tabler--clipboard-data] size-5"></span>
-                                                        </button>
-                                                        <button
-                                                            onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
-                                                            className="btn btn-circle btn-text btn-sm"
-                                                            aria-label="Schicht löschen"
-                                                        >
-                                                            <span className="icon-[tabler--trash] size-5"></span>
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            )}
-                                        </tr>
-                                    );
-                                })}
-                            </React.Fragment>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </td>
+                            </tr>
                         ))}
                         </tbody>
                     </table>

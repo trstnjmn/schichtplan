@@ -88,7 +88,7 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                         onClick={closeModal} // Closes modal if clicking on the overlay
                     >
                         <div
-                            className="bg-white rounded-xl shadow-xl max-w-sm w-full relative flex flex-col max-h-[90vh]"
+                            className="bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col max-h-[90vh]"
                             onClick={(e) => e.stopPropagation()} // Prevents closing when clicking inside the modal
                             ref={modalRef} // Assign ref to the modal content for outside click detection
                         >

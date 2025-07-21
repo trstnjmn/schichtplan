@@ -105,13 +105,12 @@ const PositionTable: React.FC<PositionTableProps> = ({
                         onEditClick={onEditClick}
                         onCopyClick={onCopyClick}
                         onDeleteClick={onDeleteClick}
-                        // Nur weiterleiten, wenn enableSelection true ist
                         selectedPositionIds={enableSelection ? selectedPositionIds : new Set()}
                         onSelectPosition={enableSelection ? handleSelectPosition : () => {}}
                         onSelectAllInGroup={enableSelection ? handleSelectAllInGroup : () => {}}
                         allSelectedInGroup={enableSelection ? allSelectedInGroup : false}
                         indeterminate={enableSelection ? indeterminate : false}
-                        enableSelection={enableSelection} // Prop an CollapsiblePositionTable weiterleiten
+                        enableSelection={enableSelection}
                     />
                 );
             })}
@@ -133,7 +132,7 @@ interface CollapsiblePositionTableProps {
     onSelectAllInGroup: (positionIds: string[], selectAll: boolean) => void;
     allSelectedInGroup: boolean;
     indeterminate: boolean;
-    enableSelection: boolean; // NEU: Prop von PositionTable
+    enableSelection: boolean;
 }
 
 const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
@@ -150,10 +149,10 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                                                                                onSelectAllInGroup,
                                                                                allSelectedInGroup,
                                                                                indeterminate,
-                                                                               enableSelection // Destrukturieren
+                                                                               enableSelection
                                                                            }) => {
     const [openBody, setOpenBody] = useState(true);
-    const checkboxRef = useRef<HTMLInputElement>(null); // Für indeterminate state
+    const checkboxRef = useRef<HTMLInputElement>(null);
 
     const toggleBody = useCallback(() => {
         setOpenBody(prevOpenBody => !prevOpenBody);
@@ -174,7 +173,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                 <table className="table-striped table">
                     <thead onClick={toggleBody} className="cursor-pointer">
                     <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg w-full">
-                        <th className='flex flex-row gap-2 items-center'>
+                        <th className='flex flex-row gap-2 items-center max-w-[224px]'>
                             {enableSelection && ( // Bedingtes Rendern der "Alle auswählen"-Checkbox
                                 <input
                                     type="checkbox"
@@ -200,7 +199,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                         <tbody>
                         {positionen.map((pos) => (
                             <tr key={pos.positionsId}>
-                                <td>
+                                <td className="max-w-[200px]">
                                     <label className="flex items-center gap-2">
                                         {enableSelection && ( // Bedingtes Rendern der individuellen Checkbox
                                             <input

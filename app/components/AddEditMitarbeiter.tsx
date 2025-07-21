@@ -130,7 +130,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white m-4 w-full md:w-2/3 rounded-lg shadow-base-300/20 shadow-sm">
+            <div className="bg-base-200 m-4 w-full md:w-2/3 rounded-lg shadow-base-300/20 shadow-sm">
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
                 <div className="w-full p-4">
                     <form onSubmit={handleSubmit} className="needs-validation peer grid gap-y-4">

@@ -143,8 +143,7 @@ export default function Home() {
                         mitarbeiterListe={mitarbeiterListe}
                         positionenListe={gefiltertePositionen}
                         teamFilterPositionen={teamFilterPositionen}
-                        enableSelection={false} // NEU: Auswahl hier deaktivieren
-                        // Leere Funktionen für die erforderlichen Props
+                        enableSelection={false}
                         onEditClick={noopPosition}
                         onCopyClick={noopPosition}
                         onDeleteClick={noopPositionId}

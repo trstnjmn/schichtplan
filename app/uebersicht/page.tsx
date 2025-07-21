@@ -86,10 +86,12 @@ export default function Uebersicht() {
         setShowUnassignedOnly(event.target.checked);
     };
 
-    // Leere/No-Op-Funktionen für die Props, die PositionenGruppe erwartet, aber hier nicht verwendet werden
     const noopPosition = useCallback(() => {}, []);
     const noopPositionId = useCallback(() => {}, []);
 
+    const filteredMitarbeiterListe = mitarbeiterListe.filter(mitarbeiter =>
+        mitarbeiter.name.toLowerCase().includes(searchTermPositionen.toLowerCase())
+    );
 
     return (
         <div className="p-4 bg-base-200">
@@ -139,16 +141,14 @@ export default function Uebersicht() {
             {openSchichten && (
                 <PositionenGruppe
                     type={showUnassignedOnly ? "unassigned" : "all"}
-                    mitarbeiterListe={mitarbeiterListe}
+                    mitarbeiterListe={filteredMitarbeiterListe} // Pass the filtered list here
                     positionenListe={positionenListe}
                     teamFilterPositionen={teamFilterPositionen}
                     searchTerm={searchTermPositionen}
-                    enableSelection={false} // NEU: Auswahl hier deaktivieren
-                    // Leere Funktionen für die erforderlichen Props
+                    enableSelection={false}
                     onEditClick={noopPosition}
                     onCopyClick={noopPosition}
                     onDeleteClick={noopPositionId}
-                    // onBulkEditClick muss nicht übergeben werden, da es optional ist
                 />
             )}
 
