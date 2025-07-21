@@ -61,7 +61,7 @@ export default function Header(){
                         const isActive = pathname === item.href; // Use pathname here
                         return (
                             <Link key={item.href} href={item.href} onClick={closeDrawer}>
-                                    <span className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-gray-700 hover:text-primary'}`}>
+                                    <span className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}>
                                         {item.label}
                                     </span>
                             </Link>
@@ -120,7 +120,7 @@ export default function Header(){
                             const isActive = pathname === item.href; // Use pathname here
                             return (
                                 <Link key={item.href} href={item.href} onClick={closeDrawer}>
-                                    <span className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-gray-700 hover:text-primary'}`}>
+                                    <span className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}>
                                         {item.label}
                                     </span>
                                 </Link>

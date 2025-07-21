@@ -6,7 +6,7 @@ import { deleteDoc, doc } from "firebase/firestore";
 import {auth, db} from "@/app/lib/firebase";
 import getTeams from "@/app/lib/getTeams";
 import {Position, Teams} from "@/app/lib/types";
-import PositionModal from "@/app/components/PositionModal";
+import AddPosition from "@/app/components/AddPosition";
 import BulkEditPositionModal from "@/app/components/BulkEditPositionModal";
 import {useRouter} from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
@@ -14,7 +14,7 @@ import SearchInput from "@/app/components/SearchInput";
 import PositionTable from "@/app/components/PositionsTable";
 import Pagination from "@/app/components/Pagination";
 
-const ITEMS_PER_PAGE = 4;
+const ITEMS_PER_PAGE = 8;
 
 export default function Positionen() {
     const [positionen, setPositionen] = useState<Position[]>([]);
@@ -221,7 +221,6 @@ export default function Positionen() {
                 )}
             </div>
 
-            {/* Paginierungskomponente */}
             {sortedGroupNames.length > ITEMS_PER_PAGE && (
                 <div className="mt-4 flex justify-center">
                     <Pagination
@@ -234,7 +233,7 @@ export default function Positionen() {
             )}
 
             {/* Modal für Einzelbearbeitung */}
-            <PositionModal
+            <AddPosition
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 initialPosition={selectedPosition}

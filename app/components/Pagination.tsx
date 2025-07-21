@@ -13,7 +13,7 @@ const Pagination: React.FC<PaginationProps> = ({ itemsPerPage, totalItems, pagin
     const pageNumbers: (number | string)[] = []; // Allow numbers and string for "..."
 
     // Define how many page numbers to show directly around the current page
-    const maxPageButtonsToShow = 5; // Adjust this value as needed
+    const maxPageButtonsToShow = 10; // Adjust this value as needed
 
     // Logic to generate page numbers with ellipses
     if (totalPages <= maxPageButtonsToShow) {

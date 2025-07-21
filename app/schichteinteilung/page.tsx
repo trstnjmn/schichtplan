@@ -12,6 +12,7 @@ import TeamFilter from "@/app/components/TeamFilter";
 import {CardHeader} from "@/app/components/CardHeader";
 import Pagination from "@/app/components/Pagination";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
+import SearchInput from "@/app/components/SearchInput";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 
@@ -20,8 +21,9 @@ export default function Schichteinteilung() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>([]);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
+    const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage] = useState(12); // Setze die Anzahl der Elemente pro Seite auf 12
+    const [itemsPerPage] = useState(16);
     const [openPositions, setOpenPositions] = useState(false);
     const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
     const [filterRaeumungspositionMitarbeiter, setFilterRaeumungspositionMitarbeiter] = useState(false);
@@ -37,7 +39,6 @@ export default function Schichteinteilung() {
             }
         });
 
-        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
         return () => unsubscribe();
     }, [router]);
 
@@ -122,7 +123,9 @@ export default function Schichteinteilung() {
         });
 
         if (istPositionBereitsZugewiesen && schichtId) {
-            alert(`Die Position "${position?.position} (${position?.schicht})" am ${tag} ist bereits zugewiesen.`);
+            // Use a custom message box instead of alert()
+            // alert(`Die Position "${position?.position} (${position?.schicht})" am ${tag} ist bereits zugewiesen.`);
+            console.log(`Die Position "${position?.position} (${position?.schicht})" am ${tag} ist bereits zugewiesen.`);
             return;
         }
 
@@ -154,7 +157,9 @@ export default function Schichteinteilung() {
             }
 
             if (vorhandeneZuweisungenAmTag.some(vorhandene => checkTimeOverlap(vorhandene as Position, aktualisierteZuweisung!))) {
-                alert(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
+                // Use a custom message box instead of alert()
+                // alert(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
+                console.log(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
                 return;
             }
         }
@@ -314,15 +319,16 @@ export default function Schichteinteilung() {
         const teamMatch = teamFilterPositionen ? item.team === teamFilterPositionen : true;
         const funkMatch = filterFunkMitarbeiter ? item.funk : true;
         const raeumungspositionMatch = filterRaeumungspositionMitarbeiter ? item.raeumungsposition : true;
+        const searchTermMatch = item.name.toLowerCase().includes(searchTermPositionen.toLowerCase());
 
         return (
             teamMatch &&
             (filterFunkMitarbeiter ? funkMatch : true) &&
-            (filterRaeumungspositionMitarbeiter ? raeumungspositionMatch : true)
+            (filterRaeumungspositionMitarbeiter ? raeumungspositionMatch : true) &&
+            searchTermMatch
         );
     });
 
-    // Pagination Logik
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentMitarbeiter = filteredMitarbeiter.slice(indexOfFirstItem, indexOfLastItem);
@@ -330,10 +336,10 @@ export default function Schichteinteilung() {
     const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
     const gefiltertePositionen = positionenListe.filter(position =>
-        !teamFilterPositionen || position.team === teamFilterPositionen
+        (!teamFilterPositionen || position.team === teamFilterPositionen) &&
+        position.position.toLowerCase().includes(searchTermPositionen.toLowerCase())
     );
 
-    // Leere/No-Op-Funktionen für die Props, die PositionenGruppe erwartet, aber hier nicht verwendet werden
     const noopPosition = useCallback(() => {}, []);
     const noopPositionId = useCallback(() => {}, []);
 
@@ -350,6 +356,7 @@ export default function Schichteinteilung() {
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
+                <SearchInput searchTerm={searchTermPositionen} setSearchTerm={setSearchTermPositionen} placeholder="Suche" />
                 <label className="flex items-center">
                     <input
                         type="checkbox"
@@ -381,8 +388,7 @@ export default function Schichteinteilung() {
                     mitarbeiterListe={mitarbeiterListe}
                     positionenListe={gefiltertePositionen}
                     teamFilterPositionen={teamFilterPositionen}
-                    enableSelection={false} // NEU: Auswahl hier deaktivieren
-                    // Leere Funktionen für die erforderlichen Props
+                    enableSelection={false}
                     onEditClick={noopPosition}
                     onCopyClick={noopPosition}
                     onDeleteClick={noopPositionId}
@@ -392,35 +398,35 @@ export default function Schichteinteilung() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 {currentMitarbeiter.map((mitarbeiter) => (
-                    <div key={mitarbeiter.mitarbeiterId} className="card col-span-1 border hover:border-secondary hover:bg-secondary-content">
+                    <div key={mitarbeiter.mitarbeiterId} className="card col-span-1 border shadow-base-300/20 shadow-sm">
                         <div className="card-title mb-2.5">
                             <CardHeader item={mitarbeiter}/>
                         </div>
                         <div className="card-body space-y-2">
-                                <DayAssignment
-                                    tag="Freitag"
-                                    mitarbeiter={mitarbeiter}
-                                    positionenListe={positionenListe}
-                                    handleSchichtZuweisen={handleSchichtZuweisen}
-                                    getZuweisung={getZuweisung}
-                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Freitag")}
-                                />
-                                <DayAssignment
-                                    tag="Samstag"
-                                    mitarbeiter={mitarbeiter}
-                                    positionenListe={positionenListe}
-                                    handleSchichtZuweisen={handleSchichtZuweisen}
-                                    getZuweisung={getZuweisung}
-                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Samstag")}
-                                />
-                                <DayAssignment
-                                    tag="Sonntag"
-                                    mitarbeiter={mitarbeiter}
-                                    positionenListe={positionenListe}
-                                    handleSchichtZuweisen={handleSchichtZuweisen}
-                                    getZuweisung={getZuweisung}
-                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Sonntag")}
-                                />
+                            <DayAssignment
+                                tag="Freitag"
+                                mitarbeiter={mitarbeiter}
+                                positionenListe={positionenListe}
+                                handleSchichtZuweisen={handleSchichtZuweisen}
+                                getZuweisung={getZuweisung}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Freitag")}
+                            />
+                            <DayAssignment
+                                tag="Samstag"
+                                mitarbeiter={mitarbeiter}
+                                positionenListe={positionenListe}
+                                handleSchichtZuweisen={handleSchichtZuweisen}
+                                getZuweisung={getZuweisung}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Samstag")}
+                            />
+                            <DayAssignment
+                                tag="Sonntag"
+                                mitarbeiter={mitarbeiter}
+                                positionenListe={positionenListe}
+                                handleSchichtZuweisen={handleSchichtZuweisen}
+                                getZuweisung={getZuweisung}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Sonntag")}
+                            />
                         </div>
                         <div className="flex justify-end mb-auto pr-6 pb-4">
                             <button className="btn btn-error btn-sm"
