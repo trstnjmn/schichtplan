@@ -63,6 +63,29 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
     const anzahlEindeutigerFunkPositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasFunk).length;
     const anzahlEindeutigerRaeumungspositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasRaeumungsposition).length;
 
+    // --- Calculate Unassigned Positions and by Team ---
+    const unzugewiesenePositionen = positionenListe.filter(position => {
+        return !mitarbeiterListe.some(mitarbeiter => {
+            const tage = ['Freitag', 'Samstag', 'Sonntag'];
+            for (const tag of tage) {
+                for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
+                    const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
+                    const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
+                    if (zuweisung && zuweisung.positionsId === position.positionsId) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        });
+    });
+
+    const unzugewiesenePositionenProTeam = unzugewiesenePositionen.reduce((acc, position) => {
+        acc[position.team] = (acc[position.team] || 0) + 1;
+        return acc;
+    }, {} as { [key: string]: number });
+
+
     return (
         <>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 my-4">
@@ -79,7 +102,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                     title="Ordner pro Team"
                     value={
                         Object.entries(mitarbeiterStats.mitarbeiterProTeam).map(([team, anzahl]) => (
-                            <div key={team} className="stat-value">{team || 'Nicht zugewiesen'}: {anzahl}</div>
+                            <div key={team} className="stat-value"><strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
                         ))
                     }
                 />
@@ -87,8 +110,19 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                     title="Schichten pro Team"
                     value={
                         Object.entries(positionStats.positionenProTeam).map(([team, anzahl]) => (
-                            <div key={team} className="stat-value">{team || 'Nicht zugewiesen'}: {anzahl}</div>
+                            <div key={team} className="stat-value"><strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
                         ))
+                    }
+                />
+                <StatisticCard
+                    title="Nicht zugewiesene Schichten"
+                    value={
+                        <>
+                            {Object.entries(unzugewiesenePositionenProTeam).map(([team, anzahl]) => (
+                                <div key={team} className="stat-value text-red-500"><strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
+                            ))}
+                            <div className="stat-value text-red-500"><strong>Gesamt:</strong>{unzugewiesenePositionen.length}</div>
+                        </>
                     }
                 />
             </div>
