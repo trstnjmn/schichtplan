@@ -132,7 +132,7 @@ interface CollapsiblePositionTableProps {
     onSelectAllInGroup: (positionIds: string[], selectAll: boolean) => void;
     allSelectedInGroup: boolean;
     indeterminate: boolean;
-    enableSelection: boolean;
+    enableSelection: boolean; // NEU: Prop von PositionTable
 }
 
 const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
@@ -149,10 +149,10 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                                                                                onSelectAllInGroup,
                                                                                allSelectedInGroup,
                                                                                indeterminate,
-                                                                               enableSelection
+                                                                               enableSelection // Destrukturieren
                                                                            }) => {
     const [openBody, setOpenBody] = useState(true);
-    const checkboxRef = useRef<HTMLInputElement>(null);
+    const checkboxRef = useRef<HTMLInputElement>(null); // Für indeterminate state
 
     const toggleBody = useCallback(() => {
         setOpenBody(prevOpenBody => !prevOpenBody);
@@ -173,7 +173,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                 <table className="table-striped table">
                     <thead onClick={toggleBody} className="cursor-pointer">
                     <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg w-full">
-                        <th className='flex flex-row gap-2 items-center max-w-[224px]'>
+                        <th className='flex flex-row gap-2 items-center'>
                             {enableSelection && ( // Bedingtes Rendern der "Alle auswählen"-Checkbox
                                 <input
                                     type="checkbox"
@@ -199,7 +199,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                         <tbody>
                         {positionen.map((pos) => (
                             <tr key={pos.positionsId}>
-                                <td className="max-w-[200px]">
+                                <td>
                                     <label className="flex items-center gap-2">
                                         {enableSelection && ( // Bedingtes Rendern der individuellen Checkbox
                                             <input
