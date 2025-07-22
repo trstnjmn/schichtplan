@@ -2,7 +2,7 @@
 
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
-import { useRouter, usePathname } from 'next/navigation'; // Import usePathname
+import { usePathname } from 'next/navigation';
 import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
 
@@ -12,8 +12,7 @@ interface NavItem {
 }
 
 export default function Header(){
-    const router = useRouter();
-    const pathname = usePathname(); // Use usePathname to get the current path
+    const pathname = usePathname();
     const [user, setUser] = useState(false);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -37,7 +36,7 @@ export default function Header(){
             }
         });
         return () => unsubscribe();
-    }, [router]); // router is not strictly needed here for the auth listener, but it doesn't hurt.
+    }, []);
 
     const toggleDrawer = () => {
         setIsDrawerOpen(!isDrawerOpen);
@@ -57,13 +56,15 @@ export default function Header(){
                 </div>
                 <div className="navbar-center flex flex-row gap-4 hidden md:flex">
                     {navigationItems.map((item) => {
-                        // Determine if the current item's href matches the current path
-                        const isActive = pathname === item.href; // Use pathname here
+                        const isActive = pathname === item.href;
                         return (
-                            <Link key={item.href} href={item.href} onClick={closeDrawer}>
-                                    <span className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}>
-                                        {item.label}
-                                    </span>
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                onClick={closeDrawer}
+                                className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}
+                            >
+                                {item.label}
                             </Link>
                         );
                     })}
@@ -86,6 +87,7 @@ export default function Header(){
                             type="button"
                             className="btn btn-primary"
                             aria-label="Menü öffnen"
+                            aria-expanded={isDrawerOpen}
                             onClick={toggleDrawer}
                         >Navigation öffnen
                         </button>
@@ -108,7 +110,7 @@ export default function Header(){
                     <button
                         type="button"
                         className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-                        aria-label="Close"
+                        aria-label="Menü schließen"
                         onClick={closeDrawer}
                     >X
                     </button>
@@ -119,10 +121,13 @@ export default function Header(){
                             // Determine if the current item's href matches the current path
                             const isActive = pathname === item.href; // Use pathname here
                             return (
-                                <Link key={item.href} href={item.href} onClick={closeDrawer}>
-                                    <span className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}>
-                                        {item.label}
-                                    </span>
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={closeDrawer}
+                                    className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}
+                                >
+                                    {item.label}
                                 </Link>
                             );
                         })}
