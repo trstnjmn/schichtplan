@@ -126,7 +126,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 <label htmlFor='team' className='label-text'>Team</label>
                                 <select
                                     id='team'
-                                    className='input'
+                                    className='select'
                                     value={team}
                                     onChange={(e) => setTeam(e.target.value)}
                                 >
