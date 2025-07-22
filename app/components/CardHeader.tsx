@@ -129,7 +129,7 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                                     </div>
                                 )}
                             </div>
-                            <div className='flex justify-end gap-2'>
+                            <div className='p-4 flex justify-end gap-2'>
                                 <button
                                     type='button'
                                     className='btn' onClick={closeModal}>
