@@ -25,7 +25,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [teams, setTeams] = useState<Teams[]>([]);
     const [originalData, setOriginalData] = useState<Mitarbeiter | undefined>(undefined);
 
-
     const verfuegbarOptions = ['Freitag früh', 'Freitag mittag', 'Freitag spät', 'Freitag open end', 'Freitag dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag open end', 'Samstag dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag open end', 'Sonntag dauer'];
 
     useEffect(() => {
@@ -103,18 +102,17 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                 }
 
                 await updateDoc(mitarbeiterDocRef, updatePayload);
-                console.log('Mitarbeiter erfolgreich aktualisiert!');
                 onMitarbeiterUpdated({ mitarbeiterId: initialData.mitarbeiterId, ...mitarbeiterData });
             } else {
                 const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
                 const docRef = await addDoc(mitarbeiterCollectionRef, mitarbeiterData);
-                console.log('Mitarbeiter erfolgreich hinzugefügt mit ID: ', docRef.id);
                 onMitarbeiterAdded({ mitarbeiterId: docRef.id, ...mitarbeiterData });
             }
             onClose();
             resetForm();
         } catch (error) {
-            console.error('Fehler beim Hinzufügen/Aktualisieren des Mitarbeiters:', error);
+            window.alert('Fehler beim Hinzufügen / Aktualisieren des Mitarbeiters:');
+            console.error('Fehler beim Hinzufügen / Aktualisieren des Mitarbeiters:', error);
         }
     };
 
@@ -129,16 +127,18 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     }
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-base-200 m-4 w-full md:w-2/3 rounded-lg shadow-base-300/20 shadow-sm">
+        <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
+            <div className="bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col">
                 <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
-                <div className="w-full p-4">
-                    <form onSubmit={handleSubmit} className="needs-validation peer grid gap-y-4">
-                        <div className="grid grid-cols-2  gap-2">
+                <div className="p-4">
+                    <form onSubmit={handleSubmit} className="needs-validation peer grid gap-4">
+                        <div className="grid grid-cols-2 gap-2">
                             <div>
                                 <label htmlFor="name" className="label-text">Name:</label>
                                 <input type="text" id="name" className="input w-full" value={name}
-                                       onChange={(e) => setName(e.target.value)} required/>
+                                       onChange={(e) => setName(e.target.value)} required
+                                       placeholder='Name'
+                                />
                             </div>
                             <div>
                                 <label htmlFor="team" className="label-text">Team:</label>
@@ -148,15 +148,14 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     value={team}
                                     onChange={(e) => setTeam(e.target.value)}
                                 >
-                                    <option value="">Bitte wählen...</option>
+                                    <option value=''>Bitte wähle ein Team ...</option>
                                     {teams.map((team) => (
                                         <option key={team.teamId} value={team.team}>{team.team}</option>
                                     ))}
                                 </select>
                             </div>
                         </div>
-
-                        <div className="w-full">
+                        <div>
                             <label className="label-text">Einsetzbar für:</label>
                             <div className="flex flex-wrap gap-2">
                                 <div>
@@ -177,15 +176,12 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     <label className="label cursor-pointer flex flex-row items-center  w-[150px]">
                                         <input type="checkbox" className="checkbox" checked={raeumungsposition}
                                                onChange={(e) => setRaeumungsposition(e.target.checked)}/>
-                                        <span className="label-text">Räumungsposition:</span>
+                                        <span className="label-text">Räumungsordner:</span>
                                     </label>
                                 </div>
                             </div>
-
                         </div>
-
-
-                        <div className="w-full">
+                        <div>
                             <label className="label-text">Verfügbare Schichten:</label>
                             <div className="flex flex-wrap gap-2">
                                 {verfuegbarOptions.map((shift) => (
@@ -203,11 +199,15 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                         </div>
                         <div>
                             <label htmlFor="details" className="label-text">Details:</label>
-                            <textarea id="details" className="textarea w-full" value={details}
-                                      onChange={(e) => setDetails(e.target.value)}/>
+                            <textarea
+                                id="details"
+                                placeholder='Details'
+                                className="textarea w-full"
+                                value={details}
+                                onChange={(e) => setDetails(e.target.value)}
+                            />
                         </div>
-
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-between gap-2">
                             <button type="button" className="btn" onClick={onClose}>Abbrechen</button>
                             <button type="submit"
                                     className="btn btn-primary">{initialData ? 'Speichern' : 'Hinzufügen'}</button>
