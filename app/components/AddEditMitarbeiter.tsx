@@ -122,33 +122,35 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         });
     }, []);
 
-    if (!isOpen) {
-        return null;
-    }
+    if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-            <div className="bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col">
-                <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
-                <div className="p-4">
-                    <form onSubmit={handleSubmit} className="needs-validation peer grid gap-4">
-                        <div className="grid grid-cols-2 gap-2">
+        <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
+            <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col'>
+                <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
+                <div className='p-4'>
+                    <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
+                        <div className='grid grid-cols-2 gap-4'>
                             <div>
-                                <label htmlFor="name" className="label-text">Name:</label>
-                                <input type="text" id="name" className="input w-full" value={name}
-                                       onChange={(e) => setName(e.target.value)} required
+                                <label htmlFor='name' className='label-text'>Name:</label>
+                                <input type='text'
+                                       id='name'
+                                       className='input'
+                                       value={name}
+                                       onChange={(e) => setName(e.target.value)}
+                                       required
                                        placeholder='Name'
                                 />
                             </div>
                             <div>
-                                <label htmlFor="team" className="label-text">Team:</label>
+                                <label htmlFor='team' className='label-text'>Team:</label>
                                 <select
-                                    id="team"
-                                    className="input w-full"
+                                    id='team'
+                                    className='input'
                                     value={team}
                                     onChange={(e) => setTeam(e.target.value)}
                                 >
-                                    <option value=''>Bitte wähle ein Team ...</option>
+                                    <option value=''>Team auswählen ...</option>
                                     {teams.map((team) => (
                                         <option key={team.teamId} value={team.team}>{team.team}</option>
                                     ))}
@@ -156,61 +158,81 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                             </div>
                         </div>
                         <div>
-                            <label className="label-text">Einsetzbar für:</label>
-                            <div className="flex flex-wrap gap-2">
+                            <label className='label-text'>Einsetzbar für:</label>
+                            <div className='flex flex-wrap gap-2'>
                                 <div>
-                                    <label className="label cursor-pointer flex flex-row items-center  w-[150px]">
-                                        <input type="checkbox" className="checkbox" checked={extraschicht}
-                                               onChange={(e) => setExtraschicht(e.target.checked)}/>
-                                        <span className="label-text">Extraschicht:</span>
+                                    <label className='label flex items-center w-[150px]'>
+                                        <input
+                                            type='checkbox'
+                                            className='checkbox'
+                                            checked={extraschicht}
+                                            onChange={(e) => setExtraschicht(e.target.checked)}/>
+                                        <span className='label-text'>Extraschicht:</span>
                                     </label>
                                 </div>
                                 <div>
-                                    <label className="label cursor-pointer flex flex-row items-center w-[150px]">
-                                        <input type="checkbox" className="checkbox" checked={funk}
-                                               onChange={(e) => setFunk(e.target.checked)}/>
-                                        <span className="label-text">Funk:</span>
+                                    <label className='label flex items-center w-[150px]'>
+                                        <input
+                                            type='checkbox'
+                                            className='checkbox'
+                                            checked={funk}
+                                            onChange={(e) => setFunk(e.target.checked)}/>
+                                        <span className='label-text'>Funk:</span>
                                     </label>
                                 </div>
                                 <div>
-                                    <label className="label cursor-pointer flex flex-row items-center  w-[150px]">
-                                        <input type="checkbox" className="checkbox" checked={raeumungsposition}
-                                               onChange={(e) => setRaeumungsposition(e.target.checked)}/>
-                                        <span className="label-text">Räumungsordner:</span>
+                                    <label className='label flex items-center w-[150px]'>
+                                        <input
+                                            type='checkbox'
+                                            className='checkbox'
+                                            checked={raeumungsposition}
+                                            onChange={(e) => setRaeumungsposition(e.target.checked)}/>
+                                        <span className='label-text'>Räumungsordner:</span>
                                     </label>
                                 </div>
                             </div>
                         </div>
                         <div>
-                            <label className="label-text">Verfügbare Schichten:</label>
-                            <div className="flex flex-wrap gap-2">
+                            <label className='label-text'>Verfügbare Schichten:</label>
+                            <div className='flex flex-wrap gap-2'>
                                 {verfuegbarOptions.map((shift) => (
-                                    <label key={shift} className="label cursor-pointer flex flex-row items-center w-[150px]">
+                                    <label
+                                        key={shift}
+                                        className='label flex items-center w-[150px]'>
                                         <input
-                                            type="checkbox"
-                                            className="checkbox"
+                                            type='checkbox'
+                                            className='checkbox'
                                             checked={verfuegbareSchichten.includes(shift)}
                                             onChange={(e) => handleVerfuegbareSchichtenChange(shift, e.target.checked)}
                                         />
-                                        <span className="label-text">{shift}</span>
+                                        <span className='label-text'>{shift}</span>
                                     </label>
                                 ))}
                             </div>
                         </div>
                         <div>
-                            <label htmlFor="details" className="label-text">Details:</label>
+                            <label htmlFor='details' className='label-text'>Details:</label>
                             <textarea
-                                id="details"
+                                id='details'
                                 placeholder='Details'
-                                className="textarea w-full"
+                                className='textarea'
+                                rows={8}
                                 value={details}
                                 onChange={(e) => setDetails(e.target.value)}
                             />
                         </div>
-                        <div className="flex justify-between gap-2">
-                            <button type="button" className="btn" onClick={onClose}>Abbrechen</button>
-                            <button type="submit"
-                                    className="btn btn-primary">{initialData ? 'Speichern' : 'Hinzufügen'}</button>
+                        <div className='flex justify-end gap-2'>
+                            <button
+                                type='button'
+                                className='btn'
+                                onClick={onClose}>
+                                Abbrechen
+                            </button>
+                            <button
+                                type='submit'
+                                className='btn btn-primary'>
+                                {initialData ? 'Speichern' : 'Hinzufügen'}
+                            </button>
                         </div>
                     </form>
                 </div>

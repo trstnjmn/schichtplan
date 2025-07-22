@@ -74,16 +74,15 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
             if (initialPosition?.positionsId) {
                 const positionsDocRef = doc(db, 'position', initialPosition.positionsId);
                 await updateDoc(positionsDocRef, positionsDataToUpdate);
-                console.log('Position erfolgreich aktualisiert!');
                 onPositionUpdated?.({ positionsId: initialPosition.positionsId, ...positionsDataToUpdate });
             } else {
                 const mitarbeiterCollectionRef = collection(db, 'position');
                 const docRef = await addDoc(mitarbeiterCollectionRef, positionsDataToUpdate);
-                console.log('Position erfolgreich hinzugefügt mit ID: ', docRef.id);
                 onPositionAdded?.({ positionsId: docRef.id, ...positionsDataToUpdate });
             }
             onClose();
         } catch (error) {
+            window.alert('Fehler beim Hinzufügen/Aktualisieren der Position');
             console.error('Fehler beim Hinzufügen/Aktualisieren der Position:', error);
         }
     };
@@ -93,10 +92,10 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
             try {
                 const positionsDocRef = doc(db, 'position', initialPosition.positionsId);
                 await deleteDoc(positionsDocRef);
-                console.log('Position erfolgreich gelöscht!');
                 onPositionDeleted?.(initialPosition.positionsId);
                 onClose();
             } catch (error) {
+                window.alert('Fehler beim Löschen der Position');
                 console.error('Fehler beim Löschen der Position:', error);
             }
         }
@@ -105,34 +104,33 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-base-200 rounded-lg shadow-base-300/20 shadow-sm m-4">
-                <h1 className="bg-base-300/10 rounded-t-lg p-4 text-xl font-bold">{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
-                <div className=" p-4 overflow-auto max-h-[70vh]">
-                    <form onSubmit={handleSubmit} className="space-y-4">
+        <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
+            <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col'>
+                <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
+                <div className='p-4'>
+                    <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
                         <div>
-                            <label htmlFor="position"
-                                   className="block text-sm font-medium text-base-content">Position</label>
+                            <label htmlFor='position' className='label-text'>Position</label>
                             <input
-                                type="text"
-                                id="position"
-                                className="input input-bordered w-full mt-1"
+                                type='text'
+                                id='position'
+                                className='input'
                                 value={position}
                                 onChange={(e) => setPosition(e.target.value)}
+                                placeholder='Position'
                                 required
                             />
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className='grid grid-cols-2 gap-4'>
                             <div>
-                                <label htmlFor="team"
-                                       className="block text-sm font-medium text-base-content">Team</label>
+                                <label htmlFor='team' className='label-text'>Team</label>
                                 <select
-                                    id="team"
-                                    className="select select-bordered w-full mt-1"
+                                    id='team'
+                                    className='input'
                                     value={team}
                                     onChange={(e) => setTeam(e.target.value)}
                                 >
-                                    <option value="">-- Team auswählen --</option>
+                                    <option value="">Team auswählen ...</option>
                                     {teams.map((team) => (
                                         <option key={team.teamId} value={team.team}>
                                             {team.team}
@@ -141,16 +139,15 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="schicht"
-                                       className="block text-sm font-medium text-base-content">Schicht</label>
+                                <label htmlFor='schicht' className='label-text'>Tageszeit</label>
                                 <select
-                                    id="schicht"
-                                    className="select select-bordered w-full mt-1"
+                                    id='schicht'
+                                    className='select select-bordered'
                                     value={schicht}
                                     onChange={(e) => setSchicht(e.target.value)}
                                     required
                                 >
-                                    <option value="">Schicht auswählen</option>
+                                    <option value=''>Tageszeit auswählen ...</option>
                                     <option value="Freitag Früh">Freitag Früh</option>
                                     <option value="Freitag Mittag">Freitag Mittag</option>
                                     <option value="Freitag Spät">Freitag Spät</option>
@@ -167,74 +164,83 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     <option value="Sonntag Open End">Sonntag Open End</option>
                                     <option value="Sonntag Dauer">Sonntag Dauer</option>
                                 </select>
-
                             </div>
                             <div>
-                                <label htmlFor="von" className="block text-sm font-medium text-base-content">Von</label>
+                                <label htmlFor='von' className='label-text'>Von</label>
                                 <input
-                                    type="time"
-                                    id="von"
-                                    className="input input-bordered w-full mt-1"
+                                    type='time'
+                                    id='von'
+                                    className='input'
                                     value={von}
                                     onChange={(e) => setVon(e.target.value)}
                                     required
                                 />
-
                             </div>
                             <div>
-                                <label htmlFor="bis" className="block text-sm font-medium text-base-content">Bis</label>
+                                <label htmlFor='bis' className='label-text'>Bis</label>
                                 <input
-                                    type="time"
-                                    id="bis"
-                                    className="input input-bordered w-full mt-1"
+                                    type='time'
+                                    id='bis'
+                                    className='input'
                                     value={bis}
                                     onChange={(e) => setBis(e.target.value)}
                                     required
                                 />
-
                             </div>
                             <div>
-                                <label className="label cursor-pointer flex flex-row items-center gap-2">
+                                <label className='label-text flex items-center gap-2'>
                                     <input
-                                        type="checkbox"
-                                        className="checkbox"
+                                        type='checkbox'
+                                        className='checkbox'
                                         checked={funk}
                                         onChange={(e) => setFunk(e.target.checked)}
                                     />
-                                    <span className="label-text text-sm font-medium text-base-content">Funk</span>
+                                    <span className='label-text'>Funk</span>
                                 </label>
                             </div>
                             <div>
-                                <label className="label cursor-pointer flex flex-row items-center gap-2">
+                                <label className='label-text flex items-center gap-2'>
                                     <input
-                                        type="checkbox"
-                                        className="checkbox"
+                                        type='checkbox'
+                                        className='checkbox'
                                         checked={raeumungsposition}
                                         onChange={(e) => setRaeumungsposition(e.target.checked)}
                                     />
                                     <span
-                                        className="label-text text-sm font-medium text-base-content">Räumungsposition</span>
+                                        className='label-text'>Räumungsposition</span>
                                 </label>
                             </div>
                         </div>
                         <div>
-                            <label htmlFor="details"
-                                   className="block text-sm font-medium text-base-content">Details</label>
+                            <label htmlFor='details' className='label-text'>Information</label>
                             <textarea
-                                id="details"
-                                className="textarea textarea-bordered w-full mt-1"
+                                id='details'
+                                className='textarea'
+                                rows={8}
                                 value={details}
                                 onChange={(e) => setDetails(e.target.value)}
+                                placeholder='Information'
                             />
                         </div>
-
-                        <div className="flex justify-end gap-2">
-                            <button type="button" className="btn" onClick={onClose}>Abbrechen</button>
+                        <div className='flex justify-end gap-2'>
+                            <button
+                                type='button'
+                                className='btn'
+                                onClick={onClose}>
+                                Abbrechen
+                            </button>
                             {initialPosition?.positionsId && (
-                                <button type="button" className="btn btn-error" onClick={handleDelete}>Löschen</button>
+                                <button
+                                    type="button"
+                                    className='btn btn-error'
+                                    onClick={handleDelete}>
+                                    Löschen
+                                </button>
                             )}
-                            <button type="submit"
-                                    className="btn btn-primary">{initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}</button>
+                            <button type='submit'
+                                    className='btn btn-primary'>
+                                {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
+                            </button>
                         </div>
                     </form>
                 </div>
