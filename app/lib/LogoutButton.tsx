@@ -10,16 +10,13 @@ export default function LogoutButton() {
     const handleLogout = async () => {
         try {
             await auth.signOut();
-            console.log('Benutzer erfolgreich ausgeloggt.');
-            router.push('/login');
+            router.push('/');
         } catch (error) {
             console.error('Fehler beim Ausloggen:', error);
         }
     };
 
     return (
-        <div>
-                <button className="btn btn-primary" onClick={handleLogout}>Logout</button>
-        </div>
+            <button className="text-base-content hover:text-primary" onClick={handleLogout}>Logout</button>
     );
 }
