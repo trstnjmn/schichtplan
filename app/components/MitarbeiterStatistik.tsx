@@ -124,7 +124,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         const mitarbeiterOhneExtraschichtInTeam = totalMitarbeiterInTeam - mitarbeiterMitExtraschichtInTeam;
 
         const shiftsCoveredByExisting =
-            (mitarbeiterMitExtraschichtInTeam * 4) +
+            (mitarbeiterMitExtraschichtInTeam * 3.5) +
             (mitarbeiterOhneExtraschichtInTeam * 3);
 
         const netShiftsNeeded = anzahlPositionenInTeam - shiftsCoveredByExisting;
