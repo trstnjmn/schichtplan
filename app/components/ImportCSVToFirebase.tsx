@@ -115,7 +115,7 @@ const ImportCSVToFirebase = () => {
                     };
 
                     for (const key in schichtMapping) {
-                        if (row[key] && row[key].toLowerCase() === 'x') {
+                        if (row[key as keyof MitarbeiterCSVRow] && String(row[key as keyof MitarbeiterCSVRow]).toLowerCase() === 'x') {
                             verfuegbareSchichtenArray.push(schichtMapping[key]);
                         }
                     }
