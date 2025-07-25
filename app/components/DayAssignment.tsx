@@ -38,7 +38,8 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                     position.schicht?.toLowerCase().includes(tag.toLowerCase()) &&
                     position.team === mitarbeiter.team &&
                     (!position.funk || mitarbeiter.funk) &&
-                    (!position.raeumungsposition || mitarbeiter.raeumungsposition)
+                    (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
+                    (!position.elder || mitarbeiter.elder)
                 );
             }).sort((a, b) => {
                 const posA = a as Position;
@@ -65,6 +66,7 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                                         {position.position}: {position.schicht.split(' ')[1]} {position.von} - {position.bis}
                                         {position.raeumungsposition ? ' (R)' : ''}
                                         {position.funk ? ' (F)' : ''}
+                                        {position.elder ? ' (Ä)' : ''}
                                     </option>
                                 ))}
                             </select>

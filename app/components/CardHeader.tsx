@@ -1,6 +1,6 @@
 'use client';
 
-import {ExtraSchichtIcon, FunkIcon, InfoIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
+import {ExtraSchichtIcon, FunkIcon, InfoIcon, RaeumungspositionIcon, TeamHeader, ElderIcon} from "@/app/components/Icons";
 import React, {useState, useRef, useEffect} from "react";
 
 interface CardHeaderProbs {
@@ -11,6 +11,7 @@ interface CardHeaderProbs {
         extraschicht?: boolean;
         raeumungsposition?: boolean;
         funk?: boolean;
+        elder?: boolean;
         details?: string;
         verfuegbareSchichten?: string;
     };
@@ -72,6 +73,9 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                             {item.funk && (
                                 <FunkIcon/>
                             )}
+                            {item.elder && (
+                                <ElderIcon/>
+                            )}
                             {item.details && (
                                 <InfoIcon/>
                             )}
@@ -126,6 +130,12 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                                     <div className='flex items-center gap-2'>
                                         <p><strong className='font-semibold'>Funkposition:</strong></p>
                                         <FunkIcon/>
+                                    </div>
+                                )}
+                                {item.elder && (
+                                    <div className='flex items-center gap-2'>
+                                        <p><strong className='font-semibold'>Ältester:</strong></p>
+                                        <ElderIcon/>
                                     </div>
                                 )}
                             </div>

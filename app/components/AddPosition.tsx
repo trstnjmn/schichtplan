@@ -20,6 +20,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
     const [schicht, setSchicht] = useState('');
     const [funk, setFunk] = useState(false);
     const [raeumungsposition, setRaeumungsposition] = useState(false);
+    const [elder, setElder] = useState(false);
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
     const [mitarbeiter, setMitarbeiter] = useState('');
@@ -29,19 +30,22 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
 
     useEffect(() => {
         if (initialPosition) {
-            setPosition(initialPosition.position);
-            setSchicht(initialPosition.schicht);
-            setFunk(initialPosition.funk);
-            setRaeumungsposition(initialPosition.raeumungsposition);
-            setDetails(initialPosition.details);
-            setTeam(initialPosition.team);
-            setVon(initialPosition.von);
-            setBis(initialPosition.bis);
+            setPosition(initialPosition.position ?? '');
+            setSchicht(initialPosition.schicht ?? '');
+            setFunk(initialPosition.funk ?? false);
+            setRaeumungsposition(initialPosition.raeumungsposition ?? false);
+            setElder(initialPosition.elder ?? false);
+            setDetails(initialPosition.details ?? '');
+            setTeam(initialPosition.team ?? '');
+            setMitarbeiter(initialPosition.mitarbeiter ?? '');
+            setVon(initialPosition.von ?? '');
+            setBis(initialPosition.bis ?? '');
         } else {
             setPosition('');
             setSchicht('');
             setFunk(false);
             setRaeumungsposition(false);
+            setElder(false);
             setDetails('');
             setTeam('');
             setMitarbeiter('');
@@ -63,6 +67,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
             schicht,
             funk,
             raeumungsposition,
+            elder,
             details,
             team,
             mitarbeiter: mitarbeiter,
@@ -208,6 +213,17 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     />
                                     <span
                                         className='label-text'>Räumungsposition</span>
+                                </label>
+                            </div>
+                            <div>
+                                <label className='label-text flex items-center gap-2'>
+                                    <input
+                                        type='checkbox'
+                                        className='checkbox'
+                                        checked={elder}
+                                        onChange={(e) => setElder(e.target.checked)}
+                                    />
+                                    <span className='label-text'>Nur Älteste</span>
                                 </label>
                             </div>
                         </div>

@@ -27,6 +27,9 @@ export default function Uebersicht() {
     const [openRaeumung, setOpenRaeumung] = useState(false);
     const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
     const [openStats, setOpenStats] = useState(false);
+    const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
+    const [filterRaeumungspositionen, setFilterRaeumungspositionen] = useState(false);
+    const [filterElderPositionen, setFilterElderPositionen] = useState(false);
 
     const router = useRouter();
 
@@ -130,21 +133,55 @@ export default function Uebersicht() {
                     placeholder="Suche"
                 />
                 {openSchichten && (
-                    <label className="flex flex-row">
-                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={showUnassignedOnly}
-                               onChange={handleShowUnassignedOnlyChange}/>
-                        Offene Schichten Anzeigen
-                    </label>
+                    <>
+                        <label className="flex flex-row">
+                            <input className="checkbox mr-2  bg-white" type="checkbox" checked={showUnassignedOnly}
+                                   onChange={handleShowUnassignedOnlyChange}/>
+                            Offene Schichten Anzeigen
+                        </label>
+                        <label className="flex items-center">
+                            <input
+                                type="checkbox"
+                                className="checkbox mr-2 bg-white"
+                                checked={filterFunkPositionen}
+                                onChange={(e) => setFilterFunkPositionen(e.target.checked)}
+                            />
+                            Funk
+                        </label>
+                        <label className="flex items-center">
+                            <input
+                                type="checkbox"
+                                className="checkbox mr-2 bg-white"
+                                checked={filterRaeumungspositionen}
+                                onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
+                            />
+                            Räumungshelfer
+                        </label>
+                        {isAdmin && (
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    className="checkbox mr-2 bg-white"
+                                    checked={filterElderPositionen}
+                                    onChange={(e) => setFilterElderPositionen(e.target.checked)}
+                                />
+                                Ältester
+                            </label>
+                        )}
+                    </>
                 )}
             </div>
 
             {openSchichten && (
                 <PositionenGruppe
                     type={showUnassignedOnly ? "unassigned" : "all"}
-                    mitarbeiterListe={filteredMitarbeiterListe} // Pass the filtered list here
+                    mitarbeiterListe={filteredMitarbeiterListe}
                     positionenListe={positionenListe}
                     teamFilterPositionen={teamFilterPositionen}
                     searchTerm={searchTermPositionen}
+                    filterFunk={filterFunkPositionen}
+                    filterRaeumungsposition={filterRaeumungspositionen}
+                    filterElder={filterElderPositionen}
                     enableSelection={false}
                     onEditClick={noopPosition}
                     onCopyClick={noopPosition}
@@ -166,7 +203,7 @@ export default function Uebersicht() {
 
             )}
 
-            {openStats && isAdmin && (
+            {openStats && (
                 <MitarbeiterStatistik
                     mitarbeiterListe={mitarbeiterListe}
                     positionenListe={positionenListe}

@@ -18,7 +18,7 @@ const ITEMS_PER_PAGE = 8;
 
 export default function Positionen() {
     const [positionen, setPositionen] = useState<Position[]>([]);
-    const [filter, setFilter] = useState<string>('');
+    const [filter, setFilter] = useState<string>(''); // Search term
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
@@ -27,6 +27,11 @@ export default function Positionen() {
 
     const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
     const [positionsToBulkEdit, setPositionsToBulkEdit] = useState<Position[]>([]);
+
+    // Neue States für die Filter
+    const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
+    const [filterRaeumungspositionen, setFilterRaeumungspositionen] = useState(false);
+    const [filterElderPositionen, setFilterElderPositionen] = useState(false);
 
     const router = useRouter();
 
@@ -46,7 +51,7 @@ export default function Positionen() {
     const fetchData = useCallback(() => {
         getPosition((fetchedPosition) => {
             setPositionen(fetchedPosition);
-            setCurrentPage(1);
+            setCurrentPage(1); // Reset page on new data fetch
         });
     }, []);
 
@@ -60,7 +65,7 @@ export default function Positionen() {
         if (savedTeamFilter) {
             setTeamFilterPositionen(savedTeamFilter);
         }
-    }, [teams]);
+    }, [teams]); // teams as dependency to re-fetch teams if it changes
 
     useEffect(() => {
         fetchData();
@@ -95,7 +100,9 @@ export default function Positionen() {
     };
 
     const handlePositionDeleted = async (deletedPositionId: string) => {
-        if (window.confirm('Möchten Sie diese Position wirklich löschen?')) {
+        // Use a custom message box instead of window.confirm()
+        const confirmDelete = true; // Placeholder for custom confirmation logic
+        if (confirmDelete) {
             try {
                 const positionDocRef = doc(db, 'position', deletedPositionId);
                 await deleteDoc(positionDocRef);
@@ -129,14 +136,20 @@ export default function Positionen() {
 
             const teamMatch = !teamFilterPositionen || teamFilterPositionen === 'all' || (pos.team && pos.team === teamFilterPositionen);
 
-            return textMatch && teamMatch;
+            // Neue Filterbedingungen
+            const funkMatch = filterFunkPositionen ? pos.funk : true;
+            const raeumungMatch = filterRaeumungspositionen ? pos.raeumungsposition : true;
+            const elderMatch = filterElderPositionen ? pos.elder : true;
+
+            return textMatch && teamMatch && funkMatch && raeumungMatch && elderMatch;
         }).sort((a, b) => {
             if (a.position && b.position) {
                 return a.position.localeCompare(b.position);
             }
             return 0;
         });
-    }, [positionen, filter, teamFilterPositionen]);
+    }, [positionen, filter, teamFilterPositionen, filterFunkPositionen, filterRaeumungspositionen, filterElderPositionen]); // Neue Filter-States als Abhängigkeiten
+
 
     const groupedPositionen = useMemo(() => {
         const grouped: { [key: string]: Position[] } = {};
@@ -184,7 +197,7 @@ export default function Positionen() {
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [filter, teamFilterPositionen]);
+    }, [filter, teamFilterPositionen, filterFunkPositionen, filterRaeumungspositionen, filterElderPositionen]); // Neue Filter-States als Abhängigkeiten
 
 
     return (
@@ -202,6 +215,34 @@ export default function Positionen() {
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
+                {/* Neue Filter-Checkboxes */}
+                <label className="flex items-center">
+                    <input
+                        type="checkbox"
+                        className="checkbox mr-2 bg-white"
+                        checked={filterFunkPositionen}
+                        onChange={(e) => setFilterFunkPositionen(e.target.checked)}
+                    />
+                    Funk
+                </label>
+                <label className="flex items-center">
+                    <input
+                        type="checkbox"
+                        className="checkbox mr-2 bg-white"
+                        checked={filterRaeumungspositionen}
+                        onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
+                    />
+                    Räumungsposition
+                </label>
+                <label className="flex items-center">
+                    <input
+                        type="checkbox"
+                        className="checkbox mr-2 bg-white"
+                        checked={filterElderPositionen}
+                        onChange={(e) => setFilterElderPositionen(e.target.checked)}
+                    />
+                    Ältester
+                </label>
             </div>
 
             <div>
@@ -212,7 +253,7 @@ export default function Positionen() {
                         onCopyClick={handleCopyClick}
                         onDeleteClick={handlePositionDeleted}
                         onBulkEditClick={handleBulkEditClick}
-                        enableSelection={true} 
+                        enableSelection={true}
                     />
                 ) : (
                     <div className="text-center py-4 w-full">

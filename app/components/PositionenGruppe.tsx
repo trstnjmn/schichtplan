@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Position, MitarbeiterMitZuweisungen } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
-import { FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
+import {ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
 
 const ITEMS_PER_PAGE = 16;
@@ -19,6 +19,10 @@ interface PositionenGruppeProps {
     onDeleteClick: (positionId: string) => void;
     onBulkEditClick?: (selectedPositions: Position[]) => void;
     enableSelection?: boolean;
+    // Neue Filter-Props
+    filterFunk?: boolean;
+    filterRaeumungsposition?: boolean;
+    filterElder?: boolean; // Neuer Prop für Elder-Filter
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -32,6 +36,10 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                onDeleteClick,
                                                                onBulkEditClick,
                                                                enableSelection = false,
+                                                               // Neue Filter-Props destrukturieren
+                                                               filterFunk = false,
+                                                               filterRaeumungsposition = false,
+                                                               filterElder = false, // Neuer Prop für Elder-Filter
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
@@ -51,7 +59,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe]);
+    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder]); // Filter-Props zu Abhängigkeiten hinzugefügt
 
 
     // --- Filtering Logic ---
@@ -67,7 +75,16 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         position.bis.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const unzugewiesenePositionen = gefiltertePositionenNachSuche.filter(position => {
+    // Neue Filter für Funk, Räumungsposition und Elder
+    const gefiltertePositionenNachEigenschaften = gefiltertePositionenNachSuche.filter(position => {
+        const funkMatch = filterFunk ? position.funk : true;
+        const raeumungMatch = filterRaeumungsposition ? position.raeumungsposition : true;
+        const elderMatch = filterElder ? position.elder : true; // Elder-Filter hinzugefügt
+        return funkMatch && raeumungMatch && elderMatch;
+    });
+
+
+    const unzugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => { // Filter auf die neuen gefilterten Positionen anwenden
         return !mitarbeiterListe.some(mitarbeiter => {
             const tage = ['Freitag', 'Samstag', 'Sonntag'];
             for (const tag of tage) {
@@ -83,7 +100,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
     });
 
-    const zugewiesenePositionen = gefiltertePositionenNachSuche.filter(position => !unzugewiesenePositionen.includes(position));
+    const zugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => !unzugewiesenePositionen.includes(position)); // Filter auf die neuen gefilterten Positionen anwenden
 
     let positionenToShow: Position[];
     if (type === 'unassigned') {
@@ -91,7 +108,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     } else if (type === 'assigned') {
         positionenToShow = zugewiesenePositionen;
     } else {
-        positionenToShow = gefiltertePositionenNachSuche; // Show all filtered positions
+        positionenToShow = gefiltertePositionenNachEigenschaften; // Show all filtered positions
     }
 
     // --- Grouping and Sorting Logic ---
@@ -246,6 +263,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                             {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team}/>}
                                             {gruppe.positionen[0]?.funk && <FunkIcon/>}
                                             {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon/>}
+                                            {gruppe.positionen[0]?.elder && <ElderIcon/>}
                                         </div>
                                     </div>
 

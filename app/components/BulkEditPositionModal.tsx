@@ -24,6 +24,7 @@ const BulkEditPositionModal: React.FC<BulkEditPositionModalProps> = ({
     const [details, setDetails] = useState('');
     const [funk, setFunk] = useState(false);
     const [raeumungsposition, setRaeumungsposition] = useState(false);
+    const [elder, setElder] = useState(false); // Added elder state
     const [teams, setTeams] = useState<Teams[]>([]);
 
     useEffect(() => {
@@ -31,21 +32,22 @@ const BulkEditPositionModal: React.FC<BulkEditPositionModalProps> = ({
             setTeams(fetchedTeams);
         });
 
-        // Initialize form with common values or empty if not common
         if (positionsToEdit.length > 0) {
             const firstPos = positionsToEdit[0];
-            setPositionName(positionsToEdit.every(p => p.position === firstPos.position) ? firstPos.position : '');
-            setTeam(positionsToEdit.every(p => p.team === firstPos.team) ? firstPos.team : '');
-            setDetails(positionsToEdit.every(p => p.details === firstPos.details) ? firstPos.details : '');
-            setFunk(positionsToEdit.every(p => p.funk === firstPos.funk) ? firstPos.funk : false);
-            setRaeumungsposition(positionsToEdit.every(p => p.raeumungsposition === firstPos.raeumungsposition) ? firstPos.raeumungsposition : false);
+            setPositionName(positionsToEdit.every(p => (p.position ?? '') === (firstPos.position ?? '')) ? (firstPos.position ?? '') : '');
+            setTeam(positionsToEdit.every(p => (p.team ?? '') === (firstPos.team ?? '')) ? (firstPos.team ?? '') : '');
+            setDetails(positionsToEdit.every(p => (p.details ?? '') === (firstPos.details ?? '')) ? (firstPos.details ?? '') : '');
+
+            setFunk(positionsToEdit.every(p => (p.funk ?? false) === (firstPos.funk ?? false)) ? (firstPos.funk ?? false) : false);
+            setRaeumungsposition(positionsToEdit.every(p => (p.raeumungsposition ?? false) === (firstPos.raeumungsposition ?? false)) ? (firstPos.raeumungsposition ?? false) : false);
+            setElder(positionsToEdit.every(p => (p.elder ?? false) === (firstPos.elder ?? false)) ? (firstPos.elder ?? false) : false);
         } else {
-            // Reset if no positions are selected
             setPositionName('');
             setTeam('');
             setDetails('');
             setFunk(false);
             setRaeumungsposition(false);
+            setElder(false);
         }
     }, [positionsToEdit, isOpen]);
 
@@ -59,23 +61,25 @@ const BulkEditPositionModal: React.FC<BulkEditPositionModalProps> = ({
                     const positionsDocRef = doc(db, 'position', pos.positionsId);
                     const updateData: Partial<Position> = {};
 
-                    // Only update if the field is set in the form (or checkbox is explicitly false)
                     if (positionName !== '') updateData.position = positionName;
                     if (team !== '') updateData.team = team;
                     if (details !== '') updateData.details = details;
+
                     updateData.funk = funk;
                     updateData.raeumungsposition = raeumungsposition;
+                    updateData.elder = elder;
+
                     await updateDoc(positionsDocRef, updateData);
 
                     updatedPositions.push({
                         ...pos,
                         ...updateData,
-                        // Ensure we use the form's values for these fields even if they were empty initially
                         position: updateData.position !== undefined ? updateData.position : pos.position,
                         team: updateData.team !== undefined ? updateData.team : pos.team,
                         details: updateData.details !== undefined ? updateData.details : pos.details,
                         funk: updateData.funk !== undefined ? updateData.funk : pos.funk,
                         raeumungsposition: updateData.raeumungsposition !== undefined ? updateData.raeumungsposition : pos.raeumungsposition,
+                        elder: updateData.elder !== undefined ? updateData.elder : pos.elder,
                     });
                 }
             }
@@ -142,6 +146,15 @@ const BulkEditPositionModal: React.FC<BulkEditPositionModalProps> = ({
                                     onChange={(e) => setRaeumungsposition(e.target.checked)}
                                 />
                                 <span className='label-text'>Räumungsposition</span>
+                            </label>
+                            <label className='label flex items-center'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox'
+                                    checked={elder}
+                                    onChange={(e) => setElder(e.target.checked)}
+                                />
+                                <span className='label-text'>Nur Älteste</span>
                             </label>
                         </div>
                         <div>

@@ -19,6 +19,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [extraschicht, setExtraschicht] = useState(false);
     const [funk, setFunk] = useState(false);
     const [raeumungsposition, setRaeumungsposition] = useState(false);
+    const [elder, setElder] = useState(false);
     const [verfuegbareSchichten, setVerfuegbareSchichten] = useState<string[]>([]);
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
@@ -33,6 +34,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             setExtraschicht(initialData.extraschicht);
             setFunk(initialData.funk);
             setRaeumungsposition(initialData.raeumungsposition);
+            setElder(initialData.elder); // Set elder state
             setVerfuegbareSchichten(initialData.verfuegbareSchichten.split(';').map(s => s.trim()).filter(s => s !== ''));
             setDetails(initialData.details);
             setTeam(initialData.team);
@@ -51,6 +53,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         setVerfuegbareSchichten([]);
         setDetails('');
         setTeam('');
+        setElder(false);
     };
 
     const handleVerfuegbareSchichtenChange = (shift: string, isChecked: boolean) => {
@@ -69,6 +72,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             extraschicht,
             funk,
             raeumungsposition,
+            elder,
             verfuegbareSchichten: verfuegbareSchichten.join('; '),
             details,
             team,
@@ -84,8 +88,9 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                     const hasVerfuegbareSchichtenChanged = originalData.verfuegbareSchichten !== mitarbeiterData.verfuegbareSchichten;
                     const hasRaeumungspositionChanged = originalData.raeumungsposition !== raeumungsposition;
                     const hasExtraschichtChanged = originalData.extraschicht !== extraschicht;
+                    const hasElderChanged = originalData.elder !== elder; // Corrected: compare originalData.elder with current elder state
 
-                    if (hasTeamChanged || hasVerfuegbareSchichtenChanged || hasRaeumungspositionChanged || hasExtraschichtChanged) {
+                    if (hasTeamChanged || hasVerfuegbareSchichtenChanged || hasRaeumungspositionChanged || hasExtraschichtChanged || hasElderChanged) {
                         updatePayload = {
                             ...mitarbeiterData,
                             freitagZuweisung1: null,
@@ -188,6 +193,16 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                             checked={raeumungsposition}
                                             onChange={(e) => setRaeumungsposition(e.target.checked)}/>
                                         <span className='label-text'>Räumungsordner:</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label className='label flex items-center w-[150px]'>
+                                        <input
+                                            type='checkbox'
+                                            className='checkbox'
+                                            checked={elder}
+                                            onChange={(e) => setElder(e.target.checked)}/>
+                                        <span className='label-text'>Ältester:</span>
                                     </label>
                                 </div>
                             </div>

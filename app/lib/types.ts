@@ -16,6 +16,7 @@ export interface Position {
     position: string;
     schicht: string;
     raeumungsposition: boolean;
+    elder: boolean;
     funk: boolean;
     details: string;
     team: string;
@@ -30,6 +31,7 @@ export interface Mitarbeiter {
     extraschicht: boolean;
     funk: boolean;
     raeumungsposition: boolean;
+    elder: boolean;
     verfuegbareSchichten: string;
     details: string;
     team: string;
