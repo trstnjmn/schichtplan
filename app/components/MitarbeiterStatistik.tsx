@@ -148,11 +148,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                 <StatisticCard title="Ordner Gesamt" value={mitarbeiterStats.totalMitarbeiter} />
                 <StatisticCard title="Ordner mit Extraschicht" value={mitarbeiterStats.mitarbeiterMitExtraschicht} />
                 <StatisticCard title="Ordner mit Funkschulung" value={mitarbeiterStats.mitarbeiterMitFunkMitarbeiter} />
-                <StatisticCard title="Räumungsordner" value={mitarbeiterStats.mitarbeiterMitRaeumungsposition} />
+                <StatisticCard title="Räumungshelfer" value={mitarbeiterStats.mitarbeiterMitRaeumungsposition} />
                 <StatisticCard title="Schichten Gesamt" value={positionStats.totalPositionen} />
                 <StatisticCard title="Räumungsposition Gesamt" value={anzahlEindeutigerRaeumungspositionen} />
                 <StatisticCard title="Funkpositionen Gesamt" value={anzahlEindeutigerFunkPositionen} />
-                <StatisticCard title="Ältester Positionen Gesamt" value={anzahlEindeutigerElderPositionen} /> {/* New Elder Position Statistic */}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
                 <StatisticCard
