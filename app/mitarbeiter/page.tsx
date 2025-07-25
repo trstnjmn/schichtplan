@@ -23,11 +23,11 @@ export default function MitarbeiterSeite() {
     const [filterExtraschicht, setFilterExtraschicht] = useState(false);
     const [filterFunk, setFilterFunk] = useState(false);
     const [filterRaeumungsposition, setFilterRaeumungsposition] = useState(false);
-    const [filterElder, setFilterElder] = useState(false); // Neuer State für Elder-Filter
+    const [filterElder, setFilterElder] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
-    const [isDeletingAll, setIsDeletingAll] = useState(false);
+    const [isDeletingAll, setIsDeletingAll] = useState(false); // Wird für den Ladezustand beim Löschen aller Mitarbeiter verwendet
     const [currentPage, setCurrentPage] = useState(1);
 
     const router = useRouter();
@@ -54,7 +54,7 @@ export default function MitarbeiterSeite() {
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, filterElder, teamFilterPositionen]); // filterElder hinzugefügt
+    }, [searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, filterElder, teamFilterPositionen]);
 
 
     const filteredMitarbeiter = mitarbeiter
@@ -71,7 +71,7 @@ export default function MitarbeiterSeite() {
                 (filterExtraschicht ? item.extraschicht : true) &&
                 (filterFunk ? item.funk : true) &&
                 (filterRaeumungsposition ? item.raeumungsposition : true) &&
-                (filterElder ? item.elder : true) && // Neuer Elder-Filter hinzugefügt
+                (filterElder ? item.elder : true) &&
                 (normalizedName.toLowerCase().includes(normalizedSearchTerm.toLowerCase())) &&
                 (normalizedVerfuegbareSchichten.toLowerCase().includes(normalizedSearchTermVerfuegbar.toLowerCase()))
             );
@@ -82,13 +82,11 @@ export default function MitarbeiterSeite() {
             return nameA.localeCompare(nameB);
         });
 
-    // Funktion, um die aktuelle Seite zu ändern und nach oben zu scrollen
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Indizes der Mitarbeiter für die aktuelle Seite berechnen
     const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
     const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
     const currentMitarbeiter = filteredMitarbeiter.slice(indexOfFirstItem, indexOfLastItem);
@@ -121,14 +119,13 @@ export default function MitarbeiterSeite() {
 
     const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
         if (mitarbeiterToDelete?.mitarbeiterId) {
-            // Use a custom message box instead of window.confirm()
-            const confirmDelete = true; // Placeholder for custom confirmation logic
+            // Use standard browser confirm window
+            const confirmDelete = window.confirm(`Möchten Sie den Mitarbeiter "${mitarbeiterToDelete.name}" wirklich löschen?`);
             if (confirmDelete) {
                 try {
                     await deleteDoc(doc(db, 'mitarbeiter', mitarbeiterToDelete.mitarbeiterId));
                     setMitarbeiter(prevMitarbeiter => prevMitarbeiter.filter(m => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId));
                     console.log('Mitarbeiter erfolgreich gelöscht!');
-                    // After deleting, re-evaluate the current page to avoid empty pages
                     if (currentMitarbeiter.length === 1 && currentPage > 1) {
                         setCurrentPage(currentPage - 1);
                     }
@@ -142,8 +139,8 @@ export default function MitarbeiterSeite() {
     };
 
     const handleDeleteAll = async () => {
-        // Use a custom message box instead of window.confirm()
-        const confirmDelete = true; // Placeholder for custom confirmation logic
+        // Use standard browser confirm window
+        const confirmDelete = window.confirm('Möchten Sie wirklich ALLE Mitarbeiter löschen? Diese Aktion kann nicht rückgängig gemacht werden.');
         if (confirmDelete) {
             setIsDeletingAll(true);
             try {
@@ -215,7 +212,7 @@ export default function MitarbeiterSeite() {
                                onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
                         Räumungsposition
                     </label>
-                    <label className="flex flex-row"> {/* Neues Label für Elder-Filter */}
+                    <label className="flex flex-row">
                         <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterElder}
                                onChange={() => setFilterElder(!filterElder)}/>
                         Ältester
@@ -244,7 +241,7 @@ export default function MitarbeiterSeite() {
                                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
                                         {mitarbeiterItem.funk && <FunkIcon/>}
                                         {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
-                                        {mitarbeiterItem.elder && <ElderIcon/>} {/* ElderIcon direkt verwenden */}
+                                        {mitarbeiterItem.elder && <ElderIcon/>}
                                     </div>
                                 </td>
                                 <td className="">
@@ -256,7 +253,7 @@ export default function MitarbeiterSeite() {
                                         const groupedSchichten: { [key: string]: string[] } = {};
 
                                         schichten?.forEach(schicht => {
-                                            const tag = schicht.split(' ')[0]; // Annahme: Der erste Teil ist der Tag
+                                            const tag = schicht.split(' ')[0];
                                             if (groupedSchichten[tag]) {
                                                 groupedSchichten[tag].push(schicht);
                                             } else {
@@ -329,7 +326,7 @@ export default function MitarbeiterSeite() {
                                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
                                         {mitarbeiterItem.funk && <FunkIcon/>}
                                         {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
-                                        {mitarbeiterItem.elder && <ElderIcon/>} {/* ElderIcon direkt verwenden */}
+                                        {mitarbeiterItem.elder && <ElderIcon/>}
                                     </div>
                                     {(() => {
                                         const schichten = mitarbeiterItem.verfuegbareSchichten?.split(';')
@@ -339,7 +336,7 @@ export default function MitarbeiterSeite() {
                                         const groupedSchichten: { [key: string]: string[] } = {};
 
                                         schichten?.forEach(schicht => {
-                                            const tag = schicht.split(' ')[0]; // Annahme: Der erste Teil ist der Tag
+                                            const tag = schicht.split(' ')[0];
                                             if (groupedSchichten[tag]) {
                                                 groupedSchichten[tag].push(schicht);
                                             } else {
