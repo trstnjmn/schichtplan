@@ -116,13 +116,11 @@ export default function Uebersicht() {
                         Räumungspositionen
                     </button>
                 )}
-                {isAdmin && (
                     <button
                         className={`btn  ${openStats ? '' : 'btn-outline'}`}
                         onClick={() => handleOpenStats()}>
                         Statistik
                     </button>
-                )}
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
