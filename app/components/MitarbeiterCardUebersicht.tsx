@@ -3,7 +3,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
-import { FunkIcon, InfoIcon, RaeumungspositionIcon } from "@/app/components/Icons";
+import {ElderIcon, FunkIcon, InfoIcon, RaeumungspositionIcon} from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
 
@@ -172,6 +172,12 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                         <p className='flex items-center'>
                                                             <span
                                                                 className='mr-1 font-semibold'>Funkposition:</span><FunkIcon/>
+                                                        </p>
+                                                    }
+                                                    {zuweisung.position?.elder &&
+                                                        <p className='flex items-center'>
+                                                            <span
+                                                                className='mr-1 font-semibold'>Ältester:</span><ElderIcon/>
                                                         </p>
                                                     }
                                                     {zuweisung.position?.details && (

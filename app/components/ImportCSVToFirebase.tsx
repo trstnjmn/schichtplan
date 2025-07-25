@@ -34,13 +34,13 @@ const ImportCSVToFirebase = () => {
     const [uploading, setUploading] = useState<boolean>(false);
     const [uploadSuccess, setUploadSuccess] = useState<boolean>(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
-    const [teams, setTeams] = useState<Teams[]>([]); // Zustand für die Teams
+    const [teams, setTeams] = useState<Teams[]>([]);
 
     useEffect(() => {
         getTeams((fetchedTeams) => {
             setTeams(fetchedTeams);
         });
-    }, []); // Leere Abhängigkeitsliste, um nur beim Mounten aufgerufen zu werden
+    }, []);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.files && event.target.files.length > 0) {
@@ -57,7 +57,6 @@ const ImportCSVToFirebase = () => {
         setUploading(true);
         setUploadSuccess(false);
         setUploadError(null);
-        // let teamIndex = 0; // Reset des Team-Index bei jedem Import
 
         try {
             const reader = new FileReader();
@@ -116,16 +115,10 @@ const ImportCSVToFirebase = () => {
                     };
 
                     for (const key in schichtMapping) {
-                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                        // @ts-expect-error
                         if (row[key] && row[key].toLowerCase() === 'x') {
                             verfuegbareSchichtenArray.push(schichtMapping[key]);
                         }
                     }
-
-                    // Weisen Sie immer ein Team zu
-                    // const assignedTeam = teams[teamIndex % teams.length]?.team || '';
-                    // teamIndex++;
 
                     await addDoc(mitarbeiterCollection, {
                         name: name,
@@ -157,16 +150,21 @@ const ImportCSVToFirebase = () => {
     };
 
     return (
-        <div className="flex flex-row gap-4">
-            <div className="max-w-sm">
-                <input type="file" className="input" id="fileInputLabel" accept=".csv, .tsv" onChange={handleFileChange}/>
+        <div className='flex flex-row gap-4'>
+            <div className='max-w-sm'>
+                <input
+                    type='file'
+                    className='input'
+                    id='fileInputLabel'
+                    accept='.csv, .tsv'
+                    onChange={handleFileChange}
+                />
             </div>
             <button
-                className="btn"
+                className='btn'
                 onClick={handleImport} disabled={uploading || !csvFile || teams.length === 0}>
                 {uploading ? 'Importiere...' : 'Importieren'}
             </button>
-
             {uploadSuccess && <p style={{color: 'green'}}>Daten erfolgreich importiert!</p>}
             {uploadError && <p style={{color: 'red'}}>Fehler beim Importieren: {uploadError}</p>}
         </div>

@@ -1,4 +1,3 @@
-// DayAssignment.tsx
 import React, {memo} from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 
@@ -29,8 +28,8 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                 const isPositionCurrentlyAssigned = getZuweisung(mitarbeiter, tag, 0)?.positionsId === position.positionsId || getZuweisung(mitarbeiter, tag, 1)?.positionsId === position.positionsId || getZuweisung(mitarbeiter, tag, 2)?.positionsId === position.positionsId;
 
                 return (
-                    position.positionsId !== undefined && // Ensure position.positionsId is defined
-                    (!alreadyAssignedPositions.includes(position.positionsId) || isPositionCurrentlyAssigned) && // Use the prop for filtering
+                    position.positionsId !== undefined &&
+                    (!alreadyAssignedPositions.includes(position.positionsId) || isPositionCurrentlyAssigned) &&
                     mitarbeiter.verfuegbareSchichten
                         ?.toLowerCase()
                         ?.split('; ')
@@ -39,33 +38,35 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                     position.schicht?.toLowerCase().includes(tag.toLowerCase()) &&
                     position.team === mitarbeiter.team &&
                     (!position.funk || mitarbeiter.funk) &&
-                    (!position.raeumungsposition || mitarbeiter.raeumungsposition)
+                    (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
+                    (!position.elder || mitarbeiter.elder)
                 );
             }).sort((a, b) => {
                 const posA = a as Position;
                 const posB = b as Position;
                 return (posA.position || '').localeCompare(posB.position || '');
             });
-        }, [tag, mitarbeiter, positionenListe, alreadyAssignedPositions, getZuweisung]); // Add alreadyAssignedPositions and getZuweisung to dependencies
+        }, [tag, mitarbeiter, positionenListe, alreadyAssignedPositions, getZuweisung]);
 
         return (
             <div>
-                <label><strong>{tag}</strong></label>
+                <label className='label-text'>{tag}</label>
                 <div>
                     {Array.from({length: numSchichten}).map((_, index) => (
                         (index === 0 || (index === 1 && getZuweisung(mitarbeiter, tag, 0)) || (index === 2 && getZuweisung(mitarbeiter, tag, 0) && getZuweisung(mitarbeiter, tag, 1))) && (
                             <select
                                 key={`${mitarbeiter.mitarbeiterId}-${tag.toLowerCase()}-${index}`}
-                                className="select select-bordered w-full my-1 bg-base-200"
+                                className='select'
                                 value={getZuweisung(mitarbeiter, tag, index)?.positionsId || ''}
                                 onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
                             >
-                                <option value="">-- Schicht wählen --</option>
+                                <option value=''>Schicht wählen ...</option>
                                 {filteredPositionen.map((position) => (
                                     <option key={position.positionsId} value={position.positionsId}>
                                         {position.position}: {position.schicht.split(' ')[1]} {position.von} - {position.bis}
                                         {position.raeumungsposition ? ' (R)' : ''}
                                         {position.funk ? ' (F)' : ''}
+                                        {position.elder ? ' (Ä)' : ''}
                                     </option>
                                 ))}
                             </select>

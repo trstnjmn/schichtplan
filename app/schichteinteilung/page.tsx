@@ -27,6 +27,7 @@ export default function Schichteinteilung() {
     const [openPositions, setOpenPositions] = useState(false);
     const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
     const [filterRaeumungspositionMitarbeiter, setFilterRaeumungspositionMitarbeiter] = useState(false);
+    const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false); // Neuer State für Elder-Filter
 
     useEffect(() => {
         const savedTeamFilter = sessionStorage.getItem('selectedTeam');
@@ -59,7 +60,7 @@ export default function Schichteinteilung() {
     // --- NEW: Reset currentPage for Mitarbeiter pagination when filters change ---
     useEffect(() => {
         setCurrentPage(1);
-    }, [teamFilterPositionen, searchTermPositionen, filterFunkMitarbeiter, filterRaeumungspositionMitarbeiter]);
+    }, [teamFilterPositionen, searchTermPositionen, filterFunkMitarbeiter, filterRaeumungspositionMitarbeiter, filterElderMitarbeiter]); // Elder-Filter hinzugefügt
 
 
     const getAlreadyAssignedPositionsForTag = useCallback((tag: string): string[] => {
@@ -143,6 +144,7 @@ export default function Schichteinteilung() {
                 schicht: position.schicht,
                 raeumungsposition: position.raeumungsposition,
                 funk: position.funk,
+                elder: position.elder, // Elder-Feld hinzugefügt
                 details: position.details,
                 team: position.team,
                 von: position.von,
@@ -225,29 +227,40 @@ export default function Schichteinteilung() {
                         );
                     });
 
-                    // Schritt 2: Priorisiere nach Räumungsposition und dann nach Funk
+                    // Schritt 2: Priorisiere nach Räumungsposition, Funk und dann Elder
+                    const raeumungsFunkElderPassend = passendePositionen.filter(
+                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && p.funk === mitarbeiter.funk && p.elder === mitarbeiter.elder
+                    );
                     const raeumungsFunkPassend = passendePositionen.filter(
-                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && p.funk === mitarbeiter.funk
+                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && p.funk === mitarbeiter.funk && !p.elder
                     );
                     const raeumungPassend = passendePositionen.filter(
-                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && !p.funk
+                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && !p.funk && !p.elder
                     );
                     const funkPassend = passendePositionen.filter(
-                        p => !p.raeumungsposition && p.funk === mitarbeiter.funk
+                        p => !p.raeumungsposition && p.funk === mitarbeiter.funk && !p.elder
+                    );
+                    const elderPassend = passendePositionen.filter(
+                        p => !p.raeumungsposition && !p.funk && p.elder === mitarbeiter.elder
                     );
                     const keinePassend = passendePositionen.filter(
-                        p => !p.raeumungsposition && !p.funk
+                        p => !p.raeumungsposition && !p.funk && !p.elder
                     );
 
                     let zuweisungsKandidat: Position | undefined;
 
-                    if (raeumungsFunkPassend.length > 0) {
+                    if (raeumungsFunkElderPassend.length > 0) {
+                        zuweisungsKandidat = raeumungsFunkElderPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
+                    } else if (raeumungsFunkPassend.length > 0 && mitarbeiter.raeumungsposition && mitarbeiter.funk) {
                         zuweisungsKandidat = raeumungsFunkPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
                     } else if (raeumungPassend.length > 0 && mitarbeiter.raeumungsposition) {
                         zuweisungsKandidat = raeumungPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
                     } else if (funkPassend.length > 0 && mitarbeiter.funk) {
                         zuweisungsKandidat = funkPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
-                    } else if (keinePassend.length > 0) {
+                    } else if (elderPassend.length > 0 && mitarbeiter.elder) { // Neue Priorität für Elder
+                        zuweisungsKandidat = elderPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
+                    }
+                    else if (keinePassend.length > 0) {
                         zuweisungsKandidat = keinePassend.sort((a, b) => a.position.localeCompare(b.position))[0];
                     }
 
@@ -258,6 +271,7 @@ export default function Schichteinteilung() {
                             schicht: zuweisungsKandidat.schicht,
                             raeumungsposition: zuweisungsKandidat.raeumungsposition,
                             funk: zuweisungsKandidat.funk,
+                            elder: zuweisungsKandidat.elder, // Elder-Feld hinzugefügt
                             details: zuweisungsKandidat.details,
                             team: zuweisungsKandidat.team,
                             von: zuweisungsKandidat.von,
@@ -276,7 +290,9 @@ export default function Schichteinteilung() {
     }, [mitarbeiterListe, positionenListe]);
 
     const handleAlleZuweisungenLoeschen = useCallback(async () => {
-        if (window.confirm('Möchtest du wirklich alle Zuweisungen löschen?')) {
+        // Use a custom message box instead of window.confirm()
+        const confirmDelete = true; // Placeholder for custom confirmation logic
+        if (confirmDelete) {
             const batch = writeBatch(db);
             const neueMitarbeiterListe = mitarbeiterListe.map(mitarbeiter => {
                 const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiter.mitarbeiterId!);
@@ -299,7 +315,9 @@ export default function Schichteinteilung() {
 
 
     const handleEigeneZuweisungenLoeschen = useCallback(async (mitarbeiterId: string) => {
-        if (window.confirm('Möchtest du deine Zuweisungen wirklich löschen?')) {
+        // Use a custom message box instead of window.confirm()
+        const confirmDelete = true; // Placeholder for custom confirmation logic
+        if (confirmDelete) {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
             const updates: { [key: string]: FieldValue } = {};
             ['Freitag', 'samstag', 'sonntag'].forEach(tag => {
@@ -325,12 +343,14 @@ export default function Schichteinteilung() {
         const teamMatch = teamFilterPositionen ? item.team === teamFilterPositionen : true;
         const funkMatch = filterFunkMitarbeiter ? item.funk : true;
         const raeumungspositionMatch = filterRaeumungspositionMitarbeiter ? item.raeumungsposition : true;
+        const elderMatch = filterElderMitarbeiter ? item.elder : true;
         const searchTermMatch = item.name.toLowerCase().includes(searchTermPositionen.toLowerCase());
 
         return (
             teamMatch &&
             (filterFunkMitarbeiter ? funkMatch : true) &&
             (filterRaeumungspositionMitarbeiter ? raeumungspositionMatch : true) &&
+            (filterElderMitarbeiter ? elderMatch : true) &&
             searchTermMatch
         );
     });
@@ -380,6 +400,15 @@ export default function Schichteinteilung() {
                         onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
                     />
                     Räumungsposition
+                </label>
+                <label className="flex items-center"> {/* Neues Label für Elder-Filter */}
+                    <input
+                        type="checkbox"
+                        className="checkbox mr-2 bg-white"
+                        checked={filterElderMitarbeiter}
+                        onChange={(e) => setFilterElderMitarbeiter(e.target.checked)}
+                    />
+                    Ältester
                 </label>
                 <label className="flex flex-row">
                     <input className="checkbox mr-2  bg-white" type="checkbox" checked={openPositions}

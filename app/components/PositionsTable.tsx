@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import { Position } from "@/app/lib/types";
-import { FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/components/Icons";
+import { FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon } from "@/app/components/Icons"; // ElderIcon importieren
 
 interface PositionTableProps {
     groupedPositionen: { [key: string]: Position[] };
@@ -85,9 +85,11 @@ const PositionTable: React.FC<PositionTableProps> = ({
             )}
             {Object.keys(groupedPositionen).sort().map(positionName => {
                 const positionen = groupedPositionen[positionName];
-                const firstTeam = positionen.length > 0 ? positionen[0].team : '';
-                const hasFunk = positionen.length > 0 ? positionen[0].funk : false;
-                const isRaeumungsposition = positionen.length > 0 ? positionen[0].raeumungsposition : false;
+                const firstPositionInGroup = positionen.length > 0 ? positionen[0] : null; // Erste Position der Gruppe
+                const firstTeam = firstPositionInGroup ? firstPositionInGroup.team : '';
+                const hasFunk = firstPositionInGroup ? firstPositionInGroup.funk : false;
+                const isRaeumungsposition = firstPositionInGroup ? firstPositionInGroup.raeumungsposition : false;
+                const hasElder = firstPositionInGroup ? firstPositionInGroup.elder : false; // Elder-Status der Gruppe
 
                 const groupPositionIds = positionen.map(pos => pos.positionsId!).filter(Boolean);
                 const allSelectedInGroup = groupPositionIds.every(id => selectedPositionIds.has(id));
@@ -102,6 +104,7 @@ const PositionTable: React.FC<PositionTableProps> = ({
                         firstTeam={firstTeam}
                         hasFunk={hasFunk}
                         isRaeumungsposition={isRaeumungsposition}
+                        hasElder={hasElder} // Elder-Prop übergeben
                         onEditClick={onEditClick}
                         onCopyClick={onCopyClick}
                         onDeleteClick={onDeleteClick}
@@ -124,6 +127,7 @@ interface CollapsiblePositionTableProps {
     firstTeam: string;
     hasFunk: boolean;
     isRaeumungsposition: boolean;
+    hasElder: boolean; // Neuer Prop für Elder-Status
     onEditClick: (position: Position) => void;
     onCopyClick: (position: Position) => void;
     onDeleteClick: (positionId: string) => void;
@@ -141,6 +145,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                                                                                firstTeam,
                                                                                hasFunk,
                                                                                isRaeumungsposition,
+                                                                               hasElder, // Destrukturieren
                                                                                onEditClick,
                                                                                onCopyClick,
                                                                                onDeleteClick,
@@ -190,6 +195,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                             {firstTeam && <TeamHeader teamHeader={firstTeam} />}
                             {isRaeumungsposition && <RaeumungspositionIcon />}
                             {hasFunk && <FunkIcon />}
+                            {hasElder && <ElderIcon />} {/* ElderIcon hier hinzugefügt */}
                         </th>
                         <th className="hidden md:table-cell max-w-sm"></th>
                         <th></th>

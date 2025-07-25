@@ -23,6 +23,9 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         if (mitarbeiter.raeumungsposition) {
             acc.mitarbeiterMitRaeumungsposition++;
         }
+        if (mitarbeiter.elder) { // Add elder count
+            acc.mitarbeiterMitElder++;
+        }
         acc.mitarbeiterProTeam[mitarbeiter.team] = (acc.mitarbeiterProTeam[mitarbeiter.team] || 0) + 1;
         return acc;
     }, {
@@ -30,6 +33,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         mitarbeiterMitExtraschicht: 0,
         mitarbeiterMitFunkMitarbeiter: 0,
         mitarbeiterMitRaeumungsposition: 0,
+        mitarbeiterMitElder: 0, // Initialize elder count
         mitarbeiterProTeam: {} as { [key: string]: number }
     });
 
@@ -37,11 +41,12 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
     const positionStats = positionenListe.reduce((acc, position) => {
         acc.totalPositionen++;
 
-        // Group positions by name to count unique funk/raeumungsposition
+        // Group positions by name to count unique funk/raeumungsposition/elder
         if (!acc.positionenNachName[position.position]) {
             acc.positionenNachName[position.position] = {
                 hasFunk: false,
-                hasRaeumungsposition: false
+                hasRaeumungsposition: false,
+                hasElder: false // Initialize hasElder
             };
         }
         if (position.funk) {
@@ -50,18 +55,22 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         if (position.raeumungsposition) {
             acc.positionenNachName[position.position].hasRaeumungsposition = true;
         }
+        if (position.elder) { // Track if position has elder requirement
+            acc.positionenNachName[position.position].hasElder = true;
+        }
 
         acc.positionenProTeam[position.team] = (acc.positionenProTeam[position.team] || 0) + 1;
         return acc;
     }, {
         totalPositionen: 0,
-        positionenNachName: {} as { [key: string]: { hasFunk: boolean, hasRaeumungsposition: boolean } },
+        positionenNachName: {} as { [key: string]: { hasFunk: boolean, hasRaeumungsposition: boolean, hasElder: boolean } },
         positionenProTeam: {} as { [key: string]: number }
     });
 
-    // Calculate unique funk and räumungsposition based on grouped data
+    // Calculate unique funk, räumungsposition, and elder based on grouped data
     const anzahlEindeutigerFunkPositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasFunk).length;
     const anzahlEindeutigerRaeumungspositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasRaeumungsposition).length;
+    const anzahlEindeutigerElderPositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasElder).length; // Calculate unique elder positions
 
     // --- Calculate Unassigned Positions and by Team ---
     const unzugewiesenePositionen = positionenListe.filter(position => {
@@ -85,6 +94,14 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         return acc;
     }, {} as { [key: string]: number });
 
+    // --- Calculate Mitarbeiter Bedarf ---
+    const mitarbeiterBedarfProTeam = Object.entries(unzugewiesenePositionenProTeam).reduce((acc, [team, anzahl]) => {
+        acc[team] = Math.ceil(anzahl / 3);
+        return acc;
+    }, {} as { [key: string]: number });
+
+    const totalMitarbeiterBedarf = Math.ceil(unzugewiesenePositionen.length / 3);
+
 
     return (
         <>
@@ -93,9 +110,11 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                 <StatisticCard title="Ordner mit Extraschicht" value={mitarbeiterStats.mitarbeiterMitExtraschicht} />
                 <StatisticCard title="Ordner mit Funkschulung" value={mitarbeiterStats.mitarbeiterMitFunkMitarbeiter} />
                 <StatisticCard title="Räumungsordner" value={mitarbeiterStats.mitarbeiterMitRaeumungsposition} />
+                <StatisticCard title="Ältester Ordner" value={mitarbeiterStats.mitarbeiterMitElder} /> {/* New Elder Statistic */}
                 <StatisticCard title="Schichten Gesamt" value={positionStats.totalPositionen} />
                 <StatisticCard title="Räumungsposition Gesamt" value={anzahlEindeutigerRaeumungspositionen} />
                 <StatisticCard title="Funkpositionen Gesamt" value={anzahlEindeutigerFunkPositionen} />
+                <StatisticCard title="Ältester Positionen Gesamt" value={anzahlEindeutigerElderPositionen} /> {/* New Elder Position Statistic */}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
                 <StatisticCard
@@ -122,6 +141,17 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                                 <div key={team} className="stat-value text-red-500"><strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
                             ))}
                             <div className="stat-value text-red-500"><strong>Gesamt:</strong>{unzugewiesenePositionen.length}</div>
+                        </>
+                    }
+                />
+                <StatisticCard
+                    title="Bedarf an Mitarbeitern"
+                    value={
+                        <>
+                            {Object.entries(mitarbeiterBedarfProTeam).map(([team, anzahl]) => (
+                                <div key={team} className="stat-value text-red-500"><strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
+                            ))}
+                            <div className="stat-value text-red-500"><strong>Gesamt:</strong>{totalMitarbeiterBedarf}</div>
                         </>
                     }
                 />

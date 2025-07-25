@@ -23,6 +23,7 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
                 extraschicht: data.extraschicht || false,
                 funk: data.funk || false,
                 raeumungsposition: data.raeumungsposition || false,
+                elder: data.elder || false,
                 verfuegbareSchichten: data.verfuegbareSchichten || '',
                 details: data.details || '',
                 team: data.team || '',

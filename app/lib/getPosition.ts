@@ -19,6 +19,7 @@ export default function getPosition(callback: (positionen: Position[]) => void) 
                 schicht: data.schicht || '',
                 raeumungsposition: data.raeumungsposition || false,
                 funk: data.funk || false,
+                elder: data.elder || false,
                 details: data.details || '',
                 team: data.team || '',
                 von: data.von || '',

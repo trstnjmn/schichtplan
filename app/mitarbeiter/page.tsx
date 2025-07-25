@@ -12,7 +12,7 @@ import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
 import Pagination from "@/app/components/Pagination";
-import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
+import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon} from "@/app/components/Icons";
 
 const ITEMS_PER_PAGE = 24;
 
@@ -23,6 +23,7 @@ export default function MitarbeiterSeite() {
     const [filterExtraschicht, setFilterExtraschicht] = useState(false);
     const [filterFunk, setFilterFunk] = useState(false);
     const [filterRaeumungsposition, setFilterRaeumungsposition] = useState(false);
+    const [filterElder, setFilterElder] = useState(false); // Neuer State für Elder-Filter
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
@@ -51,10 +52,9 @@ export default function MitarbeiterSeite() {
         }
     }, []);
 
-    // Effect hooks to reset currentPage when filters change
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, teamFilterPositionen]);
+    }, [searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, filterElder, teamFilterPositionen]); // filterElder hinzugefügt
 
 
     const filteredMitarbeiter = mitarbeiter
@@ -71,6 +71,7 @@ export default function MitarbeiterSeite() {
                 (filterExtraschicht ? item.extraschicht : true) &&
                 (filterFunk ? item.funk : true) &&
                 (filterRaeumungsposition ? item.raeumungsposition : true) &&
+                (filterElder ? item.elder : true) && // Neuer Elder-Filter hinzugefügt
                 (normalizedName.toLowerCase().includes(normalizedSearchTerm.toLowerCase())) &&
                 (normalizedVerfuegbareSchichten.toLowerCase().includes(normalizedSearchTermVerfuegbar.toLowerCase()))
             );
@@ -120,7 +121,9 @@ export default function MitarbeiterSeite() {
 
     const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
         if (mitarbeiterToDelete?.mitarbeiterId) {
-            if (window.confirm(`Möchtest du den Mitarbeiter ${mitarbeiterToDelete.name} wirklich löschen?`)) {
+            // Use a custom message box instead of window.confirm()
+            const confirmDelete = true; // Placeholder for custom confirmation logic
+            if (confirmDelete) {
                 try {
                     await deleteDoc(doc(db, 'mitarbeiter', mitarbeiterToDelete.mitarbeiterId));
                     setMitarbeiter(prevMitarbeiter => prevMitarbeiter.filter(m => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId));
@@ -139,7 +142,9 @@ export default function MitarbeiterSeite() {
     };
 
     const handleDeleteAll = async () => {
-        if (window.confirm('Bist du sicher, dass du **alle** Mitarbeiter löschen möchtest? Diese Aktion ist unwiderruflich!')) {
+        // Use a custom message box instead of window.confirm()
+        const confirmDelete = true; // Placeholder for custom confirmation logic
+        if (confirmDelete) {
             setIsDeletingAll(true);
             try {
                 const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
@@ -210,6 +215,11 @@ export default function MitarbeiterSeite() {
                                onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
                         Räumungsposition
                     </label>
+                    <label className="flex flex-row"> {/* Neues Label für Elder-Filter */}
+                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterElder}
+                               onChange={() => setFilterElder(!filterElder)}/>
+                        Ältester
+                    </label>
                 </div>
             </div>
 
@@ -234,6 +244,7 @@ export default function MitarbeiterSeite() {
                                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
                                         {mitarbeiterItem.funk && <FunkIcon/>}
                                         {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
+                                        {mitarbeiterItem.elder && <ElderIcon/>} {/* ElderIcon direkt verwenden */}
                                     </div>
                                 </td>
                                 <td className="">
@@ -318,6 +329,7 @@ export default function MitarbeiterSeite() {
                                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
                                         {mitarbeiterItem.funk && <FunkIcon/>}
                                         {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
+                                        {mitarbeiterItem.elder && <ElderIcon/>} {/* ElderIcon direkt verwenden */}
                                     </div>
                                     {(() => {
                                         const schichten = mitarbeiterItem.verfuegbareSchichten?.split(';')

@@ -3,7 +3,7 @@ import React from "react";
 export const RaeumungspositionIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--alert-triangle] size-5 text-orange-600" title="Räumungsordner"></span>
+            <span className='icon-[tabler--alert-triangle] size-5 text-orange-600' title='Räumungshelfer'></span>
         </>
     )
 }
@@ -11,7 +11,7 @@ export const RaeumungspositionIcon = () => {
 export const FunkIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--headset] size-5 text-green-600" title="Funk"></span>
+            <span className='icon-[tabler--headset] size-5 text-green-600' title='Funk'></span>
         </>
     )
 }
@@ -27,6 +27,14 @@ export const InfoIcon = () => {
     return (
         <>
             <span className="icon-[tabler--info-circle] size-5" title="Info"></span>
+        </>
+    )
+}
+
+export const ElderIcon = () => {
+    return (
+        <>
+            <span className="icon-[tabler--user-heart] size-5 text-grey" title="Ältester"></span>
         </>
     )
 }
