@@ -2,15 +2,15 @@
 
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import { Position } from "@/app/lib/types";
-import { FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon } from "@/app/components/Icons"; // ElderIcon importieren
+import { FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon } from "@/app/components/Icons";
 
 interface PositionTableProps {
     groupedPositionen: { [key: string]: Position[] };
     onEditClick: (position: Position) => void;
     onCopyClick: (position: Position) => void;
     onDeleteClick: (positionId: string) => void;
-    onBulkEditClick?: (selectedPositions: Position[]) => void; // Optional machen
-    enableSelection?: boolean; // NEU: Optionale Prop zur Steuerung der Auswahl
+    onBulkEditClick?: (selectedPositions: Position[]) => void;
+    enableSelection?: boolean;
 }
 
 const PositionTable: React.FC<PositionTableProps> = ({
@@ -18,8 +18,8 @@ const PositionTable: React.FC<PositionTableProps> = ({
                                                          onEditClick,
                                                          onCopyClick,
                                                          onDeleteClick,
-                                                         onBulkEditClick, // Destrukturieren
-                                                         enableSelection = false // Standardwert ist false
+                                                         onBulkEditClick,
+                                                         enableSelection = false
                                                      }) => {
     const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
 
@@ -58,7 +58,7 @@ const PositionTable: React.FC<PositionTableProps> = ({
     }, []);
 
     const handleBulkEdit = () => {
-        if (!onBulkEditClick) return; // Sicherstellen, dass die Funktion existiert
+        if (!onBulkEditClick) return;
 
         const selectedPositions: Position[] = [];
         Object.values(groupedPositionen).flat().forEach(pos => {
@@ -68,7 +68,7 @@ const PositionTable: React.FC<PositionTableProps> = ({
         });
         if (selectedPositions.length > 0) {
             onBulkEditClick(selectedPositions);
-            setSelectedPositionIds(new Set()); // Auswahl nach dem Öffnen des Modals löschen
+            setSelectedPositionIds(new Set());
         }
     };
 
@@ -76,7 +76,7 @@ const PositionTable: React.FC<PositionTableProps> = ({
 
     return (
         <div className="">
-            {enableSelection && totalSelectedCount > 0 && ( // Bedingtes Rendern des Buttons
+            {enableSelection && totalSelectedCount > 0 && (
                 <div className="flex justify-end p-2">
                     <button className="btn btn-primary" onClick={handleBulkEdit}>
                         {`Ausgewählte ${totalSelectedCount} Position(en) bearbeiten`}
@@ -85,11 +85,11 @@ const PositionTable: React.FC<PositionTableProps> = ({
             )}
             {Object.keys(groupedPositionen).sort().map(positionName => {
                 const positionen = groupedPositionen[positionName];
-                const firstPositionInGroup = positionen.length > 0 ? positionen[0] : null; // Erste Position der Gruppe
+                const firstPositionInGroup = positionen.length > 0 ? positionen[0] : null;
                 const firstTeam = firstPositionInGroup ? firstPositionInGroup.team : '';
                 const hasFunk = firstPositionInGroup ? firstPositionInGroup.funk : false;
                 const isRaeumungsposition = firstPositionInGroup ? firstPositionInGroup.raeumungsposition : false;
-                const hasElder = firstPositionInGroup ? firstPositionInGroup.elder : false; // Elder-Status der Gruppe
+                const hasElder = firstPositionInGroup ? firstPositionInGroup.elder : false;
 
                 const groupPositionIds = positionen.map(pos => pos.positionsId!).filter(Boolean);
                 const allSelectedInGroup = groupPositionIds.every(id => selectedPositionIds.has(id));
@@ -104,7 +104,7 @@ const PositionTable: React.FC<PositionTableProps> = ({
                         firstTeam={firstTeam}
                         hasFunk={hasFunk}
                         isRaeumungsposition={isRaeumungsposition}
-                        hasElder={hasElder} // Elder-Prop übergeben
+                        hasElder={hasElder}
                         onEditClick={onEditClick}
                         onCopyClick={onCopyClick}
                         onDeleteClick={onDeleteClick}
@@ -127,7 +127,7 @@ interface CollapsiblePositionTableProps {
     firstTeam: string;
     hasFunk: boolean;
     isRaeumungsposition: boolean;
-    hasElder: boolean; // Neuer Prop für Elder-Status
+    hasElder: boolean;
     onEditClick: (position: Position) => void;
     onCopyClick: (position: Position) => void;
     onDeleteClick: (positionId: string) => void;
@@ -136,7 +136,7 @@ interface CollapsiblePositionTableProps {
     onSelectAllInGroup: (positionIds: string[], selectAll: boolean) => void;
     allSelectedInGroup: boolean;
     indeterminate: boolean;
-    enableSelection: boolean; // NEU: Prop von PositionTable
+    enableSelection: boolean;
 }
 
 const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
@@ -145,7 +145,7 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                                                                                firstTeam,
                                                                                hasFunk,
                                                                                isRaeumungsposition,
-                                                                               hasElder, // Destrukturieren
+                                                                               hasElder,
                                                                                onEditClick,
                                                                                onCopyClick,
                                                                                onDeleteClick,
@@ -154,10 +154,10 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
                                                                                onSelectAllInGroup,
                                                                                allSelectedInGroup,
                                                                                indeterminate,
-                                                                               enableSelection // Destrukturieren
+                                                                               enableSelection
                                                                            }) => {
     const [openBody, setOpenBody] = useState(true);
-    const checkboxRef = useRef<HTMLInputElement>(null); // Für indeterminate state
+    const checkboxRef = useRef<HTMLInputElement>(null);
 
     const toggleBody = useCallback(() => {
         setOpenBody(prevOpenBody => !prevOpenBody);
@@ -173,76 +173,72 @@ const CollapsiblePositionTable: React.FC<CollapsiblePositionTableProps> = ({
     const groupPositionIds = positionen.map(pos => pos.positionsId!).filter(Boolean);
 
     return (
-        <div className="card rounded-lg my-4 border">
-            <div className="overflow-x-auto w-full rounded-lg">
-                <table className="table-striped table">
-                    <thead onClick={toggleBody} className="cursor-pointer">
-                    <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg w-full">
+        <div className='card rounded-lg my-4 border'>
+            <div className='overflow-x-auto w-full rounded-lg'>
+                <table className='table-striped table'>
+                    <thead onClick={toggleBody} className='cursor-pointer'>
+                    <tr className='bg-base-300/20 card-title rounded-lg w-full'>
                         <th className='flex flex-row gap-2 items-center'>
-                            {enableSelection && ( // Bedingtes Rendern der "Alle auswählen"-Checkbox
+                            {enableSelection && (
                                 <input
-                                    type="checkbox"
-                                    className="checkbox"
+                                    type='checkbox'
+                                    className="checkbox bg-white"
                                     checked={allSelectedInGroup}
                                     onChange={(e) => onSelectAllInGroup(groupPositionIds, e.target.checked)}
                                     ref={checkboxRef} // Referenz für indeterminate state
-                                    onClick={(e) => e.stopPropagation()} // Verhindert das Einklappen beim Klicken der Checkbox
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             )}
-                            {openBody ? <span className="icon-[tabler--chevron-up] size-5"></span> :
-                                <span className="icon-[tabler--chevron-down] size-5"></span>}
+                            {openBody ? <span className='icon-[tabler--chevron-up] size-5'></span> :
+                                <span className='icon-[tabler--chevron-down] size-5'></span>}
                             <strong className='text-lg'>{positionName}</strong>
                             {firstTeam && <TeamHeader teamHeader={firstTeam} />}
                             {isRaeumungsposition && <RaeumungspositionIcon />}
                             {hasFunk && <FunkIcon />}
-                            {hasElder && <ElderIcon />} {/* ElderIcon hier hinzugefügt */}
+                            {hasElder && <ElderIcon />}
                         </th>
-                        <th className="hidden md:table-cell max-w-sm"></th>
-                        <th></th>
+                        <th className='table-cell max-w-sm'></th>
                     </tr>
                     </thead>
                     {openBody && (
                         <tbody>
                         {positionen.map((pos) => (
                             <tr key={pos.positionsId}>
-                                <td>
-                                    <label className="flex items-center gap-2">
-                                        {enableSelection && ( // Bedingtes Rendern der individuellen Checkbox
+                                <td className='max-w-[200px]'>
+                                    <label className='flex items-center gap-2'>
+                                        {enableSelection && (
                                             <input
-                                                type="checkbox"
-                                                className="checkbox"
+                                                type='checkbox'
+                                                className='checkbox bg-white'
                                                 checked={pos.positionsId ? selectedPositionIds.has(pos.positionsId) : false}
                                                 onChange={(e) => pos.positionsId && onSelectPosition(pos.positionsId, e.target.checked)}
                                             />
                                         )}
                                         <div>
                                             <p><strong>{pos.schicht}:</strong> {pos.von} - {pos.bis}</p>
-                                            <p className="md:hidden max-w-[200px] overflow-hidden">{pos.details}</p>
+                                            <p className='max-w-[200px] overflow-hidden'>{pos.details}</p>
                                         </div>
                                     </label>
                                 </td>
-                                <td className="hidden md:table-cell max-w-sm overflow-hidden">{pos.details}</td>
-                                <td>
-                                    <div className="flex felx-wrap gap-1">
+                                <td className='flex flex-row'>
                                         <button onClick={() => onEditClick(pos)}
-                                                className="btn btn-circle btn-text btn-sm"
-                                                aria-label="Schicht bearbeiten"
+                                                className='btn btn-circle btn-text'
+                                                aria-label='Schicht bearbeiten'
                                         >
-                                            <span className="icon-[tabler--pencil] size-5"></span>
+                                            <span className='icon-[tabler--pencil] size-5'></span>
                                         </button>
                                         <button onClick={() => onCopyClick(pos)}
-                                                className="btn btn-circle btn-text btn-sm"
-                                                aria-label="Schicht kopieren"
+                                                className='btn btn-circle btn-text'
+                                                aria-label='Schicht kopieren'
                                         >
-                                            <span className="icon-[tabler--clipboard-data] size-5"></span>
+                                            <span className='icon-[tabler--clipboard-data] size-5'></span>
                                         </button>
                                         <button onClick={() => onDeleteClick(pos.positionsId!)}
-                                                className="btn btn-circle btn-text btn-sm"
-                                                aria-label="Schicht löschen"
+                                                className='btn btn-circle btn-text btn-error'
+                                                aria-label='Schicht löschen'
                                         >
-                                            <span className="icon-[tabler--trash] size-5"></span>
+                                            <span className='icon-[tabler--trash] size-5'></span>
                                         </button>
-                                    </div>
                                 </td>
                             </tr>
                         ))}
