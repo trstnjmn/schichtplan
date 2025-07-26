@@ -231,7 +231,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 id='details'
                                 placeholder='Details'
                                 className='textarea'
-                                rows={8}
+                                rows={3}
                                 value={details}
                                 onChange={(e) => setDetails(e.target.value)}
                             />
