@@ -58,7 +58,7 @@ export default function Home() {
                     const parsedFavorites: string[] = JSON.parse(storedFavorites);
                     setFavoriteMitarbeiterIds(parsedFavorites);
                 } catch (e) {
-                    console.error("Failed to parse favorites from local storage", e);
+                    console.error('Failed to parse favorites from local storage', e);
                     setFavoriteMitarbeiterIds([]);
                 }
             }
@@ -80,7 +80,7 @@ export default function Home() {
                     return 0;
                 });
                 setMitarbeiterListe(mitarbeiter as MitarbeiterMitZuweisungen[]);
-                setDataLoaded(true); // Markiere Daten als geladen, nachdem Mitarbeiter da sind
+                setDataLoaded(true);
             });
 
             getPosition((positionen) => {
@@ -133,8 +133,8 @@ export default function Home() {
             mitarbeiter.samstagZuweisung2?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
             mitarbeiter.samstagZuweisung3?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
             mitarbeiter.sonntagZuweisung1?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.sonntagZuweisung2?.position?.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) || // Null-Check hinzugefügt
-            mitarbeiter.sonntagZuweisung3?.position?.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())   // Null-Check hinzugefügt
+            mitarbeiter.sonntagZuweisung2?.position?.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
+            mitarbeiter.sonntagZuweisung3?.position?.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
         )
     ) : [];
 
@@ -172,29 +172,30 @@ export default function Home() {
 
     if (!dataLoaded) {
         return (
-            <div className="flex justify-center items-center h-screen">
-                <span className="loading loading-spinner loading-lg"></span>
-                <p className="ml-2">Daten werden geladen...</p>
+            <div className='flex justify-center items-center h-screen'>
+                <span className='loading loading-spinner loading-lg'></span>
+                <p className='ml-2'>Daten werden geladen...</p>
             </div>
         );
     }
 
     return (
-        <div className="p-4 bg-base-200">
-            <div className="flex flex-wrap gap-4 items-center mb-4">
+        <div className='p-4 bg-base-200'>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 {teamsForLinks.map((team) => (
                     team.link && (
                         <Link
                             key={team.teamId}
                             href={team.link}
                             target='_blank'
-                            className='btn btn-accent'
+                            className='btn btn-outline btn-secondary'
                         >
                             <span>Infos Team {team.team}</span>
                         </Link>
                     )
                 ))}
-
+            </div>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
@@ -202,29 +203,32 @@ export default function Home() {
                 <SearchInput
                     searchTerm={searchTermMitarbeiter}
                     setSearchTerm={setSearchTermMitarbeiter}
-                    placeholder="Suchen ..."
+                    placeholder='Suchen ...'
                 />
-                <label className="flex flex-row">
-                    <input className="checkbox mr-2 bg-white" type="checkbox" checked={openPositions}
-                           onChange={() => setOpenPositions(!openPositions)}/>
+                <label className='flex flex-row gap-1'>
+                    <input
+                        className='checkbox checkbox-error bg-white'
+                        type='checkbox'
+                        checked={openPositions}
+                        onChange={() => setOpenPositions(!openPositions)}/>
                     Offene Schichten Anzeigen
                 </label>
                 {isAdmin && (
-                    <label className="flex items-center">
+                    <label className='flex items-center gap-1'>
                         <input
-                            type="checkbox"
-                            className="checkbox mr-2 bg-white"
+                            type='checkbox'
+                            className='checkbox checkbox-success bg-white'
                             checked={filterFunkMitarbeiter}
                             onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
                         />
-                        Funk
+                        Funkpositionen
                     </label>
                 )}
                 {isAdmin && (
-                    <label className="flex items-center">
+                    <label className='flex items-center gap-1'>
                         <input
-                            type="checkbox"
-                            className="checkbox mr-2 bg-white"
+                            type='checkbox'
+                            className='checkbox checkbox-warning bg-white'
                             checked={filterRaeumungspositionMitarbeiter}
                             onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
                         />
@@ -232,10 +236,10 @@ export default function Home() {
                     </label>
                 )}
                 {isAdmin && (
-                    <label className="flex items-center">
+                    <label className='flex items-center gap-1'>
                         <input
-                            type="checkbox"
-                            className="checkbox mr-2 bg-white"
+                            type='checkbox'
+                            className='checkbox checkbox-info bg-white'
                             checked={filterElderMitarbeiter}
                             onChange={(e) => setFilterElderMitarbeiter(e.target.checked)}
                         />

@@ -27,7 +27,7 @@ export default function Schichteinteilung() {
     const [openPositions, setOpenPositions] = useState(false);
     const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
     const [filterRaeumungspositionMitarbeiter, setFilterRaeumungspositionMitarbeiter] = useState(false);
-    const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false); // Neuer State für Elder-Filter
+    const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
 
     useEffect(() => {
         const savedTeamFilter = sessionStorage.getItem('selectedTeam');
@@ -57,10 +57,9 @@ export default function Schichteinteilung() {
         });
     }, []);
 
-    // --- NEW: Reset currentPage for Mitarbeiter pagination when filters change ---
     useEffect(() => {
         setCurrentPage(1);
-    }, [teamFilterPositionen, searchTermPositionen, filterFunkMitarbeiter, filterRaeumungspositionMitarbeiter, filterElderMitarbeiter]); // Elder-Filter hinzugefügt
+    }, [teamFilterPositionen, searchTermPositionen, filterFunkMitarbeiter, filterRaeumungspositionMitarbeiter, filterElderMitarbeiter]);
 
 
     const getAlreadyAssignedPositionsForTag = useCallback((tag: string): string[] => {
@@ -130,8 +129,6 @@ export default function Schichteinteilung() {
         });
 
         if (istPositionBereitsZugewiesen && schichtId) {
-            // Use a custom message box instead of alert()
-            // alert(`Die Position "${position?.position} (${position?.schicht})" am ${tag} ist bereits zugewiesen.`);
             console.log(`Die Position "${position?.position} (${position?.schicht})" am ${tag} ist bereits zugewiesen.`);
             return;
         }
@@ -144,7 +141,7 @@ export default function Schichteinteilung() {
                 schicht: position.schicht,
                 raeumungsposition: position.raeumungsposition,
                 funk: position.funk,
-                elder: position.elder, // Elder-Feld hinzugefügt
+                elder: position.elder,
                 details: position.details,
                 team: position.team,
                 von: position.von,
@@ -165,8 +162,6 @@ export default function Schichteinteilung() {
             }
 
             if (vorhandeneZuweisungenAmTag.some(vorhandene => checkTimeOverlap(vorhandene as Position, aktualisierteZuweisung!))) {
-                // Use a custom message box instead of alert()
-                // alert(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
                 console.log(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
                 return;
             }
@@ -290,8 +285,7 @@ export default function Schichteinteilung() {
     }, [mitarbeiterListe, positionenListe]);
 
     const handleAlleZuweisungenLoeschen = useCallback(async () => {
-        // Use a custom message box instead of window.confirm()
-        const confirmDelete = true; // Placeholder for custom confirmation logic
+        const confirmDelete = true;
         if (confirmDelete) {
             const batch = writeBatch(db);
             const neueMitarbeiterListe = mitarbeiterListe.map(mitarbeiter => {
@@ -315,8 +309,7 @@ export default function Schichteinteilung() {
 
 
     const handleEigeneZuweisungenLoeschen = useCallback(async (mitarbeiterId: string) => {
-        // Use a custom message box instead of window.confirm()
-        const confirmDelete = true; // Placeholder for custom confirmation logic
+        const confirmDelete = true;
         if (confirmDelete) {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
             const updates: { [key: string]: FieldValue } = {};
@@ -370,56 +363,68 @@ export default function Schichteinteilung() {
     const noopPositionId = useCallback(() => {}, []);
 
     return (
-        <div className="p-4 bg-base-200">
-            <div className="flex flex-wrap gap-4 items-center mb-4">
-                <button className="btn btn-primary hidden" onClick={handleAutomatischeZuweisung}>
+        <div className='p-4 bg-base-200'>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
+                <button
+                    className='btn btn-primary hidden'
+                    onClick={handleAutomatischeZuweisung}>
                     Automatische Zuweisung (Erste Schicht)
                 </button>
-                <button className="btn btn-error" onClick={handleAlleZuweisungenLoeschen}>
+                <button
+                    className='btn btn-error'
+                    onClick={handleAlleZuweisungenLoeschen}>
                     Alle Zuweisungen löschen
                 </button>
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
-                <SearchInput searchTerm={searchTermPositionen} setSearchTerm={setSearchTermPositionen} placeholder="Suche" />
-                <label className="flex items-center">
+                <SearchInput
+                    searchTerm={searchTermPositionen}
+                    setSearchTerm={setSearchTermPositionen}
+                    placeholder='Suche' />
+            </div>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
+                <label className="flex flex-row gap-1">
                     <input
-                        type="checkbox"
-                        className="checkbox mr-2 bg-white"
+                        className='checkbox checkbox-error bg-white'
+                        type='checkbox'
+                        checked={openPositions}
+                        onChange={() => setOpenPositions(!openPositions)}/>
+                    Offene Schichten Anzeigen
+                </label>
+                <label className='flex items-center gap-1'>
+                    <input
+                        type='checkbox'
+                        className='checkbox checkbox-success bg-white'
                         checked={filterFunkMitarbeiter}
                         onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
                     />
-                    Funk
+                    Funkposition
                 </label>
-                <label className="flex items-center">
+                <label className='flex items-center gap-1'>
                     <input
                         type="checkbox"
-                        className="checkbox mr-2 bg-white"
+                        className="checkbox checkbox-warning bg-white"
                         checked={filterRaeumungspositionMitarbeiter}
                         onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
                     />
-                    Räumungsposition
+                    Räumungshelfer
                 </label>
-                <label className="flex items-center"> {/* Neues Label für Elder-Filter */}
+                <label className='flex items-center gap-1'>
                     <input
-                        type="checkbox"
-                        className="checkbox mr-2 bg-white"
+                        type='checkbox'
+                        className='checkbox checkbox-info bg-white'
                         checked={filterElderMitarbeiter}
                         onChange={(e) => setFilterElderMitarbeiter(e.target.checked)}
                     />
                     Ältester
                 </label>
-                <label className="flex flex-row">
-                    <input className="checkbox mr-2  bg-white" type="checkbox" checked={openPositions}
-                           onChange={() => setOpenPositions(!openPositions)}/>
-                    Offene Schichten Anzeigen
-                </label>
             </div>
 
             {openPositions && (
                 <PositionenGruppe
-                    type="unassigned"
+                    type='unassigned'
                     mitarbeiterListe={mitarbeiterListe}
                     positionenListe={gefiltertePositionen}
                     teamFilterPositionen={teamFilterPositionen}
@@ -430,41 +435,41 @@ export default function Schichteinteilung() {
                 />
             )}
 
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
                 {currentMitarbeiter.map((mitarbeiter) => (
-                    <div key={mitarbeiter.mitarbeiterId} className="card col-span-1 border shadow-base-300/20 shadow-sm">
-                        <div className="card-title mb-2.5">
+                    <div key={mitarbeiter.mitarbeiterId}
+                         className='card col-span-1 border shadow-base-300/20 shadow-sm'>
+                        <div className='card-title'>
                             <CardHeader item={mitarbeiter}/>
                         </div>
-                        <div className="card-body space-y-2">
+                        <div className='card-body space-y-2'>
                             <DayAssignment
-                                tag="Freitag"
+                                tag='Freitag'
                                 mitarbeiter={mitarbeiter}
                                 positionenListe={positionenListe}
                                 handleSchichtZuweisen={handleSchichtZuweisen}
                                 getZuweisung={getZuweisung}
-                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Freitag")}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Freitag')}
                             />
                             <DayAssignment
-                                tag="Samstag"
+                                tag='Samstag'
                                 mitarbeiter={mitarbeiter}
                                 positionenListe={positionenListe}
                                 handleSchichtZuweisen={handleSchichtZuweisen}
                                 getZuweisung={getZuweisung}
-                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Samstag")}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Samstag')}
                             />
                             <DayAssignment
-                                tag="Sonntag"
+                                tag='Sonntag'
                                 mitarbeiter={mitarbeiter}
                                 positionenListe={positionenListe}
                                 handleSchichtZuweisen={handleSchichtZuweisen}
                                 getZuweisung={getZuweisung}
-                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag("Sonntag")}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Sonntag')}
                             />
                         </div>
-                        <div className="flex justify-end mb-auto pr-6 pb-4">
-                            <button className="btn btn-error btn-sm"
+                        <div className='flex justify-end mb-auto pr-6 pb-4'>
+                            <button className='btn btn-error btn-sm'
                                     onClick={() => handleEigeneZuweisungenLoeschen(mitarbeiter.mitarbeiterId!)}>
                                 Schichten löschen
                             </button>
@@ -474,7 +479,7 @@ export default function Schichteinteilung() {
             </div>
 
             {filteredMitarbeiter.length > itemsPerPage && (
-                <div className="mt-4 flex justify-center">
+                <div className='mt-4 flex justify-center'>
                     <Pagination
                         itemsPerPage={itemsPerPage}
                         totalItems={filteredMitarbeiter.length}

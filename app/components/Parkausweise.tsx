@@ -20,7 +20,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             }
         });
 
-        // Cleanup-Funktion, um den Listener zu entfernen, wenn die Komponente unmounted wird
         return () => unsubscribe();
     }, [router]);
 
@@ -60,12 +59,12 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
     return (
         <>
             {isAdmin && (
-                <div className="card rounded-lg my-4">
+                <div className='card rounded-lg my-4'>
                     {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
-                    <div className="overflow-x-auto w-full rounded-lg">
-                            <table className="table-striped table">
+                    <div className='overflow-x-auto w-full rounded-lg'>
+                            <table className='table-striped table'>
                                 <thead>
-                                <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
+                                <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
                                     <th>Team</th>
                                     <th>Anzahl</th>
                                 </tr>
@@ -89,7 +88,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                     <td>Admin Team</td>
                                     <td>3</td>
                                 </tr>
-                                <tr className="font-bold">
+                                <tr className='font-bold'>
                                     <td>Gesamt</td>
                                     <td>
                                         {Object.values(freitagFruehPositionenProTeam).reduce((summe, anzahl) => summe + anzahl, 0) +
@@ -102,18 +101,17 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                             </table>
                         </div>
                     )}
-
                 </div>
             )}
 
-            <div className="card rounded-lg my-4 border">
-                <div className="overflow-x-auto w-full rounded-lg">
-                    <table className="table-striped table">
+            <div className='card rounded-lg my-4 border'>
+                <div className='overflow-x-auto w-full rounded-lg'>
+                    <table className='table-striped table'>
                         <thead>
-                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
+                        <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
                             <th>Position</th>
-                            <th className="hidden md:table-cell">Ordner</th>
-                            <th className="hidden md:table-cell">Team</th>
+                            <th className='hidden md:table-cell'>Ordner</th>
+                            <th className='hidden md:table-cell'>Team</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -140,33 +138,33 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                 <tr key={position.positionsId}>
                                     <td>
                                         {position.position} ({position.schicht}, {position.von}-{position.bis})
-                                        <div className="md:hidden md:mb-1 flex flex-row gap-2 mt-2">
+                                        <div className='md:hidden md:mb-1 flex flex-row gap-2 mt-2'>
                                             {zugewiesenerMitarbeiter ? (
                                                 <span
-                                                    className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
+                                                    className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
                                             ) : (
                                               <span
-                                                    className="badge badge-error">Nicht zugewiesen</span>
+                                                    className='badge badge-outline badge-error'>Nicht zugewiesen</span>
                                             )}
                                             <TeamHeader  teamHeader={position.team}/>
                                         </div>
                                     </td>
                                     {zugewiesenerMitarbeiter ? (
-                                        <td className="hidden md:table-cell"><span
-                                            className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
+                                        <td className='hidden md:table-cell'><span
+                                            className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
                                         </td>
                                     ) : (
-                                        <td className="hidden md:table-cell"><span
-                                            className="badge badge-error">Nicht zugewiesen</span>
+                                        <td className='hidden md:table-cell'><span
+                                            className='badge badge-outline badge-error'>Nicht zugewiesen</span>
                                         </td>
                                     )}
-                                    <td className="hidden md:table-cell"><TeamHeader  teamHeader={position.team}/></td>
+                                    <td className='hidden md:table-cell'><TeamHeader  teamHeader={position.team}/></td>
                                 </tr>
                             );
                         })}
                         {fruehPositionen.length === 0 && (
                             <tr>
-                                <td colSpan={3} className="text-center">Keine Früh-Positionen für das ausgewählte Team vorhanden.</td>
+                                <td colSpan={3} className='text-center'>Keine Früh-Positionen für das ausgewählte Team vorhanden.</td>
                             </tr>
                         )}
                         </tbody>

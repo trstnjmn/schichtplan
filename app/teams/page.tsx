@@ -39,7 +39,7 @@ export default function Teams() {
                 const fetchedTeams: TeamType[] = snapshot.docs.map((doc) => ({
                     teamId: doc.id,
                     team: doc.data().team || '',
-                    link: doc.data().link || '', // Get the new link field
+                    link: doc.data().link || '',
                 }));
 
                 const sortierteTeams = fetchedTeams.sort((a, b) =>
@@ -108,39 +108,39 @@ export default function Teams() {
     };
 
     return (
-        <div className="p-4 bg-base-200">
-            <div className="flex flex-wrap items-center mb-4 gap-4">
+        <div className='p-4 bg-base-200'>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button
-                    className="btn btn-primary bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 shadow-md transition duration-200"
+                    className='btn btn-primary'
                     onClick={openModal}
                 >
                     Neues Team hinzufügen
                 </button>
             </div>
 
-            <div className="card rounded-lg my-4">
-                <div className="overflow-x-auto w-full rounded-lg">
-                    <table className="table-striped table">
+            <div className='card rounded-lg my-4'>
+                <div className='overflow-x-auto w-full rounded-lg'>
+                    <table className='table-striped table'>
                         <thead>
-                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
+                        <tr className='bg-base-300/20 card-title rounded-lg'>
                             <th>Team</th>
-                            <th className="hidden md:block">Link</th>
+                            <th className='hidden md:block'>Link</th>
                             <th>Aktionen</th>
                         </tr>
                         </thead>
                         <tbody>
                         {teams.map((team) => (
                             <tr key={team.teamId}>
-                                <td className="text-xl font-bold">
+                                <td className='text-xl font-bold'>
                                     {team.team}
                                 </td>
-                                <td className="hidden md:block">
+                                <td className='hidden md:block'>
                                     {team.link ? (
                                         <a
                                             href={team.link}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-blue-600 hover:underline"
+                                            target='_blank'
+                                            rel='noopener noreferrer'
+                                            className='link'
                                         >
                                             {team.link}
                                         </a>
@@ -148,22 +148,22 @@ export default function Teams() {
                                         'N/A'
                                     )}
                                 </td>
-                                <td className="">
+                                <td>
                                     <button
-                                        className="btn btn-circle btn-text btn-sm"
-                                        aria-label="Team bearbeiten"
-                                        title="Team bearbeiten"
+                                        className='btn btn-circle btn-text'
+                                        aria-label='Team bearbeiten'
+                                        title='Team bearbeiten'
                                         onClick={() => handleEdit(team)}
                                     >
-                                        <span className="icon-[tabler--pencil] size-5"></span>
+                                        <span className='icon-[tabler--pencil] size-5'></span>
                                     </button>
                                     <button
-                                        className="btn btn-circle btn-text btn-sm"
-                                        aria-label="Team löschen"
-                                        title="Team löschen"
+                                        className='btn btn-circle btn-text btn-error'
+                                        aria-label='Team löschen'
+                                        title='Team löschen'
                                         onClick={() => handleDelete(team)}
                                     >
-                                        <span className="icon-[tabler--trash] size-5"></span>
+                                        <span className='icon-[tabler--trash] size-5'></span>
                                     </button>
                                 </td>
                             </tr>
@@ -171,8 +171,6 @@ export default function Teams() {
                         </tbody>
                     </table>
                 </div>
-
-
             </div>
 
             <AddTeam
