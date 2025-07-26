@@ -114,19 +114,19 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                 <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
                 <div className='p-4'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
-                        <div>
-                            <label htmlFor='position' className='label-text'>Position</label>
-                            <input
-                                type='text'
-                                id='position'
-                                className='input'
-                                value={position}
-                                onChange={(e) => setPosition(e.target.value)}
-                                placeholder='Position'
-                                required
-                            />
-                        </div>
-                        <div className='grid grid-cols-2 gap-4'>
+                        <div className='flex flex-wrap gap-4'>
+                            <div>
+                                <label htmlFor='position' className='label-text'>Position</label>
+                                <input
+                                    type='text'
+                                    id='position'
+                                    className='input'
+                                    value={position}
+                                    onChange={(e) => setPosition(e.target.value)}
+                                    placeholder='Position'
+                                    required
+                                />
+                            </div>
                             <div>
                                 <label htmlFor='team' className='label-text'>Team</label>
                                 <select
@@ -192,39 +192,35 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     required
                                 />
                             </div>
-                            <div>
-                                <label className='label-text flex items-center gap-2'>
-                                    <input
-                                        type='checkbox'
-                                        className='checkbox'
-                                        checked={funk}
-                                        onChange={(e) => setFunk(e.target.checked)}
-                                    />
-                                    <span className='label-text'>Funk</span>
-                                </label>
+
+                        </div>
+                        <div className='flex flex-wrap gap-4'>
+                            <div className='flex items-center gap-1'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox checkbox-success bg-white'
+                                    checked={funk}
+                                    onChange={(e) => setFunk(e.target.checked)}
+                                />
+                                <label className='label-text'>Funk</label>
                             </div>
-                            <div>
-                                <label className='label-text flex items-center gap-2'>
-                                    <input
-                                        type='checkbox'
-                                        className='checkbox'
-                                        checked={raeumungsposition}
-                                        onChange={(e) => setRaeumungsposition(e.target.checked)}
-                                    />
-                                    <span
-                                        className='label-text'>Räumungsposition</span>
-                                </label>
+                            <div className='flex items-center gap-1'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox checkbox-warning bg-white'
+                                    checked={raeumungsposition}
+                                    onChange={(e) => setRaeumungsposition(e.target.checked)}
+                                />
+                            <label className='label-text'>Räumungsposition</label>
                             </div>
-                            <div>
-                                <label className='label-text flex items-center gap-2'>
-                                    <input
-                                        type='checkbox'
-                                        className='checkbox'
-                                        checked={elder}
-                                        onChange={(e) => setElder(e.target.checked)}
-                                    />
-                                    <span className='label-text'>Nur Älteste</span>
-                                </label>
+                            <div className='flex items-center gap-1'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox checkbox-info bg-white'
+                                    checked={elder}
+                                    onChange={(e) => setElder(e.target.checked)}
+                                />
+                                <label className='label-text'>Nur Älteste</label>
                             </div>
                         </div>
                         <div>

@@ -97,12 +97,12 @@ export default function Uebersicht() {
     );
 
     return (
-        <div className="p-4 bg-base-200">
-            <div className="flex flex-wrap gap-4 items-center mb-2">
+        <div className='p-4 bg-base-200'>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button
                     className={`btn  ${openSchichten ? '' : 'btn-outline'}`}
                     onClick={() => handleOpenSchichten()}>
-                    Schichten
+                    Positionen
                 </button>
                 <button
                     className={`btn  ${openParkausweis ? '' : 'btn-outline'}`}
@@ -121,6 +121,8 @@ export default function Uebersicht() {
                         onClick={() => handleOpenStats()}>
                         Statistik
                     </button>
+            </div>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
@@ -132,34 +134,37 @@ export default function Uebersicht() {
                 />
                 {openSchichten && (
                     <>
-                        <label className="flex flex-row">
-                            <input className="checkbox mr-2  bg-white" type="checkbox" checked={showUnassignedOnly}
-                                   onChange={handleShowUnassignedOnlyChange}/>
+                        <label className='flex flex-row gap-1'>
+                            <input
+                                className='checkbox checkbox-error bg-white'
+                                type='checkbox'
+                                checked={showUnassignedOnly}
+                                onChange={handleShowUnassignedOnlyChange}/>
                             Offene Schichten Anzeigen
                         </label>
-                        <label className="flex items-center">
+                        <label className='flex items-center gap-1'>
                             <input
-                                type="checkbox"
-                                className="checkbox mr-2 bg-white"
+                                type='checkbox'
+                                className='checkbox checkbox-success bg-white'
                                 checked={filterFunkPositionen}
                                 onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                             />
-                            Funk
+                            Funkpositionen
                         </label>
-                        <label className="flex items-center">
+                        <label className='flex items-center gap-1'>
                             <input
-                                type="checkbox"
-                                className="checkbox mr-2 bg-white"
+                                type='checkbox'
+                                className='checkbox checkbox-warning bg-white'
                                 checked={filterRaeumungspositionen}
                                 onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                             />
-                            Räumungshelfer
+                            Räumungspositionen
                         </label>
                         {isAdmin && (
-                            <label className="flex items-center">
+                            <label className='flex items-center gap-1'>
                                 <input
-                                    type="checkbox"
-                                    className="checkbox mr-2 bg-white"
+                                    type='checkbox'
+                                    className='checkbox checkbox-info bg-white'
                                     checked={filterElderPositionen}
                                     onChange={(e) => setFilterElderPositionen(e.target.checked)}
                                 />

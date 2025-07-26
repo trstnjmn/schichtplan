@@ -24,14 +24,14 @@ const TeamFilter: React.FC<TeamFilterProps> = ({ filterValue, onChange }) => {
     };
 
     return (
-        <div className="flex items-center">
+        <div className='flex items-center'>
             <select
-                id="teamFilter"
-                className="select select-bordered w-full max-w-xs"
+                id='teamFilter'
+                className='select select-bordered'
                 value={filterValue}
                 onChange={(e) => handleChange(e.target.value)}
             >
-                <option value="">Alle Teams</option>
+                <option value=''>Alle Teams</option>
                 {teams.map(team => (
                     <option key={team.teamId} value={team.team}>{team.team}</option>
                 ))}
