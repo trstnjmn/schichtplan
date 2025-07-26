@@ -19,10 +19,9 @@ interface PositionenGruppeProps {
     onDeleteClick: (positionId: string) => void;
     onBulkEditClick?: (selectedPositions: Position[]) => void;
     enableSelection?: boolean;
-    // Neue Filter-Props
     filterFunk?: boolean;
     filterRaeumungsposition?: boolean;
-    filterElder?: boolean; // Neuer Prop für Elder-Filter
+    filterElder?: boolean;
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -36,10 +35,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                onDeleteClick,
                                                                onBulkEditClick,
                                                                enableSelection = false,
-                                                               // Neue Filter-Props destrukturieren
                                                                filterFunk = false,
                                                                filterRaeumungsposition = false,
-                                                               filterElder = false, // Neuer Prop für Elder-Filter
+                                                               filterElder = false,
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
@@ -84,7 +82,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     });
 
 
-    const unzugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => { // Filter auf die neuen gefilterten Positionen anwenden
+    const unzugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => {
         return !mitarbeiterListe.some(mitarbeiter => {
             const tage = ['Freitag', 'Samstag', 'Sonntag'];
             for (const tag of tage) {
@@ -100,7 +98,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
     });
 
-    const zugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => !unzugewiesenePositionen.includes(position)); // Filter auf die neuen gefilterten Positionen anwenden
+    const zugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => !unzugewiesenePositionen.includes(position));
 
     let positionenToShow: Position[];
     if (type === 'unassigned') {
@@ -218,23 +216,23 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     return (
         <div>
             {enableSelection && totalSelectedCount > 0 && (
-                <div className="flex justify-end p-2">
+                <div className='flex justify-end p-2'>
                     <button className="btn btn-primary" onClick={handleBulkEdit}>
                         {`Ausgewählte ${totalSelectedCount} Position(en) bearbeiten`}
                     </button>
                 </div>
             )}
-            <div className="card rounded-lg my-4 border">
-                <div className="overflow-x-auto w-full rounded-lg">
-                    <table className="table-striped table">
+            <div className='card rounded-lg my-4 border'>
+                <div className='overflow-x-auto w-full rounded-lg'>
+                    <table className='table-striped table'>
                         <thead>
-                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
-                            <th> {/* This will be the only header */}
+                        <tr className='bg-base-300/20 card-title rounded-lg'>
+                            <th>
                                 {enableSelection && (
-                                    <label className="flex items-center gap-2">
+                                    <label className='flex items-center gap-4'>
                                         <input
-                                            type="checkbox"
-                                            className="checkbox"
+                                            type='checkbox'
+                                            className='checkbox bg-white'
                                             checked={allVisibleSelected}
                                             onChange={(e) => handleSelectAllVisible(e.target.checked)}
                                             ref={checkboxRef}
@@ -243,10 +241,10 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                     </label>
                                 )}
                                 {!enableSelection && (
-                                    <span className="flex items-center gap-2">
+                                    <span className='flex items-center gap-2'>
                                         Positionen
                                         {type === 'unassigned' && (
-                                            <span className="badge badge-outline badge-error">{unzugewiesenePositionen.length} nicht zugewiesen</span>
+                                            <span className='badge badge-outline badge-error'>{unzugewiesenePositionen.length} nicht zugewiesen</span>
                                         )}
                                     </span>
                                 )}
@@ -257,8 +255,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                         {currentItems.map((gruppe) => (
                             <tr key={gruppe.positionName}>
                                 <td>
-                                    <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                                        <div className="flex items-center gap-2">
+                                    <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
+                                        <div className='flex items-center gap-4'>
                                             <p className="text-lg font-bold">{gruppe.positionName}</p>
                                             {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team}/>}
                                             {gruppe.positionen[0]?.funk && <FunkIcon/>}
@@ -267,7 +265,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-wrap gap-4">
+                                    <div className='flex flex-wrap gap-4'>
                                         {gruppe.positionen.map((position) => {
                                             const zugewiesenAnName = mitarbeiterListe.find(mitarbeiter => {
                                                 const tage = ['Freitag', 'Samstag', 'Sonntag'];
@@ -284,39 +282,39 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                             })?.name;
 
                                             return (
-                                                <div key={position.positionsId} className="border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px]">
-                                                    <p className="font-semibold">{position.schicht}</p>
+                                                <div key={position.positionsId} className='border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px]'>
+                                                    <p className='font-semibold'>{position.schicht}</p>
                                                     <p>{position.von} - {position.bis}</p>
-                                                    <p>{zugewiesenAnName || <span className="badge badge-outline badge-error">Nicht zugewiesen</span>}</p>
+                                                    <p>{zugewiesenAnName || <span className='badge badge-outline badge-error'>Nicht zugewiesen</span>}</p>
                                                     {enableSelection && (
-                                                        <div className="flex flex-wrap gap-1 mt-2">
-                                                            <label className="flex items-center gap-2 text-sm">
+                                                        <div className='flex flex-wrap gap-2 mt-2'>
+                                                            <label className='flex items-center gap-1 label-text'>
                                                                 <input
                                                                     type="checkbox"
-                                                                    className="checkbox checkbox-sm"
+                                                                    className="checkbox bg-white"
                                                                     checked={position.positionsId ? selectedPositionIds.has(position.positionsId) : false}
                                                                     onChange={(e) => position.positionsId && handleSelectPosition(position.positionsId, e.target.checked)}
                                                                 />
                                                                 Auswählen
                                                             </label>
                                                             <button onClick={() => onEditClick(position)}
-                                                                    className="btn btn-circle btn-text btn-sm"
-                                                                    aria-label="Schicht bearbeiten"
+                                                                    className='btn btn-circle btn-text'
+                                                                    aria-label='Schicht bearbeiten'
                                                             >
-                                                                <span className="icon-[tabler--pencil] size-4"></span>
+                                                                <span className="icon-[tabler--pencil] size-5"></span>
                                                             </button>
                                                             <button onClick={() => onCopyClick(position)}
-                                                                    className="btn btn-circle btn-text btn-sm"
-                                                                    aria-label="Schicht kopieren"
+                                                                    className='btn btn-circle btn-text'
+                                                                    aria-label='Schicht kopieren'
                                                             >
-                                                                <span className="icon-[tabler--clipboard-data] size-4"></span>
+                                                                <span className='icon-[tabler--clipboard-data] size-5'></span>
                                                             </button>
                                                             <button
                                                                 onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
-                                                                className="btn btn-circle btn-text btn-sm"
-                                                                aria-label="Schicht löschen"
+                                                                className='btn btn-circle btn-text'
+                                                                aria-label='Schicht löschen'
                                                             >
-                                                                <span className="icon-[tabler--trash] size-4"></span>
+                                                                <span className='icon-[tabler--trash] size-5'></span>
                                                             </button>
                                                         </div>
                                                     )}
@@ -333,7 +331,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             </div>
 
             {sortiertePositionenGruppen.length > ITEMS_PER_PAGE && (
-                <div className="mt-4 flex justify-center">
+                <div className='mt-4 flex justify-center'>
                     <Pagination
                         itemsPerPage={ITEMS_PER_PAGE}
                         totalItems={sortiertePositionenGruppen.length}
