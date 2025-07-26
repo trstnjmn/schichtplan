@@ -182,7 +182,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                             className='checkbox checkbox-success bg-white'
                                             checked={funk}
                                             onChange={(e) => setFunk(e.target.checked)}/>
-                                        <span className='label-text'>Funk</span>
+                                        <span className='label-text'>Funkposition</span>
                                     </label>
                                 </div>
                                 <div>

@@ -201,47 +201,48 @@ export default function Positionen() {
 
 
     return (
-        <div className="p-4 bg-base-200">
-            <div className="flex flex-wrap gap-4 items-center mb-2">
-                <button className="btn btn-primary" onClick={handleOpenModal}>
+        <div className='p-4 bg-base-200'>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
+                <button className='btn btn-primary' onClick={handleOpenModal}>
                     Neue Schicht hinzufügen
                 </button>
                 <SearchInput
                     searchTerm={filter}
                     setSearchTerm={setFilter}
-                    placeholder="Schicht suchen ..."
+                    placeholder='Schicht suchen ...'
                 />
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
-                {/* Neue Filter-Checkboxes */}
-                <label className="flex items-center">
+            </div>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
+                <label className='flex items-center gap-1'>
                     <input
-                        type="checkbox"
-                        className="checkbox mr-2 bg-white"
+                        type='checkbox'
+                        className='checkbox checkbox-success bg-white'
                         checked={filterFunkPositionen}
                         onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                     />
-                    Funk
+                    Funkposition
                 </label>
-                <label className="flex items-center">
+                <label className='flex items-center gap-1'>
                     <input
-                        type="checkbox"
-                        className="checkbox mr-2 bg-white"
+                        type='checkbox'
+                        className='checkbox checkbox-warning bg-white'
                         checked={filterRaeumungspositionen}
                         onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                     />
                     Räumungsposition
                 </label>
-                <label className="flex items-center">
+                <label className='flex items-center gap-1'>
                     <input
-                        type="checkbox"
-                        className="checkbox mr-2 bg-white"
+                        type='checkbox'
+                        className='checkbox checkbox-secondary bg-white'
                         checked={filterElderPositionen}
                         onChange={(e) => setFilterElderPositionen(e.target.checked)}
                     />
-                    Ältester
+                    Nur Älteste
                 </label>
             </div>
 
@@ -256,14 +257,14 @@ export default function Positionen() {
                         enableSelection={true}
                     />
                 ) : (
-                    <div className="text-center py-4 w-full">
-                        {positionen.length === 0 ? "Noch keine Positionen vorhanden." : "Keine passenden Positionen gefunden."}
+                    <div className='text-center py-4 w-full'>
+                        {positionen.length === 0 ? 'Noch keine Positionen vorhanden.' : 'Keine passenden Positionen gefunden.'}
                     </div>
                 )}
             </div>
 
             {sortedGroupNames.length > ITEMS_PER_PAGE && (
-                <div className="mt-4 flex justify-center">
+                <div className='mt-4 flex justify-center'>
                     <Pagination
                         itemsPerPage={ITEMS_PER_PAGE}
                         totalItems={sortedGroupNames.length}
@@ -273,7 +274,6 @@ export default function Positionen() {
                 </div>
             )}
 
-            {/* Modal für Einzelbearbeitung */}
             <AddPosition
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
@@ -283,7 +283,6 @@ export default function Positionen() {
                 onPositionDeleted={handlePositionDeleted}
             />
 
-            {/* Modal für Sammelbearbeitung */}
             <BulkEditPositionModal
                 isOpen={isBulkEditModalOpen}
                 onClose={() => setIsBulkEditModalOpen(false)}
