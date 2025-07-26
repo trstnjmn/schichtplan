@@ -102,7 +102,7 @@ export default function Uebersicht() {
                 <button
                     className={`btn  ${openSchichten ? '' : 'btn-outline'}`}
                     onClick={() => handleOpenSchichten()}>
-                    Schichten
+                    Positionen
                 </button>
                 <button
                     className={`btn  ${openParkausweis ? '' : 'btn-outline'}`}
