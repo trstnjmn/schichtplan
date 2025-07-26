@@ -32,7 +32,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         mitarbeiterMitExtraschicht: 0,
         mitarbeiterMitFunkMitarbeiter: 0,
         mitarbeiterMitRaeumungsposition: 0,
-        mitarbeiterMitElder: 0, // Initialize elder count
+        mitarbeiterMitElder: 0,
         mitarbeiterProTeam: {} as { [key: string]: number }
     });
 
@@ -104,13 +104,13 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         const mitarbeiterMitExtraschichtInTeam = mitarbeiterListe.filter(m => (m.team || 'Nicht zugewiesen') === team && m.extraschicht).length;
         const totalMitarbeiterInTeam = mitarbeiterStats.mitarbeiterProTeam[team] || 0;
         const mitarbeiterOhneExtraschichtInTeam = totalMitarbeiterInTeam - mitarbeiterMitExtraschichtInTeam;
-        const shiftsCoveredByExisting = (mitarbeiterMitExtraschichtInTeam * 3.5) + (mitarbeiterOhneExtraschichtInTeam * 3);
+        const shiftsCoveredByExisting = (mitarbeiterMitExtraschichtInTeam * 3.8) + (mitarbeiterOhneExtraschichtInTeam * 3);
         const netShiftsNeeded = anzahlPositionenInTeam - shiftsCoveredByExisting;
         let additionalMitarbeiterNeeded = 0;
         if (netShiftsNeeded > 0) {
             additionalMitarbeiterNeeded = Math.ceil(netShiftsNeeded / 3);
         } else if (netShiftsNeeded < 0) {
-            additionalMitarbeiterNeeded = Math.floor(netShiftsNeeded / 3); // This will be a negative number
+            additionalMitarbeiterNeeded = Math.floor(netShiftsNeeded / 3);
         }
         mitarbeiterBedarfProTeam[team] = additionalMitarbeiterNeeded;
         totalMitarbeiterBedarf += additionalMitarbeiterNeeded;
@@ -119,19 +119,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
     return (
         <>
             <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
-                <StatisticCard
-                    title='Offene Schichten'
-                    value={
-                        <>
-                            {Object.entries(unzugewiesenePositionenProTeam).map(([team, anzahl]) => (
-                                <div key={team} className='stat-value text-red-500'>
-                                    <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
-                            ))}
-                            <div className='stat-value text-red-500'>
-                                <strong>Gesamt: </strong>{unzugewiesenePositionen.length}</div>
-                        </>
-                    }
-                />
                 <StatisticCard
                     title='Bedarf an Ordner'
                     value={
@@ -147,6 +134,19 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                                     <strong>Gesamt: </strong>{totalMitarbeiterBedarf > 0 ? `${totalMitarbeiterBedarf}` : totalMitarbeiterBedarf}
                                 </span>
                             </div>
+                        </>
+                    }
+                />
+                <StatisticCard
+                    title='Offene Schichten'
+                    value={
+                        <>
+                            {Object.entries(unzugewiesenePositionenProTeam).map(([team, anzahl]) => (
+                                <div key={team} className='stat-value text-red-500'>
+                                    <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
+                            ))}
+                            <div className='stat-value text-red-500'>
+                                <strong>Gesamt: </strong>{unzugewiesenePositionen.length}</div>
                         </>
                     }
                 />
@@ -169,7 +169,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                     }
                 />
             </div>
-            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4'>
                 <StatisticCard title='Schichten Gesamt' value={positionStats.totalPositionen}/>
                 <StatisticCard title='Ordner Gesamt' value={mitarbeiterStats.totalMitarbeiter}/>
                 <StatisticCard title='Ordner mit Extraschicht' value={mitarbeiterStats.mitarbeiterMitExtraschicht}/>
