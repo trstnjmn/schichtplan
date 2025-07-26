@@ -14,7 +14,7 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
 
     const downloadTable = (format: 'csv' | 'tsv') => {
         if (raeumungsPositionen.length === 0) {
-            alert("Keine Daten zum Herunterladen.");
+            alert('Keine Daten zum Herunterladen.');
             return;
         }
 
@@ -25,7 +25,7 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
         const now = new Date();
         const currentDate = `Download Datum: ${now.toLocaleDateString('de-DE')} ${now.toLocaleTimeString('de-DE')}`;
 
-        const headers = ["Position", "Schicht", "Von", "Bis", "Zugewiesener Mitarbeiter"];
+        const headers = ["Position", "Schicht", "Von", "Bis", "Räumungshelfer"];
         const dataRows = [
             headers.join(delimiter)
         ];
@@ -73,21 +73,25 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
 
     return (
         <>
-            <div className="flex flex-col md:flex-row my-4 gap-2">
-                <button className="btn btn-primary" onClick={() => downloadTable('csv')}>
+            <div className='flex flex-wrap gap-4 items-center'>
+                <button
+                    className='btn btn-primary'
+                    onClick={() => downloadTable('csv')}>
                     Als CSV herunterladen
                 </button>
-                <button className="btn btn-primary" onClick={() => downloadTable('tsv')}>
+                <button
+                    className='btn btn-primary'
+                    onClick={() => downloadTable('tsv')}>
                     Als Tabelle herunterladen
                 </button>
             </div>
-            <div className="rcard rounded-lg my-4">
-                <div className="overflow-x-auto w-full rounded-lg">
-                    <table className="table-striped table">
+            <div className='card rounded-lg my-4'>
+                <div className='overflow-x-auto w-full rounded-lg'>
+                    <table className='table-striped table'>
                         <thead>
-                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
+                        <tr className='bg-base-300/20 card-title rounded-lg'>
                             <th>Position</th>
-                            <th className="">Ordner</th>
+                            <th>Räumungshelfer</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -114,12 +118,12 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                                 <tr key={position.positionsId}>
                                     <td className="">{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
                                     {zugewiesenerMitarbeiter ? (
-                                        <td className=""><span
-                                            className="badge badge-success">{zugewiesenerMitarbeiterName}</span>
+                                        <td><span
+                                            className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
                                         </td>
                                     ) : (
-                                        <td className=""><span
-                                            className="badge badge-error">Nicht zugewiesen</span>
+                                        <td><span
+                                            className='badge badge-outline badge-error'>Nicht zugewiesen</span>
                                         </td>
                                     )}
 
@@ -128,7 +132,7 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                         })}
                         {raeumungsPositionen.length === 0 && (
                             <tr>
-                                <td colSpan={3} className="text-center">Keine Räumungspositionen vorhanden.</td>
+                                <td colSpan={3} className='text-center'>Keine Räumungspositionen vorhanden</td>
                             </tr>
                         )}
                         </tbody>
