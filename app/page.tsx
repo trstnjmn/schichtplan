@@ -221,7 +221,7 @@ export default function Home() {
                             checked={filterFunkMitarbeiter}
                             onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
                         />
-                        Funk
+                        Funkpositionen
                     </label>
                 )}
                 {isAdmin && (

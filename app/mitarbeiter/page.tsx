@@ -27,7 +27,7 @@ export default function MitarbeiterSeite() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
-    const [isDeletingAll, setIsDeletingAll] = useState(false); // Wird für den Ladezustand beim Löschen aller Mitarbeiter verwendet
+    const [isDeletingAll, setIsDeletingAll] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
 
     const router = useRouter();
@@ -119,7 +119,6 @@ export default function MitarbeiterSeite() {
 
     const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
         if (mitarbeiterToDelete?.mitarbeiterId) {
-            // Use standard browser confirm window
             const confirmDelete = window.confirm(`Möchten Sie den Mitarbeiter "${mitarbeiterToDelete.name}" wirklich löschen?`);
             if (confirmDelete) {
                 try {
@@ -161,10 +160,10 @@ export default function MitarbeiterSeite() {
 
 
     return (
-        <div className="p-4 bg-base-200">
-            <div className="flex flex-wrap items-center mb-4 gap-4">
+        <div className='p-4 bg-base-200'>
+            <div className='flex flex-wrap items-center mb-4 gap-4'>
                 <div>
-                    <button className="btn btn-primary" onClick={openModal}>Neuen Mitarbeiter hinzufügen
+                    <button className='btn btn-primary' onClick={openModal}>Neuen Mitarbeiter hinzufügen
                     </button>
                 </div>
                 <div>
@@ -172,59 +171,72 @@ export default function MitarbeiterSeite() {
                 </div>
                 <div>
                     <button
-                        className="btn btn-error my-4"
+                        className='btn btn-error'
                         onClick={handleDeleteAll}
                         disabled={isDeletingAll || mitarbeiter.length === 0}
                     >
                         {isDeletingAll ?
-                            <span className="loading loading-spinner loading-sm"></span> : 'Alle Mitarbeiter löschen'}
+                            <span className='loading loading-spinner loading-sm'></span> : 'Alle Mitarbeiter löschen'}
                     </button>
                 </div>
             </div>
-            <div className="flex flex-wrap items-center mb-4 gap-4">
+            <div className='flex flex-wrap items-center mb-4 gap-4'>
                 <SearchInput
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
-                    placeholder="Name suchen ..."
+                    placeholder="Ordner suchen ..."
                 />
                 <SearchInput
                     searchTerm={searchTermVerfuegbar}
                     setSearchTerm={setSearchTermVerfuegbar}
-                    placeholder="verfügbare Schichten suchen ..."
+                    placeholder="Schichten suchen ..."
                 />
 
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
-                <div className="flex md:flex-row gap-4">
-                    <label className="flex flex-row">
-                        <input className="checkbox mr-2 bg-white" type="checkbox" checked={filterExtraschicht}
-                               onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>Extraschicht</label>
-                    <label className="flex flex-row">
-                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterFunk}
-                               onChange={() => setFilterFunk(!filterFunk)}/>
-                        Funk
-                    </label>
-
-                    <label className="flex flex-row">
-                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterRaeumungsposition}
-                               onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
-                        Räumungsposition
-                    </label>
-                    <label className="flex flex-row">
-                        <input className="checkbox mr-2  bg-white" type="checkbox" checked={filterElder}
-                               onChange={() => setFilterElder(!filterElder)}/>
-                        Ältester
-                    </label>
-                </div>
             </div>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
+                <label className='flex flex-row gap-1'>
+                    <input
+                        className='checkbox checkbox-secondary bg-white'
+                        type='checkbox'
+                        checked={filterExtraschicht}
+                        onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>
+                    Extraschicht
+                </label>
+                <label className='flex flex-row gap-1'>
+                    <input
+                        className='checkbox checkbox-success bg-white'
+                        type='checkbox'
+                        checked={filterFunk}
+                        onChange={() => setFilterFunk(!filterFunk)}/>
+                    Funkpositionen
+                </label>
 
-            <div className="card rounded-lg my-4 hidden md:block">
-                <div className="overflow-x-auto w-full rounded-lg">
-                    <table className="table-striped table">
+                <label className='flex flex-row gap-1'>
+                    <input
+                        className='checkbox checkbox-warning bg-white'
+                        type="checkbox"
+                        checked={filterRaeumungsposition}
+                        onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
+                    Räumungshelfer
+                </label>
+                <label className='flex flex-row gap-1'>
+                    <input
+                        className='checkbox checkbox-info bg-white'
+                        type='checkbox'
+                        checked={filterElder}
+                        onChange={() => setFilterElder(!filterElder)}/>
+                    Ältester
+                </label>
+            </div>
+            <div className='card rounded-lg hidden md:block'>
+                <div className='overflow-x-auto w-full rounded-lg'>
+                    <table className='table-striped table'>
                         <thead>
-                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
+                        <tr className='bg-base-300/20 card-title rounded-lg'>
                             <th>Name</th>
                             <th>Einsatz</th>
                             <th>Verfügbare Schichten</th>
@@ -234,9 +246,9 @@ export default function MitarbeiterSeite() {
                         <tbody>
                         {currentMitarbeiter.map((mitarbeiterItem) => (
                             <tr key={mitarbeiterItem.mitarbeiterId}>
-                                <td className="text-xl font-bold">{mitarbeiterItem.name}</td>
+                                <td className='text-xl font-bold'>{mitarbeiterItem.name}</td>
                                 <td>
-                                    <div className="flex flex-row items-center gap-1 mb-2">
+                                    <div className='flex flex-row items-center gap-2'>
                                         <TeamHeader teamHeader={mitarbeiterItem.team}/>
                                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
                                         {mitarbeiterItem.funk && <FunkIcon/>}
@@ -244,7 +256,7 @@ export default function MitarbeiterSeite() {
                                         {mitarbeiterItem.elder && <ElderIcon/>}
                                     </div>
                                 </td>
-                                <td className="">
+                                <td>
                                     {(() => {
                                         const schichten = mitarbeiterItem.verfuegbareSchichten?.split(';')
                                             .map(s => s.trim())
@@ -262,26 +274,26 @@ export default function MitarbeiterSeite() {
                                         });
 
                                         return Object.entries(groupedSchichten).map(([tag, schichtListe]) => (
-                                            <div key={tag} className="mb-2">
+                                            <div key={tag}>
                                                 {schichtListe.join(', ')}
                                             </div>
                                         ));
                                     })()}
                                 </td>
                                 <td>
-                                    <button className="btn btn-circle btn-text btn-sm"
-                                            aria-label="Mitarbeiter bearbeiten"
-                                            title="Mitarbeiter bearbeiten"
+                                    <button className='btn btn-circle btn-text'
+                                            aria-label='Mitarbeiter bearbeiten'
+                                            title='Mitarbeiter bearbeiten'
                                             onClick={() => handleEdit(mitarbeiterItem)}>
-                                        <span className="icon-[tabler--pencil] size-5"></span>
+                                        <span className='icon-[tabler--pencil] size-5'></span>
                                     </button>
                                     <button
-                                        className="btn btn-circle btn-text btn-sm"
-                                        aria-label="Löschen"
-                                        title="Löschen"
+                                        className='btn btn-circle btn-text btn-error'
+                                        aria-label='Mitarbeiter Löschen'
+                                        title='Löschen'
                                         onClick={() => handleDelete(mitarbeiterItem)}
                                     >
-                                        <span className="icon-[tabler--trash] size-5"></span>
+                                        <span className='icon-[tabler--trash] size-5'></span>
                                     </button>
                                 </td>
                             </tr>
@@ -290,38 +302,38 @@ export default function MitarbeiterSeite() {
                     </table>
                 </div>
             </div>
-            <div className="card rounded-lg my-4 md:hidden">
+            <div className="card rounded-lg md:hidden">
                 <div className="overflow-x-auto w-full rounded-lg">
                     <table className="table-striped table">
                         <thead>
-                        <tr className="bg-base-300/20 card-title mb-2.5 rounded-lg">
+                        <tr className='bg-base-300/20 card-title rounded-lg'>
                             <th>Mitarbeiter</th>
                         </tr>
                         </thead>
                         <tbody>
                         {currentMitarbeiter.map((mitarbeiterItem) => (
-                            <tr key={mitarbeiterItem.mitarbeiterId} className="items-center">
+                            <tr key={mitarbeiterItem.mitarbeiterId} className='items-center'>
                                 <td>
-                                    <div className="flex flex-row items-center gap-1 mb-1">
-                                        <p className="text-xl font-bold">{mitarbeiterItem.name}</p>
-                                        <div className="flex flex-row gap-1 ml-4">
-                                            <button className="btn btn-circle btn-text btn-sm"
-                                                    aria-label="Mitarbeiter bearbeiten"
-                                                    title="Mitarbeiter bearbeiten"
+                                    <div className='flex flex-row items-center gap-1 mb-2'>
+                                        <p className='text-xl font-bold'>{mitarbeiterItem.name}</p>
+                                        <div className="flex flex-row ml-4">
+                                            <button className='btn btn-circle btn-text'
+                                                    aria-label='Mitarbeiter bearbeiten'
+                                                    title='Mitarbeiter bearbeiten'
                                                     onClick={() => handleEdit(mitarbeiterItem)}>
-                                                <span className="icon-[tabler--pencil] size-5"></span>
+                                                <span className='icon-[tabler--pencil] size-5'></span>
                                             </button>
                                             <button
-                                                className="btn btn-circle btn-text btn-sm"
-                                                aria-label="Löschen"
-                                                title="Löschen"
+                                                className='btn btn-circle btn-text btn-error'
+                                                aria-label='Mitarbeiter Löschen'
+                                                title='Löschen'
                                                 onClick={() => handleDelete(mitarbeiterItem)}
                                             >
-                                                <span className="icon-[tabler--trash] size-5"></span>
+                                                <span className='icon-[tabler--trash] size-5'></span>
                                             </button>
                                         </div>
                                     </div>
-                                    <div className="flex flex-row items-center gap-1 mb-2">
+                                    <div className='flex flex-row items-center gap-2 mb-2'>
                                         <TeamHeader teamHeader={mitarbeiterItem.team}/>
                                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
                                         {mitarbeiterItem.funk && <FunkIcon/>}
@@ -345,7 +357,7 @@ export default function MitarbeiterSeite() {
                                         });
 
                                         return Object.entries(groupedSchichten).map(([tag, schichtListe]) => (
-                                            <div key={tag} className="mb-2">
+                                            <div key={tag} className='mb-2'>
                                                 {schichtListe.join(', ')}
                                             </div>
                                         ));
@@ -358,7 +370,7 @@ export default function MitarbeiterSeite() {
                 </div>
             </div>
             {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
-                <div className="mt-4 flex justify-center">
+                <div className='mt-4 flex justify-center'>
                     <Pagination
                         itemsPerPage={ITEMS_PER_PAGE}
                         totalItems={filteredMitarbeiter.length}
