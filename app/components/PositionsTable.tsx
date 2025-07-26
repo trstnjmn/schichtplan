@@ -23,7 +23,6 @@ const PositionTable: React.FC<PositionTableProps> = ({
                                                      }) => {
     const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
 
-    // Wenn Auswahl deaktiviert wird, Auswahl zurücksetzen
     useEffect(() => {
         if (!enableSelection) {
             setSelectedPositionIds(new Set());

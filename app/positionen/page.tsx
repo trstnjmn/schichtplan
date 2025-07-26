@@ -100,8 +100,7 @@ export default function Positionen() {
     };
 
     const handlePositionDeleted = async (deletedPositionId: string) => {
-        // Use a custom message box instead of window.confirm()
-        const confirmDelete = true; // Placeholder for custom confirmation logic
+        const confirmDelete = window.confirm('Möchten Sie diese Position wirklich löschen?');
         if (confirmDelete) {
             try {
                 const positionDocRef = doc(db, 'position', deletedPositionId);
