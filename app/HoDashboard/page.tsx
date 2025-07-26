@@ -63,7 +63,6 @@ export default function HoDashboard() {
         setOpenStats(!openStats);
     };
 
-    // Leere/No-Op-Funktionen für die Props, die PositionenGruppe erwartet, aber hier nicht verwendet werden
     const noopPosition = useCallback(() => {}, []);
     const noopPositionId = useCallback(() => {}, []);
 
