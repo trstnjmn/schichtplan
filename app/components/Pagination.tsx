@@ -1,4 +1,3 @@
-// Pagination.tsx
 import React from 'react';
 
 interface PaginationProps {
@@ -10,19 +9,15 @@ interface PaginationProps {
 
 const Pagination: React.FC<PaginationProps> = ({ itemsPerPage, totalItems, paginate, currentPage }) => {
     const totalPages = Math.ceil(totalItems / itemsPerPage);
-    const pageNumbers: (number | string)[] = []; // Allow numbers and string for "..."
+    const pageNumbers: (number | string)[] = [];
 
-    // Define how many page numbers to show directly around the current page
-    const maxPageButtonsToShow = 10; // Adjust this value as needed
+    const maxPageButtonsToShow = 10;
 
-    // Logic to generate page numbers with ellipses
     if (totalPages <= maxPageButtonsToShow) {
-        // If total pages are few, show all of them
         for (let i = 1; i <= totalPages; i++) {
             pageNumbers.push(i);
         }
     } else {
-        // Logic for showing ellipses
         const leftBoundary = Math.max(1, currentPage - Math.floor(maxPageButtonsToShow / 2));
         const rightBoundary = Math.min(totalPages, currentPage + Math.floor(maxPageButtonsToShow / 2));
 
@@ -51,23 +46,21 @@ const Pagination: React.FC<PaginationProps> = ({ itemsPerPage, totalItems, pagin
     };
 
     return (
-        <nav className="flex items-center gap-x-1 my-4">
-            <div className="flex items-center gap-x-1">
-                {/* Previous Button */}
+        <nav className='flex items-center gap-x-1 my-4'>
+            <div className='flex items-center gap-x-2'>
                 <button
                     onClick={() => handlePageClick(currentPage - 1)}
-                    className="btn btn-soft btn-square"
+                    className='btn btn-soft btn-square'
                     disabled={currentPage === 1}
-                    aria-label="Previous page"
+                    aria-label='Previous page'
                 >
-                    <span className="icon-[tabler--chevron-left] size-5"></span> {/* Example icon */}
+                    <span className="icon-[tabler--chevron-left] size-5"></span>
                 </button>
 
-                {/* Page Number Buttons */}
                 {pageNumbers.map((number, index) => (
-                    <React.Fragment key={index}> {/* Use index for key here, or a unique ID for "..." */}
+                    <div key={index}>
                         {number === '...' ? (
-                            <span className="btn btn-soft btn-square pointer-events-none">...</span>
+                            <span className='btn btn-soft btn-square pointer-events-none'>...</span>
                         ) : (
                             <button
                                 onClick={() => handlePageClick(number as number)}
@@ -77,17 +70,16 @@ const Pagination: React.FC<PaginationProps> = ({ itemsPerPage, totalItems, pagin
                                 {number}
                             </button>
                         )}
-                    </React.Fragment>
+                    </div>
                 ))}
 
-                {/* Next Button */}
                 <button
                     onClick={() => handlePageClick(currentPage + 1)}
-                    className="btn btn-soft btn-square"
+                    className='btn btn-soft btn-square'
                     disabled={currentPage === totalPages}
-                    aria-label="Next page"
+                    aria-label='Next page'
                 >
-                    <span className="icon-[tabler--chevron-right] size-5"></span> {/* Example icon */}
+                    <span className='icon-[tabler--chevron-right] size-5'></span>
                 </button>
             </div>
         </nav>
