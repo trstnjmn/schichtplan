@@ -73,7 +73,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
     // Calculate unique funk, räumungsposition, and elder based on grouped data
     const anzahlEindeutigerFunkPositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasFunk).length;
     const anzahlEindeutigerRaeumungspositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasRaeumungsposition).length;
-    const anzahlEindeutigerElderPositionen = Object.values(positionStats.positionenNachName).filter(p => p.hasElder).length; // Calculate unique elder positions
 
     // --- Calculate Unassigned Positions and by Team ---
     const unzugewiesenePositionen = positionenListe.filter(position => {
