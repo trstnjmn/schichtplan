@@ -106,14 +106,17 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         const mitarbeiterOhneExtraschichtInTeam = totalMitarbeiterInTeam - mitarbeiterMitExtraschichtInTeam;
         const shiftsCoveredByExisting = (mitarbeiterMitExtraschichtInTeam * 3.8) + (mitarbeiterOhneExtraschichtInTeam * 3);
         const netShiftsNeeded = anzahlPositionenInTeam - shiftsCoveredByExisting;
+
         let additionalMitarbeiterNeeded = 0;
         if (netShiftsNeeded > 0) {
             additionalMitarbeiterNeeded = Math.ceil(netShiftsNeeded / 3);
-        } else if (netShiftsNeeded < 0) {
-            additionalMitarbeiterNeeded = Math.floor(netShiftsNeeded / 3);
         }
+
         mitarbeiterBedarfProTeam[team] = additionalMitarbeiterNeeded;
-        totalMitarbeiterBedarf += additionalMitarbeiterNeeded;
+
+        if (additionalMitarbeiterNeeded > 0) {
+            totalMitarbeiterBedarf += additionalMitarbeiterNeeded;
+        }
     });
 
     return (
@@ -124,11 +127,12 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                     value={
                         <>
                             {Object.entries(mitarbeiterBedarfProTeam)
+                                .filter(([, anzahl]) => anzahl > 0)
                                 .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
                                 .map(([team, anzahl]) => (
                                     <div
                                         key={team}
-                                        className={`stat-value ${anzahl > 0 ? 'text-red-500' : 'text-green-500'}`}
+                                        className="stat-value text-red-500"
                                     >
                                         <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
                                     </div>
@@ -142,6 +146,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                         </>
                     }
                 />
+
                 <StatisticCard
                     title="Offene Schichten"
                     value={
