@@ -120,53 +120,65 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         <>
             <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
                 <StatisticCard
-                    title='Bedarf an Ordner'
+                    title="Bedarf an Ordner"
                     value={
                         <>
-                            {Object.entries(mitarbeiterBedarfProTeam).map(([team, anzahl]) => (
-                                <div key={team}
-                                     className={`stat-value ${anzahl > 0 ? 'text-red-500' : 'text-green-500'}`}>
-                                    <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl > 0 ? `${anzahl}` : anzahl}
-                                </div>
-                            ))}
+                            {Object.entries(mitarbeiterBedarfProTeam)
+                                .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
+                                .map(([team, anzahl]) => (
+                                    <div
+                                        key={team}
+                                        className={`stat-value ${anzahl > 0 ? 'text-red-500' : 'text-green-500'}`}
+                                    >
+                                        <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
+                                    </div>
+                                ))}
                             <div className="stat-value">
-                                <span className={totalMitarbeiterBedarf > 0 ? 'text-red-500' : 'text-green-500'}>
-                                    <strong>Gesamt: </strong>{totalMitarbeiterBedarf > 0 ? `${totalMitarbeiterBedarf}` : totalMitarbeiterBedarf}
-                                </span>
+        <span className={totalMitarbeiterBedarf > 0 ? 'text-red-500' : 'text-green-500'}>
+          <strong>Gesamt: </strong>
+            {totalMitarbeiterBedarf}
+        </span>
                             </div>
                         </>
                     }
                 />
                 <StatisticCard
-                    title='Offene Schichten'
+                    title="Offene Schichten"
                     value={
                         <>
-                            {Object.entries(unzugewiesenePositionenProTeam).map(([team, anzahl]) => (
-                                <div key={team} className='stat-value text-red-500'>
-                                    <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
-                            ))}
-                            <div className='stat-value text-red-500'>
-                                <strong>Gesamt: </strong>{unzugewiesenePositionen.length}</div>
+                            {Object.entries(unzugewiesenePositionenProTeam)
+                                .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
+                                .map(([team, anzahl]) => (
+                                    <div key={team} className="stat-value text-red-500">
+                                        <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
+                                    </div>
+                                ))}
+                            <div className="stat-value text-red-500">
+                                <strong>Gesamt: </strong>
+                                {unzugewiesenePositionen.length}
+                            </div>
                         </>
                     }
                 />
                 <StatisticCard
-                    title='Ordner pro Team'
-                    value={
-                        Object.entries(mitarbeiterStats.mitarbeiterProTeam).map(([team, anzahl]) => (
+                    title="Ordner pro Team"
+                    value={Object.entries(mitarbeiterStats.mitarbeiterProTeam)
+                        .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
+                        .map(([team, anzahl]) => (
                             <div key={team} className="stat-value">
-                                <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
-                        ))
-                    }
+                                <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
+                            </div>
+                        ))}
                 />
                 <StatisticCard
-                    title='Schichten pro Team'
-                    value={
-                        Object.entries(positionStats.positionenProTeam).map(([team, anzahl]) => (
-                            <div key={team} className='stat-value'>
-                                <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</div>
-                        ))
-                    }
+                    title="Schichten pro Team"
+                    value={Object.entries(positionStats.positionenProTeam)
+                        .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
+                        .map(([team, anzahl]) => (
+                            <div key={team} className="stat-value">
+                                <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
+                            </div>
+                        ))}
                 />
             </div>
             <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4'>
