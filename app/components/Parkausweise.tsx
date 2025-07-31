@@ -4,10 +4,11 @@ import React, {useEffect, useState} from 'react';
 import {Position, PositionenTableProps} from "@/app/lib/types";
 import {TeamHeader} from "@/app/components/Icons";
 import {useRouter} from "next/navigation";
-import {auth} from "@/app/lib/firebase";
+import {auth} from "@/app/lib/firebase"; // Stellen Sie sicher, dass dieser Import korrekt ist
 
 const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe, teamFilterPositionen }) => {
     const [isAdmin, setIsAdmin] = useState(false);
+    const [dayFilter, setDayFilter] = useState<string | null>(null); // 'Freitag', 'Samstag', 'Sonntag', or null for all
 
     const router = useRouter();
 
@@ -23,16 +24,22 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
         return () => unsubscribe();
     }, [router]);
 
+    // Filtert Positionen basierend auf dem Team-Filter
     const gefiltertePositionenNachTeam = positionenListe.filter(position =>
         !teamFilterPositionen || position.team === teamFilterPositionen
     );
 
+    // Filtert und sortiert die Früh-Positionen basierend auf Team und Tag
     const fruehPositionen = gefiltertePositionenNachTeam
         .filter(position => position.schicht?.toLowerCase().includes('früh'))
+        .filter(position => {
+            if (!dayFilter) return true; // Wenn kein Tagesfilter ausgewählt ist, alle anzeigen
+            return position.schicht?.toLowerCase().includes(dayFilter.toLowerCase());
+        })
         .sort((a, b) => {
             const dayOrder = ['Freitag', 'Samstag', 'Sonntag'];
             const aDayMatch = a.schicht?.match(/(Freitag|Samstag|Sonntag)/i);
-            const bDayMatch = b.schicht?.match(/(Freitag|Samstag|Sonntag)/i);
+            const bDayMatch = b.schicht?.match(/(Samstag|Sonntag|Freitag)/i); // Korrigierte Reihenfolge für bDayMatch
 
             const aDay = aDayMatch ? aDayMatch[0] : '';
             const bDay = bDayMatch ? bDayMatch[0] : '';
@@ -47,7 +54,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             return aString.localeCompare(bString);
         });
 
-    // Berechnung der Früh-Positionen pro Team am Freitag
     const freitagFruehPositionenProTeam: { [team: string]: number } = {};
     fruehPositionen.forEach(position => {
         if (position.schicht?.toLowerCase().includes('freitag')) {
@@ -56,12 +62,75 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
         }
     });
 
+    /**
+     * Finds the assigned employee name for a given position.
+     * @param position The position object.
+     * @returns The name of the assigned employee or "Nicht zugewiesen".
+     */
+    const getAssignedMitarbeiterName = (position: Position): string => {
+        const zugewiesenerMitarbeiter = mitarbeiterListe.find(mitarbeiter => {
+            const tage = ['Freitag', 'Samstag', 'Sonntag'];
+            for (const tag of tage) {
+                for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
+                    const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
+                    const zuweisung = (mitarbeiter as never)[zuweisungsFeld] as Position | null; // Typ-Assertion für dynamischen Zugriff
+                    if (zuweisung && zuweisung.positionsId === position.positionsId) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        });
+        return zugewiesenerMitarbeiter ? zugewiesenerMitarbeiter.name : "Nicht zugewiesen";
+    };
+
+    /**
+     * Downloads the current table data as CSV or TSV.
+     * @param format The desired file format ('csv' or 'tsv').
+     */
+    const downloadTable = (format: 'csv' | 'tsv') => {
+        if (fruehPositionen.length === 0) {
+            return;
+        }
+
+        const delimiter = format === 'csv' ? ',' : '\t';
+        const fileExtension = format === 'csv' ? 'csv' : 'tsv';
+        const filename = `Parkausweise ${dayFilter ? dayFilter.toLowerCase() + '_' : ''}${new Date().toLocaleDateString('de-DE').replace(/\./g, '-')}.${fileExtension}`;
+        const headers = ["Position", "Schicht", "Ordner", "Team", "Ausgegeben"];
+        const dataRows = [
+            headers.join(delimiter)
+        ];
+
+        fruehPositionen.forEach(position => {
+            const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(position);
+
+            const rowData = [
+                position.position,
+                position.schicht,
+                zugewiesenerMitarbeiterName,
+                position.team
+            ];
+            dataRows.push(rowData.join(delimiter));
+        });
+
+        const fileData = [...dataRows].join("\n");
+        const blob = new Blob([fileData], { type: `text/${fileExtension};charset=utf-8;` });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.setAttribute("href", url);
+        a.setAttribute("download", filename);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    };
+
     return (
         <>
             {isAdmin && (
                 <div className='card rounded-lg my-4'>
                     {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
-                    <div className='overflow-x-auto w-full rounded-lg'>
+                        <div className='overflow-x-auto w-full rounded-lg'>
                             <table className='table-striped table'>
                                 <thead>
                                 <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
@@ -104,6 +173,40 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                 </div>
             )}
 
+            {/* Day Filter Buttons */}
+            <div className='flex gap-2 my-4'>
+                <button
+                    className={`btn ${dayFilter === null ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter(null)}
+                >
+                    Alle Tage
+                </button>
+                <button
+                    className={`btn ${dayFilter === 'Freitag' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter('Freitag')}
+                >
+                    Freitag
+                </button>
+                <button
+                    className={`btn ${dayFilter === 'Samstag' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter('Samstag')}
+                >
+                    Samstag
+                </button>
+                <button
+                    className={`btn ${dayFilter === 'Sonntag' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter('Sonntag')}
+                >
+                    Sonntag
+                </button>
+                {isAdmin && (
+                    <button
+                        className='btn btn-primary'
+                        onClick={() => downloadTable('tsv')}>
+                        Als Tabelle herunterladen
+                    </button>
+                )}
+            </div>
             <div className='card rounded-lg my-4 border'>
                 <div className='overflow-x-auto w-full rounded-lg'>
                     <table className='table-striped table'>
@@ -116,40 +219,24 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                         </thead>
                         <tbody>
                         {fruehPositionen.map(position => {
-                            let zugewiesenerMitarbeiterName: string | null = null;
-                            const zugewiesenerMitarbeiter = mitarbeiterListe.find(mitarbeiter => {
-                                const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                                for (const tag of tage) {
-                                    for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                                        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                                        const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                                        if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                                            return true;
-                                        }
-                                    }
-                                }
-                                return false;
-                            });
-                            if (zugewiesenerMitarbeiter) {
-                                zugewiesenerMitarbeiterName = zugewiesenerMitarbeiter.name;
-                            }
+                            const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(position);
 
                             return (
                                 <tr key={position.positionsId}>
                                     <td>
                                         {position.position} ({position.schicht}, {position.von}-{position.bis})
                                         <div className='md:hidden md:mb-1 flex flex-row gap-2 mt-2'>
-                                            {zugewiesenerMitarbeiter ? (
+                                            {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
                                                 <span
                                                     className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
                                             ) : (
-                                              <span
+                                                <span
                                                     className='badge badge-outline badge-error'>Nicht zugewiesen</span>
                                             )}
                                             <TeamHeader  teamHeader={position.team}/>
                                         </div>
                                     </td>
-                                    {zugewiesenerMitarbeiter ? (
+                                    {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
                                         <td className='hidden md:table-cell'><span
                                             className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
                                         </td>
@@ -164,7 +251,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                         })}
                         {fruehPositionen.length === 0 && (
                             <tr>
-                                <td colSpan={3} className='text-center'>Keine Früh-Positionen für das ausgewählte Team vorhanden.</td>
+                                <td colSpan={3} className='text-center'>Keine Früh-Positionen für das ausgewählte Team oder den ausgewählten Tag vorhanden.</td>
                             </tr>
                         )}
                         </tbody>
