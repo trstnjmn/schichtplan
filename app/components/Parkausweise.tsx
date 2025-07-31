@@ -174,7 +174,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             )}
 
             {/* Day Filter Buttons */}
-            <div className='flex gap-2 my-4'>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button
                     className={`btn ${dayFilter === null ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setDayFilter(null)}
