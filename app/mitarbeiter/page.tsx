@@ -158,27 +158,49 @@ export default function MitarbeiterSeite() {
         }
     };
 
+    const downloadTable = () => {
+        if (mitarbeiter.length === 0) {
+            alert('Keine Mitarbeiterdaten zum Herunterladen vorhanden.');
+            return;
+        }
+
+        const headers = ['Name', 'Team'];
+        const data = mitarbeiter.map(m => [m.name || '', m.team || '']);
+        const rows = [headers, ...data];
+        const tsvContent = rows.map(row => row.join('\t')).join('\n');
+        const blob = new Blob([tsvContent], { type: 'text/tab-separated-values;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute('download', 'mitarbeiter_uebersicht.tsv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     return (
         <div className='p-4 bg-base-200'>
             <div className='flex flex-wrap items-center mb-4 gap-4'>
-                <div>
-                    <button className='btn btn-primary' onClick={openModal}>Neuen Mitarbeiter hinzufügen
-                    </button>
-                </div>
+                <button
+                    className='btn btn-primary'
+                    onClick={openModal}>
+                    Neuen Mitarbeiter hinzufügen
+                </button>
+                <button
+                    className='btn btn-primary'
+                    onClick={() => downloadTable()}>
+                    Als Tabelle herunterladen
+                </button>
                 <div>
                     <ImportCSVToFirebase/>
                 </div>
-                <div>
-                    <button
-                        className='btn btn-error'
-                        onClick={handleDeleteAll}
-                        disabled={isDeletingAll || mitarbeiter.length === 0}
-                    >
-                        {isDeletingAll ?
-                            <span className='loading loading-spinner loading-sm'></span> : 'Alle Mitarbeiter löschen'}
-                    </button>
-                </div>
+                <button
+                    className='btn btn-error'
+                    onClick={handleDeleteAll}
+                    disabled={isDeletingAll || mitarbeiter.length === 0}
+                >
+                    {isDeletingAll ?
+                        <span className='loading loading-spinner loading-sm'></span> : 'Alle Mitarbeiter löschen'}
+                </button>
             </div>
             <div className='flex flex-wrap items-center mb-4 gap-4'>
                 <SearchInput
