@@ -76,11 +76,6 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
             <div className='flex flex-wrap gap-4 items-center'>
                 <button
                     className='btn btn-primary'
-                    onClick={() => downloadTable('csv')}>
-                    Als CSV herunterladen
-                </button>
-                <button
-                    className='btn btn-primary'
                     onClick={() => downloadTable('tsv')}>
                     Als Tabelle herunterladen
                 </button>
