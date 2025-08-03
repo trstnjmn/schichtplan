@@ -201,7 +201,7 @@ export default function Schichteinteilung() {
 
 
     const handleAlleZuweisungenLoeschen = useCallback(async () => {
-        const confirmDelete = true;
+        const confirmDelete = window.confirm('Alle Schichten für alle Mitarbeiter löschen? Dies kann nicht rückgängig gemacht werden.');
         if (confirmDelete) {
             const batch = writeBatch(db);
             const neueMitarbeiterListe = mitarbeiterListe.map(mitarbeiter => {
@@ -225,7 +225,7 @@ export default function Schichteinteilung() {
 
 
     const handleEigeneZuweisungenLoeschen = useCallback(async (mitarbeiterId: string) => {
-        const confirmDelete = true;
+        const confirmDelete = window.confirm('Alle Schichten dieses Mitarbeiters löschen?');
         if (confirmDelete) {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
             const updates: { [key: string]: FieldValue } = {};
@@ -240,7 +240,7 @@ export default function Schichteinteilung() {
                     m.mitarbeiterId === mitarbeiterId
                         ? {
                             ...m,
-                            ...Object.fromEntries(Object.keys(updates).map(key => [key, undefined]))
+                            ...Object.fromEntries(Object.keys(updates).map(key => [key, null]))
                         }
                         : m
                 )
@@ -363,24 +363,22 @@ export default function Schichteinteilung() {
                                 alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Freitag')}
                                 disabled={!mitarbeiter.verfuegbareSchichten.includes('Freitag')}
                             />
-                                <DayAssignment
-                                    tag='Samstag'
-                                    mitarbeiter={mitarbeiter}
-                                    positionenListe={positionenListe}
-                                    handleSchichtZuweisen={handleSchichtZuweisen}
-                                    getZuweisung={getZuweisung}
-                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Samstag')}
-                                    disabled={!mitarbeiter.verfuegbareSchichten.includes('Samstag')}
-                                />
-                                <DayAssignment
-                                    tag='Sonntag'
-                                    mitarbeiter={mitarbeiter}
-                                    positionenListe={positionenListe}
-                                    handleSchichtZuweisen={handleSchichtZuweisen}
-                                    getZuweisung={getZuweisung}
-                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Sonntag')}
-                                    disabled={!mitarbeiter.verfuegbareSchichten.includes('Sonntag')}
-                                />
+                            <DayAssignment
+                                tag='Samstag'
+                                mitarbeiter={mitarbeiter}
+                                positionenListe={positionenListe}
+                                handleSchichtZuweisen={handleSchichtZuweisen}
+                                getZuweisung={getZuweisung}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Samstag')}
+                            />
+                            <DayAssignment
+                                tag='Sonntag'
+                                mitarbeiter={mitarbeiter}
+                                positionenListe={positionenListe}
+                                handleSchichtZuweisen={handleSchichtZuweisen}
+                                getZuweisung={getZuweisung}
+                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Sonntag')}
+                            />
                         </div>
                         <div className='flex justify-end mb-auto pr-6 pb-4'>
                             <button className='btn btn-error btn-sm'
