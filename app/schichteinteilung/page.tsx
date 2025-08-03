@@ -79,40 +79,43 @@ export default function Schichteinteilung() {
         const mitarbeiter = mitarbeiterListe.find((m) => m.mitarbeiterId === mitarbeiterId);
 
         if (!mitarbeiter) {
-            console.error('Mitarbeiter nicht gefunden.');
+            window.alert('Mitarbeiter nicht gefunden.');
             return;
         }
 
         const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${index + 1}`;
+        const numSchichten = mitarbeiter.extraschicht ? 3 : 1;
 
         if (!schichtId) {
+            const batch = writeBatch(db);
+            const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
+            const updates: { [key: string]: FieldValue } = {};
+
+            for (let i = index; i < numSchichten; i++) {
+                const nachfolgendesFeld = `${tag.toLowerCase()}Zuweisung${i + 1}`;
+                updates[nachfolgendesFeld] = deleteField();
+            }
+
+            batch.update(mitarbeiterRef, updates);
+            await batch.commit();
+
             setMitarbeiterListe(prevMitarbeiter =>
                 prevMitarbeiter.map(m =>
                     m.mitarbeiterId === mitarbeiterId
                         ? {
                             ...m,
-                            [zuweisungsFeld]: null,
+                            ...Object.fromEntries(Object.keys(updates).map(key => [key, null]))
                         }
                         : m
                 )
             );
-
-            try {
-                const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
-                const updatePayload: { [key: string]: Partial<Position> | null } = {};
-                updatePayload[zuweisungsFeld] = null;
-                await updateDoc(mitarbeiterRef, updatePayload);
-            } catch (error) {
-                console.log(error);
-            }
-
             return;
         }
 
         const position = positionenListe.find((p) => p.positionsId === schichtId);
 
         if (!position) {
-            console.error('Position nicht gefunden.');
+            window.alert('Position nicht gefunden.');
             return;
         }
 
@@ -129,7 +132,7 @@ export default function Schichteinteilung() {
         });
 
         if (istPositionBereitsZugewiesen && schichtId) {
-            console.log(`Die Position "${position?.position} (${position?.schicht})" am ${tag} ist bereits zugewiesen.`);
+            window.alert(`Die Position "${position?.position} (${position?.schicht})" am ${tag} ist bereits zugewiesen.`);
             return;
         }
 
@@ -162,7 +165,7 @@ export default function Schichteinteilung() {
             }
 
             if (vorhandeneZuweisungenAmTag.some(vorhandene => checkTimeOverlap(vorhandene as Position, aktualisierteZuweisung!))) {
-                console.log(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
+                window.alert(`Die Schicht "${position.position} (${position.schicht})" am ${tag} überschneidet sich zeitlich mit einer anderen Zuweisung.`);
                 return;
             }
         }
@@ -196,93 +199,6 @@ export default function Schichteinteilung() {
         return hours * 60 + minutes;
     }
 
-    const handleAutomatischeZuweisung = useCallback(async () => {
-        const batch = writeBatch(db);
-        const neueMitarbeiterListe = mitarbeiterListe.map(mitarbeiter => {
-            const aktualisierterMitarbeiter = { ...mitarbeiter };
-            const tage = ['Freitag', 'Samstag', 'Sonntag'];
-
-            tage.forEach(tag => {
-                const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung1`;
-                if (!aktualisierterMitarbeiter[zuweisungsFeld]) {
-                    // Schritt 1: Filtere nach allen passenden Kriterien (verfügbare Schichten, Tag, Team, keine vorherige Zuweisung)
-                    const passendePositionen = positionenListe.filter(position => {
-                        return (
-                            mitarbeiter.verfuegbareSchichten
-                                .toLowerCase()
-                                .split('; ')
-                                .map(s => s.trim())
-                                .includes(position.schicht.toLowerCase()) &&
-                            position.schicht.toLowerCase().includes(tag.toLowerCase()) &&
-                            position.team === mitarbeiter.team &&
-                            !mitarbeiterListe.some(otherMitarbeiter =>
-                                otherMitarbeiter.mitarbeiterId !== mitarbeiter.mitarbeiterId &&
-                                (otherMitarbeiter[zuweisungsFeld] as Position)?.positionsId === position.positionsId
-                            )
-                        );
-                    });
-
-                    // Schritt 2: Priorisiere nach Räumungsposition, Funk und dann Elder
-                    const raeumungsFunkElderPassend = passendePositionen.filter(
-                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && p.funk === mitarbeiter.funk && p.elder === mitarbeiter.elder
-                    );
-                    const raeumungsFunkPassend = passendePositionen.filter(
-                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && p.funk === mitarbeiter.funk && !p.elder
-                    );
-                    const raeumungPassend = passendePositionen.filter(
-                        p => p.raeumungsposition === mitarbeiter.raeumungsposition && !p.funk && !p.elder
-                    );
-                    const funkPassend = passendePositionen.filter(
-                        p => !p.raeumungsposition && p.funk === mitarbeiter.funk && !p.elder
-                    );
-                    const elderPassend = passendePositionen.filter(
-                        p => !p.raeumungsposition && !p.funk && p.elder === mitarbeiter.elder
-                    );
-                    const keinePassend = passendePositionen.filter(
-                        p => !p.raeumungsposition && !p.funk && !p.elder
-                    );
-
-                    let zuweisungsKandidat: Position | undefined;
-
-                    if (raeumungsFunkElderPassend.length > 0) {
-                        zuweisungsKandidat = raeumungsFunkElderPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
-                    } else if (raeumungsFunkPassend.length > 0 && mitarbeiter.raeumungsposition && mitarbeiter.funk) {
-                        zuweisungsKandidat = raeumungsFunkPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
-                    } else if (raeumungPassend.length > 0 && mitarbeiter.raeumungsposition) {
-                        zuweisungsKandidat = raeumungPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
-                    } else if (funkPassend.length > 0 && mitarbeiter.funk) {
-                        zuweisungsKandidat = funkPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
-                    } else if (elderPassend.length > 0 && mitarbeiter.elder) { // Neue Priorität für Elder
-                        zuweisungsKandidat = elderPassend.sort((a, b) => a.position.localeCompare(b.position))[0];
-                    }
-                    else if (keinePassend.length > 0) {
-                        zuweisungsKandidat = keinePassend.sort((a, b) => a.position.localeCompare(b.position))[0];
-                    }
-
-                    if (zuweisungsKandidat) {
-                        aktualisierterMitarbeiter[zuweisungsFeld] = {
-                            positionsId: zuweisungsKandidat.positionsId,
-                            position: zuweisungsKandidat.position,
-                            schicht: zuweisungsKandidat.schicht,
-                            raeumungsposition: zuweisungsKandidat.raeumungsposition,
-                            funk: zuweisungsKandidat.funk,
-                            elder: zuweisungsKandidat.elder, // Elder-Feld hinzugefügt
-                            details: zuweisungsKandidat.details,
-                            team: zuweisungsKandidat.team,
-                            von: zuweisungsKandidat.von,
-                            bis: zuweisungsKandidat.bis,
-                            mitarbeiter: mitarbeiter.mitarbeiterId,
-                        };
-                        const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiter.mitarbeiterId!);
-                        batch.update(mitarbeiterRef, { [zuweisungsFeld]: aktualisierterMitarbeiter[zuweisungsFeld] as Position | null });
-                    }
-                }
-            });
-            return aktualisierterMitarbeiter;
-        });
-        await batch.commit();
-        setMitarbeiterListe(neueMitarbeiterListe);
-    }, [mitarbeiterListe, positionenListe]);
 
     const handleAlleZuweisungenLoeschen = useCallback(async () => {
         const confirmDelete = true;
@@ -366,11 +282,6 @@ export default function Schichteinteilung() {
         <div className='p-4 bg-base-200'>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button
-                    className='btn btn-primary hidden'
-                    onClick={handleAutomatischeZuweisung}>
-                    Automatische Zuweisung (Erste Schicht)
-                </button>
-                <button
                     className='btn btn-error'
                     onClick={handleAlleZuweisungenLoeschen}>
                     Alle Zuweisungen löschen
@@ -450,23 +361,26 @@ export default function Schichteinteilung() {
                                 handleSchichtZuweisen={handleSchichtZuweisen}
                                 getZuweisung={getZuweisung}
                                 alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Freitag')}
+                                disabled={!mitarbeiter.verfuegbareSchichten.includes('Freitag')}
                             />
-                            <DayAssignment
-                                tag='Samstag'
-                                mitarbeiter={mitarbeiter}
-                                positionenListe={positionenListe}
-                                handleSchichtZuweisen={handleSchichtZuweisen}
-                                getZuweisung={getZuweisung}
-                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Samstag')}
-                            />
-                            <DayAssignment
-                                tag='Sonntag'
-                                mitarbeiter={mitarbeiter}
-                                positionenListe={positionenListe}
-                                handleSchichtZuweisen={handleSchichtZuweisen}
-                                getZuweisung={getZuweisung}
-                                alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Sonntag')}
-                            />
+                                <DayAssignment
+                                    tag='Samstag'
+                                    mitarbeiter={mitarbeiter}
+                                    positionenListe={positionenListe}
+                                    handleSchichtZuweisen={handleSchichtZuweisen}
+                                    getZuweisung={getZuweisung}
+                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Samstag')}
+                                    disabled={!mitarbeiter.verfuegbareSchichten.includes('Samstag')}
+                                />
+                                <DayAssignment
+                                    tag='Sonntag'
+                                    mitarbeiter={mitarbeiter}
+                                    positionenListe={positionenListe}
+                                    handleSchichtZuweisen={handleSchichtZuweisen}
+                                    getZuweisung={getZuweisung}
+                                    alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Sonntag')}
+                                    disabled={!mitarbeiter.verfuegbareSchichten.includes('Sonntag')}
+                                />
                         </div>
                         <div className='flex justify-end mb-auto pr-6 pb-4'>
                             <button className='btn btn-error btn-sm'
