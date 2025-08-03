@@ -7,7 +7,8 @@ interface DayAssignmentProps {
     positionenListe: Position[];
     handleSchichtZuweisen: (mitarbeiterId: string, schichtId: string | null, tag: string, index: number) => Promise<void>;
     getZuweisung: (m: MitarbeiterMitZuweisungen, tag: string, index: number) => Position | null;
-    alreadyAssignedPositions: string[]; // Receive the prop here
+    alreadyAssignedPositions: string[];
+    disabled?: boolean;
 }
 
 const DayAssignment: React.FC<DayAssignmentProps> = memo(
@@ -17,7 +18,8 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
          positionenListe,
          handleSchichtZuweisen,
          getZuweisung,
-         alreadyAssignedPositions, // Destructure the prop here
+         alreadyAssignedPositions,
+         disabled,
      }) => {
         const numSchichten = mitarbeiter.extraschicht ? 3 : 1;
 
@@ -53,12 +55,13 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                 <label className='label-text'>{tag}</label>
                 <div>
                     {Array.from({length: numSchichten}).map((_, index) => (
-                        (index === 0 || (index === 1 && getZuweisung(mitarbeiter, tag, 0)) || (index === 2 && getZuweisung(mitarbeiter, tag, 0) && getZuweisung(mitarbeiter, tag, 1))) && (
+                        (index === 0 || (index === 1 && getZuweisung(mitarbeiter, tag, 0) !== null) || (index === 2 && getZuweisung(mitarbeiter, tag, 0) !== null && getZuweisung(mitarbeiter, tag, 1) !== null)) && (
                             <select
                                 key={`${mitarbeiter.mitarbeiterId}-${tag.toLowerCase()}-${index}`}
                                 className='select'
                                 value={getZuweisung(mitarbeiter, tag, index)?.positionsId || ''}
                                 onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
+                                disabled={disabled}
                             >
                                 <option value=''>Schicht wählen ...</option>
                                 {filteredPositionen.map((position) => (
