@@ -313,7 +313,7 @@ export default function Schichteinteilung() {
         if (confirmDelete) {
             const mitarbeiterRef = doc(db, 'mitarbeiter', mitarbeiterId);
             const updates: { [key: string]: FieldValue } = {};
-            ['Freitag', 'samstag', 'sonntag'].forEach(tag => {
+            ['freitag', 'samstag', 'sonntag'].forEach(tag => {
                 for (let i = 1; i <= 3; i++) {
                     updates[`${tag}Zuweisung${i}`] = deleteField();
                 }
