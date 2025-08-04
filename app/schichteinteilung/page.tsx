@@ -370,6 +370,7 @@ export default function Schichteinteilung() {
                                 handleSchichtZuweisen={handleSchichtZuweisen}
                                 getZuweisung={getZuweisung}
                                 alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Samstag')}
+                                disabled={!mitarbeiter.verfuegbareSchichten.includes('Samstag')}
                             />
                             <DayAssignment
                                 tag='Sonntag'
@@ -378,6 +379,7 @@ export default function Schichteinteilung() {
                                 handleSchichtZuweisen={handleSchichtZuweisen}
                                 getZuweisung={getZuweisung}
                                 alreadyAssignedPositions={getAlreadyAssignedPositionsForTag('Sonntag')}
+                                disabled={!mitarbeiter.verfuegbareSchichten.includes('Sonntag')}
                             />
                         </div>
                         <div className='flex justify-end mb-auto pr-6 pb-4'>
