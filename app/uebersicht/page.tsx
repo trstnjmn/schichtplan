@@ -104,13 +104,11 @@ export default function Uebersicht() {
                     onClick={() => handleOpenSchichten()}>
                     Positionen
                 </button>
-                {isAdmin && (
                 <button
                     className={`btn  ${openParkausweis ? '' : 'btn-outline'}`}
                     onClick={() => handleOpenParkausweis()}>
                     Parkausweise
                 </button>
-                )}
                 {isAdmin && (
                     <button
                         className={`btn  ${openRaeumung ? '' : 'btn-outline'}`}
