@@ -127,11 +127,7 @@ export default function Positionen() {
         return positionen.filter(pos => {
             const textMatch =
                 (pos.position && pos.position.toLowerCase().includes(searchTerm)) ||
-                (pos.schicht && pos.schicht.toLowerCase().includes(searchTerm)) ||
-                (pos.details && pos.details.toLowerCase().includes(searchTerm)) ||
-                (pos.team && pos.team.toLowerCase().includes(searchTerm)) ||
-                (pos.von && pos.von.toLowerCase().includes(searchTerm)) ||
-                (pos.bis && pos.bis.toLowerCase().includes(searchTerm));
+                (pos.schicht && pos.schicht.toLowerCase().includes(searchTerm));
 
             const teamMatch = !teamFilterPositionen || teamFilterPositionen === 'all' || (pos.team && pos.team === teamFilterPositionen);
 
