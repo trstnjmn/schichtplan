@@ -4,7 +4,7 @@ import React, {useEffect, useState} from 'react';
 import {Position, PositionenTableProps} from "@/app/lib/types";
 import {TeamHeader} from "@/app/components/Icons";
 import {useRouter} from "next/navigation";
-import {auth} from "@/app/lib/firebase"; // Stellen Sie sicher, dass dieser Import korrekt ist
+import {auth} from "@/app/lib/firebase";
 
 const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe, teamFilterPositionen }) => {
     const [isAdmin, setIsAdmin] = useState(false);
@@ -31,7 +31,14 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
 
     // Filtert und sortiert die Früh-Positionen basierend auf Team und Tag
     const fruehPositionen = gefiltertePositionenNachTeam
-        .filter(position => position.schicht?.toLowerCase().includes('früh'))
+        .filter(position => {
+            // Filtert Positionen, deren 'von' Zeit vor 07:31 liegt
+            if (position.von) {
+                const [hours, minutes] = position.von.split(':').map(Number);
+                return hours < 7 || (hours === 7 && minutes <= 30);
+            }
+            return false; // Wenn 'von' nicht definiert ist, wird es herausgefiltert
+        })
         .filter(position => {
             if (!dayFilter) return true; // Wenn kein Tagesfilter ausgewählt ist, alle anzeigen
             return position.schicht?.toLowerCase().includes(dayFilter.toLowerCase());
@@ -39,7 +46,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
         .sort((a, b) => {
             const dayOrder = ['Freitag', 'Samstag', 'Sonntag'];
             const aDayMatch = a.schicht?.match(/(Freitag|Samstag|Sonntag)/i);
-            const bDayMatch = b.schicht?.match(/(Samstag|Sonntag|Freitag)/i); // Korrigierte Reihenfolge für bDayMatch
+            const bDayMatch = b.schicht?.match(/(Samstag|Sonntag|Freitag)/i);
 
             const aDay = aDayMatch ? aDayMatch[0] : '';
             const bDay = bDayMatch ? bDayMatch[0] : '';
@@ -73,7 +80,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             for (const tag of tage) {
                 for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
                     const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                    const zuweisung = (mitarbeiter as never)[zuweisungsFeld] as Position | null; // Typ-Assertion für dynamischen Zugriff
+                    const zuweisung = (mitarbeiter as never)[zuweisungsFeld] as Position | null;
                     if (zuweisung && zuweisung.positionsId === position.positionsId) {
                         return true;
                     }
