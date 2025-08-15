@@ -64,6 +64,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         }
     };
 
+// ... (inside handleSubmit)
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -81,30 +82,8 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         try {
             if (initialData?.mitarbeiterId) {
                 const mitarbeiterDocRef = doc(db, 'mitarbeiter', initialData.mitarbeiterId);
-                let updatePayload: Partial<Mitarbeiter> = mitarbeiterData;
-
-                if (originalData) {
-                    const hasTeamChanged = originalData.team !== team;
-                    const hasVerfuegbareSchichtenChanged = originalData.verfuegbareSchichten !== mitarbeiterData.verfuegbareSchichten;
-                    const hasRaeumungspositionChanged = originalData.raeumungsposition !== raeumungsposition;
-                    const hasExtraschichtChanged = originalData.extraschicht !== extraschicht;
-                    const hasElderChanged = originalData.elder !== elder; // Corrected: compare originalData.elder with current elder state
-
-                    if (hasTeamChanged || hasVerfuegbareSchichtenChanged || hasRaeumungspositionChanged || hasExtraschichtChanged || hasElderChanged) {
-                        updatePayload = {
-                            ...mitarbeiterData,
-                            freitagZuweisung1: null,
-                            freitagZuweisung2: null,
-                            freitagZuweisung3: null,
-                            samstagZuweisung1: null,
-                            samstagZuweisung2: null,
-                            samstagZuweisung3: null,
-                            sonntagZuweisung1: null,
-                            sonntagZuweisung2: null,
-                            sonntagZuweisung3: null,
-                        };
-                    }
-                }
+                // The payload is now just the new mitarbeiterData, without the null assignments.
+                const updatePayload: Partial<Mitarbeiter> = mitarbeiterData;
 
                 await updateDoc(mitarbeiterDocRef, updatePayload);
                 onMitarbeiterUpdated({ mitarbeiterId: initialData.mitarbeiterId, ...mitarbeiterData });
@@ -120,6 +99,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             console.error('Fehler beim Hinzufügen / Aktualisieren des Mitarbeiters:', error);
         }
     };
+// ...
 
     useEffect(() => {
         getTeams((fetchedTeams) => {
