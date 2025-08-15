@@ -1,4 +1,4 @@
-import React, {memo} from 'react';
+import React, { memo } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
 
 interface DayAssignmentProps {
@@ -23,11 +23,18 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
      }) => {
         const numSchichten = mitarbeiter.extraschicht ? 3 : 1;
 
-        // Memoize the filtered positionenListe for this Mitarbeiter and tag
         const filteredPositionen = React.useMemo(() => {
-            return positionenListe.filter((pos) => {
+            const assignedPositionsForThisDay = [
+                getZuweisung(mitarbeiter, tag, 0),
+                getZuweisung(mitarbeiter, tag, 1),
+                getZuweisung(mitarbeiter, tag, 2)
+            ].filter(Boolean) as Position[];
+
+            const positions = positionenListe.filter((pos) => {
                 const position = pos as Position;
-                const isPositionCurrentlyAssigned = getZuweisung(mitarbeiter, tag, 0)?.positionsId === position.positionsId || getZuweisung(mitarbeiter, tag, 1)?.positionsId === position.positionsId || getZuweisung(mitarbeiter, tag, 2)?.positionsId === position.positionsId;
+                const isPositionCurrentlyAssigned = assignedPositionsForThisDay.some(
+                    (assignedPos) => assignedPos.positionsId === position.positionsId
+                );
 
                 return (
                     position.positionsId !== undefined &&
@@ -43,7 +50,16 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
                     (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
                     (!position.elder || mitarbeiter.elder)
                 );
-            }).sort((a, b) => {
+            });
+
+            // Add assigned positions to the list if they are not already there
+            assignedPositionsForThisDay.forEach(assignedPos => {
+                if (!positions.some(pos => pos.positionsId === assignedPos.positionsId)) {
+                    positions.push(assignedPos);
+                }
+            });
+
+            return positions.sort((a, b) => {
                 const posA = a as Position;
                 const posB = b as Position;
                 return (posA.position || '').localeCompare(posB.position || '');
@@ -54,40 +70,54 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
             <div>
                 <label className='label-text'>{tag}</label>
                 <div>
-                    {Array.from({length: numSchichten}).map((_, index) => (
-                        (index === 0 || (index === 1 && getZuweisung(mitarbeiter, tag, 0) !== null) || (index === 2 && getZuweisung(mitarbeiter, tag, 0) !== null && getZuweisung(mitarbeiter, tag, 1) !== null)) && (
-                            <select
-                                key={`${mitarbeiter.mitarbeiterId}-${tag.toLowerCase()}-${index}`}
-                                className='select'
-                                value={getZuweisung(mitarbeiter, tag, index)?.positionsId || ''}
-                                onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
-                                disabled={disabled}
-                            >
-                                <option value=''>Schicht wählen ...</option>
-                                {filteredPositionen.map((position) => (
-                                    <option key={position.positionsId} value={position.positionsId}>
-                                        {position.position}: {position.schicht.split(' ')[1]} {position.von} - {position.bis}
-                                        {position.raeumungsposition ? ' (R)' : ''}
-                                        {position.funk ? ' (F)' : ''}
-                                        {position.elder ? ' (Ä)' : ''}
-                                    </option>
-                                ))}
-                            </select>
-                        )
-                    ))}
+                    {Array.from({ length: numSchichten }).map((_, index) => {
+                        const currentZuweisung = getZuweisung(mitarbeiter, tag, index);
+                        const isZuweisungValid = currentZuweisung && filteredPositionen.some(p => p.positionsId === currentZuweisung.positionsId);
+
+                        return (
+                            (index === 0 || (index > 0 && getZuweisung(mitarbeiter, tag, index - 1) !== null)) && (
+                                <div key={`${mitarbeiter.mitarbeiterId}-${tag.toLowerCase()}-${index}`} className="relative">
+                                    <select
+                                        className={`select w-full ${!isZuweisungValid && currentZuweisung ? 'bg-red-200 text-red-800 border-red-500' : ''}`}
+                                        value={currentZuweisung?.positionsId || ''}
+                                        onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
+                                        disabled={disabled}
+                                    >
+                                        <option value=''>Schicht wählen ...</option>
+                                        {filteredPositionen.map((position) => (
+                                            <option key={position.positionsId} value={position.positionsId}>
+                                                {position.position}: {position.schicht.split(' ')[1]} {position.von} - {position.bis}
+                                                {position.raeumungsposition ? ' (R)' : ''}
+                                                {position.funk ? ' (F)' : ''}
+                                                {position.elder ? ' (Ä)' : ''}
+                                                {/* Hinweis: Diese Zuweisung passt nicht mehr zum Mitarbeiter */}
+                                                {!isZuweisungValid && currentZuweisung?.positionsId === position.positionsId && " (Passt nicht mehr)"}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {!isZuweisungValid && currentZuweisung && (
+                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-red-500 text-sm italic">
+                                            (Passt nicht mehr)
+                                        </span>
+                                    )}
+                                </div>
+                            )
+                        );
+                    })}
                 </div>
             </div>
         );
     },
     (prevProps, nextProps) => {
+        // ... (existing memo check)
         return (
             prevProps.tag === nextProps.tag &&
             prevProps.mitarbeiter === nextProps.mitarbeiter &&
             prevProps.positionenListe === nextProps.positionenListe &&
-            prevProps.mitarbeiter === nextProps.mitarbeiter &&
             prevProps.handleSchichtZuweisen === nextProps.handleSchichtZuweisen &&
             prevProps.getZuweisung === nextProps.getZuweisung &&
-            prevProps.alreadyAssignedPositions === nextProps.alreadyAssignedPositions
+            prevProps.alreadyAssignedPositions === nextProps.alreadyAssignedPositions &&
+            prevProps.disabled === nextProps.disabled
         );
     }
 );
