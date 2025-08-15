@@ -3,7 +3,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
-import {ElderIcon, FunkIcon, InfoIcon, RaeumungspositionIcon} from "@/app/components/Icons";
+import {ElderIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
 
@@ -127,7 +127,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                         </span>
                                         {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon />}
                                         {zuweisung.position?.funk && <FunkIcon />}
-                                        {zuweisung.position?.details && <InfoIcon />}
+                                        {zuweisung.position?.elder && (<ElderIcon/>)}
                                     </div>
 
                                     {openModalIndex === index && (

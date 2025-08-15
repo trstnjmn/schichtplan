@@ -1,6 +1,6 @@
 'use client';
 
-import {ExtraSchichtIcon, FunkIcon, InfoIcon, RaeumungspositionIcon, TeamHeader, ElderIcon} from "@/app/components/Icons";
+import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon} from "@/app/components/Icons";
 import React, {useState, useRef, useEffect} from "react";
 
 interface CardHeaderProbs {
@@ -64,9 +64,6 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                         <h2 className="">{item.name}{item.position}</h2>
                         <div className='flex justify-start items-center gap-2'>
                             <TeamHeader teamHeader={item.team}/>
-                            {item.extraschicht && (
-                                <ExtraSchichtIcon/>
-                            )}
                             {item.raeumungsposition && (
                                 <RaeumungspositionIcon/>
                             )}
@@ -75,9 +72,6 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                             )}
                             {item.elder && (
                                 <ElderIcon/>
-                            )}
-                            {item.details && (
-                                <InfoIcon/>
                             )}
                         </div>
                     </div>
