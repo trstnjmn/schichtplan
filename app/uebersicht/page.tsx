@@ -12,6 +12,7 @@ import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable"
 import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
 import {useRouter} from "next/navigation";
 import {auth} from "@/app/lib/firebase";
+import CurrentPositionenGruppe from "@/app/components/CurrentPositionenGruppe";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
@@ -23,6 +24,7 @@ export default function Uebersicht() {
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
     const [openSchichten, setOpenSchichten] = useState(true);
+    const [aktivSchichten, setAktivSchichten] = useState(false);
     const [openParkausweis, setOpenParkausweis] = useState(false);
     const [openRaeumung, setOpenRaeumung] = useState(false);
     const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
@@ -58,14 +60,23 @@ export default function Uebersicht() {
         }
     }, []);
 
+    const handleAktivSchichten = () => {
+        setOpenSchichten(false);
+        setAktivSchichten(true);
+        setOpenRaeumung(false);
+        setOpenParkausweis(false);
+        setOpenStats(false);
+    };
     const handleOpenSchichten = () => {
         setOpenSchichten(true);
+        setAktivSchichten(false);
         setOpenRaeumung(false);
         setOpenParkausweis(false);
         setOpenStats(false);
     };
     const handleOpenParkausweis = () => {
         setOpenSchichten(false);
+        setAktivSchichten(false);
         setOpenRaeumung(false);
         setOpenParkausweis(true);
         setOpenStats(false);
@@ -73,6 +84,7 @@ export default function Uebersicht() {
 
     const handleOpenRaeumung = () => {
         setOpenSchichten(false);
+        setAktivSchichten(false);
         setOpenRaeumung(true);
         setOpenParkausweis(false);
         setOpenStats(false);
@@ -80,6 +92,7 @@ export default function Uebersicht() {
 
     const handleOpenStats = () => {
         setOpenSchichten(false);
+        setAktivSchichten(false);
         setOpenRaeumung(false);
         setOpenParkausweis(false);
         setOpenStats(true);
@@ -105,6 +118,11 @@ export default function Uebersicht() {
                     Positionen
                 </button>
                 <button
+                    className={`btn  ${aktivSchichten ? '' : 'btn-outline'}`}
+                    onClick={() => handleAktivSchichten()}>
+                    aktive Positionen
+                </button>
+                <button
                     className={`btn  ${openParkausweis ? '' : 'btn-outline'}`}
                     onClick={() => handleOpenParkausweis()}>
                     Parkausweise
@@ -116,11 +134,11 @@ export default function Uebersicht() {
                         Räumungspositionen
                     </button>
                 )}
-                    <button
-                        className={`btn  ${openStats ? '' : 'btn-outline'}`}
-                        onClick={() => handleOpenStats()}>
-                        Statistik
-                    </button>
+                <button
+                    className={`btn  ${openStats ? '' : 'btn-outline'}`}
+                    onClick={() => handleOpenStats()}>
+                    Statistik
+                </button>
             </div>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <TeamFilter
@@ -175,8 +193,26 @@ export default function Uebersicht() {
                 )}
             </div>
 
+
             {openSchichten && (
                 <PositionenGruppe
+                    type={showUnassignedOnly ? "unassigned" : "all"}
+                    mitarbeiterListe={filteredMitarbeiterListe}
+                    positionenListe={positionenListe}
+                    teamFilterPositionen={teamFilterPositionen}
+                    searchTerm={searchTermPositionen}
+                    filterFunk={filterFunkPositionen}
+                    filterRaeumungsposition={filterRaeumungspositionen}
+                    filterElder={filterElderPositionen}
+                    enableSelection={false}
+                    onEditClick={noopPosition}
+                    onCopyClick={noopPosition}
+                    onDeleteClick={noopPositionId}
+                />
+            )}
+
+            {aktivSchichten && (
+                <CurrentPositionenGruppe
                     type={showUnassignedOnly ? "unassigned" : "all"}
                     mitarbeiterListe={filteredMitarbeiterListe}
                     positionenListe={positionenListe}
