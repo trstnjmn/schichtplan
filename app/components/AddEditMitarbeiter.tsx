@@ -24,7 +24,8 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
-    const [originalData, setOriginalData] = useState<Mitarbeiter | undefined>(undefined);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_originalData, setOriginalData] = useState<Mitarbeiter | undefined>(undefined);
 
     const verfuegbarOptions = ['Freitag früh', 'Freitag mittag', 'Freitag spät', 'Freitag open end', 'Freitag dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag open end', 'Samstag dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag open end', 'Sonntag dauer'];
 
