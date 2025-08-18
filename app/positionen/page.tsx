@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
-import { FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon, LanguagesIcon, ChairIcon } from "@/app/components/Icons";
+import { FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon, ChairIcon } from "@/app/components/Icons";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -250,7 +250,6 @@ export default function Positionen() {
                                 <td className='text-center'>{pos.funk && <FunkIcon />}</td>
                                 <td className='text-center'>{pos.raeumungsposition && <RaeumungspositionIcon />}</td>
                                 <td className='text-center'>{pos.elder && <ElderIcon />}</td>
-                                <td className='text-center'>{pos.andereSprache && <LanguagesIcon />}</td>
                                 <td className='text-center'>{pos.tags && pos.tags.some(tag => tag.ganztagig) && <ChairIcon />}</td>
                                 <td><p className='text-sm text-gray-600 line-clamp-2 w-[60px]'>{pos.details}</p></td>
                                 <td className='flex flex-row gap-1 justify-center items-center h-full'>
