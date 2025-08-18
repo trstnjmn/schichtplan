@@ -75,7 +75,7 @@ export default function AppSettings() {
             await updateDoc(settingsDocRef, {
                 appName: settings.appName,
                 active: settings.active,
-                languages: settings.languages, // Sprachen-Array speichern
+                languages: settings.languages,
             });
             window.alert("Einstellungen erfolgreich gespeichert!");
         } catch (error) {

@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { db } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from 'firebase/firestore';
 import getTeams from "@/app/lib/getTeams";
-import { Mitarbeiter, Teams } from "@/app/lib/types";
+import getAppSettings from "@/app/lib/getAppSettings";
+import { Mitarbeiter, Teams, DayWithTimeSlots } from "@/app/lib/types";
 
 interface AddEditMitarbeiterModalProps {
     isOpen: boolean;
@@ -20,13 +21,20 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [funk, setFunk] = useState(false);
     const [raeumungsposition, setRaeumungsposition] = useState(false);
     const [elder, setElder] = useState(false);
-    const [verfuegbareSchichten, setVerfuegbareSchichten] = useState<string[]>([]);
+    const [verfuegbareSchichten, setVerfuegbareSchichten] = useState<DayWithTimeSlots[]>([]);
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
     const [originalData, setOriginalData] = useState<Mitarbeiter | undefined>(undefined);
 
-    const verfuegbarOptions = ['Freitag früh', 'Freitag mittag', 'Freitag spät', 'Freitag open end', 'Freitag dauer', 'Samstag früh', 'Samstag mittag', 'Samstag spät', 'Samstag open end', 'Samstag dauer', 'Sonntag früh', 'Sonntag mittag', 'Sonntag spät', 'Sonntag open end', 'Sonntag dauer'];
+    const [languages, setLanguages] = useState<string[]>([]);
+    const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
+
+    const [selectedDay, setSelectedDay] = useState('');
+    const [newVonTime, setNewVonTime] = useState('');
+    const [newBisTime, setNewBisTime] = useState('');
+
+    const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
     useEffect(() => {
         if (initialData) {
@@ -34,16 +42,29 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             setExtraschicht(initialData.extraschicht);
             setFunk(initialData.funk);
             setRaeumungsposition(initialData.raeumungsposition);
-            setElder(initialData.elder); // Set elder state
-            setVerfuegbareSchichten(initialData.verfuegbareSchichten.split(';').map(s => s.trim()).filter(s => s !== ''));
+            setElder(initialData.elder);
+            setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
             setDetails(initialData.details);
             setTeam(initialData.team);
+            setLanguages(initialData.languages || []);
             setOriginalData(initialData);
         } else {
             resetForm();
             setOriginalData(undefined);
         }
     }, [initialData, isOpen]);
+
+    useEffect(() => {
+        getTeams((fetchedTeams) => {
+            setTeams(fetchedTeams);
+        });
+
+        getAppSettings((settings) => {
+            if (settings) {
+                setAvailableLanguages(settings.languages || []);
+            }
+        });
+    }, []);
 
     const resetForm = () => {
         setName('');
@@ -54,13 +75,49 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         setDetails('');
         setTeam('');
         setElder(false);
+        setLanguages([]);
+        setSelectedDay('');
+        setNewVonTime('');
+        setNewBisTime('');
     };
 
-    const handleVerfuegbareSchichtenChange = (shift: string, isChecked: boolean) => {
+    const handleAddDay = () => {
+        if (selectedDay && !verfuegbareSchichten.some(t => t.tag === selectedDay)) {
+            setVerfuegbareSchichten([...verfuegbareSchichten, { tag: selectedDay, timeSlots: [] }]);
+            setSelectedDay('');
+        }
+    };
+
+    const handleRemoveDay = (dayToRemove: string) => {
+        setVerfuegbareSchichten(verfuegbareSchichten.filter(t => t.tag !== dayToRemove));
+    };
+
+    const handleAddTimeSlot = (tag: string) => {
+        if (!newVonTime || !newBisTime) return;
+
+        setVerfuegbareSchichten(verfuegbareSchichten.map(t => {
+            if (t.tag === tag) {
+                const newTimeSlot = { von: newVonTime, bis: newBisTime };
+                return { ...t, timeSlots: [...t.timeSlots, newTimeSlot] };
+            }
+            return t;
+        }));
+
+        setNewVonTime('');
+        setNewBisTime('');
+    };
+
+    const handleRemoveTimeSlot = (tag: string, index: number) => {
+        setVerfuegbareSchichten(verfuegbareSchichten.map(t =>
+            t.tag === tag ? { ...t, timeSlots: t.timeSlots.filter((_, i) => i !== index) } : t
+        ));
+    };
+
+    const handleLanguageChange = (language: string, isChecked: boolean) => {
         if (isChecked) {
-            setVerfuegbareSchichten([...verfuegbareSchichten, shift]);
+            setLanguages(prev => [...prev, language]);
         } else {
-            setVerfuegbareSchichten(verfuegbareSchichten.filter(s => s !== shift));
+            setLanguages(prev => prev.filter(lang => lang !== language));
         }
     };
 
@@ -73,40 +130,17 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             funk,
             raeumungsposition,
             elder,
-            verfuegbareSchichten: verfuegbareSchichten.join('; '),
+            verfuegbareSchichten,
             details,
             team,
+            languages,
         };
 
         try {
             if (initialData?.mitarbeiterId) {
                 const mitarbeiterDocRef = doc(db, 'mitarbeiter', initialData.mitarbeiterId);
-                let updatePayload: Partial<Mitarbeiter> = mitarbeiterData;
 
-                if (originalData) {
-                    const hasTeamChanged = originalData.team !== team;
-                    const hasVerfuegbareSchichtenChanged = originalData.verfuegbareSchichten !== mitarbeiterData.verfuegbareSchichten;
-                    const hasRaeumungspositionChanged = originalData.raeumungsposition !== raeumungsposition;
-                    const hasExtraschichtChanged = originalData.extraschicht !== extraschicht;
-                    const hasElderChanged = originalData.elder !== elder; // Corrected: compare originalData.elder with current elder state
-
-                    if (hasTeamChanged || hasVerfuegbareSchichtenChanged || hasRaeumungspositionChanged || hasExtraschichtChanged || hasElderChanged) {
-                        updatePayload = {
-                            ...mitarbeiterData,
-                            freitagZuweisung1: null,
-                            freitagZuweisung2: null,
-                            freitagZuweisung3: null,
-                            samstagZuweisung1: null,
-                            samstagZuweisung2: null,
-                            samstagZuweisung3: null,
-                            sonntagZuweisung1: null,
-                            sonntagZuweisung2: null,
-                            sonntagZuweisung3: null,
-                        };
-                    }
-                }
-
-                await updateDoc(mitarbeiterDocRef, updatePayload);
+                await updateDoc(mitarbeiterDocRef, mitarbeiterData);
                 onMitarbeiterUpdated({ mitarbeiterId: initialData.mitarbeiterId, ...mitarbeiterData });
             } else {
                 const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
@@ -121,17 +155,11 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         }
     };
 
-    useEffect(() => {
-        getTeams((fetchedTeams) => {
-            setTeams(fetchedTeams);
-        });
-    }, []);
-
     if (!isOpen) return null;
 
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
-            <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col'>
+            <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col overflow-y-auto'>
                 <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
                 <div className='p-4'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
@@ -207,24 +235,130 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 </div>
                             </div>
                         </div>
+
                         <div>
-                            <label className='label-text'>Verfügbare Schichten:</label>
+                            <label className='label-text'>Sprachen:</label>
                             <div className='flex flex-wrap gap-2'>
-                                {verfuegbarOptions.map((shift) => (
-                                    <label
-                                        key={shift}
-                                        className='label flex items-center w-[150px]'>
-                                        <input
-                                            type='checkbox'
-                                            className='checkbox bg-white'
-                                            checked={verfuegbareSchichten.includes(shift)}
-                                            onChange={(e) => handleVerfuegbareSchichtenChange(shift, e.target.checked)}
-                                        />
-                                        <span className='label-text'>{shift}</span>
-                                    </label>
-                                ))}
+                                {availableLanguages.length > 0 ? (
+                                    availableLanguages.map((lang) => (
+                                        <label
+                                            key={lang}
+                                            className='label flex items-center w-[150px]'>
+                                            <input
+                                                type='checkbox'
+                                                className='checkbox bg-white'
+                                                checked={languages.includes(lang)}
+                                                onChange={(e) => handleLanguageChange(lang, e.target.checked)}
+                                            />
+                                            <span className='label-text'>{lang}</span>
+                                        </label>
+                                    ))
+                                ) : (
+                                    <p className="text-sm text-gray-500">
+                                        Keine Sprachen in den App-Einstellungen definiert.
+                                    </p>
+                                )}
                             </div>
                         </div>
+
+                        <div>
+                            <label className='label-text'>Verfügbare Schichten:</label>
+                            <div className='flex flex-wrap gap-4 mb-4'>
+                                <div className='flex items-end gap-2'>
+                                    <select
+                                        className='select select-bordered'
+                                        value={selectedDay}
+                                        onChange={(e) => setSelectedDay(e.target.value)}
+                                    >
+                                        <option value=''>Tag hinzufügen ...</option>
+                                        {weekdays.filter(day => !verfuegbareSchichten.some(t => t.tag === day)).map(day => (
+                                            <option key={day} value={day}>
+                                                {day}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type='time'
+                                        className='input input-bordered'
+                                        placeholder='Von'
+                                        value={newVonTime}
+                                        onChange={(e) => setNewVonTime(e.target.value)}
+                                    />
+                                    <input
+                                        type='time'
+                                        className='input input-bordered'
+                                        placeholder='Bis'
+                                        value={newBisTime}
+                                        onChange={(e) => setNewBisTime(e.target.value)}
+                                    />
+                                    <button
+                                        type='button'
+                                        className='btn btn-primary'
+                                        onClick={handleAddDay}>
+                                        Tag hinzufügen
+                                    </button>
+                                </div>
+                            </div>
+
+                            {verfuegbareSchichten.length > 0 && (
+                                <div className='flex flex-wrap gap-4'>
+                                    {verfuegbareSchichten
+                                        .sort((a, b) => {
+                                            const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+                                            return weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag);
+                                        })
+                                        .map(dayWithTimeSlots => (
+                                            <div key={dayWithTimeSlots.tag} className='border p-4 rounded-md mb-4'>
+                                                <div className='flex justify-between items-center mb-2'>
+                                                    <h4 className='text-lg font-semibold'>{dayWithTimeSlots.tag}</h4>
+                                                    <button
+                                                        type='button'
+                                                        className='btn btn-sm btn-error'
+                                                        onClick={() => handleRemoveDay(dayWithTimeSlots.tag)}>
+                                                        Tag entfernen
+                                                    </button>
+                                                </div>
+                                                <div className='flex flex-col gap-2'>
+                                                    {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
+                                                        <div key={index} className='flex gap-2 items-center'>
+                                                            <span className="text-sm">{timeSlot.von} - {timeSlot.bis}</span>
+                                                            <button
+                                                                type='button'
+                                                                className='btn btn-xs btn-circle btn-error'
+                                                                onClick={() => handleRemoveTimeSlot(dayWithTimeSlots.tag, index)}>
+                                                                &times;
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <div className="flex gap-2 mt-2">
+                                                    <input
+                                                        type='time'
+                                                        className='input input-bordered input-sm'
+                                                        placeholder='Von'
+                                                        value={newVonTime}
+                                                        onChange={(e) => setNewVonTime(e.target.value)}
+                                                    />
+                                                    <input
+                                                        type='time'
+                                                        className='input input-bordered input-sm'
+                                                        placeholder='Bis'
+                                                        value={newBisTime}
+                                                        onChange={(e) => setNewBisTime(e.target.value)}
+                                                    />
+                                                    <button
+                                                        type='button'
+                                                        className='btn btn-sm btn-primary'
+                                                        onClick={() => handleAddTimeSlot(dayWithTimeSlots.tag)}>
+                                                        +
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                </div>
+                            )}
+                        </div>
+
                         <div>
                             <label htmlFor='details' className='label-text'>Details:</label>
                             <textarea
