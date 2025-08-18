@@ -25,6 +25,16 @@ export interface Position {
     mitarbeiter?: string;
 }
 
+export interface TimeSlot {
+    von: string;
+    bis: string;
+}
+
+export interface DayWithTimeSlots {
+    tag: string;
+    timeSlots: TimeSlot[];
+}
+
 export interface Mitarbeiter {
     mitarbeiterId?: string;
     name: string;
@@ -32,12 +42,10 @@ export interface Mitarbeiter {
     funk: boolean;
     raeumungsposition: boolean;
     elder: boolean;
-    verfuegbareSchichten: string;
+    verfuegbareSchichten: DayWithTimeSlots[];
     details: string;
     team: string;
-    freitagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
-    samstagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
-    sonntagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
+    languages: string[];
     [key: string]: unknown;
 }
 
