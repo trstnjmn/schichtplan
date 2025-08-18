@@ -18,7 +18,6 @@ export interface Position {
     funk: boolean;
     raeumungsposition: boolean;
     elder: boolean;
-    // andereSprache: boolean;  <-- DIESE ZEILE ENTFERNEN
     details: string;
     team: string;
     mitarbeiter: string;
