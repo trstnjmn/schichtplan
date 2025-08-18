@@ -14,15 +14,17 @@ export interface MitarbeiterMitZuweisungen extends Mitarbeiter {
 export interface Position {
     positionsId?: string;
     position: string;
-    schicht: string;
+    tags: DayWithTimeSlots[];
+    funk: boolean;
     raeumungsposition: boolean;
     elder: boolean;
-    funk: boolean;
+    // andereSprache: boolean;  <-- DIESE ZEILE ENTFERNEN
     details: string;
     team: string;
-    von: string;
-    bis: string;
-    mitarbeiter?: string;
+    mitarbeiter: string;
+    wegweiser: string;
+    language: string;
+    [key: string]: unknown;
 }
 
 export interface TimeSlot {
@@ -33,6 +35,7 @@ export interface TimeSlot {
 export interface DayWithTimeSlots {
     tag: string;
     timeSlots: TimeSlot[];
+    ganztagig?: boolean;
 }
 
 export interface Mitarbeiter {
