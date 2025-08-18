@@ -1,10 +1,12 @@
 'use client';
 
+import React from 'react';
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
 import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
+import getAppSettings from "@/app/lib/getAppSettings";
 
 interface NavItem {
     label: string;
@@ -12,9 +14,11 @@ interface NavItem {
 }
 
 export default function Header(){
-    const pathname = usePathname();
+    const [appName, setAppName] = useState('');
     const [user, setUser] = useState(false);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+    const pathname = usePathname();
 
     const navigationItems: NavItem[] = [
         { label: 'Einsatzplan', href: '/' },
@@ -23,9 +27,15 @@ export default function Header(){
             { label: 'Schichteinteilung', href: '/schichteinteilung' },
             { label: 'Positionen', href: '/positionen' },
             { label: 'Mitarbeiter', href: '/mitarbeiter' },
-            { label: 'Teams', href: '/teams' },
+            { label: 'Einstellungen', href: '/settings' },
         ] : []),
     ];
+
+    React.useEffect(() => {
+        getAppSettings((n) => {
+            setAppName(n?.appName || '');
+        });
+    }, []);
 
     useEffect(() => {
         const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -51,7 +61,7 @@ export default function Header(){
             <nav className='navbar rounded-box shadow-base-300/20 shadow-sm'>
                 <div className='navbar-start'>
                     <Link className='link text-base-content hover:text-primary text-xl font-bold no-underline' href='#'>
-                        Schichtplan
+                        {appName}
                     </Link>
                 </div>
                 <div className='navbar-center flex flex-row gap-4 hidden md:flex'>

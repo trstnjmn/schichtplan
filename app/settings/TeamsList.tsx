@@ -1,20 +1,21 @@
+// settings.tsx
 'use client';
 
 import React, { useState, useEffect } from "react";
-import { Teams as TeamType } from "@/app/lib/types"; 
+import { Teams as TeamType } from "@/app/lib/types";
 import { db, auth } from '@/app/lib/firebase';
 import { useRouter } from "next/navigation";
 import { doc, deleteDoc, collection, onSnapshot, query } from "firebase/firestore";
 import AddTeam from "@/app/components/AddTeam";
 
 
-export default function Teams() {
+export default function TeamsList() {
     const [teams, setTeams] = useState<TeamType[]>([]);
     const [editingTeam, setEditingTeam] = useState<TeamType | undefined>(undefined);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [currentUserId, setCurrentUserId] = useState<string | null>(null); 
+    const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
-    const router = useRouter(); 
+    const router = useRouter();
 
     useEffect(() => {
         const unsubscribeAuth = auth.onAuthStateChanged((user) => {
@@ -39,7 +40,8 @@ export default function Teams() {
                 const fetchedTeams: TeamType[] = snapshot.docs.map((doc) => ({
                     teamId: doc.id,
                     team: doc.data().team || '',
-                    link: doc.data().link || '',
+                    // Passen Sie dies an, um das links-Array zu lesen
+                    links: doc.data().links || [],
                 }));
 
                 const sortierteTeams = fetchedTeams.sort((a, b) =>
@@ -58,21 +60,21 @@ export default function Teams() {
                 unsubscribeFromTeams();
             }
         };
-    }, [currentUserId]); 
-    
+    }, [currentUserId]);
+
     const openModal = () => {
-        setEditingTeam(undefined); 
+        setEditingTeam(undefined);
         setIsModalOpen(true);
     };
 
     const closeModal = () => {
         setIsModalOpen(false);
-        setEditingTeam(undefined); 
+        setEditingTeam(undefined);
     };
 
     const handleEdit = (team: TeamType) => {
-        setEditingTeam(team); 
-        setIsModalOpen(true); 
+        setEditingTeam(team);
+        setIsModalOpen(true);
     };
 
     const handleDelete = async (teamToDelete: TeamType) => {
@@ -99,7 +101,7 @@ export default function Teams() {
 
     const handleTeamAdded = (newTeam: TeamType) => {
         console.log("Neues Team hinzugefügt:", newTeam);
-        closeModal(); 
+        closeModal();
     };
 
     const handleTeamUpdated = (updatedTeam: TeamType) => {
@@ -135,15 +137,21 @@ export default function Teams() {
                                     {team.team}
                                 </td>
                                 <td className='hidden md:block'>
-                                    {team.link ? (
-                                        <a
-                                            href={team.link}
-                                            target='_blank'
-                                            rel='noopener noreferrer'
-                                            className='link'
-                                        >
-                                            {team.link}
-                                        </a>
+                                    {team.links && team.links.length > 0 ? (
+                                        <div className='flex flex-row gap-2'>
+                                            {team.links.map((link, index) => (
+                                                <a
+                                                    key={index}
+                                                    href={link.url}
+                                                    target='_blank'
+                                                    rel='noopener noreferrer'
+                                                    className='link  link-primary truncate'
+                                                    title={link.url}
+                                                >
+                                                    {link.name}
+                                                </a>
+                                            ))}
+                                        </div>
                                     ) : (
                                         'N/A'
                                     )}
@@ -176,8 +184,8 @@ export default function Teams() {
             <AddTeam
                 isOpen={isModalOpen}
                 onClose={closeModal}
-                initialData={editingTeam} 
-                onTeamAdded={handleTeamAdded} 
+                initialData={editingTeam}
+                onTeamAdded={handleTeamAdded}
                 onTeamUpdated={handleTeamUpdated}
             />
         </div>

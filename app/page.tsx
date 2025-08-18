@@ -4,19 +4,16 @@ import React, {useCallback, useEffect, useState} from 'react';
 import { MitarbeiterMitZuweisungen, Position, Teams as TeamType } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
-import {auth, db} from '@/app/lib/firebase';
-import { collection, onSnapshot, query } from 'firebase/firestore';
+import {auth} from '@/app/lib/firebase';
 import TeamFilter from "@/app/components/TeamFilter";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
-import Link from "next/link";
 import {useRouter} from "next/navigation";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
-const initialTeams: TeamType[] = [];
 
 const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = 'favoriteMitarbeiterIds';
@@ -25,7 +22,6 @@ export default function Home() {
     const [isAdmin, setIsAdmin] = useState(false);
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
-    const [teamsListe, setTeamsListe] = useState<TeamType[]>(initialTeams);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermMitarbeiter, setSearchTermMitarbeiter] = useState<string>('');
     const [openPositions, setOpenPositions] = useState(false);
@@ -87,24 +83,10 @@ export default function Home() {
                 setPositionenListe(positionen);
             });
 
-            const teamsCollectionRef = collection(db, 'team');
-            const q = query(teamsCollectionRef);
-            const unsubscribeTeams = onSnapshot(q, (snapshot) => {
-                const fetchedTeams: TeamType[] = snapshot.docs.map((doc) => ({
-                    teamId: doc.id,
-                    team: doc.data().team || '',
-                    link: doc.data().link || '',
-                }));
-                setTeamsListe(fetchedTeams);
-            }, (err) => {
-                console.error('Error fetching teams: ' + err.message);
-            });
-
             const savedTeamFilter = sessionStorage.getItem('selectedTeam');
             if (savedTeamFilter) {
                 setTeamFilterPositionen(savedTeamFilter);
             }
-            return () => unsubscribeTeams();
         };
 
         fetchAllData().then();
@@ -146,10 +128,6 @@ export default function Home() {
         mitarbeiter.mitarbeiterId && !favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId)
     );
 
-    const teamsForLinks = teamsListe.filter(team =>
-        !teamFilterPositionen || team.team === teamFilterPositionen
-    );
-
     const indexOfLastMitarbeiter = currentPage * ITEMS_PER_PAGE;
     const indexOfFirstMitarbeiter = indexOfLastMitarbeiter - ITEMS_PER_PAGE;
     const currentNonFavoritedMitarbeiter = nonFavoritedMitarbeiter.slice(indexOfFirstMitarbeiter, indexOfLastMitarbeiter);
@@ -181,20 +159,6 @@ export default function Home() {
 
     return (
         <div className='p-4 bg-base-200'>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
-                {teamsForLinks.map((team) => (
-                    team.link && (
-                        <Link
-                            key={team.teamId}
-                            href={team.link}
-                            target='_blank'
-                            className='btn btn-outline btn-secondary'
-                        >
-                            <span>Infos Team {team.team}</span>
-                        </Link>
-                    )
-                ))}
-            </div>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <TeamFilter
                     filterValue={teamFilterPositionen}

@@ -41,14 +41,25 @@ export interface Mitarbeiter {
     [key: string]: unknown;
 }
 
+export interface Link {
+    name: string;
+    url: string;
+}
+
 export interface Teams {
     teamId: string;
     team: string;
-    link: string;
+    links: Link[];
 }
 
 export interface PositionenTableProps {
     positionenListe: Position[];
     mitarbeiterListe: MitarbeiterMitZuweisungen[];
     teamFilterPositionen?: string;
+}
+
+export interface AppSettings {
+    active: boolean;
+    appName: string;
+    languages: string[];
 }
