@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from "react";
-import { Teams } from "@/app/lib/types";
+import { Teams, Link } from "@/app/lib/types"; // Make sure to import Link
 import { db, auth } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from "firebase/firestore";
 
@@ -15,19 +15,35 @@ interface AddTeamProps {
 
 const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: AddTeamProps) => {
     const [teamName, setTeamName] = useState('');
-    const [teamLink, setTeamLink] = useState('');
+    const [links, setLinks] = useState<Link[]>([]);
+    const [newLinkName, setNewLinkName] = useState('');
+    const [newLinkUrl, setNewLinkUrl] = useState('');
 
     useEffect(() => {
         if (initialData) {
             setTeamName(initialData.team);
-            setTeamLink(initialData.link || '');
+            setLinks(initialData.links || []);
         } else {
             setTeamName('');
-            setTeamLink('');
+            setLinks([]);
         }
+        setNewLinkName('');
+        setNewLinkUrl('');
     }, [initialData, isOpen]);
 
     if (!isOpen) return null;
+
+    const handleAddLink = () => {
+        if (newLinkName.trim() && newLinkUrl.trim()) {
+            setLinks([...links, { name: newLinkName, url: newLinkUrl }]);
+            setNewLinkName('');
+            setNewLinkUrl('');
+        }
+    };
+
+    const handleRemoveLink = (index: number) => {
+        setLinks(links.filter((_, i) => i !== index));
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -46,14 +62,14 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
         try {
             if (initialData) {
                 const teamDocRef = doc(teamsCollectionRef, initialData.teamId);
-                await updateDoc(teamDocRef, { team: teamName, link: teamLink });
+                await updateDoc(teamDocRef, { team: teamName, links: links });
 
-                onTeamUpdated({ ...initialData, team: teamName, link: teamLink });
+                onTeamUpdated({ ...initialData, team: teamName, links: links });
                 onClose();
             } else {
-                const docRef = await addDoc(teamsCollectionRef, { team: teamName, link: teamLink }); // Include link in add
+                const docRef = await addDoc(teamsCollectionRef, { team: teamName, links: links });
 
-                const newTeam: Teams = { teamId: docRef.id, team: teamName, link: teamLink };
+                const newTeam: Teams = { teamId: docRef.id, team: teamName, links: links };
                 onTeamAdded(newTeam);
                 onClose();
             }
@@ -81,38 +97,62 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                                 required
                             />
                         </div>
+
                         <div>
-                            <label htmlFor='teamLink' className='label-text'>Info Link:</label>
-                            <input
-                                type='url'
-                                id='teamLink'
-                                className='input'
-                                value={teamLink}
-                                onChange={(e) => setTeamLink(e.target.value)}
-                                placeholder='https://example.com'
-                            />
+                            <label className='label-text'>Links:</label>
+                            {links.map((link, index) => (
+                                <div key={index} className='flex items-center gap-2 p-2 mb-4 bg-base-100 rounded-md'>
+                                    <a href={link.url} target='_blank' rel='noopener noreferrer' className='link link-primary flex-grow truncate'>
+                                        {link.name}
+                                    </a>
+                                    <button type='button' className='btn btn-circle btn-text btn-error' onClick={() => handleRemoveLink(index)}>
+                                        <span className='icon-[tabler--trash] size-5'></span>
+                                    </button>
+                                </div>
+                            ))}
+                            <div className='flex gap-2 mt-2'>
+                                <input
+                                    type='text'
+                                    className='input input-sm flex-grow'
+                                    value={newLinkName}
+                                    onChange={(e) => setNewLinkName(e.target.value)}
+                                    placeholder='Link-Name'
+                                />
+                                <input
+                                    type='url'
+                                    className='input input-sm flex-grow'
+                                    value={newLinkUrl}
+                                    onChange={(e) => setNewLinkUrl(e.target.value)}
+                                    placeholder='Link-URL'
+                                />
+                                <button
+                                    type='button'
+                                    className='btn btn-sm btn-accent'
+                                    onClick={handleAddLink}>
+                                    Link hinzufügen
+                                </button>
+                            </div>
                         </div>
+
                         <div className='flex justify-end gap-2'>
                             <button
                                 type='button'
                                 className='btn'
                                 onClick={() => {
                                     onClose();
-                                    setTeamName('')
-                                    setTeamLink('');
-                                }}
-                            >
+                                    setTeamName('');
+                                    setLinks([]);
+                                }}>
                                 Abbrechen
                             </button>
                             <button
                                 type='submit'
                                 className='btn btn-primary'>
-                               Speichern
+                                Speichern
                             </button>
                         </div>
                     </form>
                 </div>
-
             </div>
         </div>
     );
