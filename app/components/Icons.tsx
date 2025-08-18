@@ -39,6 +39,22 @@ export const ElderIcon = () => {
     )
 }
 
+export const LanguagesIcon = () => {
+    return (
+        <>
+            <span className="icon-[tabler--language] size-5 text-grey" title="Sprache"></span>
+        </>
+    )
+}
+
+export const ChairIcon = () => {
+    return (
+        <>
+            <span className="icon-[tabler--armchair] size-5 text-grey" title="Sitzplatz"></span>
+        </>
+    )
+}
+
 interface TeamIconProps {
     team: string;
 }

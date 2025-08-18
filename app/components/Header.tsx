@@ -24,7 +24,7 @@ export default function Header(){
         { label: 'Einsatzplan', href: '/' },
         { label: 'Übersicht', href: '/uebersicht' },
         ...(user ? [
-            { label: 'Schichteinteilung', href: '/schichteinteilung' },
+            { label: 'Zuweisungen', href: '/zuweisungen' },
             { label: 'Positionen', href: '/positionen' },
             { label: 'Mitarbeiter', href: '/mitarbeiter' },
             { label: 'Einstellungen', href: '/settings' },
