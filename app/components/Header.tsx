@@ -3,33 +3,15 @@
 import React from 'react';
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
-import { usePathname } from 'next/navigation';
 import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
 import getAppSettings from "@/app/lib/getAppSettings";
 
-interface NavItem {
-    label: string;
-    href: string;
-}
 
 export default function Header(){
     const [appName, setAppName] = useState('');
     const [user, setUser] = useState(false);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-    const pathname = usePathname();
-
-    const navigationItems: NavItem[] = [
-        { label: 'Einsatzplan', href: '/' },
-        { label: 'Übersicht', href: '/uebersicht' },
-        ...(user ? [
-            { label: 'Zuweisungen', href: '/zuweisungen' },
-            { label: 'Positionen', href: '/positionen' },
-            { label: 'Mitarbeiter', href: '/mitarbeiter' },
-            { label: 'Einstellungen', href: '/settings' },
-        ] : []),
-    ];
 
     React.useEffect(() => {
         getAppSettings((n) => {
@@ -65,20 +47,11 @@ export default function Header(){
                     </Link>
                 </div>
                 <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
-                    {navigationItems.map((item) => {
-                        const isActive = pathname === item.href;
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={closeDrawer}
-                                className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}
-                            >
-                                {item.label}
-                            </Link>
-                        );
-                    })}
-
+                    <Link href='/'>Einsatzplan</Link>
+                    <Link href='/uebersicht'>Üebersicht</Link>
+                    <Link href='/zuweisungen'>Zuweisungen</Link>
+                    <Link href='/positionen'>Positionen</Link>
+                    <Link href='/settings'>Einstellungen</Link>
                 </div>
                 <div className='navbar-end items-center gap-4'>
                     <div className='hidden md:inline-block'>
@@ -125,20 +98,12 @@ export default function Header(){
                     </button>
                 </div>
                 <div className='drawer-body p-4'>
-                    <nav className='space-y-2'>
-                        {navigationItems.map((item) => {
-                            const isActive = pathname === item.href;
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={closeDrawer}
-                                    className={`block ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}
-                                >
-                                    {item.label}
-                                </Link>
-                            );
-                        })}
+                    <nav className='flex flex-col space-y-2'>
+                        <Link href='/'>Einsatzplan</Link>
+                        <Link href='/uebersicht'>Üebersicht</Link>
+                        <Link href='/zuweisungen'>Zuweisungen</Link>
+                        <Link href='/positionen'>Positionen</Link>
+                        <Link href='/settings'>Einstellungen</Link>
                     </nav>
                 </div>
                 <div className='drawer-footer p-4 border-t'>
