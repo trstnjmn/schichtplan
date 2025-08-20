@@ -20,7 +20,6 @@ interface PositionModalProbs {
 const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPositionUpdated, onPositionDeleted }: PositionModalProbs) => {
     const [position, setPosition] = useState('');
     const [tags, setTags] = useState<DayWithTimeSlots[]>([]);
-    // const [ganztagigAllDays, setGanztagigAllDays] = useState(false); // ENTFERNT
     const [funk, setFunk] = useState(false);
     const [raeumungsposition, setRaeumungsposition] = useState(false);
     const [elder, setElder] = useState(false);
@@ -152,7 +151,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                 <div className='p-4'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
                         <div className='flex flex-wrap gap-4'>
-                            <div>
+                            <div className='min-w-[20rem]'>
                                 <input
                                     type='text'
                                     id='position'
@@ -163,7 +162,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     required
                                 />
                             </div>
-                            <div>
+                            <div className='min-w-[20rem]'>
                                 <select
                                     id='team'
                                     className='select'
@@ -174,6 +173,40 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     {teams.map((team) => (
                                         <option key={team.teamId} value={team.team}>
                                             {team.team}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className='min-w-[20rem]'>
+                                <select
+                                    id='language'
+                                    className='select'
+                                    value={language}
+                                    onChange={(e) => setLanguage(e.target.value)}
+                                >
+                                    <option value="">Sprachsektor wählen</option>
+                                    {availableLanguages.length > 0 ? (
+                                        availableLanguages.map((lang) => (
+                                            <option key={lang} value={lang}>{lang}</option>
+                                        ))
+                                    ) : (
+                                        <option value="" disabled>Keine Sprachen in den App-Einstellungen
+                                            definiert</option>
+                                    )}
+                                </select>
+                            </div>
+                        </div>
+                        <div className='flex flex-wrap gap-4 w-full'>
+                            <div className='min-w-[20rem]'>
+                                <select
+                                    className='select select-bordered'
+                                    onChange={(e) => handleAddDay(e.target.value)}
+                                    value=""
+                                >
+                                    <option value=''>Tag hinzufügen ...</option>
+                                    {allDays.filter(day => !tags.some(t => t.tag === day)).map(day => (
+                                        <option key={day} value={day}>
+                                            {day}
                                         </option>
                                     ))}
                                 </select>
@@ -205,58 +238,11 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 />
                                 <label className='label-text'>Nur Älteste</label>
                             </div>
-                            {/* Checkbox für GanztägigAllDays wurde entfernt */}
-                        </div>
-
-                        <div>
-                            <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
-                            <textarea
-                                id='wegweiser'
-                                placeholder='Text für den Wegweiser'
-                                className='textarea'
-                                rows={3}
-                                value={wegweiser}
-                                onChange={(e) => setWegweiser(e.target.value)}
-                            />
-                        </div>
-
-                        <div>
-                            <label htmlFor='language' className='label-text'>Sprache:</label>
-                            <select
-                                id='language'
-                                className='select'
-                                value={language}
-                                onChange={(e) => setLanguage(e.target.value)}
-                            >
-                                <option value="">Sprache auswählen ...</option>
-                                {availableLanguages.length > 0 ? (
-                                    availableLanguages.map((lang) => (
-                                        <option key={lang} value={lang}>{lang}</option>
-                                    ))
-                                ) : (
-                                    <option value="" disabled>Keine Sprachen in den App-Einstellungen definiert</option>
-                                )}
-                            </select>
                         </div>
                         <div>
-                            <label className='label-text'>Position Schichten (Tage hinzufügen):</label>
-                            <div className='flex flex-wrap gap-2 mb-4'>
-                                <select
-                                    className='select select-bordered'
-                                    onChange={(e) => handleAddDay(e.target.value)}
-                                    value=""
-                                >
-                                    <option value=''>Tag hinzufügen ...</option>
-                                    {allDays.filter(day => !tags.some(t => t.tag === day)).map(day => (
-                                        <option key={day} value={day}>
-                                            {day}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
                             {tags.length > 0 && (
-                                <div className='flex flex-wrap gap-4'> {/* Geändert zu flex-col für vertikale Anordnung */}
+                                <div
+                                    className='flex flex-wrap gap-4 w.full'> {/* Geändert zu flex-col für vertikale Anordnung */}
                                     {tags
                                         .sort((a, b) => allDays.indexOf(a.tag) - allDays.indexOf(b.tag))
                                         .map(tagWithTimeSlots => (
@@ -271,6 +257,18 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             )}
                         </div>
                         <div>
+                            <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
+                            <textarea
+                                id='wegweiser'
+                                placeholder='Wegweiser'
+                                className='textarea'
+                                rows={3}
+                                value={wegweiser}
+                                onChange={(e) => setWegweiser(e.target.value)}
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor='details' className='label-text'>Information:</label>
                             <textarea
                                 id='details'
                                 className='textarea'
@@ -284,22 +282,22 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             <button
                                 type='button'
                                 className='btn'
-                                onClick={onClose}>
-                                Abbrechen
-                            </button>
-                            {initialPosition?.positionsId && (
-                                <button
-                                    type="button"
-                                    className='btn btn-error'
-                                    onClick={handleDelete}>
-                                    Löschen
+                                    onClick={onClose}>
+                                    Abbrechen
                                 </button>
-                            )}
-                            <button type='submit'
-                                    className='btn btn-primary'>
-                                {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
-                            </button>
-                        </div>
+                                {initialPosition?.positionsId && (
+                                    <button
+                                        type="button"
+                                        className='btn btn-error'
+                                        onClick={handleDelete}>
+                                        Löschen
+                                    </button>
+                                )}
+                                <button type='submit'
+                                        className='btn btn-primary'>
+                                    {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
+                                </button>
+                            </div>
                     </form>
                 </div>
             </div>

@@ -1,3 +1,4 @@
+// app/positionen/page.tsx
 'use client';
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
@@ -10,7 +11,7 @@ import { useRouter } from "next/navigation";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
-import { FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon, ChairIcon } from "@/app/components/Icons";
+import PositionsListe from "@/app/positionen/PositionsListe";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -209,78 +210,12 @@ export default function Positionen() {
                 </label>
             </div>
 
-            <div className='overflow-x-auto w-full rounded-lg shadow-xl'>
-                <table className='table table-zebra w-full'>
-                    <thead>
-                    <tr className='bg-base-300/20'>
-                        <th className='w-[15%]'>Position</th>
-                        <th className='w-[15%]'>Team</th>
-                        <th className='w-[25%]'>Tage & Zeiten</th>
-                        <th className='w-[5%] text-center'>Funk</th>
-                        <th className='w-[5%] text-center'>Räumung</th>
-                        <th className='w-[5%] text-center'>Älteste</th>
-                        <th className='w-[5%] text-center'>Sprache</th>
-                        <th className='w-[5%] text-center'>Ganztägig</th>
-                        <th className='w-[10%]'>Information</th>
-                        <th className='w-[5%] text-center'>Aktionen</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {currentPositions.length > 0 ? (
-                        currentPositions.map((pos) => (
-                            <tr key={pos.positionsId}>
-                                <td><strong>{pos.position}</strong></td>
-                                <td>{pos.team && <TeamHeader teamHeader={pos.team} />}</td>
-                                <td>
-                                    {pos.tags && pos.tags.length > 0 ? (
-                                        pos.tags.map((tagWithTimeSlots, tagIndex) => (
-                                            <div key={tagIndex} className="mb-1 last:mb-0">
-                                                <strong>{tagWithTimeSlots.tag}:</strong>
-                                                {tagWithTimeSlots.timeSlots.map((timeSlot, slotIndex) => (
-                                                    <p key={slotIndex} className="ml-2">
-                                                        {timeSlot.von} - {timeSlot.bis}
-                                                    </p>
-                                                ))}
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <span className="text-gray-500 italic">Keine Zeiten zugewiesen.</span>
-                                    )}
-                                </td>
-                                <td className='text-center'>{pos.funk && <FunkIcon />}</td>
-                                <td className='text-center'>{pos.raeumungsposition && <RaeumungspositionIcon />}</td>
-                                <td className='text-center'>{pos.elder && <ElderIcon />}</td>
-                                <td className='text-center'>{pos.tags && pos.tags.some(tag => tag.ganztagig) && <ChairIcon />}</td>
-                                <td><p className='text-sm text-gray-600 line-clamp-2 w-[60px]'>{pos.details}</p></td>
-                                <td className='flex flex-row gap-1 justify-center items-center h-full'>
-                                    <button onClick={() => handleEditClick(pos)}
-                                            className='btn btn-circle btn-text btn-sm'
-                                            aria-label='Position bearbeiten'>
-                                        <span className='icon-[tabler--pencil] size-5'></span>
-                                    </button>
-                                    <button onClick={() => handleCopyClick(pos)}
-                                            className='btn btn-circle btn-text btn-sm'
-                                            aria-label='Position kopieren'>
-                                        <span className='icon-[tabler--clipboard-data] size-5'></span>
-                                    </button>
-                                    <button onClick={() => pos.positionsId && handlePositionDeleted(pos.positionsId)}
-                                            className='btn btn-circle btn-text btn-error'
-                                            aria-label='Position löschen'>
-                                        <span className='icon-[tabler--trash] size-5'></span>
-                                    </button>
-                                </td>
-                            </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan={10} className='text-center py-4'>
-                                {positionen.length === 0 ? 'Noch keine Positionen vorhanden.' : 'Keine passenden Positionen gefunden.'}
-                            </td>
-                        </tr>
-                    )}
-                    </tbody>
-                </table>
-            </div>
+            <PositionsListe
+                positions={currentPositions}
+                handleEditClick={handleEditClick}
+                handleCopyClick={handleCopyClick}
+                handlePositionDeleted={handlePositionDeleted}
+            />
 
             {totalPositions > ITEMS_PER_PAGE && (
                 <div className='mt-4 flex justify-center'>
@@ -299,7 +234,6 @@ export default function Positionen() {
                 initialPosition={selectedPosition}
                 onPositionAdded={handlePositionAdded}
                 onPositionUpdated={handlePositionUpdated}
-                onPositionDeleted={handlePositionDeleted}
             />
         </div>
     );

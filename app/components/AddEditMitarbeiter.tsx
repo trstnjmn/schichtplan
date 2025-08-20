@@ -30,11 +30,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [languages, setLanguages] = useState<string[]>([]);
     const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [_newVonTime, setNewVonTime] = useState('');
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [_newBisTime, setNewBisTime] = useState('');
-
     const weekdays = ['Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag'];
 
     useEffect(() => {
@@ -44,7 +39,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             setFunk(initialData.funk);
             setRaeumungsposition(initialData.raeumungsposition);
             setElder(initialData.elder);
-            // Stellen Sie sicher, dass verfuegbareSchichten immer ein Array ist
             setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
             setDetails(initialData.details);
             setTeam(initialData.team);
@@ -76,8 +70,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         setTeam('');
         setElder(false);
         setLanguages([]);
-        setNewVonTime('');
-        setNewBisTime('');
     };
 
     const handleAddDay = (day: string) => {
@@ -145,7 +137,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                 <div className='p-4'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
                         <div className='flex flex-wrap gap-4'>
-                            <div>
+                            <div className='min-w-[20rem]'>
                                 <input type='text'
                                        id='name'
                                        className='input'
@@ -155,7 +147,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                        placeholder='Name'
                                 />
                             </div>
-                            <div>
+                            <div className='min-w-[20rem]'>
                                 <select
                                     id='team'
                                     className='input'
@@ -203,10 +195,10 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     <label className='label flex items-center'>
                                         <input
                                             type='checkbox'
-                                            className='checkbox bg-primary'
+                                            className='checkbox checkbox-primary bg-white'
                                             checked={elder}
                                             onChange={(e) => setElder(e.target.checked)}/>
-                                        <span className='label-text'>Ältester:</span>
+                                        <span className='label-text'>Ältester</span>
                                     </label>
                                 </div>
                                 <div className='flex flex-wrap gap-2'>
@@ -232,10 +224,8 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 </div>
                             </div>
                         </div>
-
-                        <div>
-                            <label className='label-text'>Tage hinzufügen:</label>
-                            <div className='flex flex-wrap gap-2 mb-4'>
+                        <div className='flex items-center gap-4'>
+                            <div className='min-w-[20rem]'>
                                 <select
                                     className='select select-bordered'
                                     onChange={(e) => handleAddDay(e.target.value)}
@@ -249,7 +239,8 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     ))}
                                 </select>
                             </div>
-
+                        </div>
+                        <div>
                             {verfuegbareSchichten.length > 0 && (
                                 <div className='flex flex-wrap gap-4'>
                                     {verfuegbareSchichten
@@ -261,37 +252,37 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                                 key={dayWithTimeSlots.tag}
                                                 dayWithTimeSlots={dayWithTimeSlots}
                                                 onUpdate={handleUpdateSchichten}
-                                                onRemove={handleRemoveDay}
-                                            />
-                                        ))}
-                                </div>
-                            )}
-                        </div>
+                                                    onRemove={handleRemoveDay}
+                                                />
+                                            ))}
+                                    </div>
+                                )}
+                            </div>
 
-                        <div>
-                            <label htmlFor='details' className='label-text'>Details:</label>
-                            <textarea
-                                id='details'
-                                placeholder='Details'
-                                className='textarea'
-                                rows={3}
-                                value={details}
-                                onChange={(e) => setDetails(e.target.value)}
-                            />
-                        </div>
-                        <div className='flex justify-end gap-2'>
-                            <button
-                                type='button'
-                                className='btn'
-                                onClick={onClose}>
-                                Abbrechen
-                            </button>
-                            <button
-                                type='submit'
-                                className='btn btn-primary'>
-                                {initialData ? 'Speichern' : 'Hinzufügen'}
-                            </button>
-                        </div>
+                            <div>
+                                <label htmlFor='details' className='label-text'>Details:</label>
+                                <textarea
+                                    id='details'
+                                    placeholder='Details'
+                                    className='textarea'
+                                    rows={3}
+                                    value={details}
+                                    onChange={(e) => setDetails(e.target.value)}
+                                />
+                            </div>
+                            <div className='flex justify-end gap-2'>
+                                <button
+                                    type='button'
+                                    className='btn'
+                                    onClick={onClose}>
+                                    Abbrechen
+                                </button>
+                                <button
+                                    type='submit'
+                                    className='btn btn-primary'>
+                                    {initialData ? 'Speichern' : 'Hinzufügen'}
+                                </button>
+                            </div>
                     </form>
                 </div>
             </div>
