@@ -3,7 +3,9 @@ import React from "react";
 export const RaeumungspositionIcon = () => {
     return (
         <>
-            <span className='icon-[tabler--alert-triangle] size-5 text-orange-600' title='Räumungshelfer'></span>
+            <span className="badge badge-outline badge-warning">
+                <span className='icon-[tabler--alert-triangle] size-5 text-warning' title='Räumungshelfer'></span>
+            </span>
         </>
     )
 }
@@ -11,7 +13,9 @@ export const RaeumungspositionIcon = () => {
 export const FunkIcon = () => {
     return (
         <>
-            <span className='icon-[tabler--headset] size-5 text-green-600' title='Funk'></span>
+            <span className="badge badge-outline badge-success">
+                <span className='icon-[tabler--headset] size-5 text-green-600' title='Funk'></span>
+            </span>
         </>
     )
 }
@@ -19,14 +23,18 @@ export const FunkIcon = () => {
 export const ExtraSchichtIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--clock-plus] size-5" title="Extraschicht"></span>
+            <span className="badge badge-outline badge-secondary">
+                <span className="icon-[tabler--clock-plus] size-5" title="Extraschicht"></span>
+            </span>
         </>
     )
 }
 export const InfoIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--info-circle] size-5" title="Info"></span>
+            <span className="badge badge-outline badge-info">
+                <span className="icon-[tabler--info-circle] size-5" title="Info"></span>
+            </span>
         </>
     )
 }
@@ -34,7 +42,9 @@ export const InfoIcon = () => {
 export const ElderIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--user-heart] size-5 text-grey" title="Ältester"></span>
+            <span className="badge badge-outline badge-secondary">
+                <span className="icon-[tabler--user-heart] size-5 text-grey" title="Ältester"></span>
+            </span>
         </>
     )
 }
@@ -42,7 +52,9 @@ export const ElderIcon = () => {
 export const LanguagesIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--language] size-5 text-grey" title="Sprache"></span>
+            <span className="badge badge-outline badge-secondary">
+                <span className="icon-[tabler--language] size-5 text-grey" title="Sprache"></span>
+            </span>
         </>
     )
 }
@@ -50,7 +62,33 @@ export const LanguagesIcon = () => {
 export const ChairIcon = () => {
     return (
         <>
-            <span className="icon-[tabler--armchair] size-5 text-grey" title="Sitzplatz"></span>
+            <span className="badge badge-outline badge-secondary">
+                <span className="icon-[tabler--armchair] size-5 text-grey" title="Sitzplatz"></span>
+            </span>
+        </>
+    )
+}
+
+export const EditIcon = () => {
+    return (
+        <>
+            <span className="icon-[tabler--pencil] size-5" title="Sitzplatz"></span>
+        </>
+    )
+}
+
+export const ClipboardIcon = () => {
+    return (
+        <>
+            <span className="icon-[tabler--clipboard-data] size-5" title="Sitzplatz"></span>
+        </>
+    )
+}
+
+export const TrashIcon = () => {
+    return (
+        <>
+            <span className="icon-[tabler--trash] size-5 text-error" title="Sitzplatz"></span>
         </>
     )
 }

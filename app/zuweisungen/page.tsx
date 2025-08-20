@@ -10,7 +10,15 @@ import AddPosition from "@/app/components/AddPosition";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
-import { FunkIcon, RaeumungspositionIcon, ElderIcon, LanguagesIcon, ChairIcon } from "@/app/components/Icons";
+import {
+    FunkIcon,
+    RaeumungspositionIcon,
+    ElderIcon,
+    LanguagesIcon,
+    ChairIcon,
+    EditIcon,
+    TrashIcon, ClipboardIcon
+} from "@/app/components/Icons";
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const ITEMS_PER_PAGE = 8;
@@ -94,7 +102,8 @@ export default function ZuweisungsSeite() {
     const getAvailableMitarbeiter = useCallback((
         position: Position,
         currentDay: string,
-        currentAssignments: Record<string, Record<string, string>>
+        currentAssignments: Record<string, Record<string, string>>,
+        positionTimeSlot: { von: string; bis: string } // Neuer Parameter für den Zeit-Slot
     ): { mitarbeiter: Mitarbeiter, languageMismatch: boolean }[] => {
         const assignedMitarbeiterIdsForDay = new Set<string>();
         Object.values(currentAssignments).forEach(posAssignments => {
@@ -113,13 +122,23 @@ export default function ZuweisungsSeite() {
                 (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
                 (!position.elder || mitarbeiter.elder);
 
-            const isAvailable = (mitarbeiter.verfuegbareSchichten || []).some(
+            // Holen Sie sich die verfügbaren Schichten des Mitarbeiters für den aktuellen Tag
+            const mitarbeiterAvailabilityForDay = mitarbeiter.verfuegbareSchichten?.find(
                 verfuegbarkeit => verfuegbarkeit.tag === currentDay
+            );
+
+            // Prüfen, ob sich die Zeitfenster überschneiden
+            const isTimeSlotAvailable = mitarbeiterAvailabilityForDay?.timeSlots?.some(
+                mitarbeiterTimeSlot => {
+                    // Überlappungsprüfung
+                    return mitarbeiterTimeSlot.bis > positionTimeSlot.von && mitarbeiterTimeSlot.von < positionTimeSlot.bis;
+                }
             );
 
             const isAssignedElsewhere = assignedMitarbeiterIdsForDay.has(mitarbeiter.mitarbeiterId as string);
 
-            return matchesCriteria && isAvailable && !isAssignedElsewhere;
+            // Mitarbeiter muss Kriterien erfüllen, einen passenden Zeit-Slot haben und darf nicht woanders zugeordnet sein
+            return matchesCriteria && isTimeSlotAvailable && !isAssignedElsewhere;
         });
 
         return filtered.map(mitarbeiter => {
@@ -291,24 +310,24 @@ export default function ZuweisungsSeite() {
                             <div className="card-body">
                                 <div className="flex justify-between items-center mb-2">
                                     <h2 className="card-title text-xl">{position.position}</h2>
-                                    <div className="flex gap-2">
-                                        <button className="btn btn-sm btn-ghost" onClick={() => handleEditPosition(position)}>
-                                            <span className="icon-[tabler--pencil] size-5"></span>
+                                    <div className="flex gap-1">
+                                        <button className="btn btn-text " onClick={() => handleEditPosition(position)}>
+                                            <EditIcon/>
                                         </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => handleCopyPosition(position)}>
-                                            <span className="icon-[tabler--clipboard-data] size-5"></span>
+                                        <button className="btn btn-text" onClick={() => handleCopyPosition(position)}>
+                                            <ClipboardIcon/>
                                         </button>
-                                        <button className="btn btn-sm btn-ghost text-error" onClick={() => position.positionsId && handleDeletePosition(position.positionsId)}>
-                                            <span className="icon-[tabler--trash] size-5"></span>
+                                        <button className="btn btn-text" onClick={() => position.positionsId && handleDeletePosition(position.positionsId)}>
+                                            <TrashIcon/>
                                         </button>
                                     </div>
                                 </div>
-                                <p className="text-sm text-gray-500">Team: {position.team}</p>
                                 <div className="flex flex-wrap gap-2 mt-2">
-                                    {position.funk && <span className="badge badge-success text-xs">Funk</span>}
-                                    {position.raeumungsposition && <span className="badge badge-warning text-xs">Räumung</span>}
-                                    {position.elder && <span className="badge badge-info text-xs">Ältester</span>}
-                                    {position.language && <span className="badge badge-primary text-xs">Sprache: {position.language}</span>}
+                                    {position.team && <span className="badge badge-primary">Team: {position.team}</span>}
+                                    {position.language && <span className="badge badge-primary">Sprache: {position.language}</span>}
+                                    {position.funk && <FunkIcon/>}
+                                    {position.raeumungsposition && <RaeumungspositionIcon/>}
+                                    {position.elder && <ElderIcon/>}
                                 </div>
                                 <div className="mt-4">
                                     {position.tags && position.tags
@@ -318,7 +337,8 @@ export default function ZuweisungsSeite() {
                                                 <p className="font-semibold text-lg">{tag.tag}</p>
                                                 {tag.timeSlots.map((ts, timeSlotIndex) => {
                                                     const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
-                                                    const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments);
+                                                    // Hier wird der Zeit-Slot an die Funktion übergeben
+                                                    const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
                                                     const currentAssignment = assignments[position.positionsId as string]?.[timeSlotKey] || 'none';
 
                                                     return (

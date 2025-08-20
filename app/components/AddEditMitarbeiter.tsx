@@ -6,6 +6,7 @@ import { doc, addDoc, updateDoc, collection } from 'firebase/firestore';
 import getTeams from "@/app/lib/getTeams";
 import getAppSettings from "@/app/lib/getAppSettings";
 import { Mitarbeiter, Teams, DayWithTimeSlots } from "@/app/lib/types";
+import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
 
 interface AddEditMitarbeiterModalProps {
     isOpen: boolean;
@@ -25,14 +26,14 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
-    const [originalData, setOriginalData] = useState<Mitarbeiter | undefined>(undefined);
 
     const [languages, setLanguages] = useState<string[]>([]);
     const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
 
-    const [selectedDay, setSelectedDay] = useState('');
-    const [newVonTime, setNewVonTime] = useState('');
-    const [newBisTime, setNewBisTime] = useState('');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_newVonTime, setNewVonTime] = useState('');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_newBisTime, setNewBisTime] = useState('');
 
     const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
@@ -43,14 +44,13 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
             setFunk(initialData.funk);
             setRaeumungsposition(initialData.raeumungsposition);
             setElder(initialData.elder);
+            // Stellen Sie sicher, dass verfuegbareSchichten immer ein Array ist
             setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
             setDetails(initialData.details);
             setTeam(initialData.team);
             setLanguages(initialData.languages || []);
-            setOriginalData(initialData);
         } else {
             resetForm();
-            setOriginalData(undefined);
         }
     }, [initialData, isOpen]);
 
@@ -76,41 +76,18 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
         setTeam('');
         setElder(false);
         setLanguages([]);
-        setSelectedDay('');
         setNewVonTime('');
         setNewBisTime('');
     };
 
-    const handleAddDay = () => {
-        if (selectedDay && !verfuegbareSchichten.some(t => t.tag === selectedDay)) {
-            setVerfuegbareSchichten([...verfuegbareSchichten, { tag: selectedDay, timeSlots: [] }]);
-            setSelectedDay('');
+    const handleAddDay = (day: string) => {
+        if (day && !verfuegbareSchichten.some(t => t.tag === day)) {
+            setVerfuegbareSchichten([...verfuegbareSchichten, { tag: day, timeSlots: [] }]);
         }
     };
 
     const handleRemoveDay = (dayToRemove: string) => {
         setVerfuegbareSchichten(verfuegbareSchichten.filter(t => t.tag !== dayToRemove));
-    };
-
-    const handleAddTimeSlot = (tag: string) => {
-        if (!newVonTime || !newBisTime) return;
-
-        setVerfuegbareSchichten(verfuegbareSchichten.map(t => {
-            if (t.tag === tag) {
-                const newTimeSlot = { von: newVonTime, bis: newBisTime };
-                return { ...t, timeSlots: [...t.timeSlots, newTimeSlot] };
-            }
-            return t;
-        }));
-
-        setNewVonTime('');
-        setNewBisTime('');
-    };
-
-    const handleRemoveTimeSlot = (tag: string, index: number) => {
-        setVerfuegbareSchichten(verfuegbareSchichten.map(t =>
-            t.tag === tag ? { ...t, timeSlots: t.timeSlots.filter((_, i) => i !== index) } : t
-        ));
     };
 
     const handleLanguageChange = (language: string, isChecked: boolean) => {
@@ -157,15 +134,18 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
     if (!isOpen) return null;
 
+    const handleUpdateSchichten = (updatedDay: DayWithTimeSlots) => {
+        setVerfuegbareSchichten(prev => prev.map(d => d.tag === updatedDay.tag ? updatedDay : d));
+    };
+
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
             <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col overflow-y-auto'>
                 <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
                 <div className='p-4'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
-                        <div className='grid grid-cols-2 gap-4'>
+                        <div className='flex flex-wrap gap-4'>
                             <div>
-                                <label htmlFor='name' className='label-text'>Name:</label>
                                 <input type='text'
                                        id='name'
                                        className='input'
@@ -176,7 +156,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 />
                             </div>
                             <div>
-                                <label htmlFor='team' className='label-text'>Team:</label>
                                 <select
                                     id='team'
                                     className='input'
@@ -189,12 +168,9 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     ))}
                                 </select>
                             </div>
-                        </div>
-                        <div>
-                            <label className='label-text'>Einsetzbar für:</label>
-                            <div className='flex flex-wrap gap-2'>
+                            <div className='flex items-center gap-4'>
                                 <div>
-                                    <label className='label flex items-center w-[150px]'>
+                                    <label className='label flex items-center'>
                                         <input
                                             type='checkbox'
                                             className='checkbox checkbox-secondary bg-white'
@@ -204,7 +180,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     </label>
                                 </div>
                                 <div>
-                                    <label className='label flex items-center w-[150px]'>
+                                    <label className='label flex items-center'>
                                         <input
                                             type='checkbox'
                                             className='checkbox checkbox-success bg-white'
@@ -214,7 +190,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     </label>
                                 </div>
                                 <div>
-                                    <label className='label flex items-center w-[150px]'>
+                                    <label className='label flex items-center'>
                                         <input
                                             type='checkbox'
                                             className='checkbox checkbox-warning bg-white'
@@ -224,136 +200,69 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                     </label>
                                 </div>
                                 <div>
-                                    <label className='label flex items-center w-[150px]'>
+                                    <label className='label flex items-center'>
                                         <input
                                             type='checkbox'
-                                            className='checkbox bg-white'
+                                            className='checkbox bg-primary'
                                             checked={elder}
                                             onChange={(e) => setElder(e.target.checked)}/>
                                         <span className='label-text'>Ältester:</span>
                                     </label>
                                 </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className='label-text'>Sprachen:</label>
-                            <div className='flex flex-wrap gap-2'>
-                                {availableLanguages.length > 0 ? (
-                                    availableLanguages.map((lang) => (
-                                        <label
-                                            key={lang}
-                                            className='label flex items-center w-[150px]'>
-                                            <input
-                                                type='checkbox'
-                                                className='checkbox bg-white'
-                                                checked={languages.includes(lang)}
-                                                onChange={(e) => handleLanguageChange(lang, e.target.checked)}
-                                            />
-                                            <span className='label-text'>{lang}</span>
-                                        </label>
-                                    ))
-                                ) : (
-                                    <p className="text-sm text-gray-500">
-                                        Keine Sprachen in den App-Einstellungen definiert.
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className='label-text'>Verfügbare Schichten:</label>
-                            <div className='flex flex-wrap gap-4 mb-4'>
-                                <div className='flex items-end gap-2'>
-                                    <select
-                                        className='select select-bordered'
-                                        value={selectedDay}
-                                        onChange={(e) => setSelectedDay(e.target.value)}
-                                    >
-                                        <option value=''>Tag hinzufügen ...</option>
-                                        {weekdays.filter(day => !verfuegbareSchichten.some(t => t.tag === day)).map(day => (
-                                            <option key={day} value={day}>
-                                                {day}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <input
-                                        type='time'
-                                        className='input input-bordered'
-                                        placeholder='Von'
-                                        value={newVonTime}
-                                        onChange={(e) => setNewVonTime(e.target.value)}
-                                    />
-                                    <input
-                                        type='time'
-                                        className='input input-bordered'
-                                        placeholder='Bis'
-                                        value={newBisTime}
-                                        onChange={(e) => setNewBisTime(e.target.value)}
-                                    />
-                                    <button
-                                        type='button'
-                                        className='btn btn-primary'
-                                        onClick={handleAddDay}>
-                                        Tag hinzufügen
-                                    </button>
+                                <div className='flex flex-wrap gap-2'>
+                                    {availableLanguages.length > 0 ? (
+                                        availableLanguages.map((lang) => (
+                                            <label
+                                                key={lang}
+                                                className='label flex items-center'>
+                                                <input
+                                                    type='checkbox'
+                                                    className='checkbox bg-white'
+                                                    checked={languages.includes(lang)}
+                                                    onChange={(e) => handleLanguageChange(lang, e.target.checked)}
+                                                />
+                                                <span className='label-text'>{lang}</span>
+                                            </label>
+                                        ))
+                                    ) : (
+                                        <p className="text-sm text-gray-500">
+                                            Keine Sprachen in den App-Einstellungen definiert.
+                                        </p>
+                                    )}
                                 </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className='label-text'>Tage hinzufügen:</label>
+                            <div className='flex flex-wrap gap-2 mb-4'>
+                                <select
+                                    className='select select-bordered'
+                                    onChange={(e) => handleAddDay(e.target.value)}
+                                    value=""
+                                >
+                                    <option value=''>Tag hinzufügen ...</option>
+                                    {weekdays.filter(day => !verfuegbareSchichten.some(t => t.tag === day)).map(day => (
+                                        <option key={day} value={day}>
+                                            {day}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
 
                             {verfuegbareSchichten.length > 0 && (
                                 <div className='flex flex-wrap gap-4'>
                                     {verfuegbareSchichten
                                         .sort((a, b) => {
-                                            const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
                                             return weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag);
                                         })
                                         .map(dayWithTimeSlots => (
-                                            <div key={dayWithTimeSlots.tag} className='border p-4 rounded-md mb-4'>
-                                                <div className='flex justify-between items-center mb-2'>
-                                                    <h4 className='text-lg font-semibold'>{dayWithTimeSlots.tag}</h4>
-                                                    <button
-                                                        type='button'
-                                                        className='btn btn-sm btn-error'
-                                                        onClick={() => handleRemoveDay(dayWithTimeSlots.tag)}>
-                                                        Tag entfernen
-                                                    </button>
-                                                </div>
-                                                <div className='flex flex-col gap-2'>
-                                                    {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
-                                                        <div key={index} className='flex gap-2 items-center'>
-                                                            <span className="text-sm">{timeSlot.von} - {timeSlot.bis}</span>
-                                                            <button
-                                                                type='button'
-                                                                className='btn btn-xs btn-circle btn-error'
-                                                                onClick={() => handleRemoveTimeSlot(dayWithTimeSlots.tag, index)}>
-                                                                &times;
-                                                            </button>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                                <div className="flex gap-2 mt-2">
-                                                    <input
-                                                        type='time'
-                                                        className='input input-bordered input-sm'
-                                                        placeholder='Von'
-                                                        value={newVonTime}
-                                                        onChange={(e) => setNewVonTime(e.target.value)}
-                                                    />
-                                                    <input
-                                                        type='time'
-                                                        className='input input-bordered input-sm'
-                                                        placeholder='Bis'
-                                                        value={newBisTime}
-                                                        onChange={(e) => setNewBisTime(e.target.value)}
-                                                    />
-                                                    <button
-                                                        type='button'
-                                                        className='btn btn-sm btn-primary'
-                                                        onClick={() => handleAddTimeSlot(dayWithTimeSlots.tag)}>
-                                                        +
-                                                    </button>
-                                                </div>
-                                            </div>
+                                            <DayTimeSlotEditor
+                                                key={dayWithTimeSlots.tag}
+                                                dayWithTimeSlots={dayWithTimeSlots}
+                                                onUpdate={handleUpdateSchichten}
+                                                onRemove={handleRemoveDay}
+                                            />
                                         ))}
                                 </div>
                             )}

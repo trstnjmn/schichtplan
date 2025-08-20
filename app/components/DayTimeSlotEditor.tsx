@@ -1,0 +1,125 @@
+'use client';
+
+import React, { useState } from 'react';
+import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
+
+interface DayTimeSlotEditorProps {
+    dayWithTimeSlots: DayWithTimeSlots;
+    onUpdate: (dayWithTimeSlots: DayWithTimeSlots) => void;
+    onRemove: (tag: string) => void;
+}
+
+const DayTimeSlotEditor = ({ dayWithTimeSlots, onUpdate, onRemove }: DayTimeSlotEditorProps) => {
+    const [newVonTime, setNewVonTime] = useState('');
+    const [newBisTime, setNewBisTime] = useState('');
+    const [error, setError] = useState('');
+
+    const handleAddTimeSlot = () => {
+        if (!newVonTime || !newBisTime) {
+            setError('Bitte gib beide Zeiten an.');
+            return;
+        }
+
+        const vonDate = new Date(`2000/01/01 ${newVonTime}`);
+        const bisDate = new Date(`2000/01/01 ${newBisTime}`);
+
+        if (bisDate <= vonDate) {
+            setError('Die Endzeit muss nach der Startzeit liegen.');
+            return;
+        }
+
+        setError('');
+
+        const newTimeSlot: TimeSlot = { von: newVonTime, bis: newBisTime };
+        const updatedTimeSlots = [...dayWithTimeSlots.timeSlots, newTimeSlot];
+        onUpdate({ ...dayWithTimeSlots, timeSlots: updatedTimeSlots });
+
+        setNewVonTime(newBisTime);
+        setNewBisTime('');
+    };
+
+    const handleRemoveTimeSlot = (index: number) => {
+        const updatedTimeSlots = dayWithTimeSlots.timeSlots.filter((_, i) => i !== index);
+        onUpdate({ ...dayWithTimeSlots, timeSlots: updatedTimeSlots });
+    };
+
+    const handleTimeSlotChange = (index: number, field: keyof TimeSlot, value: string) => {
+        const updatedTimeSlots = [...dayWithTimeSlots.timeSlots];
+        updatedTimeSlots[index] = { ...updatedTimeSlots[index], [field]: value };
+
+        if (field === 'bis' && index < updatedTimeSlots.length - 1) {
+            updatedTimeSlots[index + 1] = {
+                ...updatedTimeSlots[index + 1],
+                von: value
+            };
+        }
+
+        onUpdate({ ...dayWithTimeSlots, timeSlots: updatedTimeSlots });
+    };
+
+    return (
+        <div className='card p-4 border bg-base-100 shadow-xl rounded-lg relative'>
+            <div className='flex justify-between items-center mb-2'>
+                <h4 className='text-lg font-semibold'>{dayWithTimeSlots.tag}</h4>
+                <button
+                    type='button'
+                    className='btn btn-sm btn-error'
+                    onClick={() => onRemove(dayWithTimeSlots.tag)}>
+                    Tag entfernen
+                </button>
+            </div>
+
+            <div className='flex flex-col gap-2'>
+                {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
+                    <div key={index} className='flex gap-2 items-center'>
+                        <input
+                            type='time'
+                            className='input input-bordered input-sm w-28'
+                            value={timeSlot.von}
+                            onChange={(e) => handleTimeSlotChange(index, 'von', e.target.value)}
+                        />
+                        <span className="text-sm">-</span>
+                        <input
+                            type='time'
+                            className='input input-bordered input-sm w-28'
+                            value={timeSlot.bis}
+                            onChange={(e) => handleTimeSlotChange(index, 'bis', e.target.value)}
+                        />
+                        <button
+                            type='button'
+                            className='btn btn-xs btn-circle btn-error'
+                            onClick={() => handleRemoveTimeSlot(index)}>
+                            &times;
+                        </button>
+                    </div>
+                ))}
+            </div>
+            <div className="flex gap-2 mt-2">
+                <input
+                    type='time'
+                    className='input input-bordered input-sm w-28'
+                    placeholder='Von'
+                    value={newVonTime}
+                    onChange={(e) => { setNewVonTime(e.target.value); setError(''); }}
+                />
+                <span className="text-sm">-</span>
+                <input
+                    type='time'
+                    className='input input-bordered input-sm w-28'
+                    placeholder='Bis'
+                    value={newBisTime}
+                    onChange={(e) => { setNewBisTime(e.target.value); setError(''); }}
+                />
+                <button
+                    type='button'
+                    className='btn btn-sm btn-primary'
+                    onClick={handleAddTimeSlot}>
+                    +
+                </button>
+            </div>
+            {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+        </div>
+    );
+};
+
+export default DayTimeSlotEditor;
