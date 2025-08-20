@@ -33,7 +33,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
     const [language, setLanguage] = useState('');
     const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
 
-    const allDays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+    const allDays = ['Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag'];
 
     useEffect(() => {
         if (initialPosition) {

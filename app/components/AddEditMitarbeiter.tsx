@@ -35,7 +35,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [_newBisTime, setNewBisTime] = useState('');
 
-    const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+    const weekdays = ['Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag'];
 
     useEffect(() => {
         if (initialData) {
