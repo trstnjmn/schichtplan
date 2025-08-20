@@ -6,50 +6,17 @@ import { deleteDoc, collection, getDocs } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
+import { Mitarbeiter } from "@/app/lib/types";
 import { useRouter } from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
 import Pagination from "@/app/components/Pagination";
-import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon} from "@/app/components/Icons";
+import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
 
 const ITEMS_PER_PAGE = 24;
-const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
-
-// NEUE HELPER-FUNKTION ZUR HANDHABUNG ALTER DATEN
-const normalizeVerfuegbareSchichten = (data: any): DayWithTimeSlots[] => {
-    if (Array.isArray(data)) {
-        return data; // Bereits das neue Array-Format
-    }
-    if (typeof data === 'string') {
-        // Altes String-Format parsen
-        const schichtStrings = data.split(';').map(s => s.trim()).filter(s => s);
-        const groupedSchichten: { [key: string]: string[] } = {};
-        schichtStrings.forEach(schicht => {
-            const [tag, ...zeitTeile] = schicht.split(' ');
-            if (tag && zeitTeile.length > 0) {
-                if (!groupedSchichten[tag]) {
-                    groupedSchichten[tag] = [];
-                }
-                groupedSchichten[tag].push(zeitTeile.join(' '));
-            }
-        });
-
-        const newFormat: DayWithTimeSlots[] = [];
-        for (const tag in groupedSchichten) {
-            const timeSlots: TimeSlot[] = groupedSchichten[tag].map(zeitString => {
-                const [von, bis] = zeitString.split('-');
-                return { von, bis };
-            });
-            newFormat.push({ tag, timeSlots });
-        }
-        return newFormat;
-    }
-    return []; // Fallback für alle anderen Fälle
-};
 
 export default function MitarbeiterSeite() {
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
@@ -97,11 +64,17 @@ export default function MitarbeiterSeite() {
             const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
             const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-            const normalizedSchichtenArray = normalizeVerfuegbareSchichten(item.verfuegbareSchichten);
-
-            const normalizedVerfuegbareSchichtenString = normalizedSchichtenArray
-                .map(schicht => `${schicht.tag} ${schicht.timeSlots.map(ts => `${ts.von}-${ts.bis}`).join(' ')}`)
-                .join(' ')
+            const normalizeVerfuegbareSchichten = (data: any): string => {
+                // (Die Funktion ist in der neuen Komponente, hier wird nur der Text für die Suche benötigt)
+                if (Array.isArray(data)) {
+                    return data.map(schicht => `${schicht.tag} ${schicht.timeSlots.map(ts => `${ts.von}-${ts.bis}`).join(' ')}`).join(' ');
+                }
+                if (typeof data === 'string') {
+                    return data;
+                }
+                return '';
+            };
+            const normalizedVerfuegbareSchichtenString = normalizeVerfuegbareSchichten(item.verfuegbareSchichten)
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '');
             const normalizedSearchTermVerfuegbar = searchTermVerfuegbar.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -230,7 +203,7 @@ export default function MitarbeiterSeite() {
                     Als Tabelle herunterladen
                 </button>
                 <div>
-                    <ImportCSVToFirebase/>
+                    <ImportCSVToFirebase />
                 </div>
                 <button
                     className='btn btn-error'
@@ -264,7 +237,7 @@ export default function MitarbeiterSeite() {
                         className='checkbox checkbox-secondary bg-white'
                         type='checkbox'
                         checked={filterExtraschicht}
-                        onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>
+                        onChange={() => setFilterExtraschicht(!filterExtraschicht)} />
                     Extraschicht
                 </label>
                 <label className='flex flex-row gap-1'>
@@ -272,7 +245,7 @@ export default function MitarbeiterSeite() {
                         className='checkbox checkbox-success bg-white'
                         type='checkbox'
                         checked={filterFunk}
-                        onChange={() => setFilterFunk(!filterFunk)}/>
+                        onChange={() => setFilterFunk(!filterFunk)} />
                     Funkpositionen
                 </label>
 
@@ -281,7 +254,7 @@ export default function MitarbeiterSeite() {
                         className='checkbox checkbox-warning bg-white'
                         type="checkbox"
                         checked={filterRaeumungsposition}
-                        onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
+                        onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)} />
                     Räumungshelfer
                 </label>
                 <label className='flex flex-row gap-1'>
@@ -289,135 +262,17 @@ export default function MitarbeiterSeite() {
                         className='checkbox checkbox-info bg-white'
                         type='checkbox'
                         checked={filterElder}
-                        onChange={() => setFilterElder(!filterElder)}/>
+                        onChange={() => setFilterElder(!filterElder)} />
                     Ältester
                 </label>
             </div>
-            <div className='card rounded-lg hidden md:block'>
-                <div className='overflow-x-auto w-full rounded-lg'>
-                    <table className='table-striped table'>
-                        <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
-                            <th>Name</th>
-                            <th>Einsatz</th>
-                            <th>Verfügbare Zeiten</th>
-                            <th>Aktionen</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {currentMitarbeiter.map((mitarbeiterItem) => {
-                            const normalizedSchichten = normalizeVerfuegbareSchichten(mitarbeiterItem.verfuegbareSchichten);
-                            return (
-                                <tr key={mitarbeiterItem.mitarbeiterId}>
-                                    <td className='text-xl font-bold'>{mitarbeiterItem.name}</td>
-                                    <td>
-                                        <div className='flex flex-row items-center gap-2'>
-                                            <TeamHeader teamHeader={mitarbeiterItem.team}/>
-                                            {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
-                                            {mitarbeiterItem.funk && <FunkIcon/>}
-                                            {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
-                                            {mitarbeiterItem.elder && <ElderIcon/>}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        {normalizedSchichten
-                                            .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
-                                            .map((dayWithTimeSlots) => (
-                                                <div key={dayWithTimeSlots.tag}>
-                                                    <span className='font-bold'>{dayWithTimeSlots.tag}:</span>{' '}
-                                                    {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
-                                                        <span key={index}>
-                                                            {timeSlot.von} - {timeSlot.bis}
-                                                            {index < dayWithTimeSlots.timeSlots.length - 1 && ', '}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            ))}
-                                    </td>
-                                    <td>
-                                        <button className='btn btn-circle btn-text'
-                                                aria-label='Mitarbeiter bearbeiten'
-                                                title='Mitarbeiter bearbeiten'
-                                                onClick={() => handleEdit(mitarbeiterItem)}>
-                                            <span className='icon-[tabler--pencil] size-5'></span>
-                                        </button>
-                                        <button
-                                            className='btn btn-circle btn-text btn-error'
-                                            aria-label='Mitarbeiter Löschen'
-                                            title='Löschen'
-                                            onClick={() => handleDelete(mitarbeiterItem)}
-                                        >
-                                            <span className='icon-[tabler--trash] size-5'></span>
-                                        </button>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div className="card rounded-lg md:hidden">
-                <div className="overflow-x-auto w-full rounded-lg">
-                    <table className="table-striped table">
-                        <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
-                            <th>Mitarbeiter</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {currentMitarbeiter.map((mitarbeiterItem) => {
-                            const normalizedSchichten = normalizeVerfuegbareSchichten(mitarbeiterItem.verfuegbareSchichten);
-                            return (
-                                <tr key={mitarbeiterItem.mitarbeiterId} className='items-center'>
-                                    <td>
-                                        <div className='flex flex-row items-center gap-1 mb-2'>
-                                            <p className='text-xl font-bold'>{mitarbeiterItem.name}</p>
-                                            <div className="flex flex-row ml-4">
-                                                <button className='btn btn-circle btn-text'
-                                                        aria-label='Mitarbeiter bearbeiten'
-                                                        title='Mitarbeiter bearbeiten'
-                                                        onClick={() => handleEdit(mitarbeiterItem)}>
-                                                    <span className='icon-[tabler--pencil] size-5'></span>
-                                                </button>
-                                                <button
-                                                    className='btn btn-circle btn-text btn-error'
-                                                    aria-label='Mitarbeiter Löschen'
-                                                    title='Löschen'
-                                                    onClick={() => handleDelete(mitarbeiterItem)}
-                                                >
-                                                    <span className='icon-[tabler--trash] size-5'></span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div className='flex flex-row items-center gap-2 mb-2'>
-                                            <TeamHeader teamHeader={mitarbeiterItem.team}/>
-                                            {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
-                                            {mitarbeiterItem.funk && <FunkIcon/>}
-                                            {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
-                                            {mitarbeiterItem.elder && <ElderIcon/>}
-                                        </div>
-                                        {normalizedSchichten
-                                            .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
-                                            .map((dayWithTimeSlots) => (
-                                                <div key={dayWithTimeSlots.tag} className='mb-2'>
-                                                    <span className='font-bold'>{dayWithTimeSlots.tag}:</span>{' '}
-                                                    {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
-                                                        <span key={index}>
-                                                            {timeSlot.von} - {timeSlot.bis}
-                                                            {index < dayWithTimeSlots.timeSlots.length - 1 && ', '}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            ))}
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+
+            <MitarbeiterListe
+                mitarbeiter={currentMitarbeiter}
+                handleEdit={handleEdit}
+                handleDelete={handleDelete}
+            />
+
             {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
                 <div className='mt-4 flex justify-center'>
                     <Pagination

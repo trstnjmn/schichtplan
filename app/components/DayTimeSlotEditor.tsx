@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
+import {PlusIcon, TrashIcon} from "@/app/components/Icons";
 
 interface DayTimeSlotEditorProps {
     dayWithTimeSlots: DayWithTimeSlots;
@@ -65,11 +66,11 @@ const DayTimeSlotEditor = ({ dayWithTimeSlots, onUpdate, onRemove }: DayTimeSlot
                     type='button'
                     className='btn btn-sm btn-error'
                     onClick={() => onRemove(dayWithTimeSlots.tag)}>
-                    Tag entfernen
+                    Tag entfernen <TrashIcon />
                 </button>
             </div>
 
-            <div className='flex flex-col gap-2'>
+            <div className='flex flex-col gap-2 mt-2'>
                 {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
                     <div key={index} className='flex gap-2 items-center'>
                         <input
@@ -87,9 +88,9 @@ const DayTimeSlotEditor = ({ dayWithTimeSlots, onUpdate, onRemove }: DayTimeSlot
                         />
                         <button
                             type='button'
-                            className='btn btn-xs btn-circle btn-error'
+                            className='btn btn-sm btn-error'
                             onClick={() => handleRemoveTimeSlot(index)}>
-                            &times;
+                            <TrashIcon/>
                         </button>
                     </div>
                 ))}
@@ -114,10 +115,10 @@ const DayTimeSlotEditor = ({ dayWithTimeSlots, onUpdate, onRemove }: DayTimeSlot
                     type='button'
                     className='btn btn-sm btn-primary'
                     onClick={handleAddTimeSlot}>
-                    +
+                    <PlusIcon />
                 </button>
             </div>
-            {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+            {error && <p className="text-error text-sm mt-2">{error}</p>}
         </div>
     );
 };
