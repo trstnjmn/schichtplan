@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useCallback, useEffect, useState} from 'react';
-import { Mitarbeiter, Position } from "@/app/lib/types"; // Mitarbeiter-Typ importiert
+import { Mitarbeiter, Position, TimeSlot, AssignmentDetails } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import {auth} from '@/app/lib/firebase';
@@ -12,16 +12,21 @@ import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import {useRouter} from "next/navigation";
 
-// Die initialen Listen verwenden nun den korrekten Mitarbeiter-Typ
 const initialMitarbeiterListe: Mitarbeiter[] = [];
 const initialPositionen: Position[] = [];
 
 const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = 'favoriteMitarbeiterIds';
+const NOTIFIED_SHIFTS_STORAGE_KEY = 'notifiedShiftKeys'; // Schlüssel für bereits gesendete Benachrichtigungen
+
+// Helferfunktion, um den Wochentagsnamen aus einem Date-Objekt zu erhalten
+const getDayName = (date: Date): string => {
+    const weekdays = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+    return weekdays[date.getDay()];
+};
 
 export default function Home() {
     const [isAdmin, setIsAdmin] = useState(false);
-    // MitarbeiterListe verwendet den Mitarbeiter-Typ
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>(initialMitarbeiterListe);
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
@@ -34,8 +39,13 @@ export default function Home() {
     const [filterRaeumungspositionMitarbeiter, setFilterRaeumungspositionMitarbeiter] = useState(false);
     const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
 
+    // NEU: States für Benachrichtigungen
+    const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
+    const [notifiedShiftKeys, setNotifiedShiftKeys] = useState<Set<string>>(new Set()); // Speichert einzigartige Keys der benachrichtigten Schichten
+
     const router = useRouter();
 
+    // Authentifizierungs-Check
     useEffect(() => {
         const unsubscribe = auth.onAuthStateChanged((user) => {
             if (user) {
@@ -48,6 +58,7 @@ export default function Home() {
         return () => unsubscribe();
     }, [router]);
 
+    // Laden der Favoriten und bereits benachrichtigten Schichten aus dem Local Storage
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const storedFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY);
@@ -60,15 +71,34 @@ export default function Home() {
                     setFavoriteMitarbeiterIds([]);
                 }
             }
+
+            const storedNotified = localStorage.getItem(NOTIFIED_SHIFTS_STORAGE_KEY);
+            if (storedNotified) {
+                try {
+                    const parsedNotified: string[] = JSON.parse(storedNotified);
+                    setNotifiedShiftKeys(new Set(parsedNotified));
+                } catch (e) {
+                    console.error('Failed to parse notified shifts from local storage', e);
+                    setNotifiedShiftKeys(new Set());
+                }
+            }
+
+            // Initialen Benachrichtigungsstatus abfragen
+            if ('Notification' in window) {
+                setNotificationPermission(Notification.permission);
+            }
         }
     }, []);
 
+    // Speichern der Favoriten und bereits benachrichtigten Schichten im Local Storage
     useEffect(() => {
         if (typeof window !== 'undefined' && dataLoaded) {
             localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteMitarbeiterIds));
+            localStorage.setItem(NOTIFIED_SHIFTS_STORAGE_KEY, JSON.stringify(Array.from(notifiedShiftKeys)));
         }
-    }, [favoriteMitarbeiterIds, dataLoaded]);
+    }, [favoriteMitarbeiterIds, dataLoaded, notifiedShiftKeys]);
 
+    // Daten aus Firestore laden
     useEffect(() => {
         const fetchAllData = async () => {
             getMitarbeiter((mitarbeiter) => {
@@ -77,8 +107,7 @@ export default function Home() {
                     if (a.name > b.name) return 1;
                     return 0;
                 });
-                // Sicherstellen, dass der Typ korrekt ist
-                setMitarbeiterListe(mitarbeiter as Mitarbeiter[]);
+                setMitarbeiterListe(mitarbeiter);
                 setDataLoaded(true);
             });
 
@@ -95,11 +124,13 @@ export default function Home() {
         fetchAllData().then();
     }, []);
 
+    // Paginierung zurücksetzen, wenn Filter sich ändern
     useEffect(() => {
         setCurrentPage(1);
     }, [teamFilterPositionen, searchTermMitarbeiter, filterFunkMitarbeiter, filterRaeumungspositionMitarbeiter, filterElderMitarbeiter]);
 
 
+    // Filterlogik für Positionen und Mitarbeiter (unverändert)
     const gefiltertePositionen = positionenListe.filter(position =>
         !teamFilterPositionen || position.team === teamFilterPositionen
     );
@@ -111,9 +142,11 @@ export default function Home() {
         (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
         (!searchTermMitarbeiter ||
             mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
+            // Alte Zuweisungsfelder sind nicht mehr direkt im Mitarbeiter-Objekt,
+            // daher diese Suchlogik hier entfernt oder müsste angepasst werden,
+            // um durch die Positionen und ihre Zuweisungen zu suchen.
         )
     ) : [];
-
 
     const favoritedMitarbeiter = filteredMitarbeiterBase.filter(mitarbeiter =>
         mitarbeiter.mitarbeiterId && favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId)
@@ -142,6 +175,91 @@ export default function Home() {
         });
         setCurrentPage(1);
     }, []);
+
+    // NEU: Benachrichtigungslogik
+    const requestNotificationPermission = useCallback(async () => {
+        if (!('Notification' in window)) {
+            alert('Dieser Browser unterstützt keine Desktop-Benachrichtigungen.');
+            return;
+        }
+
+        const permission = await Notification.requestPermission();
+        setNotificationPermission(permission);
+        if (permission === 'denied') {
+            alert('Benachrichtigungen wurden blockiert. Bitte ändern Sie dies in den Browser-Einstellungen.');
+        }
+    }, []);
+
+    // Überprüft, ob eine Schicht in den nächsten 15 Minuten beginnt
+    const isShiftApproachingNotificationTime = useCallback((shiftDay: string, shiftVon: string, notificationTimeWindowMinutes: number): boolean => {
+        const now = new Date();
+        const currentDayName = getDayName(now);
+
+        // Prüfen, ob der Wochentag übereinstimmt
+        if (shiftDay !== currentDayName) {
+            return false;
+        }
+
+        const [shiftVonHours, shiftVonMinutes] = shiftVon.split(':').map(Number);
+        const shiftStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), shiftVonHours, shiftVonMinutes, 0);
+
+        const timeUntilShift = shiftStart.getTime() - now.getTime(); // Zeit in Millisekunden
+        const timeUntilShiftMinutes = timeUntilShift / (1000 * 60); // Zeit in Minuten
+
+        // Schicht beginnt in den nächsten 'notificationTimeWindowMinutes' Minuten, aber nicht in der Vergangenheit
+        return timeUntilShiftMinutes <= notificationTimeWindowMinutes && timeUntilShiftMinutes > 0;
+    }, []);
+
+    // Effekt zur Überprüfung und zum Senden von Benachrichtigungen
+    useEffect(() => {
+        if (notificationPermission !== 'granted' || !dataLoaded) {
+            return;
+        }
+
+        const checkAndSendNotifications = () => {
+            // Alle favorisierten Mitarbeiter durchgehen
+            favoritedMitarbeiter.forEach(favMitarbeiter => {
+                // Für jeden favorisierten Mitarbeiter, alle zugewiesenen Positionen durchgehen
+                positionenListe.forEach(pos => {
+                    if (pos.assignments) {
+                        Object.entries(pos.assignments).forEach(([timeSlotKey, assignedDetails]) => {
+                            // Prüfen, ob die Zuweisung dem favorisierten Mitarbeiter gehört
+                            if (assignedDetails && typeof assignedDetails === 'object' && 'mitarbeiterId' in assignedDetails && assignedDetails.mitarbeiterId === favMitarbeiter.mitarbeiterId) {
+
+                                const [dayTag, timeSlotIndexStr] = timeSlotKey.split('-');
+                                const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
+
+                                const dayDetails = pos.tags?.find(tag => tag.tag === dayTag);
+                                if (dayDetails && dayDetails.timeSlots && dayDetails.timeSlots[timeSlotIndex]) {
+                                    const timeSlot = dayDetails.timeSlots[timeSlotIndex];
+
+                                    // Einzigartiger Schlüssel für diese spezifische Zuweisung, um Doppel-Benachrichtigungen zu vermeiden
+                                    const uniqueShiftKey = `${pos.positionsId}-${timeSlotKey}-${favMitarbeiter.mitarbeiterId}`;
+
+                                    if (isShiftApproachingNotificationTime(dayTag, timeSlot.von, 15) && !notifiedShiftKeys.has(uniqueShiftKey)) {
+                                        // Benachrichtigung senden
+                                        new Notification('Schicht-Erinnerung!', {
+                                            body: `${favMitarbeiter.name}, deine Schicht an Position ${pos.position} beginnt um ${timeSlot.von} Uhr.`,
+                                            icon: '/path/to/your/icon.png' // Optional: Pfad zu einem App-Icon
+                                        });
+
+                                        // Schlüssel zur Liste der benachrichtigten Schichten hinzufügen
+                                        setNotifiedShiftKeys(prev => new Set(prev).add(uniqueShiftKey));
+                                    }
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+        };
+
+        // Überprüfe alle 30 Sekunden auf anstehende Schichten
+        const notificationInterval = setInterval(checkAndSendNotifications, 30 * 1000);
+
+        return () => clearInterval(notificationInterval);
+    }, [notificationPermission, dataLoaded, favoritedMitarbeiter, positionenListe, isShiftApproachingNotificationTime, notifiedShiftKeys]);
+
 
     if (!dataLoaded) {
         return (
@@ -204,6 +322,15 @@ export default function Home() {
                         />
                         Älteste
                     </label>
+                )}
+                {/* NEU: Button für Benachrichtigungsberechtigung */}
+                {'Notification' in window && notificationPermission !== 'granted' && (
+                    <button className="btn btn-secondary" onClick={requestNotificationPermission}>
+                        Benachrichtigungen aktivieren
+                    </button>
+                )}
+                {'Notification' in window && notificationPermission === 'granted' && (
+                    <span className="badge badge-success">Benachrichtigungen aktiv</span>
                 )}
             </div>
 
