@@ -21,8 +21,6 @@ export default function Settings() {
     const [teamsListe, setTeamsListe] = useState<Teams[]>([]);
     const [positionenListe, setPositionenListe] = useState<Position[]>([]); // Hinzugefügt für Zuweisungsverwaltung
     const [loadingMitarbeiter, setLoadingMitarbeiter] = useState(true);
-    const [loadingTeams, setLoadingTeams] = useState(true);
-    const [loadingPositions, setLoadingPositions] = useState(true); // Hinzugefügt für Zuweisungsverwaltung
     const [deletingMitarbeiter, setDeletingMitarbeiter] = useState(false);
     const [deleteMitarbeiterError, setDeleteMitarbeiterError] = useState<string | null>(null);
     const [deleteMitarbeiterSuccess, setDeleteMitarbeiterSuccess] = useState(false);
@@ -37,31 +35,26 @@ export default function Settings() {
     const [deletePositionsSuccess, setDeletePositionsSuccess] = useState(false);
 
 
-    // Mitarbeiterliste für den Export/Löschen laden
     useEffect(() => {
-        const unsubscribe = getMitarbeiter((fetchedMitarbeiter) => {
+        getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiterListe(fetchedMitarbeiter);
             setLoadingMitarbeiter(false);
         });
-        return unsubscribe; // KORRIGIERT: Gib die unsubscribe-Funktion zurück
+        return;
     }, []);
 
-    // Teamliste für den Export laden
     useEffect(() => {
-        const unsubscribe = getTeams((fetchedTeams) => {
+       getTeams((fetchedTeams) => {
             setTeamsListe(fetchedTeams);
-            setLoadingTeams(false);
         });
-        return unsubscribe; // KORRIGIERT: Gib die unsubscribe-funktion zurück
+        return;
     }, []);
 
-    // Positionenliste für Export/Löschen/Zuweisungsverwaltung laden
     useEffect(() => {
-        const unsubscribe = getPositions((fetchedPositions) => {
+        getPositions((fetchedPositions) => {
             setPositionenListe(fetchedPositions);
-            setLoadingPositions(false);
         });
-        return unsubscribe; // KORRIGIERT: Gib die unsubscribe-Funktion zurück
+        return;
     }, []);
 
     const handleDeleteAllMitarbeiter = async () => {
