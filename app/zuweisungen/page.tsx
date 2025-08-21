@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { doc, writeBatch, deleteDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
-import { Position, Mitarbeiter } from '@/app/lib/types';
+import { Position, Mitarbeiter, AssignmentDetails, TimeSlot, DayWithTimeSlots } from '@/app/lib/types'; // Alle benötigten Interfaces importieren
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPositions from '@/app/lib/getPositions';
 import AddPosition from "@/app/components/AddPosition";
@@ -17,7 +17,6 @@ import {
     EditIcon,
     TrashIcon, ClipboardIcon
 } from "@/app/components/Icons";
-import getAppSettings from "@/app/lib/getAppSettings";
 import LanguageFilter from "@/app/components/LanguageFilter";
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -26,7 +25,8 @@ const ITEMS_PER_PAGE = 8;
 export default function ZuweisungsSeite() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
     const [positionen, setPositionen] = useState<Position[]>([]);
-    const [assignments, setAssignments] = useState<Record<string, Record<string, string>>>({});
+    // NEU: assignments State speichert nun AssignmentDetails-Objekte
+    const [assignments, setAssignments] = useState<Record<string, Record<string, AssignmentDetails>>>({});
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [positionToEdit, setPositionToEdit] = useState<Position | null>(null);
@@ -38,34 +38,53 @@ export default function ZuweisungsSeite() {
     const [currentPage, setCurrentPage] = useState(1);
     const [languageFilter, setLanguageFilter] = useState<string>('');
 
+    // NEU: States für das benutzerdefinierte Alert-Modal
+    const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
+    const [alertMessage, setAlertMessage] = useState('');
+
+    const handleOpenAlertModal = useCallback((message: string) => {
+        setAlertMessage(message);
+        setIsAlertModalOpen(true);
+    }, []);
+
+    const handleCloseAlertModal = useCallback(() => {
+        setIsAlertModalOpen(false);
+        setAlertMessage('');
+    }, []);
+
+
     useEffect(() => {
-        getAppSettings((settings) => {
-            if (settings) {
-                // We don't need availableLanguages state here anymore, as LanguageFilter handles it internally
-            }
-        });
+        // Lädt die gespeicherten Filter aus sessionStorage
         const savedLanguageFilter = sessionStorage.getItem('selectedLanguage');
         if (savedLanguageFilter) {
             setLanguageFilter(savedLanguageFilter);
         }
-    }, []);
+    }, []); // Läuft nur einmal beim Mounten
 
     useEffect(() => {
         const unsubscribeMitarbeiter = getMitarbeiter(setMitarbeiterListe);
         const unsubscribePositionen = getPositions(fetchedPositions => {
             setPositionen(fetchedPositions);
-            const initialAssignments: Record<string, Record<string, string>> = {};
+            // NEU: Initialisiere assignments mit AssignmentDetails-Objekten
+            const initialAssignments: Record<string, Record<string, AssignmentDetails>> = {};
             fetchedPositions.forEach(p => {
-                const positionAssignments: Record<string, string> = {};
-                if (p.assignments && typeof p.assignments === 'object') {
-                    Object.entries(p.assignments).forEach(([timeSlotKey, mitarbeiterId]) => {
-                        if (mitarbeiterId) {
-                            positionAssignments[timeSlotKey] = mitarbeiterId as string;
-                        }
-                    });
-                }
-                if (Object.keys(positionAssignments).length > 0) {
-                    initialAssignments[p.positionsId as string] = positionAssignments;
+                if (p.positionsId) { // Sicherstellen, dass positionsId existiert
+                    const positionAssignments: Record<string, AssignmentDetails> = {};
+                    if (p.assignments) { // p.assignments ist bereits Record<string, AssignmentDetails>
+                        Object.entries(p.assignments).forEach(([timeSlotKey, details]) => {
+                            if (details && details.mitarbeiterId) { // Prüfe ob mitarbeiterId existiert
+                                positionAssignments[timeSlotKey] = {
+                                    mitarbeiterId: details.mitarbeiterId,
+                                    parkausweisAbgegeben: details.parkausweisAbgegeben || false,
+                                    parkausweisErhalten: details.parkausweisErhalten || false
+                                };
+                            }
+                        });
+                    }
+                    // Nur hinzufügen, wenn es tatsächlich Zuweisungen gibt, um unnötige Einträge zu vermeiden
+                    if (Object.keys(positionAssignments).length > 0) {
+                        initialAssignments[p.positionsId] = positionAssignments;
+                    }
                 }
             });
             setAssignments(initialAssignments);
@@ -109,8 +128,9 @@ export default function ZuweisungsSeite() {
     const getAvailableMitarbeiter = useCallback((
         position: Position,
         currentDay: string,
-        currentAssignments: Record<string, Record<string, string>>,
-        positionTimeSlot: { von: string; bis: string }
+        // NEU: currentAssignments ist jetzt Record<string, Record<string, AssignmentDetails>>
+        currentAssignments: Record<string, Record<string, AssignmentDetails>>,
+        positionTimeSlot: TimeSlot // Typ TimeSlot
     ): { mitarbeiter: Mitarbeiter, languageMismatch: boolean, assignedShiftsCount: number }[] => {
 
         const filtered = mitarbeiterListe.filter(mitarbeiter => {
@@ -136,20 +156,25 @@ export default function ZuweisungsSeite() {
             );
 
             let isAssignedToOverlappingSlot = false;
+            // Iteriere über ALLE Positionen, um überlappende Zuweisungen für DIESEN Mitarbeiter zu prüfen
             positionen.forEach(p => {
-                if (p.positionsId !== position.positionsId && p.assignments) {
-                    Object.entries(p.assignments).forEach(([otherTimeSlotKey, assignedMitarbeiterId]) => {
+                // Die aktuelle Position, die geprüft wird, ausschließen
+                if (p.positionsId !== position.positionsId && p.positionsId && p.assignments) { // Zusätzliche Prüfung für positionsId
+                    Object.entries(p.assignments).forEach(([otherTimeSlotKey, assignedDetails]) => {
+                        // NEU: Zugriff auf mitarbeiterId innerhalb von AssignmentDetails
+                        const assignedMitarbeiterId = assignedDetails.mitarbeiterId;
                         if (assignedMitarbeiterId === mitarbeiter.mitarbeiterId && otherTimeSlotKey.startsWith(currentDay)) {
                             const otherAssignedPosition = positionen.find(p_ => p_.positionsId === p.positionsId);
+                            // Korrigierter Zugriff auf timeSlotIndex
                             const otherAssignedTimeSlot = otherAssignedPosition?.tags?.find(t => t.tag === currentDay)?.timeSlots?.[parseInt(otherTimeSlotKey.split('-')[1])];
 
                             if (otherAssignedTimeSlot) {
-                                const positionStartMinutes = parseInt(positionTimeSlot.von.split(':')[0]) * 60 + parseInt(positionTimeSlot.von.split(':')[1]);
-                                const positionEndMinutes = parseInt(positionTimeSlot.bis.split(':')[0]) * 60 + parseInt(positionTimeSlot.bis.split(':')[1]);
-                                const otherAssignedStartMinutes = parseInt(otherAssignedTimeSlot.von.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.von.split(':')[1]);
-                                const otherAssignedEndMinutes = parseInt(otherAssignedTimeSlot.bis.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.bis.split(':')[1]);
+                                const posStartMin = parseInt(positionTimeSlot.von.split(':')[0]) * 60 + parseInt(positionTimeSlot.von.split(':')[1]);
+                                const posEndMin = parseInt(positionTimeSlot.bis.split(':')[0]) * 60 + parseInt(positionTimeSlot.bis.split(':')[1]);
+                                const otherStartMin = parseInt(otherAssignedTimeSlot.von.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.von.split(':')[1]);
+                                const otherEndMin = parseInt(otherAssignedTimeSlot.bis.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.bis.split(':')[1]);
 
-                                const overlaps = otherAssignedEndMinutes > positionStartMinutes && otherAssignedStartMinutes < positionEndMinutes;
+                                const overlaps = otherEndMin > posStartMin && otherStartMin < posEndMin;
                                 if (overlaps) {
                                     isAssignedToOverlappingSlot = true;
                                 }
@@ -159,7 +184,6 @@ export default function ZuweisungsSeite() {
                 }
             });
 
-
             return matchesCriteria && isTimeSlotAvailable && !isAssignedToOverlappingSlot;
         });
 
@@ -167,8 +191,10 @@ export default function ZuweisungsSeite() {
             const languageMismatch = position.language && !mitarbeiter.languages?.includes(position.language);
             let assignedShiftsCount = 0;
             positionen.forEach(pos_ => {
-                if (pos_.assignments) {
-                    Object.entries(pos_.assignments).forEach(([timeSlotKey_, assignedMitarbeiterId_]) => {
+                if (pos_.assignments && pos_.positionsId) { // Zusätzliche Prüfung für positionsId
+                    Object.entries(pos_.assignments).forEach(([timeSlotKey_, assignedDetails_]) => {
+                        // NEU: Zugriff auf mitarbeiterId innerhalb von AssignmentDetails
+                        const assignedMitarbeiterId_ = assignedDetails_.mitarbeiterId;
                         if (assignedMitarbeiterId_ === mitarbeiter.mitarbeiterId && timeSlotKey_.startsWith(currentDay)) {
                             assignedShiftsCount++;
                         }
@@ -179,29 +205,201 @@ export default function ZuweisungsSeite() {
         });
     }, [mitarbeiterListe, positionen]);
 
+    // handleAssignmentChange speichert jetzt AssignmentDetails-Objekte
     const handleAssignmentChange = async (positionsId: string, timeSlotKey: string, mitarbeiterId: string) => {
-        const newAssignment = mitarbeiterId === 'none' ? '' : mitarbeiterId;
-
         try {
             const batch = writeBatch(db);
             const positionDocRef = doc(db, 'position', positionsId);
 
+            // Holen der aktuellen AssignmentDetails für diesen Slot, falls vorhanden
+            const existingDetails = assignments[positionsId]?.[timeSlotKey];
+
+            let newAssignmentDetails: AssignmentDetails;
+            if (mitarbeiterId === 'none' || mitarbeiterId === '') { // Auch bei leerem String als "none" behandeln
+                newAssignmentDetails = { mitarbeiterId: '' }; // Zuweisung löschen
+            } else {
+                newAssignmentDetails = {
+                    mitarbeiterId: mitarbeiterId,
+                    // Vorhandene parkausweis-Status beibehalten, sonst auf false setzen
+                    parkausweisAbgegeben: existingDetails?.parkausweisAbgegeben || false,
+                    parkausweisErhalten: existingDetails?.parkausweisErhalten || false
+                };
+            }
+
+            // Sicherstellen, dass die Zuweisungs-Map korrekt aktualisiert wird
             const newAssignmentsForPosition = {
-                ...(assignments[positionsId] || {}),
-                [timeSlotKey]: newAssignment
+                ...(assignments[positionsId] || {}), // Bestehende Zuweisungen dieser Position beibehalten
+                [timeSlotKey]: newAssignmentDetails // Nur diesen spezifischen Slot aktualisieren
             };
+
+            // Firebase akzeptiert keine leeren Objekte in Maps direkt, wenn AssignmentDetails komplett leer ist
+            // Also, wenn mitarbeiterId leer ist, löschen wir den Key aus der Map, anstatt { mitarbeiterId: '' } zu speichern
+            if (newAssignmentDetails.mitarbeiterId === '') {
+                delete newAssignmentsForPosition[timeSlotKey];
+            }
+
 
             batch.update(positionDocRef, { assignments: newAssignmentsForPosition });
             await batch.commit();
 
+            // Aktualisiere den lokalen State
             setAssignments(prev => ({
                 ...prev,
                 [positionsId]: newAssignmentsForPosition,
             }));
         } catch (error) {
             console.error('Fehler beim Speichern der Zuweisung:', error);
+            handleOpenAlertModal('Fehler beim Speichern der Zuweisung.');
         }
     };
+
+    // NEU: Funktion zur zufälligen Zuweisung für alle Mitarbeiter (batch-weise)
+    const handleRandomAssignment = useCallback(async () => {
+        // Zwischenspeicher für alle potenziellen Zuweisungen in dieser Runde
+        const assignmentsToAttempt: {
+            position: Position;
+            timeSlotKey: string;
+            mitarbeiter: Mitarbeiter;
+        }[] = [];
+
+        // Set, um sicherzustellen, dass jeder Mitarbeiter nur EINE Schicht pro Klick erhält
+        const assignedMitarbeiterIdsInCurrentBatch = new Set<string>();
+        // Set, um sicherzustellen, dass jeder Slot nur EINE Zuweisung pro Klick erhält
+        const assignedSlotKeysInCurrentBatch = new Set<string>();
+
+        // 1. Sammle alle unzugewiesenen Slots und ihre verfügbaren Mitarbeiter
+        const allUnassignedSlotsWithAvailableMitarbeiter: {
+            position: Position;
+            tag: DayWithTimeSlots;
+            timeSlot: TimeSlot;
+            timeSlotKey: string;
+            mitarbeiterOptions: { mitarbeiter: Mitarbeiter, languageMismatch: boolean, assignedShiftsCount: number }[];
+        }[] = [];
+
+        // Iteriere über alle Positionen (nicht nur currentPositions), um globale Offenheit zu finden
+        for (const position of positionen) {
+            if (!position.positionsId || !position.tags) continue;
+
+            position.tags.forEach(tag => {
+                tag.timeSlots.forEach((ts, timeSlotIndex) => {
+                    const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
+                    const currentAssignmentDetails = assignments[position.positionsId as string]?.[timeSlotKey];
+
+                    // Prüfen, ob der Slot UNZUGEWIESEN ist (keine mitarbeiterId oder leere mitarbeiterId)
+                    if (!currentAssignmentDetails || !currentAssignmentDetails.mitarbeiterId) {
+                        const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
+
+                        // Filtere Mitarbeiter heraus, die einen Sprach-Mismatch haben
+                        const trulyAvailableMitarbeiter = availableMitarbeiter.filter(item => !item.languageMismatch);
+
+                        if (trulyAvailableMitarbeiter.length > 0) {
+                            allUnassignedSlotsWithAvailableMitarbeiter.push({
+                                position: position,
+                                tag: tag,
+                                timeSlot: ts,
+                                timeSlotKey: timeSlotKey,
+                                mitarbeiterOptions: trulyAvailableMitarbeiter // Nur sprachlich passende Optionen
+                            });
+                        }
+                    }
+                });
+            });
+        }
+
+        if (allUnassignedSlotsWithAvailableMitarbeiter.length === 0) {
+            handleOpenAlertModal('Keine offenen Schichten gefunden, die zugewiesen werden können, oder keine passenden Mitarbeiter verfügbar.');
+            return;
+        }
+
+        // 2. Erstelle eine zufällige Reihenfolge der Mitarbeiter
+        const shuffledMitarbeiterList = [...mitarbeiterListe].sort(() => Math.random() - 0.5);
+
+        // 3. Versuche, jedem Mitarbeiter EINE Schicht zuzuweisen
+        for (const mitarbeiter of shuffledMitarbeiterList) {
+            if (!mitarbeiter.mitarbeiterId) continue;
+            // Wenn der Mitarbeiter in diesem Batch schon eine Schicht bekommen hat, überspringen
+            if (assignedMitarbeiterIdsInCurrentBatch.has(mitarbeiter.mitarbeiterId)) {
+                continue;
+            }
+
+            // Finde alle Slots, die dieser Mitarbeiter übernehmen könnte und die noch nicht zugewiesen sind (lokal in diesem Batch)
+            const eligibleAndUnassignedSlotsForMitarbeiter = allUnassignedSlotsWithAvailableMitarbeiter.filter(pa =>
+                pa.mitarbeiterOptions.some(mo => mo.mitarbeiter.mitarbeiterId === mitarbeiter.mitarbeiterId) &&
+                !assignedSlotKeysInCurrentBatch.has(`${pa.position.positionsId}-${pa.timeSlotKey}`) // Slot ist noch nicht in diesem Batch vergeben
+            );
+
+            if (eligibleAndUnassignedSlotsForMitarbeiter.length > 0) {
+                // Wähle einen zufälligen Slot aus den passenden aus
+                const randomSlotIndex = Math.floor(Math.random() * eligibleAndUnassignedSlotsForMitarbeiter.length);
+                const selectedSlot = eligibleAndUnassignedSlotsForMitarbeiter[randomSlotIndex];
+
+                assignmentsToAttempt.push({
+                    position: selectedSlot.position,
+                    timeSlotKey: selectedSlot.timeSlotKey,
+                    mitarbeiter: mitarbeiter,
+                });
+
+                // Markiere Mitarbeiter und Slot als in diesem Batch zugewiesen
+                assignedMitarbeiterIdsInCurrentBatch.add(mitarbeiter.mitarbeiterId);
+                assignedSlotKeysInCurrentBatch.add(`${selectedSlot.position.positionsId}-${selectedSlot.timeSlotKey}`);
+            }
+        }
+
+        if (assignmentsToAttempt.length === 0) {
+            handleOpenAlertModal('Es konnten keine weiteren Schichten in dieser Runde zugewiesen werden. Alle passenden, verfügbaren Mitarbeiter haben bereits eine Schicht in dieser Zuweisung erhalten oder es gibt keine unzugewiesenen Schichten, die ihren Kriterien entsprechen.');
+            return;
+        }
+
+        // 4. Führe die gesammelten Zuweisungen durch (Batch-Update)
+        const batch = writeBatch(db);
+        const localAssignmentsUpdates: Record<string, Record<string, AssignmentDetails>> = {};
+
+        assignmentsToAttempt.forEach(({ position, timeSlotKey, mitarbeiter }) => {
+            const positionDocRef = doc(db, 'position', position.positionsId as string);
+
+            // Holen der aktuellen Zuweisungen dieser Position (von positions-State, da assignments-State nicht direkt Positionsdaten enthält)
+            const currentPositionData = positionen.find(p => p.positionsId === position.positionsId);
+            const currentAssignmentsMap = currentPositionData?.assignments || {};
+
+            const newAssignmentDetails: AssignmentDetails = {
+                mitarbeiterId: mitarbeiter.mitarbeiterId as string,
+                parkausweisAbgegeben: false,
+                parkausweisErhalten: false
+            };
+
+            const updatedAssignmentsForPosition = {
+                ...currentAssignmentsMap,
+                [timeSlotKey]: newAssignmentDetails
+            };
+
+            batch.update(positionDocRef, { assignments: updatedAssignmentsForPosition });
+
+            // Für die lokale State-Aktualisierung
+            if (!localAssignmentsUpdates[position.positionsId as string]) {
+                localAssignmentsUpdates[position.positionsId as string] = { ...(assignments[position.positionsId as string] || {}) };
+            }
+            localAssignmentsUpdates[position.positionsId as string][timeSlotKey] = newAssignmentDetails;
+        });
+
+        try {
+            await batch.commit();
+
+            // Aktualisiere den lokalen State nach erfolgreichem Batch-Commit
+            setAssignments(prev => {
+                const newState = { ...prev };
+                for (const posId in localAssignmentsUpdates) {
+                    newState[posId] = { ...(newState[posId] || {}), ...localAssignmentsUpdates[posId] };
+                }
+                return newState;
+            });
+
+            handleOpenAlertModal(`${assignmentsToAttempt.length} Schichte(n) erfolgreich zufällig zugewiesen.`);
+        } catch (error) {
+            console.error("Fehler bei der zufälligen Zuweisung (Batch):", error);
+            handleOpenAlertModal("Fehler bei der zufälligen Zuweisung.");
+        }
+    }, [positionen, mitarbeiterListe, assignments, getAvailableMitarbeiter, handleOpenAlertModal]);
+
 
     const handleClearPositionAssignments = async (positionsId: string) => {
         const confirmClear = window.confirm('Möchten Sie wirklich alle Zuweisungen für diese Position löschen?');
@@ -209,19 +407,19 @@ export default function ZuweisungsSeite() {
 
         try {
             const positionDocRef = doc(db, 'position', positionsId);
-            await updateDoc(positionDocRef, { assignments: {} });
+            await updateDoc(positionDocRef, { assignments: {} }); // Alle Zuweisungen entfernen
 
             setAssignments(prev => {
                 const newState = { ...prev };
                 if (newState[positionsId]) {
-                    newState[positionsId] = {};
+                    newState[positionsId] = {}; // Leere die Zuweisungen lokal
                 }
                 return newState;
             });
             console.log(`Alle Zuweisungen für Position ${positionsId} erfolgreich gelöscht.`);
         } catch (error) {
             console.error('Fehler beim Löschen der Zuweisungen für die Position:', error);
-            window.alert('Fehler beim Löschen der Zuweisungen für die Position.');
+            handleOpenAlertModal('Fehler beim Löschen der Zuweisungen für die Position.');
         }
     };
 
@@ -261,17 +459,19 @@ export default function ZuweisungsSeite() {
                 });
             } catch (error) {
                 console.error('Fehler beim Löschen der Position:', error);
-                window.alert('Fehler beim Löschen der Position');
+                handleOpenAlertModal('Fehler beim Löschen der Position');
             }
         }
     };
 
     const handlePositionUpdated = (updatedPosition: Position) => {
         setPositionen(prev => prev.map(p => p.positionsId === updatedPosition.positionsId ? updatedPosition : p));
+        // Modal schließen
         setIsModalOpen(false);
     };
 
     const handlePositionAdded = () => {
+        // Nach dem Hinzufügen einer Position die Positionen neu laden
         getPositions(fetchedPositions => {
             setPositionen(fetchedPositions);
             setLoading(false);
@@ -303,6 +503,10 @@ export default function ZuweisungsSeite() {
                     filterValue={languageFilter}
                     onChange={setLanguageFilter}
                 />
+                {/* NEU: Button für zufällige Zuweisung */}
+                <button className='btn btn-secondary' onClick={handleRandomAssignment}>
+                    Zufällig Schicht zuweisen (Batch)
+                </button>
             </div>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <label className='flex items-center gap-1'>
@@ -339,12 +543,12 @@ export default function ZuweisungsSeite() {
                     currentPositions.map(position => {
                         // Berechnung der unzugewiesenen Schichten
                         const totalTimeSlots = position.tags?.reduce((sum, tag) => sum + (tag.timeSlots?.length || 0), 0) || 0;
-                        const assignedTimeSlots = Object.keys(assignments[position.positionsId as string] || {}).length;
+                        // Count assignments with a non-empty mitarbeiterId
+                        const assignedTimeSlots = Object.values(assignments[position.positionsId as string] || {}).filter(detail => detail.mitarbeiterId).length;
                         const unassignedCount = totalTimeSlots - assignedTimeSlots;
 
                         return (
                             <div key={position.positionsId} className="relative">
-                                {/* Removed the indicator div here as per new request */}
                                 <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden">
                                     <div className="card-body">
                                         <div className="flex justify-between items-center mb-2">
@@ -352,7 +556,7 @@ export default function ZuweisungsSeite() {
                                             <div className="flex gap-1">
                                                 {unassignedCount > 0 && (
                                                     <div className="badge badge-xl badge-warning"
-                                                        title={`${unassignedCount} offene Schichten`}
+                                                         title={`${unassignedCount} offene Schichten`}
                                                     >
                                                         {unassignedCount}
                                                     </div>
@@ -383,15 +587,19 @@ export default function ZuweisungsSeite() {
                                                         <p className="font-semibold text-lg">{tag.tag}</p>
                                                         {tag.timeSlots.map((ts, timeSlotIndex) => {
                                                             const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
+                                                            // NEU: currentAssignment ist jetzt ein AssignmentDetails-Objekt
+                                                            const currentAssignmentDetails = assignments[position.positionsId as string]?.[timeSlotKey];
+                                                            // Der Wert für das Select-Feld ist die mitarbeiterId oder 'none'
+                                                            const selectValue = currentAssignmentDetails?.mitarbeiterId || 'none';
+
                                                             const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
-                                                            const currentAssignment = assignments[position.positionsId as string]?.[timeSlotKey] || 'none';
 
                                                             return (
                                                                 <div key={timeSlotIndex} className="mb-2">
                                                                     <p className="text-sm text-gray-500">{ts.von} - {ts.bis}</p>
                                                                     <select
                                                                         className="select select-bordered w-full"
-                                                                        value={currentAssignment}
+                                                                        value={selectValue} // Verwende mitarbeiterId als Wert
                                                                         onChange={(e) => handleAssignmentChange(position.positionsId as string, timeSlotKey, e.target.value)}
                                                                     >
                                                                         <option value="none">Keine Zuweisung</option>
@@ -403,12 +611,13 @@ export default function ZuweisungsSeite() {
                                                                                 {item.mitarbeiter.name}{item.assignedShiftsCount > 0 && ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? 'en' : ''})`}{item.languageMismatch && ' ⚠️ Sprache'}
                                                                             </option>
                                                                         ))}
-                                                                        {currentAssignment !== 'none' && !availableMitarbeiter.find(m => m.mitarbeiter.mitarbeiterId === currentAssignment) && (
+                                                                        {/* Option für aktuell zugewiesenen Mitarbeiter, wenn er nicht mehr verfügbar ist */}
+                                                                        {selectValue !== 'none' && !availableMitarbeiter.find(m => m.mitarbeiter.mitarbeiterId === selectValue) && (
                                                                             <option
-                                                                                value={currentAssignment}
+                                                                                value={selectValue}
                                                                                 disabled
                                                                             >
-                                                                                (Aktuell: {mitarbeiterListe.find(m => m.mitarbeiterId === currentAssignment)?.name})
+                                                                                (Aktuell: {mitarbeiterListe.find(m => m.mitarbeiterId === selectValue)?.name})
                                                                             </option>
                                                                         )}
                                                                     </select>
@@ -460,6 +669,19 @@ export default function ZuweisungsSeite() {
                     onPositionUpdated={handlePositionUpdated}
                     onPositionDeleted={() => {}}
                 />
+            )}
+
+            {/* NEU: Benutzerdefiniertes Alert-Modal */}
+            {isAlertModalOpen && (
+                <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
+                    <div className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full">
+                        <h3 className="font-bold text-lg mb-4">Hinweis</h3>
+                        <p className="mb-4">{alertMessage}</p>
+                        <div className="modal-action justify-end">
+                            <button className="btn btn-primary" onClick={handleCloseAlertModal}>Schließen</button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );
