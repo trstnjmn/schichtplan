@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useCallback, useEffect, useState} from 'react';
-import { MitarbeiterMitZuweisungen, Position, Teams as TeamType } from "@/app/lib/types";
+import { Mitarbeiter, Position } from "@/app/lib/types"; // Mitarbeiter-Typ importiert
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import {auth} from '@/app/lib/firebase';
@@ -12,7 +12,8 @@ import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import {useRouter} from "next/navigation";
 
-const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
+// Die initialen Listen verwenden nun den korrekten Mitarbeiter-Typ
+const initialMitarbeiterListe: Mitarbeiter[] = [];
 const initialPositionen: Position[] = [];
 
 const ITEMS_PER_PAGE = 24;
@@ -20,7 +21,8 @@ const FAVORITES_STORAGE_KEY = 'favoriteMitarbeiterIds';
 
 export default function Home() {
     const [isAdmin, setIsAdmin] = useState(false);
-    const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
+    // MitarbeiterListe verwendet den Mitarbeiter-Typ
+    const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>(initialMitarbeiterListe);
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermMitarbeiter, setSearchTermMitarbeiter] = useState<string>('');
@@ -75,7 +77,8 @@ export default function Home() {
                     if (a.name > b.name) return 1;
                     return 0;
                 });
-                setMitarbeiterListe(mitarbeiter as MitarbeiterMitZuweisungen[]);
+                // Sicherstellen, dass der Typ korrekt ist
+                setMitarbeiterListe(mitarbeiter as Mitarbeiter[]);
                 setDataLoaded(true);
             });
 
@@ -107,18 +110,10 @@ export default function Home() {
         (filterRaeumungspositionMitarbeiter ? mitarbeiter.raeumungsposition : true) &&
         (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
         (!searchTermMitarbeiter ||
-            mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.freitagZuweisung1?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.freitagZuweisung2?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.freitagZuweisung3?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.samstagZuweisung1?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.samstagZuweisung2?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.samstagZuweisung3?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.sonntagZuweisung1?.position.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.sonntagZuweisung2?.position?.toLowerCase().includes(searchTermMitarbeiter.toLowerCase()) ||
-            mitarbeiter.sonntagZuweisung3?.position?.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
+            mitarbeiter.name.toLowerCase().includes(searchTermMitarbeiter.toLowerCase())
         )
     ) : [];
+
 
     const favoritedMitarbeiter = filteredMitarbeiterBase.filter(mitarbeiter =>
         mitarbeiter.mitarbeiterId && favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId)

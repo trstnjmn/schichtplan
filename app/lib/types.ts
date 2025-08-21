@@ -10,7 +10,16 @@ export interface Position {
     mitarbeiter: string;
     wegweiser: string;
     language: string;
+    assignments?: { [timeSlotKey: string]: AssignmentDetails };
+    parkausweisAbgegeben?: boolean;
+    parkausweisErhalten?: boolean;
     [key: string]: unknown;
+}
+
+export interface AssignmentDetails {
+    mitarbeiterId: string;
+    parkausweisAbgegeben?: boolean;
+    parkausweisErhalten?: boolean;
 }
 
 export interface Mitarbeiter {

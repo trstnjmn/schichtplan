@@ -2,6 +2,8 @@
 
 import {ExtraSchichtIcon, FunkIcon, RaeumungspositionIcon, TeamHeader, ElderIcon} from "@/app/components/Icons";
 import React, {useState, useRef, useEffect} from "react";
+// Importiere die benötigten Typen für verfuegbareSchichten
+import { DayWithTimeSlots } from "@/app/lib/types";
 
 interface CardHeaderProbs {
     item: {
@@ -13,7 +15,8 @@ interface CardHeaderProbs {
         funk?: boolean;
         elder?: boolean;
         details?: string;
-        verfuegbareSchichten?: string;
+        // Typ von string zu DayWithTimeSlots[] geändert
+        verfuegbareSchichten?: DayWithTimeSlots[];
     };
 }
 
@@ -53,6 +56,38 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
         };
     }, [isModalOpen]);
 
+    // Hilfsfunktion, um verfuegbareSchichten als lesbaren Text zu rendern
+    const renderVerfuegbareSchichten = (schichten?: DayWithTimeSlots[]) => {
+        if (!schichten || schichten.length === 0) {
+            return <p className='font-medium'>Keine verfügbaren Schichten angegeben.</p>;
+        }
+
+        // Sortiere Wochentage, um eine konsistente Reihenfolge zu gewährleisten
+        const weekdaysOrder = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+        const sortedSchichten = [...schichten].sort((a, b) =>
+            weekdaysOrder.indexOf(a.tag) - weekdaysOrder.indexOf(b.tag)
+        );
+
+        return (
+            <div className="flex flex-col gap-1">
+                {sortedSchichten.map((dayData, index) => (
+                    <div key={index}>
+                        <strong>{dayData.tag}: </strong>
+                        {dayData.ganztagig ? (
+                            <span>Ganztägig</span>
+                        ) : (
+                            dayData.timeSlots.map((ts, tsIndex) => (
+                                <span key={tsIndex} className="ml-1">
+                                    {ts.von}-{ts.bis}{tsIndex < dayData.timeSlots.length - 1 ? ',' : ''}
+                                </span>
+                            ))
+                        )}
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
     return (
         <>
             <div className='relative'>
@@ -61,7 +96,7 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                     onClick={handleModalToggle}
                 >
                     <div className='flex flex-row gap-2'>
-                        <h2 className="">{item.name}{item.position}</h2>
+                        <h2 className="">{item.name || item.position}</h2> {/* Zeigt entweder Name oder Position */}
                         <div className='flex justify-start items-center gap-2'>
                             <TeamHeader teamHeader={item.team}/>
                             {item.raeumungsposition && (
@@ -84,7 +119,7 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                         onClick={closeModal}
                     >
                         <div
-                            className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col'
+                            className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col max-h-[90vh]'
                             onClick={(e) => e.stopPropagation()}
                             ref={modalRef}
                         >
@@ -96,10 +131,11 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
                                         <p className='font-medium'>{item.details}</p>
                                     </div>
                                 }
-                                {item.verfuegbareSchichten &&
+                                {item.verfuegbareSchichten && item.verfuegbareSchichten.length > 0 &&
                                     <div className='flex flex-col'>
                                         <p className='font-semibold'>Verfügbare Schichten:</p>
-                                        <p className='font-medium'>{item.verfuegbareSchichten}</p>
+                                        {/* Verwende die neue Rendering-Funktion */}
+                                        {renderVerfuegbareSchichten(item.verfuegbareSchichten)}
                                     </div>
                                 }
                                 {item.team && (
