@@ -249,7 +249,7 @@ export default function Home() {
                                         // Benachrichtigung senden
                                         new Notification('Schicht-Erinnerung!', {
                                             body: `Lieber Bruder ${favMitarbeiter.name}, deine Schicht an Position ${pos.position} beginnt um ${timeSlot.von} Uhr.`,
-                                            icon: '/path/to/your/icon.png' // Optional: Pfad zu einem App-Icon
+                                            icon: 'app/icons/icon.svg' // Optional: Pfad zu einem App-Icon
                                         });
 
                                         // Schlüssel zur Liste der benachrichtigten Schichten hinzufügen
