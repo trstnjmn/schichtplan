@@ -1,3 +1,4 @@
+// app/components/Uebersicht.tsx
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -10,8 +11,8 @@ import SearchInput from "@/app/components/SearchInput";
 import Parkausweise from "@/app/components/Parkausweise";
 import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable";
 import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
-import {useRouter} from "next/navigation";
-import {auth} from "@/app/lib/firebase";
+import { useRouter } from "next/navigation";
+import { auth } from "@/app/lib/firebase";
 
 const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
@@ -30,6 +31,10 @@ export default function Uebersicht() {
     const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
     const [filterRaeumungspositionen, setFilterRaeumungspositionen] = useState(false);
     const [filterElderPositionen, setFilterElderPositionen] = useState(false);
+
+    // NEU: States für Wegweiser und Sprachfilter
+    const [filterWegweiser, setFilterWegweiser] = useState('');
+    const [filterLanguage, setFilterLanguage] = useState('');
 
     const router = useRouter();
 
@@ -100,27 +105,27 @@ export default function Uebersicht() {
         <div className='p-4 bg-base-200'>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button
-                    className={`btn  ${openSchichten ? '' : 'btn-outline'}`}
-                    onClick={() => handleOpenSchichten()}>
+                    className={`btn ${openSchichten ? '' : 'btn-outline'}`}
+                    onClick={handleOpenSchichten}>
                     Positionen
                 </button>
                 <button
-                    className={`btn  ${openParkausweis ? '' : 'btn-outline'}`}
-                    onClick={() => handleOpenParkausweis()}>
+                    className={`btn ${openParkausweis ? '' : 'btn-outline'}`}
+                    onClick={handleOpenParkausweis}>
                     Parkausweise
                 </button>
                 {isAdmin && (
                     <button
-                        className={`btn  ${openRaeumung ? '' : 'btn-outline'}`}
-                        onClick={() => handleOpenRaeumung()}>
+                        className={`btn ${openRaeumung ? '' : 'btn-outline'}`}
+                        onClick={handleOpenRaeumung}>
                         Räumungspositionen
                     </button>
                 )}
-                    <button
-                        className={`btn  ${openStats ? '' : 'btn-outline'}`}
-                        onClick={() => handleOpenStats()}>
-                        Statistik
-                    </button>
+                <button
+                    className={`btn ${openStats ? '' : 'btn-outline'}`}
+                    onClick={handleOpenStats}>
+                    Statistik
+                </button>
             </div>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <TeamFilter
@@ -134,7 +139,7 @@ export default function Uebersicht() {
                 />
                 {openSchichten && (
                     <>
-                        <label className='flex flex-row gap-1'>
+                        <label className='flex flex-row gap-1 items-center'>
                             <input
                                 className='checkbox checkbox-error bg-white'
                                 type='checkbox'
@@ -185,6 +190,9 @@ export default function Uebersicht() {
                     filterFunk={filterFunkPositionen}
                     filterRaeumungsposition={filterRaeumungspositionen}
                     filterElder={filterElderPositionen}
+                    // NEU: Filter für Wegweiser und Sprachen hinzugefügt
+                    filterWegweiser={filterWegweiser}
+                    filterLanguage={filterLanguage}
                     enableSelection={false}
                     onEditClick={noopPosition}
                     onCopyClick={noopPosition}
@@ -203,7 +211,6 @@ export default function Uebersicht() {
                 <RaeumungsPositionenTable
                     positionenListe={positionenListe}
                     mitarbeiterListe={mitarbeiterListe}/>
-
             )}
 
             {openStats && (

@@ -48,6 +48,7 @@ export default function Header(){
                 </div>
                 <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
                     <Link href='/'>Einsatzplan</Link>
+                    <Link href='/uebersicht'>Übersicht</Link>
                     <Link href='/zuweisungen'>Zuweisungen</Link>
                     <Link href='/positionen'>Positionen</Link>
                     <Link href='/mitarbeiter'>Mitarbeiter</Link>
@@ -100,6 +101,7 @@ export default function Header(){
                 <div className='drawer-body p-4'>
                     <nav className='flex flex-col space-y-2'>
                         <Link href='/'>Einsatzplan</Link>
+                        <Link href='/uebersicht'>Übersicht</Link>
                         <Link href='/zuweisungen'>Zuweisungen</Link>
                         <Link href='/positionen'>Positionen</Link>
                         <Link href='/mitarbeiter'>Mitarbeiter</Link>

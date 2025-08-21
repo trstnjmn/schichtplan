@@ -1,16 +1,3 @@
-
-export interface MitarbeiterMitZuweisungen extends Mitarbeiter {
-    freitagZuweisung1?: Position | null;
-    freitagZuweisung2?: Position | null;
-    freitagZuweisung3?: Position | null;
-    samstagZuweisung1?: Position | null;
-    samstagZuweisung2?: Position | null;
-    samstagZuweisung3?: Position | null;
-    sonntagZuweisung1?: Position | null;
-    sonntagZuweisung2?: Position | null;
-    sonntagZuweisung3?: Position | null;
-}
-
 export interface Position {
     positionsId?: string;
     position: string;
@@ -24,17 +11,6 @@ export interface Position {
     wegweiser: string;
     language: string;
     [key: string]: unknown;
-}
-
-export interface TimeSlot {
-    von: string;
-    bis: string;
-}
-
-export interface DayWithTimeSlots {
-    tag: string;
-    timeSlots: TimeSlot[];
-    ganztagig?: boolean;
 }
 
 export interface Mitarbeiter {
@@ -51,9 +27,15 @@ export interface Mitarbeiter {
     [key: string]: unknown;
 }
 
-export interface Link {
-    name: string;
-    url: string;
+export interface DayWithTimeSlots {
+    tag: string;
+    timeSlots: TimeSlot[];
+    ganztagig?: boolean;
+}
+
+export interface TimeSlot {
+    von: string;
+    bis: string;
 }
 
 export interface Teams {
@@ -62,9 +44,14 @@ export interface Teams {
     links: Link[];
 }
 
+export interface Link {
+    name: string;
+    url: string;
+}
+
 export interface PositionenTableProps {
     positionenListe: Position[];
-    mitarbeiterListe: MitarbeiterMitZuweisungen[];
+    mitarbeiterListe: Mitarbeiter[];
     teamFilterPositionen?: string;
 }
 

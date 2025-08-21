@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { doc, writeBatch, deleteDoc } from 'firebase/firestore';
+import { doc, writeBatch, deleteDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
 import { Position, Mitarbeiter } from '@/app/lib/types';
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
@@ -14,11 +14,10 @@ import {
     FunkIcon,
     RaeumungspositionIcon,
     ElderIcon,
-    LanguagesIcon,
-    ChairIcon,
     EditIcon,
     TrashIcon, ClipboardIcon
 } from "@/app/components/Icons";
+import LanguageFilter from "@/app/components/LanguageFilter";
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const ITEMS_PER_PAGE = 8;
@@ -35,10 +34,8 @@ export default function ZuweisungsSeite() {
     const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
     const [filterRaeumungspositionen, setFilterRaeumungspositionen] = useState(false);
     const [filterElderPositionen, setFilterElderPositionen] = useState(false);
-    const [filterAndereSprache, setFilterAndereSprache] = useState(false);
-    const [filterGanztagig, setFilterGanztagig] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
-
+    const [languageFilter, setLanguageFilter] = useState<string>('');
 
     useEffect(() => {
         const unsubscribeMitarbeiter = getMitarbeiter(setMitarbeiterListe);
@@ -68,7 +65,6 @@ export default function ZuweisungsSeite() {
         };
     }, []);
 
-    // Filterlogik in useMemo
     const filteredPositionen = useMemo(() => {
         const searchTerm = filter.toLowerCase();
         return positionen.filter(pos => {
@@ -77,14 +73,12 @@ export default function ZuweisungsSeite() {
             const funkMatch = filterFunkPositionen ? pos.funk : true;
             const raeumungMatch = filterRaeumungspositionen ? pos.raeumungsposition : true;
             const elderMatch = filterElderPositionen ? pos.elder : true;
-            const andereSpracheMatch = filterAndereSprache ? pos.language && pos.language !== 'Deutsch' : true;
-            const ganztagigMatch = filterGanztagig ? pos.tags && pos.tags.some(tag => tag.ganztagig) : true;
+            const languageMatch = !languageFilter || (pos.language === languageFilter);
 
-            return textMatch && teamMatch && funkMatch && raeumungMatch && elderMatch && andereSpracheMatch && ganztagigMatch;
+            return textMatch && teamMatch && funkMatch && raeumungMatch && elderMatch && languageMatch;
         }).sort((a, b) => (a.position || '').localeCompare(b.position || ''));
-    }, [positionen, filter, teamFilterPositionen, filterFunkPositionen, filterRaeumungspositionen, filterElderPositionen, filterAndereSprache, filterGanztagig]);
+    }, [positionen, filter, teamFilterPositionen, filterFunkPositionen, filterRaeumungspositionen, filterElderPositionen, languageFilter]);
 
-    // Pagination
     const totalPositions = filteredPositionen.length;
     const indexOfLastPosition = currentPage * ITEMS_PER_PAGE;
     const indexOfFirstPosition = indexOfLastPosition - ITEMS_PER_PAGE;
@@ -97,23 +91,14 @@ export default function ZuweisungsSeite() {
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [filter, teamFilterPositionen, filterFunkPositionen, filterRaeumungspositionen, filterElderPositionen, filterAndereSprache, filterGanztagig]);
+    }, [filter, teamFilterPositionen, filterFunkPositionen, filterRaeumungspositionen, filterElderPositionen, languageFilter]);
 
     const getAvailableMitarbeiter = useCallback((
         position: Position,
         currentDay: string,
         currentAssignments: Record<string, Record<string, string>>,
-        positionTimeSlot: { von: string; bis: string } // Neuer Parameter für den Zeit-Slot
-    ): { mitarbeiter: Mitarbeiter, languageMismatch: boolean }[] => {
-        const assignedMitarbeiterIdsForDay = new Set<string>();
-        Object.values(currentAssignments).forEach(posAssignments => {
-            Object.entries(posAssignments).forEach(([timeSlotKey, mitarbeiterId]) => {
-                const dayFromKey = timeSlotKey.split('-')[0];
-                if (dayFromKey === currentDay) {
-                    assignedMitarbeiterIdsForDay.add(mitarbeiterId);
-                }
-            });
-        });
+        positionTimeSlot: { von: string; bis: string }
+    ): { mitarbeiter: Mitarbeiter, languageMismatch: boolean, assignedShiftsCount: number }[] => {
 
         const filtered = mitarbeiterListe.filter(mitarbeiter => {
             const matchesCriteria =
@@ -122,30 +107,64 @@ export default function ZuweisungsSeite() {
                 (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
                 (!position.elder || mitarbeiter.elder);
 
-            // Holen Sie sich die verfügbaren Schichten des Mitarbeiters für den aktuellen Tag
             const mitarbeiterAvailabilityForDay = mitarbeiter.verfuegbareSchichten?.find(
                 verfuegbarkeit => verfuegbarkeit.tag === currentDay
             );
 
-            // Prüfen, ob sich die Zeitfenster überschneiden
             const isTimeSlotAvailable = mitarbeiterAvailabilityForDay?.timeSlots?.some(
                 mitarbeiterTimeSlot => {
-                    // Überlappungsprüfung
-                    return mitarbeiterTimeSlot.bis > positionTimeSlot.von && mitarbeiterTimeSlot.von < positionTimeSlot.bis;
+                    const positionStartMinutes = parseInt(positionTimeSlot.von.split(':')[0]) * 60 + parseInt(positionTimeSlot.von.split(':')[1]);
+                    const positionEndMinutes = parseInt(positionTimeSlot.bis.split(':')[0]) * 60 + parseInt(positionTimeSlot.bis.split(':')[1]);
+                    const mitarbeiterStartMinutes = parseInt(mitarbeiterTimeSlot.von.split(':')[0]) * 60 + parseInt(mitarbeiterTimeSlot.von.split(':')[1]);
+                    const mitarbeiterEndMinutes = parseInt(mitarbeiterTimeSlot.bis.split(':')[0]) * 60 + parseInt(mitarbeiterTimeSlot.bis.split(':')[1]);
+
+                    return positionStartMinutes >= mitarbeiterStartMinutes && positionEndMinutes <= mitarbeiterEndMinutes;
                 }
             );
 
-            const isAssignedElsewhere = assignedMitarbeiterIdsForDay.has(mitarbeiter.mitarbeiterId as string);
+            let isAssignedToOverlappingSlot = false;
+            positionen.forEach(p => {
+                if (p.positionsId !== position.positionsId && p.assignments) {
+                    Object.entries(p.assignments).forEach(([otherTimeSlotKey, assignedMitarbeiterId]) => {
+                        if (assignedMitarbeiterId === mitarbeiter.mitarbeiterId && otherTimeSlotKey.startsWith(currentDay)) {
+                            const otherAssignedPosition = positionen.find(p_ => p_.positionsId === p.positionsId);
+                            const otherAssignedTimeSlot = otherAssignedPosition?.tags?.find(t => t.tag === currentDay)?.timeSlots?.[parseInt(otherTimeSlotKey.split('-')[1])];
 
-            // Mitarbeiter muss Kriterien erfüllen, einen passenden Zeit-Slot haben und darf nicht woanders zugeordnet sein
-            return matchesCriteria && isTimeSlotAvailable && !isAssignedElsewhere;
+                            if (otherAssignedTimeSlot) {
+                                const positionStartMinutes = parseInt(positionTimeSlot.von.split(':')[0]) * 60 + parseInt(positionTimeSlot.von.split(':')[1]);
+                                const positionEndMinutes = parseInt(positionTimeSlot.bis.split(':')[0]) * 60 + parseInt(positionTimeSlot.bis.split(':')[1]);
+                                const otherAssignedStartMinutes = parseInt(otherAssignedTimeSlot.von.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.von.split(':')[1]);
+                                const otherAssignedEndMinutes = parseInt(otherAssignedTimeSlot.bis.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.bis.split(':')[1]);
+
+                                const overlaps = otherAssignedEndMinutes > positionStartMinutes && otherAssignedStartMinutes < positionEndMinutes;
+                                if (overlaps) {
+                                    isAssignedToOverlappingSlot = true;
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+
+
+            return matchesCriteria && isTimeSlotAvailable && !isAssignedToOverlappingSlot;
         });
 
         return filtered.map(mitarbeiter => {
             const languageMismatch = position.language && !mitarbeiter.languages?.includes(position.language);
-            return { mitarbeiter, languageMismatch: !!languageMismatch };
+            let assignedShiftsCount = 0;
+            positionen.forEach(pos_ => {
+                if (pos_.assignments) {
+                    Object.entries(pos_.assignments).forEach(([timeSlotKey_, assignedMitarbeiterId_]) => {
+                        if (assignedMitarbeiterId_ === mitarbeiter.mitarbeiterId && timeSlotKey_.startsWith(currentDay)) {
+                            assignedShiftsCount++;
+                        }
+                    });
+                }
+            });
+            return { mitarbeiter, languageMismatch: !!languageMismatch, assignedShiftsCount };
         });
-    }, [mitarbeiterListe]);
+    }, [mitarbeiterListe, positionen]);
 
     const handleAssignmentChange = async (positionsId: string, timeSlotKey: string, mitarbeiterId: string) => {
         const newAssignment = mitarbeiterId === 'none' ? '' : mitarbeiterId;
@@ -171,6 +190,29 @@ export default function ZuweisungsSeite() {
         }
     };
 
+    const handleClearPositionAssignments = async (positionsId: string) => {
+        const confirmClear = window.confirm('Möchten Sie wirklich alle Zuweisungen für diese Position löschen?');
+        if (!confirmClear) return;
+
+        try {
+            const positionDocRef = doc(db, 'position', positionsId);
+            await updateDoc(positionDocRef, { assignments: {} });
+
+            setAssignments(prev => {
+                const newState = { ...prev };
+                if (newState[positionsId]) {
+                    newState[positionsId] = {};
+                }
+                return newState;
+            });
+            console.log(`Alle Zuweisungen für Position ${positionsId} erfolgreich gelöscht.`);
+        } catch (error) {
+            console.error('Fehler beim Löschen der Zuweisungen für die Position:', error);
+            window.alert('Fehler beim Löschen der Zuweisungen für die Position.');
+        }
+    };
+
+
     const handleOpenModal = () => {
         setPositionToEdit(null);
         setIsModalOpen(true);
@@ -181,32 +223,29 @@ export default function ZuweisungsSeite() {
         setPositionToEdit(null);
     };
 
-    // Handler für das Bearbeiten einer Position
     const handleEditPosition = (position: Position) => {
         setPositionToEdit(position);
         setIsModalOpen(true);
     };
 
-    // Handler für das Kopieren einer Position
     const handleCopyPosition = (position: Position) => {
         const copiedPosition = { ...position, positionsId: undefined };
         setPositionToEdit(copiedPosition);
         setIsModalOpen(true);
     };
 
-    // Handler für das Löschen einer Position
-    const handleDeletePosition = async (deletedPositionId: string) => {
-        const confirmDelete = window.confirm('Möchten Sie diese Position wirklich löschen?');
-        if (confirmDelete) {
+    // Korrigierte Funktion: Nimmt das gesamte Position-Objekt entgegen
+    const handleDeletePosition = async (positionToDelete: Position) => {
+        // Greife auf den Positionsnamen direkt vom Objekt zu
+        const confirmDelete = window.confirm(`Möchten Sie die Position "${positionToDelete.position}" wirklich löschen?`);
+        if (confirmDelete && positionToDelete.positionsId) {
             try {
-                const positionDocRef = doc(db, 'position', deletedPositionId);
+                const positionDocRef = doc(db, 'position', positionToDelete.positionsId);
                 await deleteDoc(positionDocRef);
-                // Position aus dem State entfernen und die Seite neu laden
-                setPositionen(prev => prev.filter(p => p.positionsId !== deletedPositionId));
-                // Zuweisung auch aus dem State entfernen
+                setPositionen(prev => prev.filter(p => p.positionsId !== positionToDelete.positionsId));
                 setAssignments(prev => {
                     const newState = { ...prev };
-                    delete newState[deletedPositionId];
+                    delete newState[positionToDelete.positionsId as string]; // Lösche Zuweisungen für diese Position
                     return newState;
                 });
             } catch (error) {
@@ -218,17 +257,14 @@ export default function ZuweisungsSeite() {
 
     const handlePositionUpdated = (updatedPosition: Position) => {
         setPositionen(prev => prev.map(p => p.positionsId === updatedPosition.positionsId ? updatedPosition : p));
-        // Modal schließen
         setIsModalOpen(false);
     };
 
     const handlePositionAdded = () => {
-        // Daten neu laden, um die neue Position anzuzeigen
         getPositions(fetchedPositions => {
             setPositionen(fetchedPositions);
             setLoading(false);
         });
-        // Modal schließen
         setIsModalOpen(false);
     };
 
@@ -239,8 +275,6 @@ export default function ZuweisungsSeite() {
     return (
         <div className="p-4 bg-base-200 min-h-screen">
             <h1 className="text-3xl font-bold mb-6">Mitarbeiter zu Positionen zuweisen</h1>
-
-            {/* Filter und Suchleiste */}
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button className='btn btn-primary' onClick={handleOpenModal}>
                     Neue Position hinzufügen
@@ -254,8 +288,10 @@ export default function ZuweisungsSeite() {
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
-            </div>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
+                <LanguageFilter
+                    filterValue={languageFilter}
+                    onChange={setLanguageFilter}
+                />
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
@@ -263,7 +299,7 @@ export default function ZuweisungsSeite() {
                         checked={filterFunkPositionen}
                         onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                     />
-                    <FunkIcon /> Funk
+                    <FunkIcon/> Funk
                 </label>
                 <label className='flex items-center gap-1'>
                     <input
@@ -272,7 +308,7 @@ export default function ZuweisungsSeite() {
                         checked={filterRaeumungspositionen}
                         onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                     />
-                    <RaeumungspositionIcon /> Räumung
+                    <RaeumungspositionIcon/> Räumung
                 </label>
                 <label className='flex items-center gap-1'>
                     <input
@@ -281,43 +317,25 @@ export default function ZuweisungsSeite() {
                         checked={filterElderPositionen}
                         onChange={(e) => setFilterElderPositionen(e.target.checked)}
                     />
-                    <ElderIcon /> Älteste
-                </label>
-                <label className='flex items-center gap-1'>
-                    <input
-                        type='checkbox'
-                        className='checkbox checkbox-primary bg-white'
-                        checked={filterAndereSprache}
-                        onChange={(e) => setFilterAndereSprache(e.target.checked)}
-                    />
-                    <LanguagesIcon /> Sprache
-                </label>
-                <label className='flex items-center gap-1'>
-                    <input
-                        type='checkbox'
-                        className='checkbox checkbox-secondary bg-white'
-                        checked={filterGanztagig}
-                        onChange={(e) => setFilterGanztagig(e.target.checked)}
-                    />
-                    <ChairIcon /> Ganztägig
+                    <ElderIcon/> Älteste
                 </label>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="flex flex-wrap gap-4">
                 {currentPositions.length > 0 ? (
                     currentPositions.map(position => (
-                        <div key={position.positionsId} className="card bg-base-100 shadow-xl rounded-lg overflow-hidden relative">
+                        <div key={position.positionsId}
+                             className="card bg-base-100 shadow-xl rounded-lg overflow-hidden relative">
                             <div className="card-body">
                                 <div className="flex justify-between items-center mb-2">
                                     <h2 className="card-title text-xl">{position.position}</h2>
                                     <div className="flex gap-1">
-                                        <button className="btn btn-text " onClick={() => handleEditPosition(position)}>
+                                        <button className="btn btn-sm" onClick={() => handleEditPosition(position)}>
                                             <EditIcon/>
                                         </button>
-                                        <button className="btn btn-text" onClick={() => handleCopyPosition(position)}>
+                                        <button className="btn btn-sm btn-primary" onClick={() => handleCopyPosition(position)}>
                                             <ClipboardIcon/>
                                         </button>
-                                        <button className="btn btn-text" onClick={() => position.positionsId && handleDeletePosition(position.positionsId)}>
+                                        <button className="btn btn-sm btn-error" onClick={() => handleDeletePosition(position)}> {/* Hier wurde der Aufruf geändert */}
                                             <TrashIcon/>
                                         </button>
                                     </div>
@@ -337,7 +355,6 @@ export default function ZuweisungsSeite() {
                                                 <p className="font-semibold text-lg">{tag.tag}</p>
                                                 {tag.timeSlots.map((ts, timeSlotIndex) => {
                                                     const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
-                                                    // Hier wird der Zeit-Slot an die Funktion übergeben
                                                     const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
                                                     const currentAssignment = assignments[position.positionsId as string]?.[timeSlotKey] || 'none';
 
@@ -355,7 +372,7 @@ export default function ZuweisungsSeite() {
                                                                         key={item.mitarbeiter.mitarbeiterId}
                                                                         value={item.mitarbeiter.mitarbeiterId}
                                                                     >
-                                                                        {item.mitarbeiter.name}{item.languageMismatch && ' ⚠️ Sprache'}
+                                                                        {item.mitarbeiter.name}{item.assignedShiftsCount > 0 && ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? 'en' : ''})`}{item.languageMismatch && ' ⚠️ Sprache'}
                                                                     </option>
                                                                 ))}
                                                                 {currentAssignment !== 'none' && !availableMitarbeiter.find(m => m.mitarbeiter.mitarbeiterId === currentAssignment) && (
@@ -373,6 +390,16 @@ export default function ZuweisungsSeite() {
                                             </div>
                                         ))}
                                 </div>
+                                {position.positionsId && (
+                                    <div className="mt-4 flex justify-end">
+                                        <button
+                                            className="btn btn-error btn-sm"
+                                            onClick={() => handleClearPositionAssignments(position.positionsId as string)}
+                                        >
+                                            Alle Mitarbeiter für diese Position entfernen
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ))
