@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { Mitarbeiter, Position, TimeSlot } from "@/app/lib/types";
+import { Mitarbeiter, Position, TimeSlot, AssignmentDetails } from "@/app/lib/types"; // AssignmentDetails importieren
 import {ElderIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
@@ -23,51 +23,46 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                              }) => {
     const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
     const modalRef = useRef<HTMLDivElement>(null);
+    const [currentTime, setCurrentTime] = useState(new Date()); // Neuer State für die aktuelle Zeit
+
+    // Effekt zur regelmäßigen Aktualisierung der aktuellen Zeit (alle Minute)
+    useEffect(() => {
+        const updateTime = () => {
+            setCurrentTime(new Date());
+        };
+
+        const intervalId = setInterval(updateTime, 60 * 1000); // Aktualisiere jede Minute
+
+        return () => clearInterval(intervalId);
+    }, []);
+
 
     // Sammelt und sortiert alle zugewiesenen Schichten des Mitarbeiters
     const collectedZuweisungen = useMemo(() => {
-        const zuweisungen: { tag: string; position: Position; timeSlot: TimeSlot }[] = [];
-        console.log(`--- Prüfe Zuweisungen für Mitarbeiter: ${mitarbeiter.name} (ID: ${mitarbeiter.mitarbeiterId}) ---`);
+        const zuweisungen: { tag: string; position: Position; timeSlot: TimeSlot; assignmentDetails: AssignmentDetails }[] = [];
 
         positionenListe.forEach(pos => {
-            console.log(`Prüfe Position: ${pos.position} (ID: ${pos.positionsId})`);
-            console.log('Position Assignments:', pos.assignments);
-
             if (pos.assignments) {
-                Object.entries(pos.assignments).forEach(([timeSlotKey, assignedMitarbeiterId]) => {
-                    console.log(`  TimeSlotKey: ${timeSlotKey}, AssignedMitarbeiterId: ${assignedMitarbeiterId}`);
+                Object.entries(pos.assignments).forEach(([timeSlotKey, assignedValue]) => {
+                    // Überprüfen, ob assignedValue ein AssignmentDetails-Objekt ist und die mitarbeiterId übereinstimmt
+                    if (assignedValue && typeof assignedValue === 'object' && 'mitarbeiterId' in assignedValue && assignedValue.mitarbeiterId === mitarbeiter.mitarbeiterId) {
+                        const [dayTag, timeSlotIndexStr] = timeSlotKey.split('-');
+                        const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
 
-                    // Sicherstellen, dass assignedMitarbeiterId ein String ist und nicht leer
-                    if (typeof assignedMitarbeiterId === 'string' && assignedMitarbeiterId !== '') {
-                        if (assignedMitarbeiterId === mitarbeiter.mitarbeiterId) {
-                            console.log(`    MATCH gefunden für ${mitarbeiter.name} in ${pos.position} für ${timeSlotKey}`);
-                            const [dayTag, timeSlotIndexStr] = timeSlotKey.split('-');
-                            const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
-
-                            const dayDetails = pos.tags?.find(tag => tag.tag === dayTag);
-                            if (dayDetails && dayDetails.timeSlots && dayDetails.timeSlots[timeSlotIndex]) {
-                                zuweisungen.push({
-                                    tag: dayTag,
-                                    position: pos,
-                                    timeSlot: dayDetails.timeSlots[timeSlotIndex]
-                                });
-                                console.log(`      Zuweisung hinzugefügt: ${dayTag}, ${pos.position}, ${dayDetails.timeSlots[timeSlotIndex].von}-${dayDetails.timeSlots[timeSlotIndex].bis}`);
-                            } else {
-                                console.log(`      FEHLER: TimeSlot-Details nicht gefunden für ${timeSlotKey} in Position ${pos.position}`);
-                            }
-                        } else {
-                            console.log(`    KEIN MATCH: Assigned ID (${assignedMitarbeiterId}) vs. Mitarbeiter ID (${mitarbeiter.mitarbeiterId})`);
+                        const dayDetails = pos.tags?.find(tag => tag.tag === dayTag);
+                        if (dayDetails && dayDetails.timeSlots && dayDetails.timeSlots[timeSlotIndex]) {
+                            zuweisungen.push({
+                                tag: dayTag,
+                                position: pos,
+                                timeSlot: dayDetails.timeSlots[timeSlotIndex],
+                                assignmentDetails: assignedValue // Speichere die AssignmentDetails
+                            });
                         }
-                    } else {
-                        console.log(`    AssignedMitarbeiterId ist leer oder nicht vom Typ String: ${assignedMitarbeiterId}`);
                     }
                 });
-            } else {
-                console.log(`Position ${pos.position} hat keine Zuweisungen.`);
             }
         });
 
-        // Sortiert die gesammelten Zuweisungen: Zuerst nach Wochentag, dann nach 'von'-Uhrzeit
         zuweisungen.sort((a, b) => {
             const dayIndexA = weekdays.indexOf(a.tag);
             const dayIndexB = weekdays.indexOf(b.tag);
@@ -79,9 +74,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
             return vonA.localeCompare(vonB);
         });
 
-        console.log(`--- Ende Zuweisungsprüfung für ${mitarbeiter.name}. Gefundene Zuweisungen: ${zuweisungen.length} ---`);
         return zuweisungen;
-    }, [mitarbeiter.mitarbeiterId, mitarbeiter.name, positionenListe]); // Abhängigkeiten für useMemo
+    }, [mitarbeiter.mitarbeiterId, positionenListe]);
 
     const openModal = (index: number) => {
         setOpenModalIndex(index);
@@ -130,6 +124,32 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         onToggleFavorite(mitarbeiter.mitarbeiterId!);
     }, [mitarbeiter.mitarbeiterId, onToggleFavorite]);
 
+    // NEU: Funktion zur Überprüfung, ob ein Zeitfenster basierend auf der aktuellen Zeit aktiv ist
+    const isCurrentTimeSlotActive = useCallback((zuweisung: { tag: string; timeSlot: TimeSlot }, time: Date): boolean => {
+        const currentDayIndex = time.getDay(); // 0 (Sonntag) bis 6 (Samstag)
+        // Passe den Index an, da 'weekdays' mit Montag beginnt (0=Montag, 6=Sonntag)
+        const currentDayName = weekdays[currentDayIndex === 0 ? 6 : currentDayIndex - 1];
+
+        if (zuweisung.tag !== currentDayName) {
+            return false;
+        }
+
+        const currentHours = time.getHours();
+        const currentMinutes = time.getMinutes();
+        const currentTotalMinutes = currentHours * 60 + currentMinutes;
+
+        const [shiftVonHours, shiftVonMinutes] = zuweisung.timeSlot.von.split(':').map(Number);
+        const [shiftBisHours, shiftBisMinutes] = zuweisung.timeSlot.bis.split(':').map(Number);
+
+        const shiftStartTotalMinutes = shiftVonHours * 60 + shiftVonMinutes;
+        const shiftEndTotalMinutes = shiftBisHours * 60 + shiftBisMinutes;
+
+        // Runde die aktuelle Zeit auf die nächste 5-Minuten-Marke ab
+        const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
+
+        return roundedCurrentMinutes >= shiftStartTotalMinutes && roundedCurrentMinutes < shiftEndTotalMinutes;
+    }, []);
+
     return (
         <>
             <div className='card col-span-1 border hover:border-secondary relative'>
@@ -139,87 +159,92 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 <div className='card-body'>
                     {collectedZuweisungen.length > 0 ? (
                         <div className='flex flex-col'>
-                            {collectedZuweisungen.map((zuweisung, index) => (
-                                <div key={index}>
-                                    <div
-                                        className='flex flex-wrap items-center space-x-2 hover:bg-base-300/10 rounded-lg p-2'
-                                        style={{ cursor: zuweisung.position?.details ? 'pointer' : 'default' }}
-                                        onClick={() => openModal(index)}
-                                    >
-                                        <strong>{zuweisung.tag}:</strong>
-                                        <span>
-                                            {zuweisung.position?.position} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
-                                        </span>
-                                        {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon />}
-                                        {zuweisung.position?.funk && <FunkIcon />}
-                                        {zuweisung.position?.elder && (<ElderIcon/>)}
-                                    </div>
+                            {collectedZuweisungen.map((zuweisung, index) => {
+                                const isActive = isCurrentTimeSlotActive(zuweisung, currentTime);
+                                const itemClassName = `flex flex-wrap items-center space-x-2 rounded-lg p-2 ${isActive ? 'bg-green-200' : 'hover:bg-base-300/10'}`;
 
-                                    {openModalIndex === index && (
+                                return (
+                                    <div key={index}>
                                         <div
-                                            className='fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-4'
-                                            onClick={closeModal}
+                                            className={itemClassName}
+                                            style={{ cursor: zuweisung.position?.details ? 'pointer' : 'default' }}
+                                            onClick={() => openModal(index)}
                                         >
+                                            <strong>{zuweisung.tag}:</strong>
+                                            <span>
+                                                {zuweisung.position?.position} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
+                                            </span>
+                                            {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon />}
+                                            {zuweisung.position?.funk && <FunkIcon />}
+                                            {zuweisung.position?.elder && (<ElderIcon/>)}
+                                        </div>
+
+                                        {openModalIndex === index && (
                                             <div
-                                                className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col max-h-[90vh]'
-                                                onClick={(e) => e.stopPropagation()}
-                                                ref={modalRef}
+                                                className='fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-4'
+                                                onClick={closeModal}
                                             >
                                                 <div
-                                                    className='p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl flex-shrink-0'>
-                                                    <h3 className='text-lg font-bold'>
-                                                        {zuweisung.position?.position} - {zuweisung.tag} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
-                                                    </h3>
-                                                    <button
-                                                        type='button'
-                                                        className='btn btn-text'
-                                                        aria-label='Schließen'
-                                                        onClick={closeModal}
-                                                    >
-                                                        <span className='icon-[tabler--x] size-5'></span>
-                                                    </button>
-                                                </div>
-                                                <div
-                                                    className='p-4 flex flex-col gap-2 overflow-y-auto flex-grow'>
-                                                    {zuweisung.position?.raeumungsposition &&
-                                                        <p className='flex items-center gap-1'>
-                                                            <span
-                                                                className='font-semibold'>Räumungsposition:</span><RaeumungspositionIcon/>
-                                                        </p>
-                                                    }
-                                                    {zuweisung.position?.funk &&
-                                                        <p className='flex items-center gap-1'>
-                                                            <span
-                                                                className='font-semibold'>Funkposition:</span><FunkIcon/>
-                                                        </p>
-                                                    }
-                                                    {zuweisung.position?.elder &&
-                                                        <p className='flex items-center gap-1'>
-                                                            <span
-                                                                className='font-semibold'>Nur Älteste:</span><ElderIcon/>
-                                                        </p>
-                                                    }
-                                                    {zuweisung.position?.details && (
-                                                        <div className='flex flex-col'>
-                                                            <p className='font-semibold'>Hinweis:</p>
-                                                            <p>{renderDetailsWithLineBreaks(zuweisung.position?.details)}</p>
-                                                        </div>
+                                                    className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col max-h-[90vh]'
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    ref={modalRef}
+                                                >
+                                                    <div
+                                                        className='p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl flex-shrink-0'>
+                                                        <h3 className='text-lg font-bold'>
+                                                            {zuweisung.position?.position} - {zuweisung.tag} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
+                                                        </h3>
+                                                        <button
+                                                            type='button'
+                                                            className='btn btn-text'
+                                                            aria-label='Schließen'
+                                                            onClick={closeModal}
+                                                        >
+                                                            <span className='icon-[tabler--x] size-5'></span>
+                                                        </button>
+                                                    </div>
+                                                    <div
+                                                        className='p-4 flex flex-col gap-2 overflow-y-auto flex-grow'>
+                                                        {zuweisung.position?.raeumungsposition &&
+                                                            <p className='flex items-center gap-1'>
+                                                                <span
+                                                                    className='font-semibold'>Räumungsposition:</span><RaeumungspositionIcon/>
+                                                            </p>
+                                                        }
+                                                        {zuweisung.position?.funk &&
+                                                            <p className='flex items-center gap-1'>
+                                                                <span
+                                                                    className='font-semibold'>Funkposition:</span><FunkIcon/>
+                                                            </p>
+                                                        }
+                                                        {zuweisung.position?.elder &&
+                                                            <p className='flex items-center gap-1'>
+                                                                <span
+                                                                    className='font-semibold'>Nur Älteste:</span><ElderIcon/>
+                                                            </p>
+                                                        }
+                                                        {zuweisung.position?.details && (
+                                                            <div className='flex flex-col'>
+                                                                <p className='font-semibold'>Hinweis:</p>
+                                                                <p>{renderDetailsWithLineBreaks(zuweisung.position?.details)}</p>
+                                                            </div>
 
-                                                    )}
-                                                </div>
-                                                <div className='p-4 flex justify-end gap-2 flex-shrink-0'>
-                                                    <button
-                                                        type='button'
-                                                        className='btn btn-secondary'
-                                                        onClick={closeModal}>
-                                                        Schließen
-                                                    </button>
+                                                        )}
+                                                    </div>
+                                                    <div className='p-4 flex justify-end gap-2 flex-shrink-0'>
+                                                        <button
+                                                            type='button'
+                                                            className='btn btn-secondary'
+                                                            onClick={closeModal}>
+                                                            Schließen
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     ) : (
                         <p>Keine Schichten zugewiesen.</p>
