@@ -39,7 +39,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
 
     // Sammelt und sortiert alle zugewiesenen Schichten des Mitarbeiters
     const collectedZuweisungen = useMemo(() => {
-        const zuweisungen: { tag: string; position: Position; timeSlot: TimeSlot; assignmentDetails: AssignmentDetails }[] = [];
+        const zuweisungen: { tag: string; position: Position; timeSlot: TimeSlot; assignmentDetails: AssignmentDetails; timeSlotKey: string }[] = [];
 
         positionenListe.forEach(pos => {
             if (pos.assignments) {
@@ -55,7 +55,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                 tag: dayTag,
                                 position: pos,
                                 timeSlot: dayDetails.timeSlots[timeSlotIndex],
-                                assignmentDetails: assignedValue // Speichere die AssignmentDetails
+                                assignmentDetails: assignedValue, // Speichere die AssignmentDetails
+                                timeSlotKey: timeSlotKey // NEU: timeSlotKey hinzufügen
                             });
                         }
                     }
