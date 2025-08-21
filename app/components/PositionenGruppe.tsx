@@ -1,12 +1,14 @@
+// app/components/PositionenGruppe.tsx
 'use client';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { Position, MitarbeiterMitZuweisungen } from "@/app/lib/types";
+import { Position, MitarbeiterMitZuweisungen, DayWithTimeSlots } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
-import {ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader} from "@/app/components/Icons";
+import { ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
 
 const ITEMS_PER_PAGE = 16;
+const allDays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
 interface PositionenGruppeProps {
     mitarbeiterListe: MitarbeiterMitZuweisungen[];
@@ -22,6 +24,8 @@ interface PositionenGruppeProps {
     filterFunk?: boolean;
     filterRaeumungsposition?: boolean;
     filterElder?: boolean;
+    filterWegweiser?: string;
+    filterLanguage?: string;
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -38,6 +42,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                filterFunk = false,
                                                                filterRaeumungsposition = false,
                                                                filterElder = false,
+                                                               filterWegweiser,
+                                                               filterLanguage,
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
@@ -57,56 +63,61 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder]); // Filter-Props zu Abhängigkeiten hinzugefügt
+    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, filterWegweiser, filterLanguage]);
 
+    const getAssignedPositions = useCallback(() => {
+        const assigned: { [key: string]: string } = {};
+        mitarbeiterListe.forEach(mitarbeiter => {
+            mitarbeiter.zuweisungen?.forEach(zuweisung => {
+                const zuweisungId = `${zuweisung.positionsId}-${zuweisung.timeSlotKey}`;
+                assigned[zuweisungId] = mitarbeiter.name;
+            });
+        });
+        return assigned;
+    }, [mitarbeiterListe]);
+
+    const assignedPositions = getAssignedPositions();
 
     // --- Filtering Logic ---
-    const gefiltertePositionenNachTeam = initialPositionenListe.filter(position =>
-        !teamFilterPositionen || position.team === teamFilterPositionen
-    );
+    const gefiltertePositionen = initialPositionenListe.filter(position => {
+        const teamMatch = !teamFilterPositionen || position.team === teamFilterPositionen;
+        const funkMatch = !filterFunk || position.funk;
+        const raeumungMatch = !filterRaeumungsposition || position.raeumungsposition;
+        const elderMatch = !filterElder || position.elder;
+        const searchMatch = !searchTerm ||
+            position.position.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (position.details && position.details.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const gefiltertePositionenNachSuche = gefiltertePositionenNachTeam.filter(position =>
-        !searchTerm ||
-        position.position.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        position.schicht.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        position.von.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        position.bis.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    // Neue Filter für Funk, Räumungsposition und Elder
-    const gefiltertePositionenNachEigenschaften = gefiltertePositionenNachSuche.filter(position => {
-        const funkMatch = filterFunk ? position.funk : true;
-        const raeumungMatch = filterRaeumungsposition ? position.raeumungsposition : true;
-        const elderMatch = filterElder ? position.elder : true; // Elder-Filter hinzugefügt
-        return funkMatch && raeumungMatch && elderMatch;
+        return teamMatch && funkMatch && raeumungMatch && elderMatch && searchMatch;
     });
 
-
-    const unzugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => {
-        return !mitarbeiterListe.some(mitarbeiter => {
-            const tage = ['Freitag', 'Samstag', 'Sonntag'];
-            for (const tag of tage) {
-                for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                    const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                    const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                    if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        });
+    // --- Flattening and Filtering by Time Slots ---
+    const flattenedPositions: (Position & { tag: string; timeSlotKey: string; von: string; bis: string })[] = [];
+    gefiltertePositionen.forEach(position => {
+        if (position.tags) {
+            position.tags.forEach(tagWithTimeSlots => {
+                tagWithTimeSlots.timeSlots.forEach((timeSlot, index) => {
+                    const timeSlotKey = `${tagWithTimeSlots.tag}-${index}`;
+                    flattenedPositions.push({
+                        ...position,
+                        tag: tagWithTimeSlots.tag,
+                        timeSlotKey,
+                        von: timeSlot.von,
+                        bis: timeSlot.bis,
+                    });
+                });
+            });
+        }
     });
 
-    const zugewiesenePositionen = gefiltertePositionenNachEigenschaften.filter(position => !unzugewiesenePositionen.includes(position));
+    const unzugewiesenePositionen = flattenedPositions.filter(pos => !assignedPositions[`${pos.positionsId}-${pos.timeSlotKey}`]);
+    const zugewiesenePositionen = flattenedPositions.filter(pos => assignedPositions[`${pos.positionsId}-${pos.timeSlotKey}`]);
 
-    let positionenToShow: Position[];
+    let positionenToShow = flattenedPositions;
     if (type === 'unassigned') {
         positionenToShow = unzugewiesenePositionen;
     } else if (type === 'assigned') {
         positionenToShow = zugewiesenePositionen;
-    } else {
-        positionenToShow = gefiltertePositionenNachEigenschaften; // Show all filtered positions
     }
 
     // --- Grouping and Sorting Logic ---
@@ -114,16 +125,17 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         acc[position.position] = acc[position.position] || [];
         acc[position.position].push(position);
         return acc;
-    }, {} as Record<string, Position[]>);
+    }, {} as Record<string, typeof flattenedPositions>);
 
     const sortiertePositionenGruppen = Object.entries(positionenGruppiert)
         .sort(([posA], [posB]) => posA.localeCompare(posB))
         .map(([positionName, positionen]) => ({
             positionName,
             positionen: [...positionen].sort((a, b) => {
-                const schichtVergleich = a.schicht.localeCompare(b.schicht);
-                if (schichtVergleich !== 0) {
-                    return schichtVergleich;
+                const dayA = allDays.indexOf(a.tag);
+                const dayB = allDays.indexOf(b.tag);
+                if (dayA !== dayB) {
+                    return dayA - dayB;
                 }
                 return a.von.localeCompare(b.von);
             }),
@@ -173,15 +185,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     const handleBulkEdit = () => {
         if (!onBulkEditClick || !enableSelection) return;
 
-        // Flatten sortiertePositionenGruppen to find the selected positions
-        const selectedPositions: Position[] = [];
-        sortiertePositionenGruppen.forEach(group => {
-            group.positionen.forEach(pos => {
-                if (pos.positionsId && selectedPositionIds.has(pos.positionsId)) {
-                    selectedPositions.push(pos);
-                }
-            });
-        });
+        const selectedPositions: Position[] = initialPositionenListe.filter(pos => pos.positionsId && selectedPositionIds.has(pos.positionsId));
 
         if (selectedPositions.length > 0) {
             onBulkEditClick(selectedPositions);
@@ -212,7 +216,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         }
     }, [indeterminateVisible]);
 
-
     return (
         <div>
             {enableSelection && totalSelectedCount > 0 && (
@@ -242,11 +245,11 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                 )}
                                 {!enableSelection && (
                                     <span className='flex items-center gap-2'>
-                                        Positionen
+                                            Positionen
                                         {type === 'unassigned' && (
                                             <span className='badge badge-outline badge-error'>{unzugewiesenePositionen.length} nicht zugewiesen</span>
                                         )}
-                                    </span>
+                                        </span>
                                 )}
                             </th>
                         </tr>
@@ -258,35 +261,23 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                     <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
                                         <div className='flex items-center gap-4'>
                                             <p className="text-lg font-bold">{gruppe.positionName}</p>
-                                            {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team}/>}
-                                            {gruppe.positionen[0]?.funk && <FunkIcon/>}
-                                            {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon/>}
-                                            {gruppe.positionen[0]?.elder && <ElderIcon/>}
+                                            {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team} />}
+                                            {gruppe.positionen[0]?.funk && <FunkIcon />}
+                                            {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon />}
+                                            {gruppe.positionen[0]?.elder && <ElderIcon />}
                                         </div>
                                     </div>
-
                                     <div className='flex flex-wrap gap-4'>
                                         {gruppe.positionen.map((position) => {
-                                            const zugewiesenAnName = mitarbeiterListe.find(mitarbeiter => {
-                                                const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                                                for (const tag of tage) {
-                                                    for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                                                        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                                                        const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                                                        if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                                                            return true;
-                                                        }
-                                                    }
-                                                }
-                                                return false;
-                                            })?.name;
+                                            const zugewiesenAnName = assignedPositions[`${position.positionsId}-${position.timeSlotKey}`];
+                                            const originalPosition = initialPositionenListe.find(p => p.positionsId === position.positionsId);
 
                                             return (
-                                                <div key={position.positionsId} className='border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px]'>
-                                                    <p className='font-semibold'>{position.schicht}</p>
+                                                <div key={position.positionsId + position.timeSlotKey} className='border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px]'>
+                                                    <p className='font-semibold'>{position.tag}</p>
                                                     <p>{position.von} - {position.bis}</p>
                                                     <p>{zugewiesenAnName || <span className='badge badge-outline badge-error'>Nicht zugewiesen</span>}</p>
-                                                    {enableSelection && (
+                                                    {enableSelection && originalPosition && (
                                                         <div className='flex flex-wrap gap-2 mt-2'>
                                                             <label className='flex items-center gap-1 label-text'>
                                                                 <input
@@ -297,13 +288,13 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                 />
                                                                 Auswählen
                                                             </label>
-                                                            <button onClick={() => onEditClick(position)}
+                                                            <button onClick={() => onEditClick(originalPosition)}
                                                                     className='btn btn-circle btn-text'
                                                                     aria-label='Schicht bearbeiten'
                                                             >
                                                                 <span className="icon-[tabler--pencil] size-5"></span>
                                                             </button>
-                                                            <button onClick={() => onCopyClick(position)}
+                                                            <button onClick={() => onCopyClick(originalPosition)}
                                                                     className='btn btn-circle btn-text'
                                                                     aria-label='Schicht kopieren'
                                                             >
@@ -329,7 +320,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                     </table>
                 </div>
             </div>
-
             {sortiertePositionenGruppen.length > ITEMS_PER_PAGE && (
                 <div className='mt-4 flex justify-center'>
                     <Pagination
