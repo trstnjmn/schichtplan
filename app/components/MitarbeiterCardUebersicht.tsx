@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { Mitarbeiter, Position, TimeSlot, AssignmentDetails } from "@/app/lib/types"; // AssignmentDetails importieren
+import { Mitarbeiter, Position, TimeSlot, AssignmentDetails } from "@/app/lib/types";
 import {ElderIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
@@ -23,15 +23,14 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                              }) => {
     const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
     const modalRef = useRef<HTMLDivElement>(null);
-    const [currentTime, setCurrentTime] = useState(new Date()); // Neuer State für die aktuelle Zeit
+    const [currentTime, setCurrentTime] = useState(new Date());
 
-    // Effekt zur regelmäßigen Aktualisierung der aktuellen Zeit (alle Minute)
     useEffect(() => {
         const updateTime = () => {
             setCurrentTime(new Date());
         };
 
-        const intervalId = setInterval(updateTime, 60 * 1000); // Aktualisiere jede Minute
+        const intervalId = setInterval(updateTime, 60 * 1000);
 
         return () => clearInterval(intervalId);
     }, []);
@@ -55,8 +54,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                 tag: dayTag,
                                 position: pos,
                                 timeSlot: dayDetails.timeSlots[timeSlotIndex],
-                                assignmentDetails: assignedValue, // Speichere die AssignmentDetails
-                                timeSlotKey: timeSlotKey // NEU: timeSlotKey hinzufügen
+                                assignmentDetails: assignedValue,
+                                timeSlotKey: timeSlotKey
                             });
                         }
                     }
@@ -125,10 +124,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         onToggleFavorite(mitarbeiter.mitarbeiterId!);
     }, [mitarbeiter.mitarbeiterId, onToggleFavorite]);
 
-    // NEU: Funktion zur Überprüfung, ob ein Zeitfenster basierend auf der aktuellen Zeit aktiv ist
     const isCurrentTimeSlotActive = useCallback((zuweisung: { tag: string; timeSlot: TimeSlot }, time: Date): boolean => {
-        const currentDayIndex = time.getDay(); // 0 (Sonntag) bis 6 (Samstag)
-        // Passe den Index an, da 'weekdays' mit Montag beginnt (0=Montag, 6=Sonntag)
+        const currentDayIndex = time.getDay();
         const currentDayName = weekdays[currentDayIndex === 0 ? 6 : currentDayIndex - 1];
 
         if (zuweisung.tag !== currentDayName) {
@@ -145,7 +142,6 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         const shiftStartTotalMinutes = shiftVonHours * 60 + shiftVonMinutes;
         const shiftEndTotalMinutes = shiftBisHours * 60 + shiftBisMinutes;
 
-        // Runde die aktuelle Zeit auf die nächste 5-Minuten-Marke ab
         const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
 
         return roundedCurrentMinutes >= shiftStartTotalMinutes && roundedCurrentMinutes < shiftEndTotalMinutes;
