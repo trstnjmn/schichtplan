@@ -47,7 +47,7 @@ export default function Home() {
 
     // Authentifizierungs-Check
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (user) {
                 setIsAdmin(true);
             } else {
@@ -55,7 +55,7 @@ export default function Home() {
             }
         });
 
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     // Laden der Favoriten und bereits benachrichtigten Schichten aus dem Local Storage

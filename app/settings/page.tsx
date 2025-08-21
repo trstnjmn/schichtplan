@@ -5,6 +5,9 @@ import TeamsList from "@/app/settings/TeamsList";
 import AppSettings from "@/app/settings/AppSettings";
 import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase"; // Import der Import-Komponente
 import MitarbeiterExport from "@/app/components/MitarbeiterExport"; // Import der Export-Komponente
+import ImportPositionsCSVToFirebase from "@/app/components/ImportPositionsCSVToFirebase"; // NEU: Import für Positionen
+import PositionExport from "@/app/components/PositionExport"; // NEU: Export für Positionen
+
 import { collection, getDocs, writeBatch, doc } from "firebase/firestore"; // Firebase-Importe für Löschen (doc hinzugefügt)
 import { db } from '@/app/lib/firebase';
 import getMitarbeiter from "@/app/lib/getMitarbeiter"; // Um die Mitarbeiterliste für den Export zu holen
@@ -24,41 +27,44 @@ export default function Settings() {
     const [deleteMitarbeiterError, setDeleteMitarbeiterError] = useState<string | null>(null);
     const [deleteMitarbeiterSuccess, setDeleteMitarbeiterSuccess] = useState(false);
 
-    // NEU: States für das Löschen von Zuweisungen
     const [deletingAssignments, setDeletingAssignments] = useState(false);
     const [deleteAssignmentsError, setDeleteAssignmentsError] = useState<string | null>(null);
     const [deleteAssignmentsSuccess, setDeleteAssignmentsSuccess] = useState(false);
 
+    // NEU: States für das Löschen von Positionen
+    const [deletingPositions, setDeletingPositions] = useState(false);
+    const [deletePositionsError, setDeletePositionsError] = useState<string | null>(null);
+    const [deletePositionsSuccess, setDeletePositionsSuccess] = useState(false);
 
-    // Mitarbeiterliste für den Export laden
+
+    // Mitarbeiterliste für den Export/Löschen laden
     useEffect(() => {
-        getMitarbeiter((fetchedMitarbeiter) => {
+        const unsubscribe = getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiterListe(fetchedMitarbeiter);
             setLoadingMitarbeiter(false);
         });
-        return;
+        return unsubscribe; // KORRIGIERT: Gib die unsubscribe-Funktion zurück
     }, []);
 
     // Teamliste für den Export laden
     useEffect(() => {
-        getTeams((fetchedTeams) => {
+        const unsubscribe = getTeams((fetchedTeams) => {
             setTeamsListe(fetchedTeams);
             setLoadingTeams(false);
         });
-        return;
+        return unsubscribe; // KORRIGIERT: Gib die unsubscribe-funktion zurück
     }, []);
 
-    // NEU: Positionenliste für Zuweisungsverwaltung laden
+    // Positionenliste für Export/Löschen/Zuweisungsverwaltung laden
     useEffect(() => {
         const unsubscribe = getPositions((fetchedPositions) => {
             setPositionenListe(fetchedPositions);
             setLoadingPositions(false);
         });
-        return () => unsubscribe();
+        return unsubscribe; // KORRIGIERT: Gib die unsubscribe-Funktion zurück
     }, []);
 
     const handleDeleteAllMitarbeiter = async () => {
-        // Bestätigungsdialog (ersetze dies für ein echtes UI durch ein Modal)
         const confirmation = window.confirm(
             'Sind Sie sicher, dass Sie ALLE Mitarbeiter unwiderruflich löschen möchten?\n' +
             'Diese Aktion kann NICHT rückgängig gemacht werden!'
@@ -95,7 +101,6 @@ export default function Settings() {
         }
     };
 
-    // NEU: Funktion zum Löschen aller Zuweisungen
     const handleDeleteAllAssignments = async () => {
         const confirmation = window.confirm(
             'Sind Sie sicher, dass Sie ALLE Zuweisungen unwiderruflich löschen möchten?\n' +
@@ -118,7 +123,6 @@ export default function Settings() {
 
             querySnapshot.docs.forEach((docSnapshot) => {
                 const positionRef = doc(db, 'position', docSnapshot.id);
-                // Setzt das 'assignments'-Feld auf ein leeres Objekt, um alle Zuweisungen zu entfernen
                 batch.update(positionRef, { assignments: {} });
                 updatedCount++;
             });
@@ -126,8 +130,7 @@ export default function Settings() {
             await batch.commit();
             console.log(`Erfolgreich Zuweisungen für ${updatedCount} Positionen gelöscht.`);
             setDeleteAssignmentsSuccess(true);
-            // Optional: Lokalen Zustand der Positionen aktualisieren, um leere Zuweisungen anzuzeigen
-            setPositionenListe(prev => prev.map(p => ({ ...p, assignments: {} })));
+            setPositionenListe(prev => prev.map(p => ({ ...p, assignments: {} }))); // Lokalen Zustand aktualisieren
         } catch (error) {
             console.error('Fehler beim Löschen aller Zuweisungen:', error);
             setDeleteAssignmentsError('Fehler beim Löschen der Zuweisungen: ' + (error as Error).message);
@@ -136,17 +139,79 @@ export default function Settings() {
         }
     };
 
+    // NEU: Funktion zum Löschen aller Positionen
+    const handleDeleteAllPositions = async () => {
+        const confirmation = window.confirm(
+            'Sind Sie sicher, dass Sie ALLE Positionen unwiderruflich löschen möchten?\n' +
+            'Diese Aktion kann NICHT rückgängig gemacht werden!'
+        );
+
+        if (!confirmation) {
+            return;
+        }
+
+        setDeletingPositions(true);
+        setDeletePositionsError(null);
+        setDeletePositionsSuccess(false);
+
+        try {
+            const positionsCollectionRef = collection(db, 'position');
+            const querySnapshot = await getDocs(positionsCollectionRef);
+            const batch = writeBatch(db);
+            let deletedCount = 0;
+
+            querySnapshot.docs.forEach((doc) => {
+                batch.delete(doc.ref);
+                deletedCount++;
+            });
+
+            await batch.commit();
+            console.log(`Erfolgreich ${deletedCount} Positionen gelöscht.`);
+            setDeletePositionsSuccess(true);
+            setPositionenListe([]); // Leere die Liste nach dem Löschen
+        } catch (error) {
+            console.error('Fehler beim Löschen aller Positionen:', error);
+            setDeletePositionsError('Fehler beim Löschen der Positionen: ' + (error as Error).message);
+        } finally {
+            setDeletingPositions(false);
+        }
+    };
+
     return (
         <div className='p-4 bg-base-200'>
             <AppSettings/>
             <TeamsList/>
 
-            <h1 className='text-2xl font-bold mb-4 mt-8'>Mitarbeiter- und Zuweisungsverwaltung</h1>
+            <h1 className='text-2xl font-bold mb-4 mt-8'>Mitarbeiter- und Positionsverwaltung</h1>
 
+            {/* Abschnitt für Positionsverwaltung */}
+            <h2 className='text-xl font-bold mb-4 mt-8'>Positionen verwalten</h2>
+            <ImportPositionsCSVToFirebase />
+            <PositionExport positionenListe={positionenListe} teamsListe={teamsListe} /> {/* Nur einmaliger Export */}
+            <div className='card rounded-lg my-4 p-4 shadow-md bg-base-100'>
+                <h2 className='text-xl font-bold mb-4'>Alle Positionen löschen</h2>
+                <p className='text-sm text-gray-500 mb-4'>
+                    WARNUNG: Diese Aktion löscht unwiderruflich alle Positionsdaten aus der Datenbank.
+                    Stelle sicher, dass du ein Backup hast (z.B. durch den Export oben)!
+                </p>
+                <button
+                    className='btn btn-error'
+                    onClick={handleDeleteAllPositions}
+                    disabled={deletingPositions || loadingPositions}
+                >
+                    {deletingPositions ? 'Lösche Positionen...' : 'Alle Positionen löschen'}
+                </button>
+                {deletePositionsSuccess && <p className='text-green-500 mt-2'>Alle Positionen erfolgreich gelöscht!</p>}
+                {deletePositionsError && <p className='text-red-500 mt-2'>Fehler: {deletePositionsError}</p>}
+                {loadingPositions && <p className='text-gray-500 mt-2'>Lade Positionen für den Löschvorgang...</p>}
+            </div>
+
+            {/* Abschnitt für Mitarbeiterverwaltung */}
+            <h2 className='text-xl font-bold mb-4 mt-8'>Mitarbeiter verwalten</h2>
             {/* Mitarbeiter importieren */}
             <ImportCSVToFirebase/>
 
-            {/* Mitarbeiter exportieren */}
+            {/* Mitarbeiter exportieren - WIEDERHERGESTELLT */}
             <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} teamsListe={teamsListe} />
 
             {/* Alle Zuweisungen löschen */}

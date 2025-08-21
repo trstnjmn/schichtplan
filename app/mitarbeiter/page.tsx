@@ -33,13 +33,13 @@ export default function MitarbeiterSeite() {
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (!user) {
                 router.push('/login');
             }
         });
 
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     useEffect(() => {

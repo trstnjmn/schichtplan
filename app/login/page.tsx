@@ -15,13 +15,13 @@ export default function Login() {
 
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (!user) {
                 router.push('/login');
             }
         });
 
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     const handleSignIn = async () => {

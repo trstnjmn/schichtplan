@@ -8,7 +8,7 @@ export default function useAuth() {
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((authUser) => {
+        auth.onAuthStateChanged((authUser) => {
             if (authUser) {
                 console.log("Benutzer authentifiziert (Client-Seite):", authUser);
                 setUser(authUser);
@@ -19,7 +19,7 @@ export default function useAuth() {
             }
         });
 
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     return user;

@@ -41,7 +41,7 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
     const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
     const mitarbeiterQuery = query(mitarbeiterCollectionRef, orderBy('name'));
 
-    const unsubscribe = onSnapshot(mitarbeiterQuery, (snapshot) => {
+    onSnapshot(mitarbeiterQuery, (snapshot) => {
         if (snapshot.empty) {
             console.log("Keine Mitarbeiterdaten gefunden");
             callback([]);
@@ -59,5 +59,5 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
         callback([]);
     });
 
-    return unsubscribe; // Gibt die unsubscribe-Funktion zurück
+    return;
 }

@@ -34,7 +34,7 @@ export default function Positionen() {
 
     // Authentication check
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (!user) {
                 console.log("Benutzer nicht authentifiziert (Client-Seite Home)");
                 router.push('/login');
@@ -42,7 +42,7 @@ export default function Positionen() {
                 console.log("Benutzer authentifiziert (Client-Seite Home):", user);
             }
         });
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     // Fetch positions data

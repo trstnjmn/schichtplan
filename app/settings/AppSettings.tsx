@@ -19,7 +19,7 @@ export default function AppSettings() {
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribeAuth = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (!user) {
                 router.push('/login');
             } else {
@@ -27,7 +27,7 @@ export default function AppSettings() {
             }
         });
 
-        return () => unsubscribeAuth();
+        return;
     }, [router]);
 
     useEffect(() => {

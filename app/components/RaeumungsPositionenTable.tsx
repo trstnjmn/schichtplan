@@ -1,45 +1,27 @@
 'use client';
 
 import React, {useCallback, useMemo} from 'react';
-import {Position, Mitarbeiter, PositionenTableProps, AssignmentDetails} from "@/app/lib/types"; // Mitarbeiter und AssignmentDetails importiert
-import {TeamHeader} from "@/app/components/Icons"; // TeamHeader könnte hier noch benötigt werden, falls Team-Spalte wiederkommt
-import {useRouter} from "next/navigation";
-import {auth} from "@/app/lib/firebase";
+import {Position, PositionenTableProps} from "@/app/lib/types";
+import {TeamHeader} from "@/app/components/Icons";
 
 // Wochentage zur Sortierung
-const weekdaysOrder = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const weekdaysOrder = [ 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag',];
 
 // Interface für eine einzelne Schicht-Instanz in der Tabelle
 interface ShiftInstance {
-    positionDetails: Position; // Die ursprünglichen Positionsdetails
-    day: string; // Der spezifische Wochentag der Schicht
-    timeSlot: { von: string; bis: string }; // Das spezifische Zeitfenster der Schicht
-    timeSlotKey: string; // Eindeutiger Schlüssel für die Zuweisungs-Map (z.B. "Freitag-0")
+    positionDetails: Position;
+    day: string;
+    timeSlot: { von: string; bis: string };
+    timeSlotKey: string;
 }
 
 const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe }) => {
-    // Es gibt hier keine `isAdmin` state, da es nicht in der ursprünglichen Component verwendet wurde,
-    // aber es könnte von der übergeordneten Komponente kommen, falls benötigt.
-    // Falls isAdmin nur für den Download-Button ist, könnte man es auch direkt im JSX prüfen,
-    // oder einen isAdmin-Prop von außen übergeben.
-    // const [isAdmin, setIsAdmin] = useState(false);
-    // const router = useRouter();
-    // useEffect(() => {
-    //     const unsubscribe = auth.onAuthStateChanged((user) => {
-    //         if (user) {
-    //             setIsAdmin(true);
-    //         } else {
-    //             setIsAdmin(false);
-    //         }
-    //     });
-    //     return () => unsubscribe();
-    // }, [router]);
 
     // Generiert eine flache Liste aller Räumungs-Schicht-Instanzen
     const raeumungsSchichten = useMemo(() => {
         const shifts: ShiftInstance[] = [];
         positionenListe.forEach(position => {
-            if (position.raeumungsposition) { // Nur Räumungspositionen berücksichtigen
+            if (position.raeumungsposition) {
                 position.tags?.forEach(tag => {
                     tag.timeSlots.forEach((timeSlot, index) => {
                         shifts.push({

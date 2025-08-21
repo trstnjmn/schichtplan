@@ -80,7 +80,7 @@ export default function getPositions(callback: (positionen: Position[]) => void)
     const positionCollectionRef = collection(db, 'position');
     const positionQuery = query(positionCollectionRef, orderBy('position'));
 
-    const unsubscribe = onSnapshot(positionQuery, (snapshot) => {
+    onSnapshot(positionQuery, (snapshot) => {
         if (snapshot.empty) {
             console.log("Keine Daten gefunden");
             callback([]);
@@ -98,5 +98,5 @@ export default function getPositions(callback: (positionen: Position[]) => void)
         callback([]);
     });
 
-    return unsubscribe;
+    return;
 }

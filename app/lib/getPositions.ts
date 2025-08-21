@@ -2,7 +2,7 @@ import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { Position } from "@/app/lib/types";
 
-const adaptPositionData = (data: any, id: string): Position => {
+const adaptPositionData = (data: Position, id: string): Position => {
     if (data.tags) {
         return {
             positionsId: id,
@@ -56,7 +56,7 @@ export default function getPositions(callback: (positionen: Position[]) => void)
     const positionCollectionRef = collection(db, 'position');
     const positionQuery = query(positionCollectionRef, orderBy('position'));
 
-    const unsubscribe = onSnapshot(positionQuery, (snapshot) => {
+    onSnapshot(positionQuery, (snapshot) => {
         if (snapshot.empty) {
             console.log("Keine Daten gefunden");
             callback([]);
@@ -73,5 +73,5 @@ export default function getPositions(callback: (positionen: Position[]) => void)
         callback([]);
     });
 
-    return unsubscribe;
+    return;
 }

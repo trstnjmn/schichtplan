@@ -39,7 +39,7 @@ export default function Uebersicht() {
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (user) {
                 setIsAdmin(true);
             } else {
@@ -47,7 +47,7 @@ export default function Uebersicht() {
             }
         });
 
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     useEffect(() => {

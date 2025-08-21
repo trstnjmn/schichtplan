@@ -56,10 +56,10 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     }, [enableSelection]);
 
     useEffect(() => {
-        const unsubscribe = getMitarbeiter((mitarbeiter) => {
+        getMitarbeiter((mitarbeiter) => {
             setMitarbeiterListe(mitarbeiter);
         });
-        return () => unsubscribe();
+        return;
     }, []);
 
     // Effekt zur regelmäßigen Aktualisierung der aktuellen Zeit (alle Minute)
