@@ -19,10 +19,10 @@ const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = 'favoriteMitarbeiterIds';
 const NOTIFIED_SHIFTS_STORAGE_KEY = 'notifiedShiftKeys'; // Schlüssel für bereits gesendete Benachrichtigungen
 
-// Helferfunktion, um den Wochentagsnamen aus einem Date-Objekt zu erhalten
+// Helferfunktion, um den Wochentagsnamen aus einem Date-Objekt zu erhalten (Montag-Sonntag)
 const getDayName = (date: Date): string => {
-    const weekdays = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-    return weekdays[date.getDay()];
+    const weekdaysOrdered = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+    return weekdaysOrdered[date.getDay()];
 };
 
 export default function Home() {
@@ -39,7 +39,7 @@ export default function Home() {
     const [filterRaeumungspositionMitarbeiter, setFilterRaeumungspositionMitarbeiter] = useState(false);
     const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
 
-    // NEU: States für Benachrichtigungen
+    // States für Benachrichtigungen
     const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
     const [notifiedShiftKeys, setNotifiedShiftKeys] = useState<Set<string>>(new Set()); // Speichert einzigartige Keys der benachrichtigten Schichten
 
@@ -176,7 +176,7 @@ export default function Home() {
         setCurrentPage(1);
     }, []);
 
-    // NEU: Benachrichtigungslogik
+    // Benachrichtigungslogik
     const requestNotificationPermission = useCallback(async () => {
         if (!('Notification' in window)) {
             alert('Dieser Browser unterstützt keine Desktop-Benachrichtigungen.');
@@ -189,6 +189,15 @@ export default function Home() {
             alert('Benachrichtigungen wurden blockiert. Bitte ändern Sie dies in den Browser-Einstellungen.');
         }
     }, []);
+
+    // Funktion, um den Benutzer zu den Browsereinstellungen zu leiten (hinweisend)
+    const openNotificationSettingsHint = useCallback(() => {
+        alert(
+            'Um Benachrichtigungen zu deaktivieren oder zu verwalten, müssen Sie dies in den Einstellungen Ihres Browsers tun. ' +
+            'Suchen Sie in den Browser-Einstellungen nach "Benachrichtigungen" oder "Website-Berechtigungen" und finden Sie diese Website, um die Berechtigung zu ändern.'
+        );
+    }, []);
+
 
     // Überprüft, ob eine Schicht in den nächsten 15 Minuten beginnt
     const isShiftApproachingNotificationTime = useCallback((shiftDay: string, shiftVon: string, notificationTimeWindowMinutes: number): boolean => {
@@ -239,7 +248,7 @@ export default function Home() {
                                     if (isShiftApproachingNotificationTime(dayTag, timeSlot.von, 15) && !notifiedShiftKeys.has(uniqueShiftKey)) {
                                         // Benachrichtigung senden
                                         new Notification('Schicht-Erinnerung!', {
-                                            body: `${favMitarbeiter.name}, deine Schicht an Position ${pos.position} beginnt um ${timeSlot.von} Uhr.`,
+                                            body: `Lieber Bruder ${favMitarbeiter.name}, deine Schicht an Position ${pos.position} beginnt um ${timeSlot.von} Uhr.`,
                                             icon: '/path/to/your/icon.png' // Optional: Pfad zu einem App-Icon
                                         });
 
@@ -323,14 +332,25 @@ export default function Home() {
                         Älteste
                     </label>
                 )}
-                {/* NEU: Button für Benachrichtigungsberechtigung */}
-                {'Notification' in window && notificationPermission !== 'granted' && (
-                    <button className="btn btn-secondary" onClick={requestNotificationPermission}>
-                        Benachrichtigungen aktivieren
-                    </button>
-                )}
-                {'Notification' in window && notificationPermission === 'granted' && (
-                    <span className="badge badge-success">Benachrichtigungen aktiv</span>
+                {/* NEU: Benachrichtigungs-UI basierend auf dem Status */}
+                {'Notification' in window && (
+                    <>
+                        {notificationPermission === 'default' && (
+                            <button className="btn btn-secondary" onClick={requestNotificationPermission}>
+                                Benachrichtigungen aktivieren
+                            </button>
+                        )}
+                        {notificationPermission === 'granted' && (
+                            <button className="btn btn-success" onClick={openNotificationSettingsHint}>
+                                Benachrichtigungen aktiv (Verwalten)
+                            </button>
+                        )}
+                        {notificationPermission === 'denied' && (
+                            <button className="btn btn-error" onClick={openNotificationSettingsHint}>
+                                Benachrichtigungen blockiert (Verwalten)
+                            </button>
+                        )}
+                    </>
                 )}
             </div>
 
