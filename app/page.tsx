@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useCallback, useEffect, useState} from 'react';
-import { Mitarbeiter, Position, TimeSlot, AssignmentDetails } from "@/app/lib/types";
+import { Mitarbeiter, Position } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import {auth} from '@/app/lib/firebase';
@@ -19,7 +19,7 @@ const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = 'favoriteMitarbeiterIds';
 const NOTIFIED_SHIFTS_STORAGE_KEY = 'notifiedShiftKeys'; // Schlüssel für bereits gesendete Benachrichtigungen
 
-// Helferfunktion, um den Wochentagsnamen aus einem Date-Objekt zu erhalten (Montag-Sonntag)
+// Helferfunktion, um den Wochentags namen aus einem Date-Objekt zu erhalten (Montag-Sonntag)
 const getDayName = (date: Date): string => {
     const weekdaysOrdered = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
     return weekdaysOrdered[date.getDay()];
