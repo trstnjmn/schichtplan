@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from "react";
-import { deleteDoc, collection, getDocs } from "@firebase/firestore";
+import { deleteDoc } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
-import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
 import Pagination from "@/app/components/Pagination";
 import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
 
@@ -29,7 +28,6 @@ export default function MitarbeiterSeite() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
-    const [isDeletingAll, setIsDeletingAll] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
 
     const router = useRouter();
@@ -149,46 +147,6 @@ export default function MitarbeiterSeite() {
             console.error('Keine gültige Mitarbeiter-ID zum Löschen vorhanden');
         }
     };
-
-    const handleDeleteAll = async () => {
-        const confirmDelete = window.confirm('Möchten Sie wirklich ALLE Mitarbeiter löschen? Diese Aktion kann nicht rückgängig gemacht werden.');
-        if (confirmDelete) {
-            setIsDeletingAll(true);
-            try {
-                const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
-                const snapshot = await getDocs(mitarbeiterCollectionRef);
-                const deletePromises = snapshot.docs.map(docSnapshot => deleteDoc(doc(db, 'mitarbeiter', docSnapshot.id)));
-                await Promise.all(deletePromises);
-                setMitarbeiter([]);
-                setCurrentPage(1);
-                console.log('Alle Mitarbeiter erfolgreich gelöscht!');
-            } catch (error) {
-                console.error('Fehler beim Löschen aller Mitarbeiter:', error);
-            } finally {
-                setIsDeletingAll(false);
-            }
-        }
-    };
-
-    const downloadTable = () => {
-        if (mitarbeiter.length === 0) {
-            alert('Keine Mitarbeiterdaten zum Herunterladen vorhanden.');
-            return;
-        }
-
-        const headers = ['Name', 'Team'];
-        const data = mitarbeiter.map(m => [m.name || '', m.team || '']);
-        const rows = [headers, ...data];
-        const tsvContent = rows.map(row => row.join('\t')).join('\n');
-        const blob = new Blob([tsvContent], { type: 'text/tab-separated-values;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.setAttribute('download', 'mitarbeiter_uebersicht.tsv');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
-
     return (
         <div className='p-4 bg-base-200'>
             <div className='flex flex-wrap items-center mb-4 gap-4'>
@@ -196,22 +154,6 @@ export default function MitarbeiterSeite() {
                     className='btn btn-primary'
                     onClick={openModal}>
                     Neuen Mitarbeiter hinzufügen
-                </button>
-                <button
-                    className='btn btn-primary'
-                    onClick={() => downloadTable()}>
-                    Als Tabelle herunterladen
-                </button>
-                <div>
-                    <ImportCSVToFirebase />
-                </div>
-                <button
-                    className='btn btn-error'
-                    onClick={handleDeleteAll}
-                    disabled={isDeletingAll || mitarbeiter.length === 0}
-                >
-                    {isDeletingAll ?
-                        <span className='loading loading-spinner loading-sm'></span> : 'Alle Mitarbeiter löschen'}
                 </button>
             </div>
             <div className='flex flex-wrap items-center mb-4 gap-4'>
