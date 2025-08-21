@@ -18,7 +18,7 @@ export default function TeamsList() {
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribeAuth = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (!user) {
                 router.push('/login');
             } else {
@@ -26,7 +26,7 @@ export default function TeamsList() {
             }
         });
 
-        return () => unsubscribeAuth();
+        return;
     }, [router]);
 
     useEffect(() => {
@@ -36,7 +36,7 @@ export default function TeamsList() {
             const teamsCollectionRef = collection(db, 'team');
             const q = query(teamsCollectionRef);
 
-            unsubscribeFromTeams = onSnapshot(q, (snapshot) => {
+            onSnapshot(q, (snapshot) => {
                 const fetchedTeams: TeamType[] = snapshot.docs.map((doc) => ({
                     teamId: doc.id,
                     team: doc.data().team || '',
@@ -55,11 +55,7 @@ export default function TeamsList() {
             console.warn("Firestore DB oder Benutzer-ID nicht verfügbar. Teams können nicht geladen werden.");
         }
 
-        return () => {
-            if (unsubscribeFromTeams) {
-                unsubscribeFromTeams();
-            }
-        };
+        return;
     }, [currentUserId]);
 
     const openModal = () => {

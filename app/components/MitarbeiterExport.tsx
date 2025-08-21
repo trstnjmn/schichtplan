@@ -1,75 +1,96 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { Mitarbeiter, DayWithTimeSlots, Teams, TimeSlot } from '@/app/lib/types'; // TimeSlot importieren
+import { Mitarbeiter, DayWithTimeSlots, Teams, TimeSlot } from '@/app/lib/types';
 
 interface MitarbeiterExportProps {
-    mitarbeiterListe?: Mitarbeiter[]; // Optional machen
-    teamsListe?: Teams[]; // Optional machen
+    mitarbeiterListe: Mitarbeiter[];
+    // Die teamsListe wird hier nicht mehr direkt für den Lookup des Teamnamens benötigt,
+    // kann aber im Interface bleiben, falls sie für andere Zwecke oder Debugging nützlich ist.
+    teamsListe: Teams[];
 }
 
-const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe, teamsListe }) => {
+const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+
+// Hilfsfunktion zum Escapen und Wrappen von Strings für TSV
+const wrapAndEscapeForTsv = (value: string | undefined): string => {
+    if (value === undefined || value === null) {
+        return '';
+    }
+    let strValue = String(value);
+    // Prüfen, ob der Wert ein Tab, einen Zeilenumbruch oder ein Anführungszeichen enthält
+    if (strValue.includes('\n') || strValue.includes('\t') || strValue.includes('"')) {
+        // Interne Anführungszeichen verdoppeln
+        strValue = strValue.replace(/"/g, '""');
+        // Den gesamten String in Anführungszeichen setzen
+        return `"${strValue}"`;
+    }
+    return strValue;
+};
+
+const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe, teamsListe }) => { // teamsListe wird als Prop empfangen, aber nicht für den Teamnamen-Lookup verwendet
 
     const downloadMitarbeiterTable = useCallback(() => {
-        // Sicherstellen, dass die Listen definiert sind, sonst leeres Array verwenden
-        const currentMitarbeiterListe = mitarbeiterListe || [];
-        const currentTeamsListe = teamsListe || [];
-
-        if (currentMitarbeiterListe.length === 0) {
+        if (mitarbeiterListe.length === 0) {
             console.warn('Keine Mitarbeiterdaten zum Herunterladen.');
             return;
         }
 
+        console.log("--- Start Mitarbeiter Export Debugging ---");
+        console.log("Anzahl der Mitarbeiter in der Liste:", mitarbeiterListe.length);
+        // console.log("Aktuelle Teams Liste (zum Debuggen, aber nicht für Lookup verwendet):", teamsListe);
+
         const headers = [
-            "Vorname", "Nachname", "Team", "extraschicht", "funk", "raeumungsposition", "elder", "languages",
-            "Montag_Slots", "Dienstag_Slots", "Mittwoch_Slots", "Donnerstag_Slots", "Freitag_Slots", "Samstag_Slots", "Sonntag_Slots", "details"
+            "Vorname", "Nachname", "Team", "extraschicht", "funk", "raeumungsposition", "elder", "languages", "details",
+            "Montag_Slots", "Dienstag_Slots", "Mittwoch_Slots", "Donnerstag_Slots", "Freitag_Slots", "Samstag_Slots", "Sonntag_Slots"
         ];
 
         const tsvRows: string[] = [headers.join('\t')]; // Header-Zeile
 
-        currentMitarbeiterListe.forEach(mitarbeiter => {
-            const [vorname = '', nachname = ''] = mitarbeiter.name.split(' ').filter(Boolean); // Name in Vor- und Nachname aufteilen
-
-            // Team-ID in Team-Name umwandeln (sicherstellen, dass t und t.name definiert sind)
-            const teamName = currentTeamsListe.find(t => t && t.teamId === mitarbeiter.team)?.name || '';
+        mitarbeiterListe.forEach(mitarbeiter => {
+            // KORREKTUR: Verwende mitarbeiter.team direkt als Team-Name für den Export
+            // Da mitarbeiter.team bereits den Namen des Teams enthält, ist kein Lookup mehr nötig.
+            const teamNameForExport = mitarbeiter.team || '';
+            console.log(`Verarbeite Mitarbeiter: ${mitarbeiter.name}, Team im Mitarbeiter-Objekt: "${mitarbeiter.team}"`);
+            console.log(`Team-Name für Export: "${teamNameForExport}"`);
 
             // Schichten für jeden Wochentag vorbereiten
-            const daySlots: { [key: string]: string } = {
-                'Montag': '', 'Dienstag': '', 'Mittwoch': '', 'Donnerstag': '',
-                'Freitag': '', 'Samstag': '', 'Sonntag': ''
-            };
+            const daySlots: { [key: string]: string } = {};
+            weekdays.forEach(day => daySlots[day] = ''); // Alle Tage initialisieren
 
-            mitarbeiter.verfuegbareSchichten.forEach((dayWithTimeSlots: DayWithTimeSlots) => {
+            mitarbeiter.verfuegbareSchichten?.forEach((dayWithTimeSlots: DayWithTimeSlots) => {
                 const day = dayWithTimeSlots.tag;
                 if (daySlots.hasOwnProperty(day)) {
                     if (dayWithTimeSlots.ganztagig) {
                         daySlots[day] = 'ganztägig';
-                    } else {
-                        // Explizite Typisierung von 'ts' als TimeSlot
+                    } else if (dayWithTimeSlots.timeSlots && dayWithTimeSlots.timeSlots.length > 0) {
                         daySlots[day] = dayWithTimeSlots.timeSlots.map((ts: TimeSlot) => `${ts.von}-${ts.bis}`).join(';');
+                    } else {
+                        daySlots[day] = ''; // Explizit leer lassen, falls timeSlots leer ist
                     }
                 }
             });
 
             const rowData = [
-                vorname,
-                nachname,
-                teamName, // Team-Name
+                wrapAndEscapeForTsv(mitarbeiter.name.split(' ')[0] || ''), // Vorname
+                wrapAndEscapeForTsv(mitarbeiter.name.split(' ')[1] || ''), // Nachname
+                wrapAndEscapeForTsv(teamNameForExport), // HIER die KORREKTE Änderung: Direkte Verwendung des Team-Namens
                 mitarbeiter.extraschicht ? 'ja' : 'nein',
                 mitarbeiter.funk ? 'ja' : 'nein',
                 mitarbeiter.raeumungsposition ? 'ja' : 'nein',
                 mitarbeiter.elder ? 'ja' : 'nein',
-                mitarbeiter.languages.join(','), // Sprachen als kommaseparierter String
-                daySlots['Montag'],
-                daySlots['Dienstag'],
-                daySlots['Mittwoch'],
-                daySlots['Donnerstag'],
-                daySlots['Freitag'],
-                daySlots['Samstag'],
-                daySlots['Sonntag'],
-                mitarbeiter.details || ''
+                wrapAndEscapeForTsv(mitarbeiter.languages?.join(',') || ''),
+                wrapAndEscapeForTsv(mitarbeiter.details),
+                wrapAndEscapeForTsv(daySlots['Montag']),
+                wrapAndEscapeForTsv(daySlots['Dienstag']),
+                wrapAndEscapeForTsv(daySlots['Mittwoch']),
+                wrapAndEscapeForTsv(daySlots['Donnerstag']),
+                wrapAndEscapeForTsv(daySlots['Freitag']),
+                wrapAndEscapeForTsv(daySlots['Samstag']),
+                wrapAndEscapeForTsv(daySlots['Sonntag']),
             ];
             tsvRows.push(rowData.join('\t'));
+            console.log("Generierte TSV-Zeile für diesen Mitarbeiter:", rowData.join('\t'));
         });
 
         const tsvContent = tsvRows.join('\n');
@@ -82,10 +103,9 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe,
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-    }, [mitarbeiterListe, teamsListe]);
+        console.log("--- Ende Mitarbeiter Export Debugging ---");
 
-    // Sicherstellen, dass der disabled-Status korrekt ist
-    const isDisabled = (mitarbeiterListe || []).length === 0;
+    }, [mitarbeiterListe]); // teamsListe wurde hier entfernt, da sie nicht mehr für den Lookup verwendet wird
 
     return (
         <div className='card rounded-lg my-4 p-4 shadow-md bg-base-100'>
@@ -94,7 +114,7 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe,
             <button
                 className='btn btn-neutral'
                 onClick={downloadMitarbeiterTable}
-                disabled={isDisabled}
+                disabled={mitarbeiterListe.length === 0}
             >
                 Mitarbeiter exportieren
             </button>

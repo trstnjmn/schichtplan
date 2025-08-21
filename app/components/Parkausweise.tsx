@@ -24,7 +24,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (user) {
                 setIsAdmin(true);
             } else {
@@ -32,7 +32,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             }
         });
 
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     const gefiltertePositionenNachTeam = useMemo(() => {

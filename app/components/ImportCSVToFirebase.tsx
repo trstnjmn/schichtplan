@@ -41,12 +41,15 @@ const ImportCSVToFirebase = () => {
     const [uploading, setUploading] = useState<boolean>(false);
     const [uploadSuccess, setUploadSuccess] = useState<boolean>(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
-    const [teams, setTeams] = useState<Teams[]>([]);
+    const [teams, setTeams] = useState<Teams[]>([]); // Bleibt für UI-Hinweise relevant
 
     useEffect(() => {
-        getTeams((fetchedTeams) => {
+        // Die Teams werden immer noch geladen, um z.B. eine Warnung anzuzeigen, wenn
+        // ein in der CSV angegebener Teamname nicht in den existierenden Teams gefunden wird.
+       getTeams((fetchedTeams) => {
             setTeams(fetchedTeams);
         });
+        return;
     }, []);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,10 +103,12 @@ const ImportCSVToFirebase = () => {
                     return;
                 }
 
+                // Warnung anzeigen, wenn keine Teams vorhanden sind.
+                // Der Import ist jetzt möglich, auch wenn keine Teams existieren, da der Teamname direkt gespeichert wird.
+                // Eine Warnung ist aber sinnvoll, damit der Nutzer weiß, dass er Teams hinzufügen sollte.
                 if (teams.length === 0) {
-                    setUploadError('Es sind keine Teams in der Datenbank vorhanden. Bitte füge zuerst Teams hinzu.');
-                    setUploading(false);
-                    return;
+                    console.warn('Keine Teams in der Datenbank vorhanden. Mitarbeiter werden mit dem Teamnamen aus der TSV-Datei importiert, aber es gibt keine entsprechenden Team-Dokumente in Firebase.');
+                    // Hier wurde der Fehler entfernt, da der Import trotzdem stattfinden soll.
                 }
 
                 const mitarbeiterCollection = collection(db, 'mitarbeiter');
@@ -163,11 +168,11 @@ const ImportCSVToFirebase = () => {
                         }
                     }
 
-                    // Team-Zuordnung prüfen
-                    const teamFromCSV = row.Team ? row.Team.trim() : '';
-                    // Sicherstellen, dass t und t.name definiert sind, bevor toLowerCase aufgerufen wird
-                    const foundTeam = teams.find(t => t && t.name && t.name.toLowerCase() === teamFromCSV.toLowerCase());
-                    const mitarbeiterTeamId = foundTeam ? foundTeam.teamId : '';
+                    // KORREKTUR: Team-Name direkt übernehmen
+                    const mitarbeiterTeamName = row.Team ? row.Team.trim() : '';
+                    // Die Suche nach der Team-ID ist hier nicht mehr notwendig, da der Name direkt gespeichert wird.
+                    // const foundTeam = teams.find(t => t && t.name && t.name.toLowerCase() === teamFromCSV.toLowerCase());
+                    // const mitarbeiterTeamId = foundTeam ? foundTeam.teamId : '';
 
                     // Sprachen parsen
                     const languages = row.languages ? row.languages.split(',').map(lang => lang.trim()).filter(lang => lang) : [];
@@ -181,7 +186,7 @@ const ImportCSVToFirebase = () => {
                             elder: row.elder ? row.elder.toLowerCase() === 'ja' : false,
                             verfuegbareSchichten: verfuegbareSchichten,
                             details: row.details || '',
-                            team: mitarbeiterTeamId,
+                            team: mitarbeiterTeamName, // HIER die KORREKTUR: Speichert den Namen direkt
                             languages: languages,
                         });
                         successfulUploads++;
@@ -261,7 +266,8 @@ const ImportCSVToFirebase = () => {
                 <button
                     className='btn btn-primary'
                     onClick={handleImport}
-                    disabled={uploading || !csvFile || teams.length === 0}
+                    // 'disabled' wird nur gesetzt, wenn keine Datei ausgewählt ist oder der Upload läuft
+                    disabled={uploading || !csvFile}
                 >
                     {uploading ? 'Importiere...' : 'Importieren'}
                 </button>
@@ -272,8 +278,8 @@ const ImportCSVToFirebase = () => {
                     Beispiel-TSV herunterladen
                 </button>
             </div>
-            {!teams.length && !uploading && <p className='text-red-500'>Lade Teams...</p>}
-            {teams.length === 0 && !uploading && !uploadError && <p className='text-red-500'>Keine Teams in der Datenbank gefunden. Bitte füge zuerst Teams hinzu.</p>}
+            {/* Angepasste Meldung, wenn keine Teams gefunden wurden */}
+            {teams.length === 0 && !uploading && !uploadSuccess && <p className='text-orange-500 mt-2'>Hinweis: Es wurden keine Teams in der Datenbank gefunden. Mitarbeiter werden mit dem Teamnamen aus der TSV-Datei importiert, aber es gibt keine entsprechenden Team-Dokumente in Firebase.</p>}
             {uploadSuccess && <p className='text-green-500'>Daten erfolgreich importiert!</p>}
             {uploadError && <p className='text-red-500'>Fehler beim Importieren: {uploadError}</p>}
         </div>

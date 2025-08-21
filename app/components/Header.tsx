@@ -20,14 +20,14 @@ export default function Header(){
     }, []);
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (user) {
                 setUser(true);
             } else {
                 setUser(false);
             }
         });
-        return () => unsubscribe();
+        return;
     }, []);
 
     const toggleDrawer = () => {
@@ -50,7 +50,6 @@ export default function Header(){
                     <Link href='/'>Einsatzplan</Link>
                     <Link href='/uebersicht'>Übersicht</Link>
                     <Link href='/zuweisungen'>Zuweisungen</Link>
-                    <Link href='/positionen'>Positionen</Link>
                     <Link href='/mitarbeiter'>Mitarbeiter</Link>
                     <Link href='/settings'>Einstellungen</Link>
                 </div>
@@ -103,7 +102,6 @@ export default function Header(){
                         <Link href='/'>Einsatzplan</Link>
                         <Link href='/uebersicht'>Übersicht</Link>
                         <Link href='/zuweisungen'>Zuweisungen</Link>
-                        <Link href='/positionen'>Positionen</Link>
                         <Link href='/mitarbeiter'>Mitarbeiter</Link>
                         <Link href='/settings'>Einstellungen</Link>
                     </nav>
