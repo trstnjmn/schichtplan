@@ -1,337 +1,394 @@
-// app/components/PositionenGruppe.tsx
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { Position, MitarbeiterMitZuweisungen, DayWithTimeSlots } from "@/app/lib/types";
-import getMitarbeiter from '@/app/lib/getMitarbeiter';
-import { ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/components/Icons";
-import Pagination from "@/app/components/Pagination";
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { Position, PositionenTableProps, AssignmentDetails } from "@/app/lib/types";
+import {TeamHeader} from "@/app/components/Icons";
+import {useRouter} from "next/navigation";
+import {auth} from "@/app/lib/firebase";
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/app/lib/firebase';
 
-const ITEMS_PER_PAGE = 16;
-const allDays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const weekdaysOrder = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
-interface PositionenGruppeProps {
-    mitarbeiterListe: MitarbeiterMitZuweisungen[];
-    positionenListe: Position[];
-    teamFilterPositionen: string;
-    searchTerm?: string;
-    type: 'unassigned' | 'assigned' | 'all';
-    onEditClick: (position: Position) => void;
-    onCopyClick: (position: Position) => void;
-    onDeleteClick: (positionId: string) => void;
-    onBulkEditClick?: (selectedPositions: Position[]) => void;
-    enableSelection?: boolean;
-    filterFunk?: boolean;
-    filterRaeumungsposition?: boolean;
-    filterElder?: boolean;
-    filterWegweiser?: string;
-    filterLanguage?: string;
+interface ShiftInstance {
+    positionDetails: Position;
+    day: string;
+    timeSlot: { von: string; bis: string };
+    timeSlotKey: string;
 }
 
-const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
-                                                               mitarbeiterListe: initialMitarbeiterListe,
-                                                               positionenListe: initialPositionenListe,
-                                                               teamFilterPositionen,
-                                                               searchTerm,
-                                                               type,
-                                                               onEditClick,
-                                                               onCopyClick,
-                                                               onDeleteClick,
-                                                               onBulkEditClick,
-                                                               enableSelection = false,
-                                                               filterFunk = false,
-                                                               filterRaeumungsposition = false,
-                                                               filterElder = false,
-                                                               filterWegweiser,
-                                                               filterLanguage,
-                                                           }) => {
-    const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterListe);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
+const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe, teamFilterPositionen }) => {
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [dayFilter, setDayFilter] = useState<string | null>(null);
+
+    const router = useRouter();
 
     useEffect(() => {
-        if (!enableSelection) {
-            setSelectedPositionIds(new Set());
-        }
-    }, [enableSelection]);
-
-    useEffect(() => {
-        getMitarbeiter((mitarbeiter) => {
-            setMitarbeiterListe(mitarbeiter as MitarbeiterMitZuweisungen[]);
-        });
-    }, []);
-
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, filterWegweiser, filterLanguage]);
-
-    const getAssignedPositions = useCallback(() => {
-        const assigned: { [key: string]: string } = {};
-        mitarbeiterListe.forEach(mitarbeiter => {
-            mitarbeiter.zuweisungen?.forEach(zuweisung => {
-                const zuweisungId = `${zuweisung.positionsId}-${zuweisung.timeSlotKey}`;
-                assigned[zuweisungId] = mitarbeiter.name;
-            });
-        });
-        return assigned;
-    }, [mitarbeiterListe]);
-
-    const assignedPositions = getAssignedPositions();
-
-    // --- Filtering Logic ---
-    const gefiltertePositionen = initialPositionenListe.filter(position => {
-        const teamMatch = !teamFilterPositionen || position.team === teamFilterPositionen;
-        const funkMatch = !filterFunk || position.funk;
-        const raeumungMatch = !filterRaeumungsposition || position.raeumungsposition;
-        const elderMatch = !filterElder || position.elder;
-        const searchMatch = !searchTerm ||
-            position.position.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (position.details && position.details.toLowerCase().includes(searchTerm.toLowerCase()));
-
-        return teamMatch && funkMatch && raeumungMatch && elderMatch && searchMatch;
-    });
-
-    // --- Flattening and Filtering by Time Slots ---
-    const flattenedPositions: (Position & { tag: string; timeSlotKey: string; von: string; bis: string })[] = [];
-    gefiltertePositionen.forEach(position => {
-        if (position.tags) {
-            position.tags.forEach(tagWithTimeSlots => {
-                tagWithTimeSlots.timeSlots.forEach((timeSlot, index) => {
-                    const timeSlotKey = `${tagWithTimeSlots.tag}-${index}`;
-                    flattenedPositions.push({
-                        ...position,
-                        tag: tagWithTimeSlots.tag,
-                        timeSlotKey,
-                        von: timeSlot.von,
-                        bis: timeSlot.bis,
-                    });
-                });
-            });
-        }
-    });
-
-    const unzugewiesenePositionen = flattenedPositions.filter(pos => !assignedPositions[`${pos.positionsId}-${pos.timeSlotKey}`]);
-    const zugewiesenePositionen = flattenedPositions.filter(pos => assignedPositions[`${pos.positionsId}-${pos.timeSlotKey}`]);
-
-    let positionenToShow = flattenedPositions;
-    if (type === 'unassigned') {
-        positionenToShow = unzugewiesenePositionen;
-    } else if (type === 'assigned') {
-        positionenToShow = zugewiesenePositionen;
-    }
-
-    // --- Grouping and Sorting Logic ---
-    const positionenGruppiert = positionenToShow.reduce((acc, position) => {
-        acc[position.position] = acc[position.position] || [];
-        acc[position.position].push(position);
-        return acc;
-    }, {} as Record<string, typeof flattenedPositions>);
-
-    const sortiertePositionenGruppen = Object.entries(positionenGruppiert)
-        .sort(([posA], [posB]) => posA.localeCompare(posB))
-        .map(([positionName, positionen]) => ({
-            positionName,
-            positionen: [...positionen].sort((a, b) => {
-                const dayA = allDays.indexOf(a.tag);
-                const dayB = allDays.indexOf(b.tag);
-                if (dayA !== dayB) {
-                    return dayA - dayB;
-                }
-                return a.von.localeCompare(b.von);
-            }),
-        }));
-
-    // --- Pagination Logic ---
-    const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
-    const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
-    const currentItems = sortiertePositionenGruppen.slice(indexOfFirstItem, indexOfLastItem);
-
-    const paginate = (pageNumber: number) => {
-        setCurrentPage(pageNumber);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    // --- Selection and Bulk Edit Logic ---
-    const handleSelectPosition = useCallback((positionId: string, isSelected: boolean) => {
-        setSelectedPositionIds(prev => {
-            const newSet = new Set(prev);
-            if (isSelected) {
-                newSet.add(positionId);
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (user) {
+                setIsAdmin(true);
             } else {
-                newSet.delete(positionId);
+                setIsAdmin(false);
             }
-            return newSet;
         });
+
+        return () => unsubscribe();
+    }, [router]);
+
+    const gefiltertePositionenNachTeam = useMemo(() => {
+        return positionenListe.filter(position =>
+            !teamFilterPositionen || position.team === teamFilterPositionen
+        );
+    }, [positionenListe, teamFilterPositionen]);
+
+    // NEU: Holt die gesamten Zuweisungsdetails für ein spezifisches Zeitfenster
+    const getAssignmentDetails = useCallback((position: Position, timeSlotKey: string): AssignmentDetails | undefined => {
+        if (!position.assignments || !position.positionsId) return undefined;
+        const assignment = position.assignments[timeSlotKey];
+        // Überprüfen, ob es sich um das neue Objekt-Format handelt
+        if (assignment && typeof assignment === 'object' && 'mitarbeiterId' in assignment) {
+            return assignment;
+        }
+        return undefined;
     }, []);
 
-    const handleSelectAllVisible = useCallback((selectAll: boolean) => {
-        setSelectedPositionIds(prev => {
-            const newSet = new Set(prev);
-            currentItems.forEach(group => {
-                group.positionen.forEach(pos => {
-                    if (pos.positionsId) {
-                        if (selectAll) {
-                            newSet.add(pos.positionsId);
-                        } else {
-                            newSet.delete(pos.positionsId);
-                        }
+    const getAssignedMitarbeiterName = useCallback((position: Position, timeSlotKey: string): string => {
+        const assignmentDetails = getAssignmentDetails(position, timeSlotKey);
+        if (assignmentDetails && assignmentDetails.mitarbeiterId) {
+            const mitarbeiter = mitarbeiterListe.find(m => m.mitarbeiterId === assignmentDetails.mitarbeiterId);
+            return mitarbeiter ? mitarbeiter.name : "Unbekannter Mitarbeiter";
+        }
+        return "Nicht zugewiesen";
+    }, [mitarbeiterListe, getAssignmentDetails]);
+
+
+    const earlyMorningShifts = useMemo(() => {
+        const shifts: ShiftInstance[] = [];
+        gefiltertePositionenNachTeam.forEach(position => {
+            position.tags?.forEach(tag => {
+                tag.timeSlots.forEach((timeSlot, index) => {
+                    const [hours, minutes] = timeSlot.von.split(':').map(Number);
+                    const isEarlyMorning = hours < 7 || (hours === 7 && minutes <= 30);
+                    const dayFilterMatch = !dayFilter || tag.tag.toLowerCase() === dayFilter.toLowerCase();
+
+                    if (isEarlyMorning && dayFilterMatch) {
+                        shifts.push({
+                            positionDetails: position,
+                            day: tag.tag,
+                            timeSlot: timeSlot,
+                            timeSlotKey: `${tag.tag}-${index}`
+                        });
                     }
                 });
             });
-            return newSet;
         });
-    }, [currentItems]);
 
-    const handleBulkEdit = () => {
-        if (!onBulkEditClick || !enableSelection) return;
+        shifts.sort((a, b) => {
+            const dayComparison = weekdaysOrder.indexOf(a.day) - weekdaysOrder.indexOf(b.day);
+            if (dayComparison !== 0) {
+                return dayComparison;
+            }
+            return a.timeSlot.von.localeCompare(b.timeSlot.von);
+        });
 
-        const selectedPositions: Position[] = initialPositionenListe.filter(pos => pos.positionsId && selectedPositionIds.has(pos.positionsId));
+        return shifts;
+    }, [gefiltertePositionenNachTeam, dayFilter]);
 
-        if (selectedPositions.length > 0) {
-            onBulkEditClick(selectedPositions);
-            setSelectedPositionIds(new Set());
-        }
-    };
-
-    const totalSelectedCount = selectedPositionIds.size;
-
-    const visiblePositionIds = new Set<string>();
-    currentItems.forEach(group => {
-        group.positionen.forEach(pos => {
-            if (pos.positionsId) {
-                visiblePositionIds.add(pos.positionsId);
+    const freitagFruehPositionenProTeam = useMemo(() => {
+        const counts: { [team: string]: number } = {};
+        earlyMorningShifts.forEach(shift => {
+            if (shift.day.toLowerCase() === 'freitag') {
+                const teamName = shift.positionDetails.team;
+                counts[teamName] = (counts[teamName] || 0) + 1;
             }
         });
-    });
+        return counts;
+    }, [earlyMorningShifts]);
 
-    const allVisibleSelected = Array.from(visiblePositionIds).every(id => selectedPositionIds.has(id));
-    const someVisibleSelected = Array.from(visiblePositionIds).some(id => selectedPositionIds.has(id));
-    const indeterminateVisible = someVisibleSelected && !allVisibleSelected;
+    /**
+     * NEU: Allgemeine Funktion zum Umschalten des Parkschein-Status pro Zeitfenster und Mitarbeiter
+     * @param positionId Die ID der Position.
+     * @param timeSlotKey Der Schlüssel des Zeitfensters (z.B. "Freitag-0").
+     * @param field Das Feld im AssignmentDetails-Objekt ('parkausweisAbgegeben' oder 'parkausweisErhalten').
+     * @param isChecked Der neue Status (true/false).
+     */
+    const updateParkscheinStatusForAssignment = useCallback(async (
+        positionId: string,
+        timeSlotKey: string,
+        field: 'parkausweisAbgegeben' | 'parkausweisErhalten',
+        isChecked: boolean
+    ) => {
+        try {
+            const positionDocRef = doc(db, 'position', positionId);
+            // Den aktuellen Zustand der Position aus der Liste holen
+            const currentPosition = positionenListe.find(p => p.positionsId === positionId);
 
-    const checkboxRef = useRef<HTMLInputElement>(null);
+            if (!currentPosition || !currentPosition.assignments) {
+                console.warn(`Position ${positionId} oder ihre Zuweisungen nicht gefunden.`);
+                return;
+            }
 
-    useEffect(() => {
-        if (checkboxRef.current) {
-            checkboxRef.current.indeterminate = indeterminateVisible;
+            const currentAssignmentDetails = currentPosition.assignments[timeSlotKey];
+
+            if (currentAssignmentDetails && typeof currentAssignmentDetails === 'object' && 'mitarbeiterId' in currentAssignmentDetails) {
+                // Erstelle ein aktualisiertes AssignmentDetails-Objekt
+                const updatedAssignmentDetails: AssignmentDetails = {
+                    ...currentAssignmentDetails,
+                    [field]: isChecked
+                };
+
+                // Erstelle ein neues assignments-Objekt, um den spezifischen Eintrag zu aktualisieren
+                const newAssignments = {
+                    ...currentPosition.assignments,
+                    [timeSlotKey]: updatedAssignmentDetails
+                };
+
+                // Update nur das assignments-Feld im Firestore-Dokument
+                await updateDoc(positionDocRef, {
+                    assignments: newAssignments
+                });
+                console.log(`Parkscheinstatus '${field}' für Position ${positionId}, Zeitfenster ${timeSlotKey} aktualisiert auf ${isChecked}.`);
+            } else {
+                console.warn(`Zuweisungsdetails für ${timeSlotKey} in Position ${positionId} nicht im erwarteten Objektformat oder nicht vorhanden.`);
+            }
+        } catch (error) {
+            console.error(`Fehler beim Aktualisieren des Parkschein-Status '${field}' für ${positionId}, ${timeSlotKey}:`, error);
+            window.alert(`Fehler beim Aktualisieren des Parkschein-Status.`);
         }
-    }, [indeterminateVisible]);
+    }, [positionenListe]); // positionenListe als Abhängigkeit, da wir davon lesen
+
+    /**
+     * Downloads the current table data as CSV or TSV.
+     * @param format The desired file format ('csv' or 'tsv').
+     */
+    const downloadTable = (format: 'csv' | 'tsv') => {
+        if (earlyMorningShifts.length === 0) {
+            return;
+        }
+
+        const delimiter = format === 'csv' ? ',' : '\t';
+        const fileExtension = format === 'csv' ? 'csv' : 'tsv';
+        const filename = `Parkausweise ${dayFilter ? dayFilter.toLowerCase() + '_' : ''}${new Date().toLocaleDateString('de-DE').replace(/\./g, '-')}.${fileExtension}`;
+        const headers = ["Position", "Tag", "Von", "Bis", "Ordner", "Team", "Parkschein abgegeben", "Parkschein erhalten"];
+        const dataRows = [
+            headers.join(delimiter)
+        ];
+
+        earlyMorningShifts.forEach(shift => {
+            const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(shift.positionDetails, shift.timeSlotKey);
+            const assignmentDetails = getAssignmentDetails(shift.positionDetails, shift.timeSlotKey);
+
+            // Nur exportieren, wenn ein Mitarbeiter zugewiesen ist
+            if (zugewiesenerMitarbeiterName !== "Nicht zugewiesen") {
+                const rowData = [
+                    shift.positionDetails.position,
+                    shift.day,
+                    shift.timeSlot.von,
+                    shift.timeSlot.bis,
+                    zugewiesenerMitarbeiterName,
+                    shift.positionDetails.team,
+                    assignmentDetails?.parkausweisAbgegeben ? 'Ja' : 'Nein', // Status für "Abgegeben" aus AssignmentDetails
+                    assignmentDetails?.parkausweisErhalten ? 'Ja' : 'Nein'  // Status für "Erhalten" aus AssignmentDetails
+                ];
+                dataRows.push(rowData.join(delimiter));
+            }
+        });
+
+        const fileData = [...dataRows].join("\n");
+        const blob = new Blob([fileData], { type: `text/${fileExtension};charset=utf-8;` });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.setAttribute("href", url);
+        a.setAttribute("download", filename);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    };
 
     return (
-        <div>
-            {enableSelection && totalSelectedCount > 0 && (
-                <div className='flex justify-end p-2'>
-                    <button className="btn btn-primary" onClick={handleBulkEdit}>
-                        {`Ausgewählte ${totalSelectedCount} Position(en) bearbeiten`}
-                    </button>
+        <>
+            {isAdmin && (
+                <div className='card rounded-lg my-4'>
+                    {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
+                        <div className='overflow-x-auto w-full rounded-lg'>
+                            <table className='table-striped table'>
+                                <thead>
+                                <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
+                                    <th>Team</th>
+                                    <th>Anzahl</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {Object.entries(freitagFruehPositionenProTeam).map(([team, anzahl]) => (
+                                    <tr key={team}>
+                                        <td><TeamHeader teamHeader={team} /></td>
+                                        <td>{anzahl}</td>
+                                    </tr>
+                                ))}
+                                <tr>
+                                    <td>Aufseher</td>
+                                    <td>3</td>
+                                </tr>
+                                <tr>
+                                    <td>Hauptordner</td>
+                                    <td>6</td>
+                                </tr>
+                                <tr>
+                                    <td>Admin Team</td>
+                                    <td>3</td>
+                                </tr>
+                                <tr className='font-bold'>
+                                    <td>Gesamt</td>
+                                    <td>
+                                        {Object.values(freitagFruehPositionenProTeam).reduce((summe, anzahl) => summe + anzahl, 0) +
+                                            3 /* Aufseher */ +
+                                            3 /* Admin Team */ +
+                                            6 /* Hauptordner */}
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
             )}
+
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
+                <button
+                    className={`btn ${dayFilter === null ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter(null)}
+                >
+                    Alle Tage
+                </button>
+                <button
+                    className={`btn ${dayFilter === 'Freitag' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter('Freitag')}
+                >
+                    Freitag
+                </button>
+                <button
+                    className={`btn ${dayFilter === 'Samstag' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter('Samstag')}
+                >
+                    Samstag
+                </button>
+                <button
+                    className={`btn ${dayFilter === 'Sonntag' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setDayFilter('Sonntag')}
+                >
+                    Sonntag
+                </button>
+                {isAdmin && (
+                    <button
+                        className='btn btn-primary'
+                        onClick={() => downloadTable('tsv')}>
+                        Als Tabelle herunterladen
+                    </button>
+                )}
+            </div>
             <div className='card rounded-lg my-4 border'>
                 <div className='overflow-x-auto w-full rounded-lg'>
                     <table className='table-striped table'>
                         <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
-                            <th>
-                                {enableSelection && (
-                                    <label className='flex items-center gap-4'>
-                                        <input
-                                            type='checkbox'
-                                            className='checkbox bg-white'
-                                            checked={allVisibleSelected}
-                                            onChange={(e) => handleSelectAllVisible(e.target.checked)}
-                                            ref={checkboxRef}
-                                        />
-                                        Positionen
-                                    </label>
-                                )}
-                                {!enableSelection && (
-                                    <span className='flex items-center gap-2'>
-                                            Positionen
-                                        {type === 'unassigned' && (
-                                            <span className='badge badge-outline badge-error'>{unzugewiesenePositionen.length} nicht zugewiesen</span>
-                                        )}
-                                        </span>
-                                )}
-                            </th>
+                        <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
+                            <th>Position</th>
+                            <th className='hidden md:table-cell'>Tag</th>
+                            <th className='hidden md:table-cell'>Von</th>
+                            <th className='hidden md:table-cell'>Bis</th>
+                            <th className='hidden md:table-cell'>Ordner</th>
+                            <th className='hidden md:table-cell'>Team</th>
+                            <th className='hidden md:table-cell'>Parkschein abgegeben</th>
+                            <th className='hidden md:table-cell'>Parkschein erhalten</th>
                         </tr>
                         </thead>
                         <tbody>
-                        {currentItems.map((gruppe) => (
-                            <tr key={gruppe.positionName}>
-                                <td>
-                                    <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
-                                        <div className='flex items-center gap-4'>
-                                            <p className="text-lg font-bold">{gruppe.positionName}</p>
-                                            {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team} />}
-                                            {gruppe.positionen[0]?.funk && <FunkIcon />}
-                                            {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon />}
-                                            {gruppe.positionen[0]?.elder && <ElderIcon />}
-                                        </div>
-                                    </div>
-                                    <div className='flex flex-wrap gap-4'>
-                                        {gruppe.positionen.map((position) => {
-                                            const zugewiesenAnName = assignedPositions[`${position.positionsId}-${position.timeSlotKey}`];
-                                            const originalPosition = initialPositionenListe.find(p => p.positionsId === position.positionsId);
+                        {earlyMorningShifts.map(shift => {
+                            const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(shift.positionDetails, shift.timeSlotKey);
+                            const assignmentDetails = getAssignmentDetails(shift.positionDetails, shift.timeSlotKey);
 
-                                            return (
-                                                <div key={position.positionsId + position.timeSlotKey} className='border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px]'>
-                                                    <p className='font-semibold'>{position.tag}</p>
-                                                    <p>{position.von} - {position.bis}</p>
-                                                    <p>{zugewiesenAnName || <span className='badge badge-outline badge-error'>Nicht zugewiesen</span>}</p>
-                                                    {enableSelection && originalPosition && (
-                                                        <div className='flex flex-wrap gap-2 mt-2'>
-                                                            <label className='flex items-center gap-1 label-text'>
-                                                                <input
-                                                                    type="checkbox"
-                                                                    className="checkbox bg-white"
-                                                                    checked={position.positionsId ? selectedPositionIds.has(position.positionsId) : false}
-                                                                    onChange={(e) => position.positionsId && handleSelectPosition(position.positionsId, e.target.checked)}
-                                                                />
-                                                                Auswählen
-                                                            </label>
-                                                            <button onClick={() => onEditClick(originalPosition)}
-                                                                    className='btn btn-circle btn-text'
-                                                                    aria-label='Schicht bearbeiten'
-                                                            >
-                                                                <span className="icon-[tabler--pencil] size-5"></span>
-                                                            </button>
-                                                            <button onClick={() => onCopyClick(originalPosition)}
-                                                                    className='btn btn-circle btn-text'
-                                                                    aria-label='Schicht kopieren'
-                                                            >
-                                                                <span className='icon-[tabler--clipboard-data] size-5'></span>
-                                                            </button>
-                                                            <button
-                                                                onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
-                                                                className='btn btn-circle btn-text'
-                                                                aria-label='Schicht löschen'
-                                                            >
-                                                                <span className='icon-[tabler--trash] size-5'></span>
-                                                            </button>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </td>
+                            // Nur rendern, wenn ein Mitarbeiter für dieses Zeitfenster zugewiesen ist
+                            if (zugewiesenerMitarbeiterName === "Nicht zugewiesen") {
+                                return null; // Diese Zeile überspringen, wenn kein Mitarbeiter zugewiesen ist
+                            }
+
+                            return (
+                                <tr key={shift.positionDetails.positionsId + shift.timeSlotKey}>
+                                    <td>
+                                        {shift.positionDetails.position}
+                                        <div className='md:hidden md:mb-1 flex flex-row gap-2 mt-2'>
+                                            <span className='badge badge-outline'>{shift.day} {shift.timeSlot.von}-{shift.timeSlot.bis}</span>
+                                            <span className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
+                                            <TeamHeader  teamHeader={shift.positionDetails.team}/>
+                                            {/* Mobile Checkbox für 'Abgegeben' */}
+                                            <label className='md:hidden flex items-center gap-1'>
+                                                <input
+                                                    type='checkbox'
+                                                    className='checkbox checkbox-primary'
+                                                    checked={assignmentDetails?.parkausweisAbgegeben || false}
+                                                    onChange={(e) => shift.positionDetails.positionsId && updateParkscheinStatusForAssignment(shift.positionDetails.positionsId, shift.timeSlotKey, 'parkausweisAbgegeben', e.target.checked)}
+                                                    disabled={!isAdmin}
+                                                />
+                                                <span className='text-sm'>Abgegeben</span>
+                                            </label>
+                                            {/* Mobile Checkbox für 'Erhalten' */}
+                                            <label className='md:hidden flex items-center gap-1'>
+                                                <input
+                                                    type='checkbox'
+                                                    className='checkbox checkbox-secondary'
+                                                    checked={assignmentDetails?.parkausweisErhalten || false}
+                                                    onChange={(e) => shift.positionDetails.positionsId && updateParkscheinStatusForAssignment(shift.positionDetails.positionsId, shift.timeSlotKey, 'parkausweisErhalten', e.target.checked)}
+                                                    disabled={!isAdmin}
+                                                />
+                                                <span className='text-sm'>Erhalten</span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td className='hidden md:table-cell'>{shift.day}</td>
+                                    <td className='hidden md:table-cell'>{shift.timeSlot.von}</td>
+                                    <td className='hidden md:table-cell'>{shift.timeSlot.bis}</td>
+                                    <td className='hidden md:table-cell'><span
+                                        className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
+                                    </td>
+                                    <td className='hidden md:table-cell'><TeamHeader  teamHeader={shift.positionDetails.team}/></td>
+                                    {/* Desktop Checkbox für Parkschein abgegeben */}
+                                    <td className='hidden md:table-cell'>
+                                        <label className='flex items-center justify-center'>
+                                            <input
+                                                type='checkbox'
+                                                className='checkbox checkbox-primary'
+                                                checked={assignmentDetails?.parkausweisAbgegeben || false}
+                                                onChange={(e) => shift.positionDetails.positionsId && updateParkscheinStatusForAssignment(shift.positionDetails.positionsId, shift.timeSlotKey, 'parkausweisAbgegeben', e.target.checked)}
+                                                disabled={!isAdmin}
+                                            />
+                                        </label>
+                                    </td>
+                                    {/* Desktop Checkbox für Parkschein erhalten */}
+                                    <td className='hidden md:table-cell'>
+                                        <label className='flex items-center justify-center'>
+                                            <input
+                                                type='checkbox'
+                                                className='checkbox checkbox-secondary'
+                                                checked={assignmentDetails?.parkausweisErhalten || false}
+                                                onChange={(e) => shift.positionDetails.positionsId && updateParkscheinStatusForAssignment(shift.positionDetails.positionsId, shift.timeSlotKey, 'parkausweisErhalten', e.target.checked)}
+                                                disabled={!isAdmin}
+                                            />
+                                        </label>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                        {earlyMorningShifts.filter(shift => getAssignedMitarbeiterName(shift.positionDetails, shift.timeSlotKey) !== "Nicht zugewiesen").length === 0 && (
+                            <tr>
+                                <td colSpan={8} className='text-center'>Keine zugewiesenen Früh-Positionen für das ausgewählte Team oder den ausgewählten Tag vorhanden.</td>
                             </tr>
-                        ))}
+                        )}
                         </tbody>
                     </table>
                 </div>
             </div>
-            {sortiertePositionenGruppen.length > ITEMS_PER_PAGE && (
-                <div className='mt-4 flex justify-center'>
-                    <Pagination
-                        itemsPerPage={ITEMS_PER_PAGE}
-                        totalItems={sortiertePositionenGruppen.length}
-                        paginate={paginate}
-                        currentPage={currentPage}
-                    />
-                </div>
-            )}
-        </div>
+        </>
     );
 };
 
-export default PositionenGruppe;
+export default Parkausweise;

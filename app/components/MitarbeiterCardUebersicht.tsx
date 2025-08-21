@@ -1,14 +1,15 @@
-// app/components/MitarbeiterCardUebersicht.tsx
 'use client';
 
-import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
+import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
+import { Mitarbeiter, Position, TimeSlot } from "@/app/lib/types";
 import {ElderIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
 
+const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+
 interface MitarbeiterCardUebersichtProps {
-    mitarbeiter: MitarbeiterMitZuweisungen;
+    mitarbeiter: Mitarbeiter;
     positionenListe: Position[];
     isFavorite: boolean;
     onToggleFavorite: (mitarbeiterId: string) => void;
@@ -20,42 +21,67 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                                  isFavorite,
                                                                                  onToggleFavorite
                                                                              }) => {
-    const zuweisungen: { tag: string; position: Position | undefined }[] = [];
     const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
     const modalRef = useRef<HTMLDivElement>(null);
 
-    const tage = ['Freitag', 'Samstag', 'Sonntag'];
+    // Sammelt und sortiert alle zugewiesenen Schichten des Mitarbeiters
+    const collectedZuweisungen = useMemo(() => {
+        const zuweisungen: { tag: string; position: Position; timeSlot: TimeSlot }[] = [];
+        console.log(`--- Prüfe Zuweisungen für Mitarbeiter: ${mitarbeiter.name} (ID: ${mitarbeiter.mitarbeiterId}) ---`);
 
-    for (const tag of tage) {
-        for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-            const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-            const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-            if (zuweisung) {
-                const positionDetails = positionenListe.find(p => p.positionsId === zuweisung.positionsId);
-                zuweisungen.push({ tag, position: positionDetails });
+        positionenListe.forEach(pos => {
+            console.log(`Prüfe Position: ${pos.position} (ID: ${pos.positionsId})`);
+            console.log('Position Assignments:', pos.assignments);
+
+            if (pos.assignments) {
+                Object.entries(pos.assignments).forEach(([timeSlotKey, assignedMitarbeiterId]) => {
+                    console.log(`  TimeSlotKey: ${timeSlotKey}, AssignedMitarbeiterId: ${assignedMitarbeiterId}`);
+
+                    // Sicherstellen, dass assignedMitarbeiterId ein String ist und nicht leer
+                    if (typeof assignedMitarbeiterId === 'string' && assignedMitarbeiterId !== '') {
+                        if (assignedMitarbeiterId === mitarbeiter.mitarbeiterId) {
+                            console.log(`    MATCH gefunden für ${mitarbeiter.name} in ${pos.position} für ${timeSlotKey}`);
+                            const [dayTag, timeSlotIndexStr] = timeSlotKey.split('-');
+                            const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
+
+                            const dayDetails = pos.tags?.find(tag => tag.tag === dayTag);
+                            if (dayDetails && dayDetails.timeSlots && dayDetails.timeSlots[timeSlotIndex]) {
+                                zuweisungen.push({
+                                    tag: dayTag,
+                                    position: pos,
+                                    timeSlot: dayDetails.timeSlots[timeSlotIndex]
+                                });
+                                console.log(`      Zuweisung hinzugefügt: ${dayTag}, ${pos.position}, ${dayDetails.timeSlots[timeSlotIndex].von}-${dayDetails.timeSlots[timeSlotIndex].bis}`);
+                            } else {
+                                console.log(`      FEHLER: TimeSlot-Details nicht gefunden für ${timeSlotKey} in Position ${pos.position}`);
+                            }
+                        } else {
+                            console.log(`    KEIN MATCH: Assigned ID (${assignedMitarbeiterId}) vs. Mitarbeiter ID (${mitarbeiter.mitarbeiterId})`);
+                        }
+                    } else {
+                        console.log(`    AssignedMitarbeiterId ist leer oder nicht vom Typ String: ${assignedMitarbeiterId}`);
+                    }
+                });
+            } else {
+                console.log(`Position ${pos.position} hat keine Zuweisungen.`);
             }
-        }
-    }
+        });
 
-    zuweisungen.sort((a, b) => {
-        const schichtA = a.position?.schicht || '';
-        const schichtB = b.position?.schicht || '';
-        if (schichtA < schichtB) {
-            return -1;
-        }
-        if (schichtA > schichtB) {
-            return 1;
-        }
-        const vonA = a.position?.von || '';
-        const vonB = b.position?.von || '';
-        if (vonA < vonB) {
-            return -1;
-        }
-        if (vonA > vonB) {
-            return 1;
-        }
-        return 0;
-    });
+        // Sortiert die gesammelten Zuweisungen: Zuerst nach Wochentag, dann nach 'von'-Uhrzeit
+        zuweisungen.sort((a, b) => {
+            const dayIndexA = weekdays.indexOf(a.tag);
+            const dayIndexB = weekdays.indexOf(b.tag);
+            if (dayIndexA !== dayIndexB) {
+                return dayIndexA - dayIndexB;
+            }
+            const vonA = a.timeSlot.von || '';
+            const vonB = b.timeSlot.von || '';
+            return vonA.localeCompare(vonB);
+        });
+
+        console.log(`--- Ende Zuweisungsprüfung für ${mitarbeiter.name}. Gefundene Zuweisungen: ${zuweisungen.length} ---`);
+        return zuweisungen;
+    }, [mitarbeiter.mitarbeiterId, mitarbeiter.name, positionenListe]); // Abhängigkeiten für useMemo
 
     const openModal = (index: number) => {
         setOpenModalIndex(index);
@@ -99,7 +125,6 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         ));
     };
 
-    // Handler for favorite button click
     const handleFavoriteClick = useCallback((e: React.MouseEvent) => {
         e.stopPropagation();
         onToggleFavorite(mitarbeiter.mitarbeiterId!);
@@ -112,18 +137,18 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                     <CardHeader item={mitarbeiter} />
                 </div>
                 <div className='card-body'>
-                    {zuweisungen.length > 0 ? (
+                    {collectedZuweisungen.length > 0 ? (
                         <div className='flex flex-col'>
-                            {zuweisungen.map((zuweisung, index) => (
+                            {collectedZuweisungen.map((zuweisung, index) => (
                                 <div key={index}>
                                     <div
                                         className='flex flex-wrap items-center space-x-2 hover:bg-base-300/10 rounded-lg p-2'
                                         style={{ cursor: zuweisung.position?.details ? 'pointer' : 'default' }}
                                         onClick={() => openModal(index)}
                                     >
-                                        <strong>{zuweisung.position?.position}:</strong>
+                                        <strong>{zuweisung.tag}:</strong>
                                         <span>
-                                            {zuweisung.position?.schicht} {zuweisung.position?.von} - {zuweisung.position?.bis}
+                                            {zuweisung.position?.position} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
                                         </span>
                                         {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon />}
                                         {zuweisung.position?.funk && <FunkIcon />}
@@ -142,7 +167,9 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                             >
                                                 <div
                                                     className='p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl flex-shrink-0'>
-                                                    <h3 className='text-lg font-bold'>{zuweisung.position?.position}</h3>
+                                                    <h3 className='text-lg font-bold'>
+                                                        {zuweisung.position?.position} - {zuweisung.tag} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
+                                                    </h3>
                                                     <button
                                                         type='button'
                                                         className='btn btn-text'

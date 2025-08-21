@@ -1,40 +1,63 @@
-import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy, DocumentData } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
-import { Position } from "@/app/lib/types";
+import { Position, AssignmentDetails } from "@/app/lib/types"; // AssignmentDetails importieren
 
-// Funktion, um alte Daten in die neue Struktur zu konvertieren und die 'Position'-Schnittstelle zu erfüllen
-const adaptPositionData = (data: any, id: string): Position => {
-    // Wenn die Daten bereits das neue 'tags'-Format haben (und damit auch andere neue Felder)
+const adaptPositionData = (data: DocumentData, id: string): Position => {
+    // Hilfsfunktion zur Anpassung der Zuweisungsdaten
+    const adaptedAssignments: { [timeSlotKey: string]: AssignmentDetails } = {};
+    if (data.assignments) {
+        for (const key in data.assignments) {
+            const value = data.assignments[key];
+            if (typeof value === 'string') {
+                // Altes Format: Nur mitarbeiterId als String
+                adaptedAssignments[key] = {
+                    mitarbeiterId: value,
+                    parkausweisAbgegeben: false, // Standardwert für alte Daten
+                    parkausweisErhalten: false,  // Standardwert für alte Daten
+                };
+            } else if (typeof value === 'object' && value !== null && 'mitarbeiterId' in value) {
+                // Neues Format: AssignmentDetails-Objekt
+                adaptedAssignments[key] = {
+                    mitarbeiterId: value.mitarbeiterId,
+                    parkausweisAbgegeben: value.parkausweisAbgegeben || false,
+                    parkausweisErhalten: value.parkausweisErhalten || false,
+                };
+            }
+        }
+    }
+
+    // Gemeinsame Eigenschaften für neue und alte Tag-Strukturen
+    const commonProps = {
+        positionsId: id,
+        position: data.position || '',
+        funk: data.funk || false,
+        raeumungsposition: data.raeumungsposition || false,
+        elder: data.elder || false,
+        details: data.details || '',
+        team: data.team || '',
+        mitarbeiter: data.mitarbeiter || '', // Beibehalten, falls noch verwendet
+        wegweiser: data.wegweiser || '',
+        language: data.language || '',
+        assignments: adaptedAssignments, // Verwende die angepassten Zuweisungen
+        // Diese globalen Parkausweis-Felder sind jetzt redundant, aber bleiben zur Abwärtskompatibilität,
+        // falls sie noch irgendwo im Code direkt an der Position verwendet werden.
+        parkausweisAbgegeben: data.parkausweisAbgegeben || false,
+        parkausweisErhalten: data.parkausweisErhalten || false,
+    };
+
     if (data.tags) {
         return {
-            positionsId: id,
-            position: data.position || '',
+            ...commonProps,
             tags: data.tags || [],
-            funk: data.funk || false,
-            raeumungsposition: data.raeumungsposition || false,
-            elder: data.elder || false,
-            details: data.details || '',
-            team: data.team || '',
-            mitarbeiter: data.mitarbeiter || '', // Stellen Sie sicher, dass mitarbeiter enthalten ist
-            wegweiser: data.wegweiser || '',
-            language: data.language || '',
         };
     }
 
-    // Wenn 'tags' nicht vorhanden ist, aber 'schicht' existiert (alte Datenstruktur), konvertieren
     if (data.schicht) {
         return {
-            positionsId: id,
-            position: data.position || '',
-            raeumungsposition: data.raeumungsposition || false,
-            funk: data.funk || false,
-            elder: data.elder || false,
-            details: data.details || '',
-            team: data.team || '',
-            mitarbeiter: data.mitarbeiter || '', // Stellen Sie sicher, dass mitarbeiter enthalten ist
+            ...commonProps,
             tags: [
                 {
-                    tag: data.schicht, // Alte 'schicht' wird zu 'tag'
+                    tag: data.schicht,
                     timeSlots: [
                         {
                             von: data.von || '',
@@ -43,24 +66,13 @@ const adaptPositionData = (data: any, id: string): Position => {
                     ],
                 },
             ],
-            wegweiser: data.wegweiser || '',
-            language: data.language || '',
         };
     }
 
-    // Wenn keine der Strukturen passt, eine leere, standardisierte Position zurückgeben
+    // Fallback für leere oder unbekannte Struktur
     return {
-        positionsId: id,
-        position: '',
-        raeumungsposition: false,
-        funk: false,
-        elder: false,
-        details: '',
-        team: '',
+        ...commonProps,
         tags: [],
-        mitarbeiter: '', // Stellen Sie sicher, dass mitarbeiter enthalten ist
-        wegweiser: '',
-        language: '',
     };
 };
 
