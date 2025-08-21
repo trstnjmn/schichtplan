@@ -17,6 +17,7 @@ import {
     EditIcon,
     TrashIcon, ClipboardIcon
 } from "@/app/components/Icons";
+import getAppSettings from "@/app/lib/getAppSettings";
 import LanguageFilter from "@/app/components/LanguageFilter";
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -36,6 +37,18 @@ export default function ZuweisungsSeite() {
     const [filterElderPositionen, setFilterElderPositionen] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [languageFilter, setLanguageFilter] = useState<string>('');
+
+    useEffect(() => {
+        getAppSettings((settings) => {
+            if (settings) {
+                // We don't need availableLanguages state here anymore, as LanguageFilter handles it internally
+            }
+        });
+        const savedLanguageFilter = sessionStorage.getItem('selectedLanguage');
+        if (savedLanguageFilter) {
+            setLanguageFilter(savedLanguageFilter);
+        }
+    }, []);
 
     useEffect(() => {
         const unsubscribeMitarbeiter = getMitarbeiter(setMitarbeiterListe);
@@ -234,9 +247,7 @@ export default function ZuweisungsSeite() {
         setIsModalOpen(true);
     };
 
-    // Korrigierte Funktion: Nimmt das gesamte Position-Objekt entgegen
     const handleDeletePosition = async (positionToDelete: Position) => {
-        // Greife auf den Positionsnamen direkt vom Objekt zu
         const confirmDelete = window.confirm(`Möchten Sie die Position "${positionToDelete.position}" wirklich löschen?`);
         if (confirmDelete && positionToDelete.positionsId) {
             try {
@@ -245,7 +256,7 @@ export default function ZuweisungsSeite() {
                 setPositionen(prev => prev.filter(p => p.positionsId !== positionToDelete.positionsId));
                 setAssignments(prev => {
                     const newState = { ...prev };
-                    delete newState[positionToDelete.positionsId as string]; // Lösche Zuweisungen für diese Position
+                    delete newState[positionToDelete.positionsId as string];
                     return newState;
                 });
             } catch (error) {
@@ -292,6 +303,8 @@ export default function ZuweisungsSeite() {
                     filterValue={languageFilter}
                     onChange={setLanguageFilter}
                 />
+            </div>
+            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
@@ -317,92 +330,109 @@ export default function ZuweisungsSeite() {
                         checked={filterElderPositionen}
                         onChange={(e) => setFilterElderPositionen(e.target.checked)}
                     />
-                    <ElderIcon/> Älteste
+                    <ElderIcon /> Älteste
                 </label>
             </div>
-            <div className="flex flex-wrap gap-4">
-                {currentPositions.length > 0 ? (
-                    currentPositions.map(position => (
-                        <div key={position.positionsId}
-                             className="card bg-base-100 shadow-xl rounded-lg overflow-hidden relative">
-                            <div className="card-body">
-                                <div className="flex justify-between items-center mb-2">
-                                    <h2 className="card-title text-xl">{position.position}</h2>
-                                    <div className="flex gap-1">
-                                        <button className="btn btn-sm" onClick={() => handleEditPosition(position)}>
-                                            <EditIcon/>
-                                        </button>
-                                        <button className="btn btn-sm btn-primary" onClick={() => handleCopyPosition(position)}>
-                                            <ClipboardIcon/>
-                                        </button>
-                                        <button className="btn btn-sm btn-error" onClick={() => handleDeletePosition(position)}> {/* Hier wurde der Aufruf geändert */}
-                                            <TrashIcon/>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div className="flex flex-wrap gap-2 mt-2">
-                                    {position.team && <span className="badge badge-primary">Team: {position.team}</span>}
-                                    {position.language && <span className="badge badge-primary">Sprache: {position.language}</span>}
-                                    {position.funk && <FunkIcon/>}
-                                    {position.raeumungsposition && <RaeumungspositionIcon/>}
-                                    {position.elder && <ElderIcon/>}
-                                </div>
-                                <div className="mt-4">
-                                    {position.tags && position.tags
-                                        .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
-                                        .map((tag, tagIndex) => (
-                                            <div key={tagIndex} className="mb-4">
-                                                <p className="font-semibold text-lg">{tag.tag}</p>
-                                                {tag.timeSlots.map((ts, timeSlotIndex) => {
-                                                    const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
-                                                    const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
-                                                    const currentAssignment = assignments[position.positionsId as string]?.[timeSlotKey] || 'none';
 
-                                                    return (
-                                                        <div key={timeSlotIndex} className="mb-2">
-                                                            <p className="text-sm text-gray-500">{ts.von} - {ts.bis}</p>
-                                                            <select
-                                                                className="select select-bordered w-full"
-                                                                value={currentAssignment}
-                                                                onChange={(e) => handleAssignmentChange(position.positionsId as string, timeSlotKey, e.target.value)}
-                                                            >
-                                                                <option value="none">Keine Zuweisung</option>
-                                                                {availableMitarbeiter.map(item => (
-                                                                    <option
-                                                                        key={item.mitarbeiter.mitarbeiterId}
-                                                                        value={item.mitarbeiter.mitarbeiterId}
-                                                                    >
-                                                                        {item.mitarbeiter.name}{item.assignedShiftsCount > 0 && ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? 'en' : ''})`}{item.languageMismatch && ' ⚠️ Sprache'}
-                                                                    </option>
-                                                                ))}
-                                                                {currentAssignment !== 'none' && !availableMitarbeiter.find(m => m.mitarbeiter.mitarbeiterId === currentAssignment) && (
-                                                                    <option
-                                                                        value={currentAssignment}
-                                                                        disabled
-                                                                    >
-                                                                        (Aktuell: {mitarbeiterListe.find(m => m.mitarbeiterId === currentAssignment)?.name})
-                                                                    </option>
-                                                                )}
-                                                            </select>
-                                                        </div>
-                                                    );
-                                                })}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {currentPositions.length > 0 ? (
+                    currentPositions.map(position => {
+                        // Berechnung der unzugewiesenen Schichten
+                        const totalTimeSlots = position.tags?.reduce((sum, tag) => sum + (tag.timeSlots?.length || 0), 0) || 0;
+                        const assignedTimeSlots = Object.keys(assignments[position.positionsId as string] || {}).length;
+                        const unassignedCount = totalTimeSlots - assignedTimeSlots;
+
+                        return (
+                            <div key={position.positionsId} className="relative">
+                                {/* Removed the indicator div here as per new request */}
+                                <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden">
+                                    <div className="card-body">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <h2 className="card-title">{position.position}</h2>
+                                            <div className="flex gap-1">
+                                                {unassignedCount > 0 && (
+                                                    <div className="badge badge-xl badge-warning"
+                                                        title={`${unassignedCount} offene Schichten`}
+                                                    >
+                                                        {unassignedCount}
+                                                    </div>
+                                                )}
+                                                <button className="btn btn-sm" onClick={() => handleEditPosition(position)}>
+                                                    <EditIcon/>
+                                                </button>
+                                                <button className="btn btn-sm btn-info" onClick={() => handleCopyPosition(position)}>
+                                                    <ClipboardIcon/>
+                                                </button>
+                                                <button className="btn btn-sm btn-error" onClick={() => handleDeletePosition(position)}>
+                                                    <TrashIcon/>
+                                                </button>
                                             </div>
-                                        ))}
-                                </div>
-                                {position.positionsId && (
-                                    <div className="mt-4 flex justify-end">
-                                        <button
-                                            className="btn btn-error btn-sm"
-                                            onClick={() => handleClearPositionAssignments(position.positionsId as string)}
-                                        >
-                                            Alle Mitarbeiter für diese Position entfernen
-                                        </button>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2 mt-2">
+                                            {position.team && <span className="badge badge-primary">Team: {position.team}</span>}
+                                            {position.language && <span className="badge badge-primary">Sprache: {position.language}</span>}
+                                            {position.funk && <FunkIcon/>}
+                                            {position.raeumungsposition && <RaeumungspositionIcon/>}
+                                            {position.elder && <ElderIcon/>}
+                                        </div>
+                                        <div className="mt-4">
+                                            {position.tags && position.tags
+                                                .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
+                                                .map((tag, tagIndex) => (
+                                                    <div key={tagIndex} className="mb-4">
+                                                        <p className="font-semibold text-lg">{tag.tag}</p>
+                                                        {tag.timeSlots.map((ts, timeSlotIndex) => {
+                                                            const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
+                                                            const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
+                                                            const currentAssignment = assignments[position.positionsId as string]?.[timeSlotKey] || 'none';
+
+                                                            return (
+                                                                <div key={timeSlotIndex} className="mb-2">
+                                                                    <p className="text-sm text-gray-500">{ts.von} - {ts.bis}</p>
+                                                                    <select
+                                                                        className="select select-bordered w-full"
+                                                                        value={currentAssignment}
+                                                                        onChange={(e) => handleAssignmentChange(position.positionsId as string, timeSlotKey, e.target.value)}
+                                                                    >
+                                                                        <option value="none">Keine Zuweisung</option>
+                                                                        {availableMitarbeiter.map(item => (
+                                                                            <option
+                                                                                key={item.mitarbeiter.mitarbeiterId}
+                                                                                value={item.mitarbeiter.mitarbeiterId}
+                                                                            >
+                                                                                {item.mitarbeiter.name}{item.assignedShiftsCount > 0 && ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? 'en' : ''})`}{item.languageMismatch && ' ⚠️ Sprache'}
+                                                                            </option>
+                                                                        ))}
+                                                                        {currentAssignment !== 'none' && !availableMitarbeiter.find(m => m.mitarbeiter.mitarbeiterId === currentAssignment) && (
+                                                                            <option
+                                                                                value={currentAssignment}
+                                                                                disabled
+                                                                            >
+                                                                                (Aktuell: {mitarbeiterListe.find(m => m.mitarbeiterId === currentAssignment)?.name})
+                                                                            </option>
+                                                                        )}
+                                                                    </select>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                ))}
+                                        </div>
+                                        {position.positionsId && (
+                                            <div className="mt-4 flex justify-end">
+                                                <button
+                                                    className="btn btn-error btn-sm"
+                                                    onClick={() => handleClearPositionAssignments(position.positionsId as string)}
+                                                >
+                                                    Alle Mitarbeiter für diese Position entfernen
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
-                                )}
+                                </div>
                             </div>
-                        </div>
-                    ))
+                        );
+                    })
                 ) : (
                     <div className="col-span-full text-center py-8">
                         {positionen.length === 0 ? 'Noch keine Positionen vorhanden.' : 'Keine passenden Positionen gefunden.'}
