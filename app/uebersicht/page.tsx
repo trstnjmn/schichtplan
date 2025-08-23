@@ -1,7 +1,7 @@
 // app/components/Uebersicht.tsx
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {Mitarbeiter, Position} from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
@@ -53,7 +53,7 @@ export default function Uebersicht() {
             setLanguageFilter(savedLanguageFilter);
         }
     }, []);
-    
+
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
             setMitarbeiterListe(mitarbeiter as Mitarbeiter[]);
@@ -105,13 +105,22 @@ export default function Uebersicht() {
         mitarbeiter.name.toLowerCase().includes(searchTermPositionen.toLowerCase())
     );
 
+    const filteredRaeumungsPositionen = useMemo(() => {
+        return positionenListe.filter(position =>
+            position.raeumungsposition &&
+            (!teamFilterPositionen || position.team === teamFilterPositionen) &&
+            (!languageFilter || position.language === languageFilter) &&
+            (!searchTermPositionen || position.position.toLowerCase().includes(searchTermPositionen.toLowerCase()))
+        );
+    }, [positionenListe, teamFilterPositionen, languageFilter, searchTermPositionen]);
+
     return (
         <div className='p-4 bg-base-200'>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button
                     className={`btn ${openSchichten ? '' : 'btn-outline'}`}
                     onClick={handleOpenSchichten}>
-                    Positionen
+                    Schichten
                 </button>
                 <button
                     className={`btn ${openParkausweis ? '' : 'btn-outline'}`}
@@ -122,7 +131,7 @@ export default function Uebersicht() {
                     <button
                         className={`btn ${openRaeumung ? '' : 'btn-outline'}`}
                         onClick={handleOpenRaeumung}>
-                        Räumungspositionen
+                        Räumungshelfer
                     </button>
                 )}
                 <button
@@ -130,64 +139,65 @@ export default function Uebersicht() {
                     onClick={handleOpenStats}>
                     Statistik
                 </button>
-            </div>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
-                <SearchInput
-                    searchTerm={searchTermPositionen}
-                    setSearchTerm={setSearchTermPositionen}
-                    placeholder="Suche"
-                />
-                <TeamFilter
-                    filterValue={teamFilterPositionen}
-                    onChange={setTeamFilterPositionen}
-                />
-                <LanguageFilter
-                    filterValue={languageFilter}
-                    onChange={setLanguageFilter}
-                />
-                {openSchichten && (
+                {!openStats && (
                     <>
-                        <label className='flex flex-row gap-1 items-center'>
-                            <input
-                                className='checkbox checkbox-error bg-white'
-                                type='checkbox'
-                                checked={showUnassignedOnly}
-                                onChange={handleShowUnassignedOnlyChange}/>
-                            Offene Schichten Anzeigen
-                        </label>
-                        <label className='flex items-center gap-1'>
-                            <input
-                                type='checkbox'
-                                className='checkbox checkbox-success bg-white'
-                                checked={filterFunkPositionen}
-                                onChange={(e) => setFilterFunkPositionen(e.target.checked)}
-                            />
-                            Funkpositionen
-                        </label>
-                        <label className='flex items-center gap-1'>
-                            <input
-                                type='checkbox'
-                                className='checkbox checkbox-warning bg-white'
-                                checked={filterRaeumungspositionen}
-                                onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
-                            />
-                            Räumungspositionen
-                        </label>
-                        {isAdmin && (
-                            <label className='flex items-center gap-1'>
-                                <input
-                                    type='checkbox'
-                                    className='checkbox checkbox-info bg-white'
-                                    checked={filterElderPositionen}
-                                    onChange={(e) => setFilterElderPositionen(e.target.checked)}
-                                />
-                                Ältester
-                            </label>
+                        <SearchInput
+                            searchTerm={searchTermPositionen}
+                            setSearchTerm={setSearchTermPositionen}
+                            placeholder="Suche"
+                        />
+                        <TeamFilter
+                            filterValue={teamFilterPositionen}
+                            onChange={setTeamFilterPositionen}
+                        />
+                        <LanguageFilter
+                            filterValue={languageFilter}
+                            onChange={setLanguageFilter}
+                        />
+                        {openSchichten && (
+                            <>
+                                <label className='flex flex-row gap-1 items-center'>
+                                    <input
+                                        className='checkbox checkbox-error bg-white'
+                                        type='checkbox'
+                                        checked={showUnassignedOnly}
+                                        onChange={handleShowUnassignedOnlyChange}/>
+                                    Offene Schichten Anzeigen
+                                </label>
+                                <label className='flex items-center gap-1'>
+                                    <input
+                                        type='checkbox'
+                                        className='checkbox checkbox-success bg-white'
+                                        checked={filterFunkPositionen}
+                                        onChange={(e) => setFilterFunkPositionen(e.target.checked)}
+                                    />
+                                    Funkpositionen
+                                </label>
+                                <label className='flex items-center gap-1'>
+                                    <input
+                                        type='checkbox'
+                                        className='checkbox checkbox-warning bg-white'
+                                        checked={filterRaeumungspositionen}
+                                        onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
+                                    />
+                                    Räumungspositionen
+                                </label>
+                                {isAdmin && (
+                                    <label className='flex items-center gap-1'>
+                                        <input
+                                            type='checkbox'
+                                            className='checkbox checkbox-info bg-white'
+                                            checked={filterElderPositionen}
+                                            onChange={(e) => setFilterElderPositionen(e.target.checked)}
+                                        />
+                                        Ältester
+                                    </label>
+                                )}
+                            </>
                         )}
                     </>
                 )}
             </div>
-
             {openSchichten && (
                 <PositionenGruppe
                     type={showUnassignedOnly ? "unassigned" : "all"}
@@ -215,8 +225,9 @@ export default function Uebersicht() {
 
             {openRaeumung && isAdmin && (
                 <RaeumungsPositionenTable
-                    positionenListe={positionenListe}
-                    mitarbeiterListe={mitarbeiterListe}/>
+                    positionenListe={filteredRaeumungsPositionen}
+                    mitarbeiterListe={mitarbeiterListe}
+                />
             )}
 
             {openStats && (

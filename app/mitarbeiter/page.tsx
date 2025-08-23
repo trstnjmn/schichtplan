@@ -6,7 +6,7 @@ import { deleteDoc } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import { Mitarbeiter } from "@/app/lib/types";
+import {DayWithTimeSlots, Mitarbeiter, TimeSlot} from "@/app/lib/types"; // <-- NEU: Importiere TimeSlotGroup und TimeSlot
 import { useRouter } from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
@@ -62,10 +62,10 @@ export default function MitarbeiterSeite() {
             const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
             const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-            const normalizeVerfuegbareSchichten = (data: any): string => {
-                // (Die Funktion ist in der neuen Komponente, hier wird nur der Text für die Suche benötigt)
+            // KORRIGIERTE FUNKTION MIT TYPENANMERKUNGEN
+            const normalizeVerfuegbareSchichten = (data: DayWithTimeSlots[] | string | undefined): string => { // <-- KORRIGIERTER TYP
                 if (Array.isArray(data)) {
-                    return data.map(schicht => `${schicht.tag} ${schicht.timeSlots.map(ts => `${ts.von}-${ts.bis}`).join(' ')}`).join(' ');
+                    return data.map(schicht => `${schicht.tag} ${schicht.timeSlots.map((ts: TimeSlot) => `${ts.von}-${ts.bis}`).join(' ')}`).join(' '); // <-- KORRIGIERTER TYP
                 }
                 if (typeof data === 'string') {
                     return data;
@@ -155,8 +155,6 @@ export default function MitarbeiterSeite() {
                     onClick={openModal}>
                     Neuen Mitarbeiter hinzufügen
                 </button>
-            </div>
-            <div className='flex flex-wrap items-center mb-4 gap-4'>
                 <SearchInput
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
@@ -172,14 +170,12 @@ export default function MitarbeiterSeite() {
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                 />
-            </div>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <label className='flex flex-row gap-1'>
                     <input
                         className='checkbox checkbox-secondary bg-white'
                         type='checkbox'
                         checked={filterExtraschicht}
-                        onChange={() => setFilterExtraschicht(!filterExtraschicht)} />
+                        onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>
                     Extraschicht
                 </label>
                 <label className='flex flex-row gap-1'>
@@ -187,7 +183,7 @@ export default function MitarbeiterSeite() {
                         className='checkbox checkbox-success bg-white'
                         type='checkbox'
                         checked={filterFunk}
-                        onChange={() => setFilterFunk(!filterFunk)} />
+                        onChange={() => setFilterFunk(!filterFunk)}/>
                     Funkpositionen
                 </label>
 
@@ -196,7 +192,7 @@ export default function MitarbeiterSeite() {
                         className='checkbox checkbox-warning bg-white'
                         type="checkbox"
                         checked={filterRaeumungsposition}
-                        onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)} />
+                        onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
                     Räumungshelfer
                 </label>
                 <label className='flex flex-row gap-1'>
@@ -204,11 +200,11 @@ export default function MitarbeiterSeite() {
                         className='checkbox checkbox-info bg-white'
                         type='checkbox'
                         checked={filterElder}
-                        onChange={() => setFilterElder(!filterElder)} />
+                        onChange={() => setFilterElder(!filterElder)}/>
                     Ältester
                 </label>
-            </div>
 
+            </div>
             <MitarbeiterListe
                 mitarbeiter={currentMitarbeiter}
                 handleEdit={handleEdit}

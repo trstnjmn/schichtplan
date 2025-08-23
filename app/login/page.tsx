@@ -29,7 +29,7 @@ export default function Login() {
             const persistence = rememberMe ? browserLocalPersistence : browserSessionPersistence;
             await setPersistence(auth, persistence);
             await signInWithEmailAndPassword(auth, email, password);
-            router.push('schichteinteilung');
+            router.push('/');
         } catch (error) {
             console.error('Fehler bei der Anmeldung:', error);
             router.push('/');

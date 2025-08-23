@@ -10,7 +10,7 @@ import getAppSettings from "@/app/lib/getAppSettings";
 
 export default function Header(){
     const [appName, setAppName] = useState('');
-    const [user, setUser] = useState(false);
+    const [isAdmin, setIsAdmin] = useState(false);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
     React.useEffect(() => {
@@ -20,11 +20,11 @@ export default function Header(){
     }, []);
 
     useEffect(() => {
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                setUser(true);
+        auth.onAuthStateChanged((isAdmin) => {
+            if (isAdmin) {
+                setIsAdmin(true);
             } else {
-                setUser(false);
+                setIsAdmin(false);
             }
         });
         return;
@@ -38,6 +38,24 @@ export default function Header(){
         setIsDrawerOpen(false);
     };
 
+    const naviLinks = () => {
+        return (
+            <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
+                <Link href='/'>Einsatzplan</Link>
+                <Link href='/uebersicht'>Übersicht</Link>
+                {isAdmin && (
+                    <Link href='/schichten'>Schichten</Link>
+                )}
+                {isAdmin && (
+                    <Link href='/mitarbeiter'>Mitarbeiter</Link>
+                )}
+                {isAdmin && (
+                    <Link href='/settings'>Einstellungen</Link>
+                )}
+            </div>
+        )
+    }
+
     return (
         <>
             <nav className='navbar rounded-box shadow-base-300/20 shadow-sm'>
@@ -46,19 +64,13 @@ export default function Header(){
                         {appName}
                     </Link>
                 </div>
-                <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
-                    <Link href='/'>Einsatzplan</Link>
-                    <Link href='/uebersicht'>Übersicht</Link>
-                    <Link href='/schichten'>Schichten</Link>
-                    <Link href='/mitarbeiter'>Mitarbeiter</Link>
-                    <Link href='/settings'>Einstellungen</Link>
-                </div>
+                {naviLinks()}
                 <div className='navbar-end items-center gap-4'>
                     <div className='hidden md:inline-block'>
-                        {!user && (
+                        {!isAdmin && (
                             <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
                         )}
-                        {user && (
+                        {isAdmin && (
                             <div >
                                 <LogoutButton />
                             </div>
@@ -97,20 +109,12 @@ export default function Header(){
                     >X
                     </button>
                 </div>
-                <div className='drawer-body p-4'>
-                    <nav className='flex flex-col space-y-2'>
-                        <Link href='/'>Einsatzplan</Link>
-                        <Link href='/uebersicht'>Übersicht</Link>
-                        <Link href='/schichten'>Schichten</Link>
-                        <Link href='/mitarbeiter'>Mitarbeiter</Link>
-                        <Link href='/settings'>Einstellungen</Link>
-                    </nav>
-                </div>
+                {naviLinks()}
                 <div className='drawer-footer p-4 border-t'>
-                        {!user && (
+                        {!isAdmin && (
                             <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
                         )}
-                        {user && (
+                        {isAdmin && (
                             <LogoutButton />
                         )}
                 </div>

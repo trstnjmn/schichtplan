@@ -94,14 +94,14 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handle
                                             ))}
                                     </td>
                                     <td>
-                                        <button className='btn btn-sm mr-2'
+                                        <button className='btn btn-text mr-2'
                                                 aria-label='Mitarbeiter bearbeiten'
                                                 title='Mitarbeiter bearbeiten'
                                                 onClick={() => handleEdit(mitarbeiterItem)}>
                                             <EditIcon />
                                         </button>
                                         <button
-                                            className='btn btn-sm btn-error'
+                                            className='btn btn-text btn-error'
                                             aria-label='Mitarbeiter Löschen'
                                             title='Löschen'
                                             onClick={() => handleDelete(mitarbeiterItem)}

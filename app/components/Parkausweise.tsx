@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { Position, Mitarbeiter, PositionenTableProps } from "@/app/lib/types";
+import { Position, PositionenTableProps } from "@/app/lib/types";
 import {TeamHeader} from "@/app/components/Icons";
 import {useRouter} from "next/navigation";
 import {auth} from "@/app/lib/firebase";
@@ -94,12 +94,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
         });
         return counts;
     }, [earlyMorningShifts]);
-
-    /**
-     * Handles toggling the 'parkausweisAbgegeben' status for a position in Firestore.
-     * @param positionId The ID of the position to update.
-     * @param isChecked The new checked status (true/false).
-     */
     const handleParkausweisAbgegebenToggle = useCallback(async (positionId: string, isChecked: boolean) => {
         try {
             const positionDocRef = doc(db, 'position', positionId);
@@ -113,11 +107,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
         }
     }, []);
 
-    /**
-     * Handles toggling the 'parkausweisErhalten' status for a position in Firestore.
-     * @param positionId The ID of the position to update.
-     * @param isChecked The new checked status (true/false).
-     */
     const handleParkausweisErhaltenToggle = useCallback(async (positionId: string, isChecked: boolean) => {
         try {
             const positionDocRef = doc(db, 'position', positionId);
@@ -131,10 +120,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
         }
     }, []);
 
-    /**
-     * Downloads the current table data as CSV or TSV.
-     * @param format The desired file format ('csv' or 'tsv').
-     */
     const downloadTable = (format: 'csv' | 'tsv') => {
         if (earlyMorningShifts.length === 0) {
             return;
@@ -159,8 +144,8 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                 shift.timeSlot.bis,
                 zugewiesenerMitarbeiterName,
                 shift.positionDetails.team,
-                shift.positionDetails.parkausweisAbgegeben ? 'Ja' : 'Nein', // Status für "Abgegeben"
-                shift.positionDetails.parkausweisErhalten ? 'Ja' : 'Nein'  // Status für "Erhalten"
+                shift.positionDetails.parkausweisAbgegeben ? 'Ja' : 'Nein',
+                shift.positionDetails.parkausweisErhalten ? 'Ja' : 'Nein'
             ];
             dataRows.push(rowData.join(delimiter));
         });
@@ -179,52 +164,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
 
     return (
         <>
-            {isAdmin && (
-                <div className='card rounded-lg my-4'>
-                    {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
-                        <div className='overflow-x-auto w-full rounded-lg'>
-                            <table className='table-striped table'>
-                                <thead>
-                                <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
-                                    <th>Team</th>
-                                    <th>Anzahl</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {Object.entries(freitagFruehPositionenProTeam).map(([team, anzahl]) => (
-                                    <tr key={team}>
-                                        <td><TeamHeader teamHeader={team} /></td>
-                                        <td>{anzahl}</td>
-                                    </tr>
-                                ))}
-                                <tr>
-                                    <td>Aufseher</td>
-                                    <td>3</td>
-                                </tr>
-                                <tr>
-                                    <td>Hauptordner</td>
-                                    <td>6</td>
-                                </tr>
-                                <tr>
-                                    <td>Admin Team</td>
-                                    <td>3</td>
-                                </tr>
-                                <tr className='font-bold'>
-                                    <td>Gesamt</td>
-                                    <td>
-                                        {Object.values(freitagFruehPositionenProTeam).reduce((summe, anzahl) => summe + anzahl, 0) +
-                                            3 /* Aufseher */ +
-                                            3 /* Admin Team */ +
-                                            6 /* Hauptordner */}
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </div>
-            )}
-
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button
                     className={`btn ${dayFilter === null ? 'btn-primary' : 'btn-outline'}`}
@@ -258,6 +197,36 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                     </button>
                 )}
             </div>
+            {isAdmin && (
+                <div className='card rounded-lg my-4'>
+                    {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
+                        <div className='overflow-x-auto w-full rounded-lg'>
+                            <table className='table-striped table'>
+                                <thead>
+                                <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
+                                    <th>Team</th>
+                                    <th>Anzahl</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {Object.entries(freitagFruehPositionenProTeam).map(([team, anzahl]) => (
+                                    <tr key={team}>
+                                        <td><TeamHeader teamHeader={team} /></td>
+                                        <td>{anzahl}</td>
+                                    </tr>
+                                ))}
+                                <tr className='font-bold'>
+                                    <td>Gesamt</td>
+                                    <td>
+                                        {Object.values(freitagFruehPositionenProTeam).reduce((summe, anzahl) => summe + anzahl, 0)}
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            )}
             <div className='card rounded-lg my-4 border'>
                 <div className='overflow-x-auto w-full rounded-lg'>
                     <table className='table-striped table'>
@@ -269,10 +238,12 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                             <th className='hidden md:table-cell'>Bis</th>
                             <th className='hidden md:table-cell'>Ordner</th>
                             <th className='hidden md:table-cell'>Team</th>
-                            {/* NEU: Spaltenüberschrift für Parkschein abgegeben */}
-                            <th className='hidden md:table-cell'>Parkschein abgegeben</th>
-                            {/* NEU: Spaltenüberschrift für Parkschein erhalten */}
-                            <th className='hidden md:table-cell'>Parkschein erhalten</th>
+                            {isAdmin && (
+                                <th className='hidden md:table-cell'>Parkschein abgegeben</th>
+                            )}
+                            {isAdmin && (
+                                <th className='hidden md:table-cell'>Parkschein erhalten</th>
+                            )}
                         </tr>
                         </thead>
                         <tbody>
@@ -293,7 +264,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                                     className='badge badge-outline badge-error'>Nicht zugewiesen</span>
                                             )}
                                             <TeamHeader  teamHeader={shift.positionDetails.team}/>
-                                            {/* Mobile Checkbox für 'Abgegeben' */}
                                             <label className='md:hidden flex items-center gap-1'>
                                                 <input
                                                     type='checkbox'
@@ -304,7 +274,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                                 />
                                                 <span className='text-sm'>Abgegeben</span>
                                             </label>
-                                            {/* Mobile Checkbox für 'Erhalten' */}
                                             <label className='md:hidden flex items-center gap-1'>
                                                 <input
                                                     type='checkbox'
@@ -330,36 +299,40 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                         </td>
                                     )}
                                     <td className='hidden md:table-cell'><TeamHeader  teamHeader={shift.positionDetails.team}/></td>
-                                    {/* NEU: Checkbox für Parkschein abgegeben */}
-                                    <td className='hidden md:table-cell'>
-                                        <label className='flex items-center justify-center'>
-                                            <input
-                                                type='checkbox'
-                                                className='checkbox checkbox-primary'
-                                                checked={shift.positionDetails.parkausweisAbgegeben || false}
-                                                onChange={(e) => shift.positionDetails.positionsId && handleParkausweisAbgegebenToggle(shift.positionDetails.positionsId, e.target.checked)}
-                                                disabled={!isAdmin} // Nur Admins können den Status ändern
-                                            />
-                                        </label>
-                                    </td>
-                                    {/* NEU: Checkbox für Parkschein erhalten */}
-                                    <td className='hidden md:table-cell'>
-                                        <label className='flex items-center justify-center'>
-                                            <input
-                                                type='checkbox'
-                                                className='checkbox checkbox-secondary'
-                                                checked={shift.positionDetails.parkausweisErhalten || false}
-                                                onChange={(e) => shift.positionDetails.positionsId && handleParkausweisErhaltenToggle(shift.positionDetails.positionsId, e.target.checked)}
-                                                disabled={!isAdmin} // Nur Admins können den Status ändern
-                                            />
-                                        </label>
-                                    </td>
+                                    {isAdmin && (
+                                        <td className='hidden md:table-cell'>
+                                            <label className='flex items-center justify-center'>
+                                                <input
+                                                    type='checkbox'
+                                                    className='checkbox checkbox-primary'
+                                                    checked={shift.positionDetails.parkausweisAbgegeben || false}
+                                                    onChange={(e) => shift.positionDetails.positionsId && handleParkausweisAbgegebenToggle(shift.positionDetails.positionsId, e.target.checked)}
+                                                    disabled={!isAdmin} // Nur Admins können den Status ändern
+                                                />
+                                            </label>
+                                        </td>
+                                    )}
+                                    {isAdmin && (
+                                        <td className='hidden md:table-cell'>
+                                            <label className='flex items-center justify-center'>
+                                                <input
+                                                    type='checkbox'
+                                                    className='checkbox checkbox-secondary'
+                                                    checked={shift.positionDetails.parkausweisErhalten || false}
+                                                    onChange={(e) => shift.positionDetails.positionsId && handleParkausweisErhaltenToggle(shift.positionDetails.positionsId, e.target.checked)}
+                                                    disabled={!isAdmin}
+                                                />
+                                            </label>
+                                        </td>
+                                    )}
                                 </tr>
                             );
                         })}
                         {earlyMorningShifts.length === 0 && (
                             <tr>
-                                <td colSpan={8} className='text-center'>Keine Früh-Positionen für das ausgewählte Team oder den ausgewählten Tag vorhanden.</td>
+                                <td colSpan={8} className='text-center'>Keine Früh-Positionen für das ausgewählte Team
+                                    oder den ausgewählten Tag vorhanden.
+                                </td>
                             </tr>
                         )}
                         </tbody>
