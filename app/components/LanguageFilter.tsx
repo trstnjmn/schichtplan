@@ -31,7 +31,7 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({ filterValue, onChange }
                 value={filterValue}
                 onChange={(e) => handleChange(e.target.value)}
             >
-                <option value=''>Alle Sprachen</option> {/* Option, um alle Sprachen anzuzeigen */}
+                <option value=''>Alle Sprachsektoren</option>
                 {availableLanguages.length > 0 ? (
                     availableLanguages.map((lang) => (
                         <option key={lang} value={lang}>{lang}</option>

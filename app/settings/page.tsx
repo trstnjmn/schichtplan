@@ -190,13 +190,12 @@ export default function Settings() {
                 <button
                     className='btn btn-error'
                     onClick={handleDeleteAllPositions}
-                    disabled={deletingPositions || loadingPositions}
+                    disabled={deletingPositions}
                 >
                     {deletingPositions ? 'Lösche Positionen...' : 'Alle Positionen löschen'}
                 </button>
                 {deletePositionsSuccess && <p className='text-green-500 mt-2'>Alle Positionen erfolgreich gelöscht!</p>}
                 {deletePositionsError && <p className='text-red-500 mt-2'>Fehler: {deletePositionsError}</p>}
-                {loadingPositions && <p className='text-gray-500 mt-2'>Lade Positionen für den Löschvorgang...</p>}
             </div>
 
             {/* Abschnitt für Mitarbeiterverwaltung */}
@@ -217,13 +216,12 @@ export default function Settings() {
                 <button
                     className='btn btn-warning'
                     onClick={handleDeleteAllAssignments}
-                    disabled={deletingAssignments || loadingPositions}
+                    disabled={deletingAssignments}
                 >
                     {deletingAssignments ? 'Lösche Zuweisungen...' : 'Alle Zuweisungen löschen'}
                 </button>
                 {deleteAssignmentsSuccess && <p className='text-green-500 mt-2'>Alle Zuweisungen erfolgreich gelöscht!</p>}
                 {deleteAssignmentsError && <p className='text-red-500 mt-2'>Fehler: {deleteAssignmentsError}</p>}
-                {loadingPositions && <p className='text-gray-500 mt-2'>Lade Positionen für den Löschvorgang...</p>}
             </div>
 
             {/* Alle Mitarbeiter löschen */}

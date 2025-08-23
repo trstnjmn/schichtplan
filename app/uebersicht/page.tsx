@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
+import {Mitarbeiter, Position} from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import TeamFilter from "@/app/components/TeamFilter";
@@ -13,13 +13,13 @@ import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable"
 import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
 import { useRouter } from "next/navigation";
 import { auth } from "@/app/lib/firebase";
+import LanguageFilter from "@/app/components/LanguageFilter";
 
-const initialMitarbeiterMitZuweisungen: MitarbeiterMitZuweisungen[] = [];
 const initialPositionen: Position[] = [];
 
 export default function Uebersicht() {
     const [isAdmin, setIsAdmin] = useState(false);
-    const [mitarbeiterListe, setMitarbeiterListe] = useState<MitarbeiterMitZuweisungen[]>(initialMitarbeiterMitZuweisungen);
+    const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
     const [positionenListe, setPositionenListe] = useState<Position[]>(initialPositionen);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
     const [searchTermPositionen, setSearchTermPositionen] = useState<string>('');
@@ -31,10 +31,7 @@ export default function Uebersicht() {
     const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
     const [filterRaeumungspositionen, setFilterRaeumungspositionen] = useState(false);
     const [filterElderPositionen, setFilterElderPositionen] = useState(false);
-
-    // NEU: States für Wegweiser und Sprachfilter
-    const [filterWegweiser, setFilterWegweiser] = useState('');
-    const [filterLanguage, setFilterLanguage] = useState('');
+    const [languageFilter, setLanguageFilter] = useState('');
 
     const router = useRouter();
 
@@ -51,8 +48,15 @@ export default function Uebersicht() {
     }, [router]);
 
     useEffect(() => {
+        const savedLanguageFilter = sessionStorage.getItem('selectedLanguage');
+        if (savedLanguageFilter) {
+            setLanguageFilter(savedLanguageFilter);
+        }
+    }, []);
+    
+    useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
-            setMitarbeiterListe(mitarbeiter as MitarbeiterMitZuweisungen[]);
+            setMitarbeiterListe(mitarbeiter as Mitarbeiter[]);
         });
         getPosition((positionen) => {
             setPositionenListe(positionen);
@@ -128,14 +132,18 @@ export default function Uebersicht() {
                 </button>
             </div>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
-                <TeamFilter
-                    filterValue={teamFilterPositionen}
-                    onChange={setTeamFilterPositionen}
-                />
                 <SearchInput
                     searchTerm={searchTermPositionen}
                     setSearchTerm={setSearchTermPositionen}
                     placeholder="Suche"
+                />
+                <TeamFilter
+                    filterValue={teamFilterPositionen}
+                    onChange={setTeamFilterPositionen}
+                />
+                <LanguageFilter
+                    filterValue={languageFilter}
+                    onChange={setLanguageFilter}
                 />
                 {openSchichten && (
                     <>
@@ -190,9 +198,7 @@ export default function Uebersicht() {
                     filterFunk={filterFunkPositionen}
                     filterRaeumungsposition={filterRaeumungspositionen}
                     filterElder={filterElderPositionen}
-                    // NEU: Filter für Wegweiser und Sprachen hinzugefügt
-                    filterWegweiser={filterWegweiser}
-                    filterLanguage={filterLanguage}
+                    languageFilter={languageFilter}
                     enableSelection={false}
                     onEditClick={noopPosition}
                     onCopyClick={noopPosition}
