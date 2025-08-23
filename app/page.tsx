@@ -171,10 +171,10 @@ export default function Home() {
 
     const handleToggleFavorite = useCallback((mitarbeiterId: string) => {
         setFavoriteMitarbeiterIds(prevFavorites => {
-            if (prevFavorites.includes(mitarbeiterId)) {
-                return prevFavorites.filter(id => id !== mitarbeiterId);
+            if (prevFavorites[0] === mitarbeiterId) {
+                return [];
             } else {
-                return [...prevFavorites, mitarbeiterId];
+                return [mitarbeiterId];
             }
         });
         setCurrentPage(1);
@@ -375,8 +375,7 @@ export default function Home() {
                         </div>
                     )}
                     {favoritedMitarbeiter.length > 0 && (
-                        <div className="mb-8">
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1  mb-4">
                                 {favoritedMitarbeiter.map(mitarbeiter => (
                                     <MitarbeiterCardUebersicht
                                         key={mitarbeiter.mitarbeiterId}
@@ -387,7 +386,6 @@ export default function Home() {
                                     />
                                 ))}
                             </div>
-                        </div>
                     )}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                         {currentNonFavoritedMitarbeiter.map(mitarbeiter => (

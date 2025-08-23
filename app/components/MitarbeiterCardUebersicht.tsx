@@ -6,7 +6,7 @@ import {ElderIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
 
-const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const weekdays = ['Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag'];
 
 interface MitarbeiterCardUebersichtProps {
     mitarbeiter: Mitarbeiter;
@@ -36,14 +36,12 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     }, []);
 
 
-    // Sammelt und sortiert alle zugewiesenen Schichten des Mitarbeiters
     const collectedZuweisungen = useMemo(() => {
         const zuweisungen: { tag: string; position: Position; timeSlot: TimeSlot; assignmentDetails: AssignmentDetails; timeSlotKey: string }[] = [];
 
         positionenListe.forEach(pos => {
             if (pos.assignments) {
                 Object.entries(pos.assignments).forEach(([timeSlotKey, assignedValue]) => {
-                    // Überprüfen, ob assignedValue ein AssignmentDetails-Objekt ist und die mitarbeiterId übereinstimmt
                     if (assignedValue && typeof assignedValue === 'object' && 'mitarbeiterId' in assignedValue && assignedValue.mitarbeiterId === mitarbeiter.mitarbeiterId) {
                         const [dayTag, timeSlotIndexStr] = timeSlotKey.split('-');
                         const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
@@ -148,49 +146,51 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     }, []);
 
     return (
-        <>
-            <div className='card col-span-1 border hover:border-secondary relative'>
-                <div className='card-title'>
-                    <CardHeader item={mitarbeiter} />
+            <div className='card w-full bg-base-100 shadow-xl'>
+                <div className='card-header'>
+                    <div className='card-title'>
+                        <CardHeader item={mitarbeiter}/>
+                    </div>
                 </div>
                 <div className='card-body'>
                     {collectedZuweisungen.length > 0 ? (
                         <div className='flex flex-col'>
                             {collectedZuweisungen.map((zuweisung, index) => {
                                 const isActive = isCurrentTimeSlotActive(zuweisung, currentTime);
-                                const itemClassName = `flex flex-wrap items-center space-x-2 rounded-lg p-2 ${isActive ? 'bg-green-200' : 'hover:bg-base-300/10'}`;
+                                const itemClassName = `flex flex-wrap items-center gap-2 ${isActive ? 'bg-green-200' : 'hover:bg-base-300/10'}`;
 
                                 return (
                                     <div key={index}>
+                                        <div className='flex justify-between'>
                                         <div
                                             className={itemClassName}
-                                            style={{ cursor: zuweisung.position?.details ? 'pointer' : 'default' }}
+                                            style={{cursor: zuweisung.position?.details ? 'pointer' : 'default'}}
                                             onClick={() => openModal(index)}
                                         >
                                             <strong>{zuweisung.tag}:</strong>
                                             <span>
                                                 {zuweisung.position?.position} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
                                             </span>
-                                            {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon />}
-                                            {zuweisung.position?.funk && <FunkIcon />}
+                                            {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon/>}
+                                            {zuweisung.position?.funk && <FunkIcon/>}
                                             {zuweisung.position?.elder && (<ElderIcon/>)}
                                         </div>
-
+                                        <div>
+                                            Deine nächste Schicht beginnt in soundso Minuten
+                                        </div>
+                                        </div>
                                         {openModalIndex === index && (
                                             <div
-                                                className='fixed inset-0 bg-base-300/60 bg-opacity-50 flex items-center justify-center z-50 p-4'
+                                                className='fixed inset-0 bg-base-300/60 bg-opacity-50 flex z-50 p-4'
                                                 onClick={closeModal}
                                             >
                                                 <div
-                                                    className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col max-h-[90vh]'
+                                                    className='card bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative'
                                                     onClick={(e) => e.stopPropagation()}
                                                     ref={modalRef}
                                                 >
-                                                    <div
-                                                        className='p-4 flex justify-between items-center bg-base-300/10 rounded-t-xl flex-shrink-0'>
-                                                        <h3 className='text-lg font-bold'>
-                                                            {zuweisung.position?.position} - {zuweisung.tag} ({zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis})
-                                                        </h3>
+                                                    <div className='card-header flex justify-between'>
+                                                        <h5 className='card-title'><span>{zuweisung.position?.position}</span><span className='ml-4 font-light text-base'>{zuweisung.tag} {zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis} Uhr</span> </h5>
                                                         <button
                                                             type='button'
                                                             className='btn btn-text'
@@ -201,7 +201,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                         </button>
                                                     </div>
                                                     <div
-                                                        className='p-4 flex flex-col gap-2 overflow-y-auto flex-grow'>
+                                                        className='px-6 flex flex-col gap-2 overflow-y-auto flex-grow'>
                                                         {zuweisung.position?.raeumungsposition &&
                                                             <p className='flex items-center gap-1'>
                                                                 <span
@@ -220,12 +220,17 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                     className='font-semibold'>Nur Älteste:</span><ElderIcon/>
                                                             </p>
                                                         }
+                                                        {zuweisung.position?.wegweiser && (
+                                                            <div className='flex flex-col'>
+                                                                <p className='font-semibold'>Wegweiser:</p>
+                                                                <p>{renderDetailsWithLineBreaks(zuweisung.position?.wegweiser)}</p>
+                                                            </div>
+                                                        )}
                                                         {zuweisung.position?.details && (
                                                             <div className='flex flex-col'>
                                                                 <p className='font-semibold'>Hinweis:</p>
                                                                 <p>{renderDetailsWithLineBreaks(zuweisung.position?.details)}</p>
                                                             </div>
-
                                                         )}
                                                     </div>
                                                     <div className='p-4 flex justify-end gap-2 flex-shrink-0'>
@@ -246,17 +251,17 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                     ) : (
                         <p>Keine Schichten zugewiesen.</p>
                     )}
+                    <div className='card-actions mt-4 flex justify-end'>
+                        <button
+                            onClick={handleFavoriteClick}
+                            className='btn btn-circle'
+                            aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                        >
+                            {isFavorite ? <HeartIcon/> : <HeartIconOutline/>}
+                        </button>
+                    </div>
                 </div>
-
-                <button
-                    onClick={handleFavoriteClick}
-                    className='btn btn-ghost btn-circle absolute bottom-2 right-2 z-10'
-                    aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                >
-                    {isFavorite ? <HeartIcon /> : <HeartIconOutline />}
-                </button>
             </div>
-        </>
     );
 };
 
