@@ -272,7 +272,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                 <div className='overflow-x-auto w-full rounded-lg'>
                     <table className='table-striped table'>
                         <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
+                        <tr className='card-title'>
                             <th>
                                 {enableSelection && (
                                     <label className='flex items-center gap-4'>

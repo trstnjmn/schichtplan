@@ -60,60 +60,60 @@ const DayTimeSlotEditor = ({ dayWithTimeSlots, onUpdate, onRemove }: DayTimeSlot
 
     return (
         <div className='card p-4 border bg-base-100 shadow-xl rounded-lg relative'>
-            <div className='flex justify-between items-center mb-2'>
+            <div className='flex justify-between items-center mb-4'>
                 <h4 className='text-lg font-semibold'>{dayWithTimeSlots.tag}</h4>
                 <button
                     type='button'
-                    className='btn btn-sm btn-error'
+                    className='btn btn-text btn-error'
                     onClick={() => onRemove(dayWithTimeSlots.tag)}>
                     Tag entfernen <TrashIcon />
                 </button>
             </div>
-
-            <div className='flex flex-col gap-2 mt-2'>
+            <div className='flex flex-col gap-2 mb-2'>
                 {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
-                    <div key={index} className='flex gap-2 items-center'>
-                        <input
-                            type='time'
-                            className='input input-bordered input-sm w-28'
-                            value={timeSlot.von}
-                            onChange={(e) => handleTimeSlotChange(index, 'von', e.target.value)}
-                        />
-                        <span className="text-sm">-</span>
-                        <input
-                            type='time'
-                            className='input input-bordered input-sm w-28'
-                            value={timeSlot.bis}
-                            onChange={(e) => handleTimeSlotChange(index, 'bis', e.target.value)}
-                        />
+                    <div key={index} className='flex gap-2 items-center justify-between'>
+                            <input
+                                type='time'
+                                className='input'
+                                value={timeSlot.von}
+                                onChange={(e) => handleTimeSlotChange(index, 'von', e.target.value)}
+                            />
+                            <span className="text-sm">-</span>
+                            <input
+                                type='time'
+                                className='input'
+                                value={timeSlot.bis}
+                                onChange={(e) => handleTimeSlotChange(index, 'bis', e.target.value)}
+                            />
                         <button
                             type='button'
-                            className='btn btn-sm btn-error'
+                            className='btn btn-text btn-error'
                             onClick={() => handleRemoveTimeSlot(index)}>
                             <TrashIcon/>
                         </button>
                     </div>
                 ))}
             </div>
-            <div className="flex gap-2 mt-2">
-                <input
-                    type='time'
-                    className='input input-bordered input-sm w-28'
-                    placeholder='Von'
-                    value={newVonTime}
-                    onChange={(e) => { setNewVonTime(e.target.value); setError(''); }}
-                />
-                <span className="text-sm">-</span>
-                <input
-                    type='time'
-                    className='input input-bordered input-sm w-28'
-                    placeholder='Bis'
-                    value={newBisTime}
-                    onChange={(e) => { setNewBisTime(e.target.value); setError(''); }}
-                />
+            <div className='flex gap-2 items-center justify-between'>
+                    <input
+                        type='time'
+                        className='input'
+                        placeholder='Von'
+                        value={newVonTime}
+                        onChange={(e) => {
+                            setNewVonTime(e.target.value); setError(''); }}
+                    />
+                    <span className="text-sm">-</span>
+                    <input
+                        type='time'
+                        className='input'
+                        placeholder='Bis'
+                        value={newBisTime}
+                        onChange={(e) => { setNewBisTime(e.target.value); setError(''); }}
+                    />
                 <button
                     type='button'
-                    className='btn btn-sm btn-primary'
+                    className='btn btn-text btn-primary'
                     onClick={handleAddTimeSlot}>
                     <PlusIcon />
                 </button>
