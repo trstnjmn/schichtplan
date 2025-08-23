@@ -501,10 +501,12 @@ export default function ZuweisungsSeite() {
 
     return (
         <div className="p-4 bg-base-200 min-h-screen">
-            <h1 className="text-3xl font-bold mb-6">Mitarbeiter zu Positionen zuweisen</h1>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <button className='btn btn-primary' onClick={handleOpenModal}>
                     Neue Position hinzufügen
+                </button>
+                <button className='btn btn-secondary' onClick={handleRandomAssignment}>
+                    Schichten automatisch zuweisen
                 </button>
                 <SearchInput
                     searchTerm={filter}
@@ -519,14 +521,10 @@ export default function ZuweisungsSeite() {
                     filterValue={languageFilter}
                     onChange={setLanguageFilter}
                 />
-                {/* NEU: Button für zufällige Zuweisung */}
-                <button className='btn btn-secondary' onClick={handleRandomAssignment}>
-                    Schichten automatisch zuweisen
-                </button>
             </div>
             <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <label className='flex items-center gap-1'>
-                    <input
+                <input
                         type='checkbox'
                         className='checkbox checkbox-success bg-white'
                         checked={filterFunkPositionen}
@@ -557,9 +555,7 @@ export default function ZuweisungsSeite() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {currentPositions.length > 0 ? (
                     currentPositions.map(position => {
-                        // Berechnung der unzugewiesenen Schichten
                         const totalTimeSlots = position.tags?.reduce((sum, tag) => sum + (tag.timeSlots?.length || 0), 0) || 0;
-                        // Count assignments with a non-empty mitarbeiterId
                         const assignedTimeSlots = Object.values(assignments[position.positionsId as string] || {}).filter(detail => detail.mitarbeiterId).length;
                         const unassignedCount = totalTimeSlots - assignedTimeSlots;
 

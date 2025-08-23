@@ -7,7 +7,7 @@ import { ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/co
 import Pagination from "@/app/components/Pagination";
 
 const ITEMS_PER_PAGE = 16;
-const allDays = ['Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag'];
+const weekdays = [ 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag', ];
 
 interface PositionenGruppeProps {
     mitarbeiterListe: Mitarbeiter[];
@@ -72,6 +72,12 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         setCurrentPage(1);
     }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, languageFilter]);
 
+    const getDayName = (date: Date): string => {
+        const dayIndex = date.getDay();
+        const adjustedIndex = (dayIndex + 5) % 7;
+        return weekdays[adjustedIndex];
+    };
+
     const assignedPositionsMap = useMemo(() => {
         const assigned: { [key: string]: string } = {};
         initialPositionenListe.forEach(position => {
@@ -89,8 +95,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         return assigned;
     }, [initialPositionenListe, mitarbeiterListe]);
 
-    // ⭐ KORRIGIERTER BEREICH
-    // Die Filterung der Positionen und das "Flattening" in ein useMemo verschieben
     const flattenedPositions = useMemo(() => {
         const gefiltertePositionen = initialPositionenListe.filter(position => {
             const teamMatch = !teamFilterPositionen || position.team === teamFilterPositionen;
@@ -126,7 +130,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
         return flatPositions;
     }, [initialPositionenListe, teamFilterPositionen, filterFunk, filterRaeumungsposition, filterElder, searchTerm, languageFilter]);
-    // ⭐ ENDE DES KORRIGIERTEN BEREICHS
 
     const positionenToShow = useMemo(() => {
         if (type === 'unassigned') {
@@ -155,8 +158,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             .map(([positionName, positionen]) => ({
                 positionName,
                 positionen: [...positionen].sort((a, b) => {
-                    const dayA = allDays.indexOf(a.tag);
-                    const dayB = allDays.indexOf(b.tag);
+                    const dayA = weekdays.indexOf(a.tag);
+                    const dayB = weekdays.indexOf(b.tag);
                     if (dayA !== dayB) {
                         return dayA - dayB;
                     }
@@ -241,8 +244,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     }, [indeterminateVisible]);
 
     const isCurrentTimeSlotActive = useCallback((position: (Position & { tag: string; timeSlotKey: string; von: string; bis: string }), time: Date): boolean => {
-        const currentDayIndex = time.getDay();
-        const currentDayName = allDays[currentDayIndex === 0 ? 6 : currentDayIndex - 1];
+        const currentDayName = getDayName(time);
         if (position.tag !== currentDayName) {
             return false;
         }
@@ -255,7 +257,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         const shiftEndTotalMinutes = shiftBisHours * 60 + shiftBisMinutes;
         const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
         return roundedCurrentMinutes >= shiftStartTotalMinutes && roundedCurrentMinutes < shiftEndTotalMinutes;
-    }, []);
+    }, [getDayName]);
 
     return (
         <div>
@@ -285,14 +287,16 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                     </label>
                                 )}
                                 {!enableSelection && (
-                                    <span className='flex items-center gap-2'>
-                                            Positionen
-                                        {type === 'unassigned' && (
-                                            <span className='badge badge-outline badge-error'>
-                                                {positionenToShow.length} nicht zugewiesen
+                                    <span>
+                                        {type === 'unassigned' ? (
+                                            <span className='text-error'>
+                                                {positionenToShow.length} offene Schichten
                                             </span>
+                                        ): (
+                                            <span className='flex items-center gap-2'>
+                                                Schichten </span>
                                         )}
-                                        </span>
+                                    </span>
                                 )}
                             </th>
                         </tr>
