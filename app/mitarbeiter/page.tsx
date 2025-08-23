@@ -62,7 +62,6 @@ export default function MitarbeiterSeite() {
             const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
             const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-            // KORRIGIERTE FUNKTION MIT TYPENANMERKUNGEN
             const normalizeVerfuegbareSchichten = (data: DayWithTimeSlots[] | string | undefined): string => { // <-- KORRIGIERTER TYP
                 if (Array.isArray(data)) {
                     return data.map(schicht => `${schicht.tag} ${schicht.timeSlots.map((ts: TimeSlot) => `${ts.von}-${ts.bis}`).join(' ')}`).join(' '); // <-- KORRIGIERTER TYP
@@ -149,7 +148,7 @@ export default function MitarbeiterSeite() {
     };
     return (
         <div className='p-4 bg-base-200'>
-            <div className='flex flex-wrap items-center mb-4 gap-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 mb-4'>
                 <button
                     className='btn btn-primary'
                     onClick={openModal}>

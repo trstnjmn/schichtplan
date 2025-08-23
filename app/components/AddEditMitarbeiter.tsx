@@ -264,7 +264,6 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 onChange={(e) => setDetails(e.target.value)}
                             />
                         </div>
-
                     </form>
                 </div>
                 <div className='card-action flex justify-end gap-2 p-2'>

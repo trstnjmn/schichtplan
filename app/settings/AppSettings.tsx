@@ -1,54 +1,48 @@
-// AppSettings.tsx
 'use client';
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { db, auth } from '@/app/lib/firebase';
 import { doc, onSnapshot, updateDoc, setDoc } from "firebase/firestore";
 import { AppSettings as AppSettingsType } from '@/app/lib/types';
 import { useRouter } from "next/navigation";
+import {TrashIcon} from "@/app/components/Icons";
 
 const settingsDocId = "app_settings";
 
 export default function AppSettings() {
     const [settings, setSettings] = useState<AppSettingsType | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [isSaving, setIsSaving] = useState(false);
-    const [currentUserId, setCurrentUserId] = useState<string | null>(null);
     const [newLanguage, setNewLanguage] = useState('');
+    const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
     const router = useRouter();
+    const isInitialLoad = useRef(true);
 
     useEffect(() => {
-        auth.onAuthStateChanged((user) => {
+        const unsubscribeAuth = auth.onAuthStateChanged((user) => {
             if (!user) {
                 router.push('/login');
-            } else {
-                setCurrentUserId(user.uid);
             }
         });
-
-        return;
+        return () => unsubscribeAuth();
     }, [router]);
 
     useEffect(() => {
-        if (!db || !currentUserId) {
-            return;
-        }
+        if (!db) return;
 
         const settingsDocRef = doc(db, 'settings', settingsDocId);
+
         const unsubscribe = onSnapshot(settingsDocRef, (docSnap) => {
             if (docSnap.exists()) {
-                // Stellen Sie sicher, dass 'languages' ein Array ist
-                const data = docSnap.data();
+                const data = docSnap.data() as AppSettingsType;
                 setSettings({
-                    active: data.active || false,
-                    appName: data.appName || '',
-                    languages: data.languages || [],
-                } as AppSettingsType);
+                    active: data.active ?? false,
+                    appName: data.appName ?? '',
+                    languages: data.languages ?? [],
+                });
             } else {
-                // Dokument initialisieren, falls es nicht existiert
                 const defaultSettings = { active: true, appName: "Meine App", languages: [] };
-                setDoc(settingsDocRef, defaultSettings);
+                setDoc(settingsDocRef, defaultSettings).catch(console.error);
                 setSettings(defaultSettings);
             }
             setIsLoading(false);
@@ -58,33 +52,35 @@ export default function AppSettings() {
         });
 
         return () => unsubscribe();
-    }, [currentUserId]);
+    }, []);
 
-    const handleSave = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSaving(true);
-
-        if (!settings || !db) {
-            setIsSaving(false);
+    useEffect(() => {
+        if (isInitialLoad.current) {
+            isInitialLoad.current = false;
             return;
         }
 
-        const settingsDocRef = doc(db, 'settings', settingsDocId);
+        if (!settings || !db) return;
 
-        try {
-            await updateDoc(settingsDocRef, {
-                appName: settings.appName,
-                active: settings.active,
-                languages: settings.languages,
-            });
-            window.alert("Einstellungen erfolgreich gespeichert!");
-        } catch (error) {
-            console.error("Fehler beim Speichern der Einstellungen:", error);
-            window.alert("Fehler beim Speichern der Einstellungen.");
-        } finally {
-            setIsSaving(false);
-        }
-    };
+        const handleSave = async () => {
+            setSaveStatus('saving');
+            const settingsDocRef = doc(db, 'settings', settingsDocId);
+            try {
+                await updateDoc(settingsDocRef, {
+                    appName: settings.appName,
+                    active: settings.active,
+                    languages: settings.languages,
+                });
+                setSaveStatus('saved');
+            } catch (error) {
+                console.error("Fehler beim Speichern der Einstellungen:", error);
+                setSaveStatus('error');
+            }
+        };
+
+        const timeoutId = setTimeout(handleSave, 1000);
+        return () => clearTimeout(timeoutId);
+    }, [settings]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, type, checked } = e.target;
@@ -121,84 +117,94 @@ export default function AppSettings() {
     };
 
     if (isLoading) {
-        return <div>Lade Einstellungen...</div>;
+        return <div className="text-center p-4">Lade Einstellungen...</div>;
     }
 
     if (!settings) {
-        return <div>Fehler beim Laden der Einstellungen.</div>;
+        return <div className="text-center p-4 text-error">Fehler beim Laden der Einstellungen.</div>;
     }
 
+    const getStatusMessage = () => {
+        switch (saveStatus) {
+            case 'saving': return <span className="text-info">Speichert...</span>;
+            case 'saved': return <span className="text-success">Gespeichert!</span>;
+            case 'error': return <span className="text-error">Fehler!</span>;
+            default: return null;
+        }
+    };
+
     return (
-        <div className='p-4 bg-base-200'>
-            <div className='card rounded-lg my-4 p-4'>
-                <h2 className='text-xl font-bold mb-4'>App-Einstellungen</h2>
-                <form onSubmit={handleSave} className='grid gap-4'>
-                    <div className='form-control'>
-                        <label className='label cursor-pointer justify-start gap-4'>
-                            <span className='label-text'>App aktiv:</span>
-                            <input
-                                type='checkbox'
-                                name='active'
-                                className='checkbox checkbox-primary'
-                                checked={settings.active}
-                                onChange={handleInputChange}
-                            />
-                        </label>
+        <div className='p-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 items-center'>
+                <div className="flex items-center justify-between col-span-4">
+                    <h2 className='text-2xl font-bold'>App-Einstellungen</h2>
+                    <div className="text-sm">
+                        {getStatusMessage()}
                     </div>
-                    <div className='form-control'>
-                        <label className='label-text' htmlFor='appName'>App-Name:</label>
+                    <div className='flex flex-row items-center gap-1'>
                         <input
-                            type='text'
-                            id='appName'
-                            name='appName'
-                            className='input input-bordered'
-                            value={settings.appName}
+                            type='checkbox'
+                            name='active'
+                            className='checkbox checkbox-primary'
+                            checked={settings.active}
                             onChange={handleInputChange}
                         />
+                        <label className='label-text'>App aktivieren</label>
                     </div>
-                    {/* Neuer Abschnitt für Sprachen */}
-                    <div className='form-control'>
-                        <label className='label-text'>Sprachen:</label>
-                        <div className='flex flex-wrap gap-2 mb-2'>
-                            {settings.languages.map((lang, index) => (
-                                <div key={index} className='badge badge-primary p-4'>
-                                    {lang}
-                                    <button
-                                        type='button'
-                                        onClick={() => handleRemoveLanguage(lang)}
-                                        className='btn btn-circle btn-text btn-error'
-                                    >
-                                        <span className='icon-[tabler--x] size-5'></span>
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                        <div className='flex gap-2'>
-                            <input
-                                type='text'
-                                className='input input-bordered input-sm flex-grow'
-                                value={newLanguage}
-                                onChange={(e) => setNewLanguage(e.target.value)}
-                                placeholder='Neue Sprache hinzufügen'
-                            />
+                </div>
+            </div>
+            <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4 mb-4 items-center'>
+                <div className='card flex flex-row gap-2 items-center col-span-2 p-2'>
+                    <input
+                        type='text'
+                        id='appName'
+                        name='appName'
+                        className='input input-bordered w-full'
+                        value={settings.appName}
+                        onChange={handleInputChange}
+                        placeholder='Name der App'
+                    />
+                </div>
+                <div className='card flex flex-row gap-2 items-center col-span-2 p-2'>
+                    <input
+                        type='text'
+                        className='input'
+                        value={newLanguage}
+                        onChange={(e) => setNewLanguage(e.target.value)}
+                        placeholder='Neue Sprache hinzufügen'
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddLanguage();
+                            }
+                        }}
+                    />
+                    <button
+                        type='button'
+                        className='btn btn-primary'
+                        onClick={handleAddLanguage}
+                    >
+                        Neue Sprache Hinzufügen
+                    </button>
+                </div>
+                {settings.languages.length > 0 ? (
+                    settings.languages.map((lang, index) => (
+                        <div key={index}
+                             className='card p-2 items-center flex flex-row'>
+                            {lang}
                             <button
                                 type='button'
-                                className='btn btn-sm btn-accent'
-                                onClick={handleAddLanguage}
+                                onClick={() => handleRemoveLanguage(lang)}
+                                className='btn btn-text text-error'
                             >
-                                Hinzufügen
+                                <TrashIcon/>
                             </button>
                         </div>
-                    </div>
-                    <div className='flex justify-end'>
-                        <button
-                            type='submit'
-                            className='btn btn-primary'
-                            disabled={isSaving}>
-                            {isSaving ? 'Speichern...' : 'Speichern'}
-                        </button>
-                    </div>
-                </form>
+                    ))
+                ) : (
+                    <span
+                        className="text-sm text-gray-500 italic">Noch keine Sprachen hinzugefügt.</span>
+                )}
             </div>
         </div>
     );

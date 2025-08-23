@@ -206,7 +206,6 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         <div className='card w-full shadow-xl bg-base-100'>
             <div className='card-header'>
                 <div className='card-title'>
-
                     <CardHeader item={mitarbeiter}/>
                 </div>
             </div>

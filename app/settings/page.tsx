@@ -174,10 +174,7 @@ export default function Settings() {
         <div className='p-4 bg-base-200'>
             <AppSettings/>
             <TeamsList/>
-
             <h1 className='text-2xl font-bold mb-4 mt-8'>Mitarbeiter- und Positionsverwaltung</h1>
-
-            {/* Abschnitt für Positionsverwaltung */}
             <h2 className='text-xl font-bold mb-4 mt-8'>Positionen verwalten</h2>
             <ImportPositionsCSVToFirebase />
             <PositionExport positionenListe={positionenListe} teamsListe={teamsListe} /> {/* Nur einmaliger Export */}

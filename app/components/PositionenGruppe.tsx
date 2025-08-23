@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Position, Mitarbeiter } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import { ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/components/Icons";
@@ -15,11 +15,6 @@ interface PositionenGruppeProps {
     teamFilterPositionen: string;
     searchTerm?: string;
     type: 'unassigned' | 'assigned' | 'all';
-    onEditClick: (position: Position) => void;
-    onCopyClick: (position: Position) => void;
-    onDeleteClick: (positionId: string) => void;
-    onBulkEditClick?: (selectedPositions: Position[]) => void;
-    enableSelection?: boolean;
     filterFunk?: boolean;
     filterRaeumungsposition?: boolean;
     filterElder?: boolean;
@@ -32,11 +27,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                teamFilterPositionen,
                                                                searchTerm,
                                                                type,
-                                                               onEditClick,
-                                                               onCopyClick,
-                                                               onDeleteClick,
-                                                               onBulkEditClick,
-                                                               enableSelection = false,
                                                                filterFunk = false,
                                                                filterRaeumungsposition = false,
                                                                filterElder = false,
@@ -44,14 +34,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
-    const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
     const [currentTime, setCurrentTime] = useState(new Date());
-
-    useEffect(() => {
-        if (!enableSelection) {
-            setSelectedPositionIds(new Set());
-        }
-    }, [enableSelection]);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
@@ -72,11 +55,11 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         setCurrentPage(1);
     }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, languageFilter]);
 
-    const getDayName = (date: Date): string => {
+    const getDayName = useCallback((date: Date): string => {
         const dayIndex = date.getDay();
         const adjustedIndex = (dayIndex + 5) % 7;
         return weekdays[adjustedIndex];
-    };
+    }, []);
 
     const assignedPositionsMap = useMemo(() => {
         const assigned: { [key: string]: string } = {};
@@ -177,51 +160,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const handleSelectPosition = useCallback((positionId: string, isSelected: boolean) => {
-        setSelectedPositionIds(prev => {
-            const newSet = new Set(prev);
-            if (isSelected) {
-                newSet.add(positionId);
-            } else {
-                newSet.delete(positionId);
-            }
-            return newSet;
-        });
-    }, []);
-
-    const handleSelectAllVisible = useCallback((selectAll: boolean) => {
-        setSelectedPositionIds(prev => {
-            const newSet = new Set(prev);
-            currentItems.forEach(group => {
-                group.positionen.forEach(pos => {
-                    if (pos.positionsId) {
-                        if (selectAll) {
-                            newSet.add(pos.positionsId);
-                        } else {
-                            newSet.delete(pos.positionsId);
-                        }
-                    }
-                });
-            });
-            return newSet;
-        });
-    }, [currentItems]);
-
-    const handleBulkEdit = () => {
-        if (!onBulkEditClick || !enableSelection) return;
-
-        const selectedPositions: Position[] = initialPositionenListe.filter(pos =>
-            pos.positionsId && selectedPositionIds.has(pos.positionsId)
-        );
-
-        if (selectedPositions.length > 0) {
-            onBulkEditClick(selectedPositions);
-            setSelectedPositionIds(new Set());
-        }
-    };
-
-    const totalSelectedCount = selectedPositionIds.size;
-
     const visiblePositionIds = new Set<string>();
     currentItems.forEach(group => {
         group.positionen.forEach(pos => {
@@ -230,18 +168,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             }
         });
     });
-
-    const allVisibleSelected = Array.from(visiblePositionIds).every(id => selectedPositionIds.has(id));
-    const someVisibleSelected = Array.from(visiblePositionIds).some(id => selectedPositionIds.has(id));
-    const indeterminateVisible = someVisibleSelected && !allVisibleSelected;
-
-    const checkboxRef = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        if (checkboxRef.current) {
-            checkboxRef.current.indeterminate = indeterminateVisible;
-        }
-    }, [indeterminateVisible]);
 
     const isCurrentTimeSlotActive = useCallback((position: (Position & { tag: string; timeSlotKey: string; von: string; bis: string }), time: Date): boolean => {
         const currentDayName = getDayName(time);
@@ -261,44 +187,11 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
     return (
         <div>
-            {enableSelection && totalSelectedCount > 0 && (
-                <div className='flex justify-end p-2'>
-                    <button className="btn btn-primary" onClick={handleBulkEdit}>
-                        {`Ausgewählte ${totalSelectedCount} Position(en) bearbeiten`}
-                    </button>
-                </div>
-            )}
             <div className='card rounded-lg my-4 border'>
                 <div className='overflow-x-auto w-full rounded-lg'>
                     <table className='table-striped table'>
                         <thead>
                         <tr className='card-title'>
-                            <th>
-                                {enableSelection && (
-                                    <label className='flex items-center gap-4'>
-                                        <input
-                                            type='checkbox'
-                                            className='checkbox bg-white'
-                                            checked={allVisibleSelected}
-                                            onChange={(e) => handleSelectAllVisible(e.target.checked)}
-                                            ref={checkboxRef}
-                                        />
-                                        Positionen
-                                    </label>
-                                )}
-                                {!enableSelection && (
-                                    <span>
-                                        {type === 'unassigned' ? (
-                                            <span className='text-error'>
-                                                {positionenToShow.length} offene Schichten
-                                            </span>
-                                        ): (
-                                            <span className='flex items-center gap-2'>
-                                                Schichten </span>
-                                        )}
-                                    </span>
-                                )}
-                            </th>
                         </tr>
                         </thead>
                         <tbody>
@@ -309,13 +202,15 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                         <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
                                             <div className='flex items-center gap-4'>
                                                 <p className="text-lg font-bold">{gruppe.positionName}</p>
-                                                {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team} />}
+                                                <div className='text-lg font-bold'>
+                                                    {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team} />}
+                                                </div>
                                                 {gruppe.positionen[0]?.funk && <FunkIcon />}
                                                 {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon />}
                                                 {gruppe.positionen[0]?.elder && <ElderIcon />}
                                             </div>
                                             {type === 'all' && (
-                                                <span className='badge badge-outline badge-info'>
+                                                <span className='badge badge-warning'>
                                                     {
                                                         gruppe.positionen.filter(p => {
                                                             const assignmentDetails = p.assignments?.[p.timeSlotKey];
@@ -329,44 +224,12 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                             {gruppe.positionen.map((position) => {
                                                 const zugewiesenAnName = assignedPositionsMap[`${position.positionsId}-${position.timeSlotKey}`];
                                                 const isActive = isCurrentTimeSlotActive(position, currentTime);
-                                                const cardClassName = `border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px] ${isActive ? 'bg-green-200' : ''}`;
+                                                const cardClassName = `card border p-2  shadow-sm bg-base-100 min-w-[160px] ${isActive ? 'bg-green-200' : ''}`;
                                                 return (
                                                     <div key={position.positionsId + position.timeSlotKey} className={cardClassName}>
                                                         <p className='font-semibold'>{position.tag}</p>
                                                         <p>{position.von} - {position.bis}</p>
                                                         <p>{zugewiesenAnName || <span className='badge badge-outline badge-error'>Nicht zugewiesen</span>}</p>
-                                                        {enableSelection && (
-                                                            <div className='flex flex-wrap gap-2 mt-2'>
-                                                                <label className='flex items-center gap-1 label-text'>
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        className="checkbox bg-white"
-                                                                        checked={position.positionsId ? selectedPositionIds.has(position.positionsId) : false}
-                                                                        onChange={(e) => position.positionsId && handleSelectPosition(position.positionsId, e.target.checked)}
-                                                                    />
-                                                                    Auswählen
-                                                                </label>
-                                                                <button onClick={() => onEditClick(position)}
-                                                                        className='btn btn-circle btn-text'
-                                                                        aria-label='Schicht bearbeiten'
-                                                                >
-                                                                    <span className="icon-[tabler--pencil] size-5"></span>
-                                                                </button>
-                                                                <button onClick={() => onCopyClick(position)}
-                                                                        className='btn btn-circle btn-text'
-                                                                        aria-label='Schicht kopieren'
-                                                                >
-                                                                    <span className='icon-[tabler--clipboard-data] size-5'></span>
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => position.positionsId && onDeleteClick(position.positionsId)}
-                                                                    className='btn btn-circle btn-text'
-                                                                    aria-label='Schicht löschen'
-                                                                >
-                                                                    <span className='icon-[tabler--trash] size-5'></span>
-                                                                </button>
-                                                            </div>
-                                                        )}
                                                     </div>
                                                 );
                                             })}

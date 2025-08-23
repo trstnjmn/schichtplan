@@ -4,12 +4,6 @@ import React, { useMemo } from 'react';
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import {StatisticCard} from "@/app/components/StatisticCard";
 
-// Helferfunktion, um den Wochentagsnamen aus einem Date-Objekt zu erhalten (Montag-Sonntag)
-const getDayName = (date: Date): string => {
-    const weekdaysOrdered = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-    return weekdaysOrdered[date.getDay()];
-};
-
 const weekdaysDisplayOrder = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
 
