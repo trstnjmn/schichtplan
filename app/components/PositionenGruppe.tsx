@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { Position, Mitarbeiter, DayWithTimeSlots, AssignmentDetails } from "@/app/lib/types"; // AssignmentDetails importieren
+import { Position, Mitarbeiter } from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import { ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
 
 const ITEMS_PER_PAGE = 16;
-const allDays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const allDays = ['Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag'];
 
 interface PositionenGruppeProps {
     mitarbeiterListe: Mitarbeiter[];
@@ -23,8 +23,7 @@ interface PositionenGruppeProps {
     filterFunk?: boolean;
     filterRaeumungsposition?: boolean;
     filterElder?: boolean;
-    filterWegweiser?: string;
-    filterLanguage?: string;
+    languageFilter?: string;
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -41,13 +40,12 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                filterFunk = false,
                                                                filterRaeumungsposition = false,
                                                                filterElder = false,
-                                                               filterWegweiser,
-                                                               filterLanguage,
+                                                               languageFilter,
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedPositionIds, setSelectedPositionIds] = useState<Set<string>>(new Set());
-    const [currentTime, setCurrentTime] = useState(new Date()); // Neuer State für die aktuelle Zeit
+    const [currentTime, setCurrentTime] = useState(new Date());
 
     useEffect(() => {
         if (!enableSelection) {
@@ -62,20 +60,17 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         return;
     }, []);
 
-    // Effekt zur regelmäßigen Aktualisierung der aktuellen Zeit (alle Minute)
     useEffect(() => {
         const updateTime = () => {
             setCurrentTime(new Date());
         };
-
-        const intervalId = setInterval(updateTime, 60 * 1000); // Aktualisiere jede Minute
-
+        const intervalId = setInterval(updateTime, 60 * 1000);
         return () => clearInterval(intervalId);
     }, []);
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, filterWegweiser, filterLanguage]);
+    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, languageFilter]);
 
     const assignedPositionsMap = useMemo(() => {
         const assigned: { [key: string]: string } = {};
@@ -94,41 +89,44 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         return assigned;
     }, [initialPositionenListe, mitarbeiterListe]);
 
-    const gefiltertePositionen = initialPositionenListe.filter(position => {
-        const teamMatch = !teamFilterPositionen || position.team === teamFilterPositionen;
-        const funkMatch = !filterFunk || position.funk;
-        const raeumungMatch = !filterRaeumungsposition || position.raeumungsposition;
-        const elderMatch = !filterElder || position.elder;
+    // ⭐ KORRIGIERTER BEREICH
+    // Die Filterung der Positionen und das "Flattening" in ein useMemo verschieben
+    const flattenedPositions = useMemo(() => {
+        const gefiltertePositionen = initialPositionenListe.filter(position => {
+            const teamMatch = !teamFilterPositionen || position.team === teamFilterPositionen;
+            const funkMatch = !filterFunk || position.funk;
+            const raeumungMatch = !filterRaeumungsposition || position.raeumungsposition;
+            const elderMatch = !filterElder || position.elder;
 
-        const searchMatch = !searchTerm ||
-            (position.position && position.position.toLowerCase().includes(searchTerm.toLowerCase())) ||
-            (position.details && position.details.toLowerCase().includes(searchTerm.toLowerCase()));
+            const searchMatch = !searchTerm ||
+                (position.position && position.position.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                (position.details && position.details.toLowerCase().includes(searchTerm.toLowerCase()));
+            const languageMatch = !languageFilter ||
+                (position.language && position.language.toLowerCase() === languageFilter.toLowerCase());
 
-        const wegweiserMatch = !filterWegweiser ||
-            (position.wegweiser && position.wegweiser.toLowerCase().includes(filterWegweiser.toLowerCase()));
-        const languageMatch = !filterLanguage ||
-            (position.language && position.language.toLowerCase() === filterLanguage.toLowerCase());
+            return teamMatch && funkMatch && raeumungMatch && elderMatch && searchMatch && languageMatch;
+        });
 
-        return teamMatch && funkMatch && raeumungMatch && elderMatch && searchMatch && wegweiserMatch && languageMatch;
-    });
-
-    const flattenedPositions: (Position & { tag: string; timeSlotKey: string; von: string; bis: string })[] = [];
-    gefiltertePositionen.forEach(position => {
-        if (position.tags) {
-            position.tags.forEach(tagWithTimeSlots => {
-                tagWithTimeSlots.timeSlots.forEach((timeSlot, index) => {
-                    const timeSlotKey = `${tagWithTimeSlots.tag}-${index}`;
-                    flattenedPositions.push({
-                        ...position,
-                        tag: tagWithTimeSlots.tag,
-                        timeSlotKey,
-                        von: timeSlot.von,
-                        bis: timeSlot.bis,
+        const flatPositions: (Position & { tag: string; timeSlotKey: string; von: string; bis: string })[] = [];
+        gefiltertePositionen.forEach(position => {
+            if (position.tags) {
+                position.tags.forEach(tagWithTimeSlots => {
+                    tagWithTimeSlots.timeSlots.forEach((timeSlot, index) => {
+                        const timeSlotKey = `${tagWithTimeSlots.tag}-${index}`;
+                        flatPositions.push({
+                            ...position,
+                            tag: tagWithTimeSlots.tag,
+                            timeSlotKey,
+                            von: timeSlot.von,
+                            bis: timeSlot.bis,
+                        });
                     });
                 });
-            });
-        }
-    });
+            }
+        });
+        return flatPositions;
+    }, [initialPositionenListe, teamFilterPositionen, filterFunk, filterRaeumungsposition, filterElder, searchTerm, languageFilter]);
+    // ⭐ ENDE DES KORRIGIERTEN BEREICHS
 
     const positionenToShow = useMemo(() => {
         if (type === 'unassigned') {
@@ -242,33 +240,20 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         }
     }, [indeterminateVisible]);
 
-    // NEU: Funktion zur Überprüfung, ob ein Zeitfenster basierend auf der aktuellen Zeit aktiv ist
     const isCurrentTimeSlotActive = useCallback((position: (Position & { tag: string; timeSlotKey: string; von: string; bis: string }), time: Date): boolean => {
-        const currentDayIndex = time.getDay(); // 0 (Sonntag) bis 6 (Samstag)
-        // Passe den Index an, da allDays mit Montag beginnt (0=Montag, 6=Sonntag)
+        const currentDayIndex = time.getDay();
         const currentDayName = allDays[currentDayIndex === 0 ? 6 : currentDayIndex - 1];
-
-        // Prüfe, ob der Wochentag übereinstimmt
         if (position.tag !== currentDayName) {
             return false;
         }
-
         const currentHours = time.getHours();
         const currentMinutes = time.getMinutes();
         const currentTotalMinutes = currentHours * 60 + currentMinutes;
-
         const [shiftVonHours, shiftVonMinutes] = position.von.split(':').map(Number);
         const [shiftBisHours, shiftBisMinutes] = position.bis.split(':').map(Number);
-
         const shiftStartTotalMinutes = shiftVonHours * 60 + shiftVonMinutes;
         const shiftEndTotalMinutes = shiftBisHours * 60 + shiftBisMinutes;
-
-        // Runde die aktuelle Zeit auf die nächste 5-Minuten-Marke ab, um den aktiven Slot zu bestimmen
-        // Da die Schichten von-bis definiert sind, sollte man prüfen, ob die aktuelle Zeit (abgerundet)
-        // innerhalb des Intervalls liegt.
         const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
-
-        // Prüfe, ob die gerundete aktuelle Zeit innerhalb des Zeitfensters liegt
         return roundedCurrentMinutes >= shiftStartTotalMinutes && roundedCurrentMinutes < shiftEndTotalMinutes;
     }, []);
 
@@ -339,11 +324,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                         <div className='flex flex-wrap gap-4'>
                                             {gruppe.positionen.map((position) => {
                                                 const zugewiesenAnName = assignedPositionsMap[`${position.positionsId}-${position.timeSlotKey}`];
-
-                                                // NEU: Aktive Klasse basierend auf der aktuellen Uhrzeit
                                                 const isActive = isCurrentTimeSlotActive(position, currentTime);
                                                 const cardClassName = `border p-2 rounded-lg shadow-sm bg-base-100 min-w-[160px] ${isActive ? 'bg-green-200' : ''}`;
-
                                                 return (
                                                     <div key={position.positionsId + position.timeSlotKey} className={cardClassName}>
                                                         <p className='font-semibold'>{position.tag}</p>

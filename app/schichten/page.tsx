@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { doc, writeBatch, deleteDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
-import { Position, Mitarbeiter, AssignmentDetails, TimeSlot } from '@/app/lib/types'; // Alle benötigten Interfaces importieren
+import { Position, Mitarbeiter, AssignmentDetails, TimeSlot } from '@/app/lib/types';
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPositions from '@/app/lib/getPositions';
 import AddPosition from "@/app/components/AddPosition";
@@ -25,7 +25,6 @@ const ITEMS_PER_PAGE = 8;
 export default function ZuweisungsSeite() {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
     const [positionen, setPositionen] = useState<Position[]>([]);
-    // NEU: assignments State speichert nun AssignmentDetails-Objekte
     const [assignments, setAssignments] = useState<Record<string, Record<string, AssignmentDetails>>>({});
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -38,7 +37,7 @@ export default function ZuweisungsSeite() {
     const [currentPage, setCurrentPage] = useState(1);
     const [languageFilter, setLanguageFilter] = useState<string>('');
 
-    // NEU: States für das benutzerdefinierte Alert-Modal
+    // States für das benutzerdefinierte Alert-Modal
     const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
 
@@ -54,18 +53,16 @@ export default function ZuweisungsSeite() {
 
 
     useEffect(() => {
-        // Lädt die gespeicherten Filter aus sessionStorage
         const savedLanguageFilter = sessionStorage.getItem('selectedLanguage');
         if (savedLanguageFilter) {
             setLanguageFilter(savedLanguageFilter);
         }
-    }, []); // Läuft nur einmal beim Mounten
+    }, []);
 
     useEffect(() => {
         getMitarbeiter(setMitarbeiterListe);
         getPositions(fetchedPositions => {
             setPositionen(fetchedPositions);
-            // NEU: Initialisiere assignments mit AssignmentDetails-Objekten
             const initialAssignments: Record<string, Record<string, AssignmentDetails>> = {};
             fetchedPositions.forEach(p => {
                 if (p.positionsId) { // Sicherstellen, dass positionsId existiert
@@ -573,20 +570,13 @@ export default function ZuweisungsSeite() {
                                         <div className="flex justify-between items-center mb-2">
                                             <h2 className="card-title">{position.position}</h2>
                                             <div className="flex gap-1">
-                                                {unassignedCount > 0 && (
-                                                    <div className="badge badge-xl badge-warning"
-                                                         title={`${unassignedCount} offene Schichten`}
-                                                    >
-                                                        {unassignedCount}
-                                                    </div>
-                                                )}
-                                                <button className="btn btn-sm" onClick={() => handleEditPosition(position)}>
+                                                <button className="btn btn-text btn-sm" onClick={() => handleEditPosition(position)}>
                                                     <EditIcon/>
                                                 </button>
-                                                <button className="btn btn-sm btn-info" onClick={() => handleCopyPosition(position)}>
+                                                <button className="btn btn-sm btn-text" onClick={() => handleCopyPosition(position)}>
                                                     <ClipboardIcon/>
                                                 </button>
-                                                <button className="btn btn-sm btn-error" onClick={() => handleDeletePosition(position)}>
+                                                <button className="btn btn-sm btn-text" onClick={() => handleDeletePosition(position)}>
                                                     <TrashIcon/>
                                                 </button>
                                             </div>
@@ -594,6 +584,15 @@ export default function ZuweisungsSeite() {
                                         <div className="flex flex-wrap gap-2 mt-2">
                                             {position.team && <span className="badge badge-primary">Team: {position.team}</span>}
                                             {position.language && <span className="badge badge-primary">Sprache: {position.language}</span>}
+                                            {unassignedCount > 0 && (
+                                                <div className="badge badge-warning"
+                                                     title={`${unassignedCount} offene Schichten`}
+                                                >
+                                                    {unassignedCount} offene Schichten
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="flex flex-wrap gap-2 mt-2">
                                             {position.funk && <FunkIcon/>}
                                             {position.raeumungsposition && <RaeumungspositionIcon/>}
                                             {position.elder && <ElderIcon/>}
