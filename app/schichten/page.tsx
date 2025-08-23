@@ -123,8 +123,6 @@ export default function ZuweisungsSeite() {
     const getAvailableMitarbeiter = useCallback((
         position: Position,
         currentDay: string,
-        // NEU: currentAssignments ist jetzt Record<string, Record<string, AssignmentDetails>>
-        currentAssignments: Record<string, Record<string, AssignmentDetails>>,
         positionTimeSlot: TimeSlot // Typ TimeSlot
     ): { mitarbeiter: Mitarbeiter, languageMismatch: boolean, assignedShiftsCount: number }[] => {
 
@@ -200,35 +198,29 @@ export default function ZuweisungsSeite() {
         });
     }, [mitarbeiterListe, positionen]);
 
-    // NEU: handleAssignmentChange speichert jetzt AssignmentDetails-Objekte
     const handleAssignmentChange = async (positionsId: string, timeSlotKey: string, mitarbeiterId: string) => {
         try {
             const batch = writeBatch(db);
             const positionDocRef = doc(db, 'position', positionsId);
 
-            // Holen der aktuellen AssignmentDetails für diesen Slot, falls vorhanden
             const existingDetails = assignments[positionsId]?.[timeSlotKey];
 
             let newAssignmentDetails: AssignmentDetails;
-            if (mitarbeiterId === 'none' || mitarbeiterId === '') { // Auch bei leerem String als "none" behandeln
-                newAssignmentDetails = { mitarbeiterId: '' }; // Zuweisung löschen
+            if (mitarbeiterId === 'none' || mitarbeiterId === '') {
+                newAssignmentDetails = { mitarbeiterId: '' };
             } else {
                 newAssignmentDetails = {
                     mitarbeiterId: mitarbeiterId,
-                    // Vorhandene parkausweis-Status beibehalten, sonst auf false setzen
                     parkausweisAbgegeben: existingDetails?.parkausweisAbgegeben || false,
                     parkausweisErhalten: existingDetails?.parkausweisErhalten || false
                 };
             }
 
-            // Sicherstellen, dass die Zuweisungs-Map korrekt aktualisiert wird
             const newAssignmentsForPosition = {
-                ...(assignments[positionsId] || {}), // Bestehende Zuweisungen dieser Position beibehalten
-                [timeSlotKey]: newAssignmentDetails // Nur diesen spezifischen Slot aktualisieren
+                ...(assignments[positionsId] || {}),
+                [timeSlotKey]: newAssignmentDetails
             };
 
-            // Firebase akzeptiert keine leeren Objekte in Maps direkt, wenn AssignmentDetails komplett leer ist
-            // Also, wenn mitarbeiterId leer ist, löschen wir den Key aus der Map, anstatt { mitarbeiterId: '' } zu speichern
             if (newAssignmentDetails.mitarbeiterId === '') {
                 delete newAssignmentsForPosition[timeSlotKey];
             }
@@ -262,18 +254,17 @@ export default function ZuweisungsSeite() {
         // Set, um zu verfolgen, welche Slots bereits in diesem Batch zugewiesen wurden (verhindert Doppelzuweisung desselben Slots)
         const assignedSlotKeysInCurrentBatch = new Set<string>();
 
-        // 1. Sammle alle unzugewiesenen Slots und ihre jeweils verfügbaren Mitarbeiter
         const allUnassignedSlotsWithAvailableMitarbeiter: {
             position: Position;
             timeSlot: TimeSlot;
             timeSlotKey: string;
-            day: string; // Wochentag für leichten Zugriff
-            mitarbeiterId: string; // Die spezifische mitarbeiterId, die diesen Slot besetzen kann
+            day: string;
+            mitarbeiterId: string;
         }[] = [];
 
         for (const position of positionen) { // Iteriere über ALLE Positionen
             if (!position.positionsId || !position.tags) continue;
-            // NEU: Räumungspositionen überspringen
+            // Räumungspositionen überspringen
             if (position.raeumungsposition) {
                 continue;
             }
@@ -283,11 +274,9 @@ export default function ZuweisungsSeite() {
                     const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
                     const currentAssignmentDetails = assignments[position.positionsId as string]?.[timeSlotKey];
 
-                    // Prüfen, ob der Slot UNZUGEWIESEN ist (keine mitarbeiterId oder leere mitarbeiterId)
                     if (!currentAssignmentDetails || !currentAssignmentDetails.mitarbeiterId) {
-                        const availableMitarbeiterOptions = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
+                        const availableMitarbeiterOptions = getAvailableMitarbeiter(position, tag.tag, ts);
 
-                        // Filtere Mitarbeiter heraus, die einen Sprach-Mismatch haben, da diese eh nicht zugewiesen werden sollen
                         const trulyAvailableMitarbeiterOptions = availableMitarbeiterOptions.filter(item => !item.languageMismatch);
 
                         trulyAvailableMitarbeiterOptions.forEach(item => {
@@ -482,12 +471,10 @@ export default function ZuweisungsSeite() {
 
     const handlePositionUpdated = (updatedPosition: Position) => {
         setPositionen(prev => prev.map(p => p.positionsId === updatedPosition.positionsId ? updatedPosition : p));
-        // Modal schließen
         setIsModalOpen(false);
     };
 
     const handlePositionAdded = () => {
-        // Nach dem Hinzufügen einer Position die Positionen neu laden
         getPositions(fetchedPositions => {
             setPositionen(fetchedPositions);
             setLoading(false);
@@ -500,8 +487,8 @@ export default function ZuweisungsSeite() {
     }
 
     return (
-        <div className="p-4 bg-base-200 min-h-screen">
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
+        <div className="p-4 bg-base-200">
+            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8'>
                 <button className='btn btn-primary' onClick={handleOpenModal}>
                     Neue Position hinzufügen
                 </button>
@@ -521,16 +508,14 @@ export default function ZuweisungsSeite() {
                     filterValue={languageFilter}
                     onChange={setLanguageFilter}
                 />
-            </div>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
                 <label className='flex items-center gap-1'>
-                <input
+                    <input
                         type='checkbox'
                         className='checkbox checkbox-success bg-white'
                         checked={filterFunkPositionen}
                         onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                     />
-                    <FunkIcon/> Funk
+                    Funkpositionen
                 </label>
                 <label className='flex items-center gap-1'>
                     <input
@@ -539,20 +524,19 @@ export default function ZuweisungsSeite() {
                         checked={filterRaeumungspositionen}
                         onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                     />
-                    <RaeumungspositionIcon/> Räumung
+                    Räumungspositionen
                 </label>
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
-                        className='checkbox checkbox-info bg-white'
+                        className='checkbox checkbox-primary bg-white'
                         checked={filterElderPositionen}
                         onChange={(e) => setFilterElderPositionen(e.target.checked)}
                     />
-                    <ElderIcon /> Älteste
+                    Ältestenpositionen
                 </label>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {currentPositions.length > 0 ? (
                     currentPositions.map(position => {
                         const totalTimeSlots = position.tags?.reduce((sum, tag) => sum + (tag.timeSlots?.length || 0), 0) || 0;
@@ -562,95 +546,108 @@ export default function ZuweisungsSeite() {
                         return (
                             <div key={position.positionsId} className="relative">
                                 <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden">
-                                    <div className="card-body">
-                                        <div className="flex justify-between items-center mb-2">
-                                            <h2 className="card-title">{position.position}</h2>
+                                    <div className='card-header'>
+                                        <div className='flex justify-between mb-2'>
+                                            <h2 className='card-title'>{position.position}</h2>
                                             <div className="flex gap-1">
-                                                <button className="btn btn-text btn-sm" onClick={() => handleEditPosition(position)}>
+                                                <button className='btn btn-text'
+                                                        onClick={() => handleEditPosition(position)}>
                                                     <EditIcon/>
                                                 </button>
-                                                <button className="btn btn-sm btn-text" onClick={() => handleCopyPosition(position)}>
+                                                <button className='btn btn-text'
+                                                        onClick={() => handleCopyPosition(position)}>
                                                     <ClipboardIcon/>
                                                 </button>
-                                                <button className="btn btn-sm btn-text" onClick={() => handleDeletePosition(position)}>
+                                                <button className='btn btn-text btn-error'
+                                                        onClick={() => handleDeletePosition(position)}>
                                                     <TrashIcon/>
                                                 </button>
                                             </div>
                                         </div>
-                                        <div className="flex flex-wrap gap-2 mt-2">
-                                            {position.team && <span className="badge badge-primary">Team: {position.team}</span>}
-                                            {position.language && <span className="badge badge-primary">Sprache: {position.language}</span>}
+                                        <div className="grid grid-cols-2 gap-2 items-center">
                                             {unassignedCount > 0 && (
-                                                <div className="badge badge-warning"
+                                                <div className="badge badge-lg badge-warning"
                                                      title={`${unassignedCount} offene Schichten`}
                                                 >
                                                     {unassignedCount} offene Schichten
                                                 </div>
                                             )}
-                                        </div>
-                                        <div className="flex flex-wrap gap-2 mt-2">
-                                            {position.funk && <FunkIcon/>}
-                                            {position.raeumungsposition && <RaeumungspositionIcon/>}
-                                            {position.elder && <ElderIcon/>}
-                                        </div>
-                                        <div className="mt-4">
-                                            {position.tags && position.tags
-                                                .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
-                                                .map((tag, tagIndex) => (
-                                                    <div key={tagIndex} className="mb-4">
-                                                        <p className="font-semibold text-lg">{tag.tag}</p>
-                                                        {tag.timeSlots.map((ts, timeSlotIndex) => {
-                                                            const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
-                                                            // NEU: currentAssignmentDetails ist jetzt ein AssignmentDetails-Objekt
-                                                            const currentAssignmentDetails = assignments[position.positionsId as string]?.[timeSlotKey];
-                                                            // Der Wert für das Select-Feld ist die mitarbeiterId oder 'none'
-                                                            const selectValue = currentAssignmentDetails?.mitarbeiterId || 'none';
-
-                                                            const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, assignments, ts);
-
-                                                            return (
-                                                                <div key={timeSlotIndex} className="mb-2">
-                                                                    <p className="text-sm text-gray-500">{ts.von} - {ts.bis}</p>
-                                                                    <select
-                                                                        className="select select-bordered w-full"
-                                                                        value={selectValue} // Verwende mitarbeiterId als Wert
-                                                                        onChange={(e) => handleAssignmentChange(position.positionsId as string, timeSlotKey, e.target.value)}
-                                                                    >
-                                                                        <option value="none">Keine Zuweisung</option>
-                                                                        {availableMitarbeiter.map(item => (
-                                                                            <option
-                                                                                key={item.mitarbeiter.mitarbeiterId}
-                                                                                value={item.mitarbeiter.mitarbeiterId}
-                                                                            >
-                                                                                {item.mitarbeiter.name}{item.assignedShiftsCount > 0 && ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? 'en' : ''})`}{item.languageMismatch && ' ⚠️ Sprache'}
-                                                                            </option>
-                                                                        ))}
-                                                                        {/* Option für aktuell zugewiesenen Mitarbeiter, wenn er nicht mehr verfügbar ist */}
-                                                                        {selectValue !== 'none' && !availableMitarbeiter.find(m => m.mitarbeiter.mitarbeiterId === selectValue) && (
-                                                                            <option
-                                                                                value={selectValue}
-                                                                                disabled
-                                                                            >
-                                                                                (Aktuell: {mitarbeiterListe.find(m => m.mitarbeiterId === selectValue)?.name})
-                                                                            </option>
-                                                                        )}
-                                                                    </select>
-                                                                </div>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                ))}
-                                        </div>
-                                        {position.positionsId && (
-                                            <div className="mt-4 flex justify-end">
-                                                <button
-                                                    className="btn btn-error btn-sm"
-                                                    onClick={() => handleClearPositionAssignments(position.positionsId as string)}
-                                                >
-                                                    Alle Mitarbeiter für diese Position entfernen
-                                                </button>
+                                            {position.team &&
+                                                <div className="badge badge-lg badge-primary">
+                                                    Team: {position.team}
+                                                </div>
+                                            }
+                                            {position.language &&
+                                                <div className="badge badge-lg badge-primary">
+                                                    Sprache: {position.language}
+                                                </div>
+                                            }
+                                            <div className='flex gap-1'>
+                                                {position.funk && <FunkIcon/>}
+                                                {position.raeumungsposition && <RaeumungspositionIcon/>}
+                                                {position.elder && <ElderIcon/>}
                                             </div>
-                                        )}
+                                            <div className='col-span-2'>
+                                                {position.wegweiser}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="card-body">
+                                        {position.tags && position.tags
+                                            .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
+                                            .map((tag, tagIndex) => (
+                                                <div key={tagIndex}>
+                                                    <p className='font-bold text-lg'>{tag.tag}</p>
+                                                    {tag.timeSlots.map((ts, timeSlotIndex) => {
+                                                        const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
+                                                        const currentAssignmentDetails = assignments[position.positionsId as string]?.[timeSlotKey];
+                                                        const selectValue = currentAssignmentDetails?.mitarbeiterId || 'none';
+
+                                                        const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, ts);
+
+                                                        return (
+                                                            <div key={timeSlotIndex} className='mb-2'>
+                                                                <p className="text-sm text-gray-500">{ts.von} - {ts.bis}</p>
+                                                                <select
+                                                                    className="select select-bordered w-full"
+                                                                    value={selectValue} // Verwende mitarbeiterId als Wert
+                                                                    onChange={(e) => handleAssignmentChange(position.positionsId as string, timeSlotKey, e.target.value)}
+                                                                >
+                                                                    <option value="none">Keine Zuweisung</option>
+                                                                    {availableMitarbeiter.map(item => (
+                                                                        <option
+                                                                            key={item.mitarbeiter.mitarbeiterId}
+                                                                            value={item.mitarbeiter.mitarbeiterId}
+                                                                        >
+                                                                            {item.mitarbeiter.name}{item.assignedShiftsCount > 0 && ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? 'en' : ''})`}{item.languageMismatch && ' ⚠️ Sprache'}
+                                                                        </option>
+                                                                    ))}
+                                                                    {/* Option für aktuell zugewiesenen Mitarbeiter, wenn er nicht mehr verfügbar ist */}
+                                                                    {selectValue !== 'none' && !availableMitarbeiter.find(m => m.mitarbeiter.mitarbeiterId === selectValue) && (
+                                                                        <option
+                                                                            value={selectValue}
+                                                                            disabled
+                                                                        >
+                                                                            (Aktuell: {mitarbeiterListe.find(m => m.mitarbeiterId === selectValue)?.name})
+                                                                        </option>
+                                                                    )}
+                                                                </select>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            ))}
+                                    {position.positionsId && (
+                                        <div className="card-action flex justify-end">
+                                            <button
+                                                className="btn btn-error btn-sm"
+                                                onClick={() => handleClearPositionAssignments(position.positionsId as string)}
+                                            >
+                                                Alle Mitarbeiter für diese Position entfernen
+                                            </button>
+                                        </div>
+                                    )}
                                     </div>
                                 </div>
                             </div>

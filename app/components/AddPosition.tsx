@@ -55,7 +55,6 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
         } else {
             setPosition('');
             setTags([]);
-            // setGanztagigAllDays(false); // ENTFERNT
             setFunk(false);
             setRaeumungsposition(false);
             setElder(false);
@@ -78,8 +77,6 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
             }
         });
     }, []);
-
-    // handleGanztagigAllDaysChange ENTFERNT
 
     const handleRemoveTag = (dayToRemove: string) => {
         setTags(tags.filter(t => t.tag !== dayToRemove));
@@ -146,12 +143,14 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
 
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
-            <div className='bg-base-200 rounded-xl shadow-xl h-full w-full m-2 md:m-16 relative flex flex-col overflow-y-auto'>
-                <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
-                <div className='p-4'>
+            <div className='card bg-base-200 h-full w-full overflow-y-auto'>
+                <div className='card-header'>
+                    <h1 className='card-title'>{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
+                </div>
+                <div className='card-body'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
-                        <div className='flex flex-wrap gap-4'>
-                            <div className='min-w-[20rem]'>
+                        <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4'>
+                            <div>
                                 <input
                                     type='text'
                                     id='position'
@@ -162,7 +161,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     required
                                 />
                             </div>
-                            <div className='min-w-[20rem]'>
+                            <div>
                                 <select
                                     id='team'
                                     className='select'
@@ -177,7 +176,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     ))}
                                 </select>
                             </div>
-                            <div className='min-w-[20rem]'>
+                            <div>
                                 <select
                                     id='language'
                                     className='select'
@@ -193,22 +192,6 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                         <option value="" disabled>Keine Sprachen in den App-Einstellungen
                                             definiert</option>
                                     )}
-                                </select>
-                            </div>
-                        </div>
-                        <div className='flex flex-wrap gap-4 w-full'>
-                            <div className='min-w-[20rem]'>
-                                <select
-                                    className='select select-bordered'
-                                    onChange={(e) => handleAddDay(e.target.value)}
-                                    value=""
-                                >
-                                    <option value=''>Tag hinzufügen ...</option>
-                                    {allDays.filter(day => !tags.some(t => t.tag === day)).map(day => (
-                                        <option key={day} value={day}>
-                                            {day}
-                                        </option>
-                                    ))}
                                 </select>
                             </div>
                             <div className='flex items-center gap-1'>
@@ -239,10 +222,25 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 <label className='label-text'>Nur Älteste</label>
                             </div>
                         </div>
+                        <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
+                            <div>
+                                <select
+                                    className='select select-bordered'
+                                    onChange={(e) => handleAddDay(e.target.value)}
+                                    value=""
+                                >
+                                    <option value=''>Tag hinzufügen ...</option>
+                                    {allDays.filter(day => !tags.some(t => t.tag === day)).map(day => (
+                                        <option key={day} value={day}>
+                                            {day}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
                         <div>
                             {tags.length > 0 && (
-                                <div
-                                    className='flex flex-wrap gap-4 w.full'> {/* Geändert zu flex-col für vertikale Anordnung */}
+                                <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
                                     {tags
                                         .sort((a, b) => allDays.indexOf(a.tag) - allDays.indexOf(b.tag))
                                         .map(tagWithTimeSlots => (
@@ -257,48 +255,51 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             )}
                         </div>
                         <div>
-                            <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
-                            <textarea
-                                id='wegweiser'
-                                placeholder='Wegweiser'
-                                className='textarea'
-                                rows={3}
-                                value={wegweiser}
-                                onChange={(e) => setWegweiser(e.target.value)}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor='details' className='label-text'>Information:</label>
-                            <textarea
-                                id='details'
-                                className='textarea'
-                                rows={8}
-                                value={details}
-                                onChange={(e) => setDetails(e.target.value)}
-                                placeholder='Information'
-                            />
-                        </div>
-                        <div className='flex justify-end gap-2'>
-                            <button
-                                type='button'
-                                className='btn'
-                                    onClick={onClose}>
-                                    Abbrechen
-                                </button>
-                                {initialPosition?.positionsId && (
-                                    <button
-                                        type="button"
-                                        className='btn btn-error'
-                                        onClick={handleDelete}>
-                                        Löschen
-                                    </button>
-                                )}
-                                <button type='submit'
-                                        className='btn btn-primary'>
-                                    {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
-                                </button>
+                            <div>
+                                <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
+                                <textarea
+                                    id='wegweiser'
+                                    placeholder='Wegweiser'
+                                    className='textarea'
+                                    rows={1}
+                                    value={wegweiser}
+                                    onChange={(e) => setWegweiser(e.target.value)}
+                                />
                             </div>
+                            <div>
+                                <label htmlFor='details' className='label-text'>Information:</label>
+                                <textarea
+                                    id='details'
+                                    className='textarea'
+                                    rows={8}
+                                    value={details}
+                                    onChange={(e) => setDetails(e.target.value)}
+                                    placeholder='Information'
+                                />
+                            </div>
+                        </div>
+
                     </form>
+                </div>
+                <div className='card-action flex justify-end gap-2 p-2'>
+                    <button
+                        type='button'
+                        className='btn'
+                        onClick={onClose}>
+                        Abbrechen
+                    </button>
+                    {initialPosition?.positionsId && (
+                        <button
+                            type="button"
+                            className='btn btn-error'
+                            onClick={handleDelete}>
+                            Löschen
+                        </button>
+                    )}
+                    <button type='submit'
+                            className='btn btn-primary'>
+                        {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
+                    </button>
                 </div>
             </div>
         </div>

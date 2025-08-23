@@ -132,12 +132,14 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
-            <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col overflow-y-auto'>
-                <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
-                <div className='p-4'>
+            <div className='card bg-base-200 h-full w-full overflow-y-auto flex flex-col'>
+                <div className='card-header'>
+                    <h1 className='card-title'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
+                </div>
+                <div className='card-body'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
-                        <div className='flex flex-wrap gap-4'>
-                            <div className='min-w-[20rem]'>
+                        <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4'>
+                            <div>
                                 <input type='text'
                                        id='name'
                                        className='input'
@@ -147,7 +149,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                        placeholder='Name'
                                 />
                             </div>
-                            <div className='min-w-[20rem]'>
+                            <div>
                                 <select
                                     id='team'
                                     className='input'
@@ -159,73 +161,65 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                         <option key={team.teamId} value={team.team}>{team.team}</option>
                                     ))}
                                 </select>
+
+
                             </div>
-                            <div className='flex items-center gap-4'>
-                                <div>
-                                    <label className='label flex items-center'>
-                                        <input
-                                            type='checkbox'
-                                            className='checkbox checkbox-secondary bg-white'
-                                            checked={extraschicht}
-                                            onChange={(e) => setExtraschicht(e.target.checked)}/>
-                                        <span className='label-text'>Extraschicht</span>
-                                    </label>
-                                </div>
-                                <div>
-                                    <label className='label flex items-center'>
-                                        <input
-                                            type='checkbox'
-                                            className='checkbox checkbox-success bg-white'
-                                            checked={funk}
-                                            onChange={(e) => setFunk(e.target.checked)}/>
-                                        <span className='label-text'>Funkposition</span>
-                                    </label>
-                                </div>
-                                <div>
-                                    <label className='label flex items-center'>
-                                        <input
-                                            type='checkbox'
-                                            className='checkbox checkbox-warning bg-white'
-                                            checked={raeumungsposition}
-                                            onChange={(e) => setRaeumungsposition(e.target.checked)}/>
-                                        <span className='label-text'>Räumungshelfer</span>
-                                    </label>
-                                </div>
-                                <div>
-                                    <label className='label flex items-center'>
-                                        <input
-                                            type='checkbox'
-                                            className='checkbox checkbox-primary bg-white'
-                                            checked={elder}
-                                            onChange={(e) => setElder(e.target.checked)}/>
-                                        <span className='label-text'>Ältester</span>
-                                    </label>
-                                </div>
-                                <div className='flex flex-wrap gap-2'>
-                                    {availableLanguages.length > 0 ? (
-                                        availableLanguages.map((lang) => (
-                                            <label
-                                                key={lang}
-                                                className='label flex items-center'>
-                                                <input
-                                                    type='checkbox'
-                                                    className='checkbox bg-white'
-                                                    checked={languages.includes(lang)}
-                                                    onChange={(e) => handleLanguageChange(lang, e.target.checked)}
-                                                />
-                                                <span className='label-text'>{lang}</span>
-                                            </label>
-                                        ))
-                                    ) : (
-                                        <p className="text-sm text-gray-500">
-                                            Keine Sprachen in den App-Einstellungen definiert.
-                                        </p>
-                                    )}
-                                </div>
+                            <div className='flex items-center gap-1'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox checkbox-secondary bg-white'
+                                    checked={extraschicht}
+                                    onChange={(e) => setExtraschicht(e.target.checked)}/>
+                                <label className='label-text'>Extraschicht</label>
+                            </div>
+                            <div className='flex items-center gap-1'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox checkbox-success bg-white'
+                                    checked={funk}
+                                    onChange={(e) => setFunk(e.target.checked)}/>
+                                <label className='label-text'>Funkposition</label>
+                            </div>
+                            <div className='flex items-center gap-1'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox checkbox-warning bg-white'
+                                    checked={raeumungsposition}
+                                    onChange={(e) => setRaeumungsposition(e.target.checked)}/>
+                                <label className='label-text'>Räumungshelfer</label>
+                            </div>
+                            <div className='flex items-center gap-1'>
+                                <input
+                                    type='checkbox'
+                                    className='checkbox checkbox-primary bg-white'
+                                    checked={elder}
+                                    onChange={(e) => setElder(e.target.checked)}/>
+                                <label className='label-text'>Ältester</label>
                             </div>
                         </div>
-                        <div className='flex items-center gap-4'>
-                            <div className='min-w-[20rem]'>
+                        <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4'>
+                            {availableLanguages.length > 0 ? (
+                                availableLanguages.map((lang) => (
+                                    <div
+                                        key={lang}
+                                        className='flex items-center gap-1'>
+                                        <input
+                                            type='checkbox'
+                                            className='checkbox bg-white'
+                                            checked={languages.includes(lang)}
+                                            onChange={(e) => handleLanguageChange(lang, e.target.checked)}
+                                        />
+                                        <label className='label-text'>{lang}</label>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="text-sm text-gray-500">
+                                    Keine Sprachen in den App-Einstellungen definiert.
+                                </div>
+                            )}
+                        </div>
+                        <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
+                            <div>
                                 <select
                                     className='select select-bordered'
                                     onChange={(e) => handleAddDay(e.target.value)}
@@ -242,7 +236,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                         </div>
                         <div>
                             {verfuegbareSchichten.length > 0 && (
-                                <div className='flex flex-wrap gap-4'>
+                                <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
                                     {verfuegbareSchichten
                                         .sort((a, b) => {
                                             return weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag);
@@ -252,38 +246,39 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                                 key={dayWithTimeSlots.tag}
                                                 dayWithTimeSlots={dayWithTimeSlots}
                                                 onUpdate={handleUpdateSchichten}
-                                                    onRemove={handleRemoveDay}
-                                                />
-                                            ))}
-                                    </div>
-                                )}
-                            </div>
+                                                onRemove={handleRemoveDay}
+                                            />
+                                        ))}
+                                </div>
+                            )}
+                        </div>
 
-                            <div>
-                                <label htmlFor='details' className='label-text'>Details:</label>
-                                <textarea
-                                    id='details'
-                                    placeholder='Details'
-                                    className='textarea'
-                                    rows={3}
-                                    value={details}
-                                    onChange={(e) => setDetails(e.target.value)}
-                                />
-                            </div>
-                            <div className='flex justify-end gap-2'>
-                                <button
-                                    type='button'
-                                    className='btn'
-                                    onClick={onClose}>
-                                    Abbrechen
-                                </button>
-                                <button
-                                    type='submit'
-                                    className='btn btn-primary'>
-                                    {initialData ? 'Speichern' : 'Hinzufügen'}
-                                </button>
-                            </div>
+                        <div>
+                            <label htmlFor='details' className='label-text'>Details:</label>
+                            <textarea
+                                id='details'
+                                placeholder='Details'
+                                className='textarea'
+                                rows={3}
+                                value={details}
+                                onChange={(e) => setDetails(e.target.value)}
+                            />
+                        </div>
+
                     </form>
+                </div>
+                <div className='card-action flex justify-end gap-2 p-2'>
+                    <button
+                        type='button'
+                        className='btn'
+                        onClick={onClose}>
+                        Abbrechen
+                    </button>
+                    <button
+                        type='submit'
+                        className='btn btn-primary'>
+                        {initialData ? 'Speichern' : 'Hinzufügen'}
+                    </button>
                 </div>
             </div>
         </div>
