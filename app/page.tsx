@@ -142,9 +142,6 @@ export default function Home() {
 
     const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
-    const noopPosition = useCallback(() => {}, []);
-    const noopPositionId = useCallback(() => {}, []);
-
     const handleToggleFavorite = useCallback((mitarbeiterId: string) => {
         setFavoriteMitarbeiterIds(prevFavorites => {
             if (prevFavorites[0] === mitarbeiterId) {
@@ -180,7 +177,7 @@ export default function Home() {
                 </div>
                 :
                 <div className='p-4 bg-base-200'>
-                    <div className='flex flex-wrap gap-4 items-center mb-4'>
+                    <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4'>
                         <SearchInput
                             searchTerm={searchTermMitarbeiter}
                             setSearchTerm={setSearchTermMitarbeiter}
@@ -194,7 +191,7 @@ export default function Home() {
                             filterValue={languageFilter}
                             onChange={setLanguageFilter}
                         />
-                        <label className='flex flex-row gap-1'>
+                        <label className='flex items-center gap-1'>
                             <input
                                 className='checkbox checkbox-error bg-white'
                                 type='checkbox'
@@ -238,7 +235,7 @@ export default function Home() {
 
                     </div>
                     {favoritedMitarbeiter.length > 0 && (
-                        <div className='mb-16'>
+                        <div className='mb-8'>
                             {favoritedMitarbeiter.map(mitarbeiter => (
                                 <MitarbeiterCardUebersicht
                                     key={mitarbeiter.mitarbeiterId}
@@ -257,10 +254,6 @@ export default function Home() {
                                 mitarbeiterListe={mitarbeiterListe}
                                 positionenListe={gefiltertePositionen}
                                 teamFilterPositionen={teamFilterPositionen}
-                                enableSelection={false}
-                                onEditClick={noopPosition}
-                                onCopyClick={noopPosition}
-                                onDeleteClick={noopPositionId}
                             />
                         </div>
                     )}

@@ -1,7 +1,7 @@
 // app/components/Uebersicht.tsx
 'use client';
 
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {Mitarbeiter, Position} from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
@@ -98,8 +98,6 @@ export default function Uebersicht() {
         setShowUnassignedOnly(event.target.checked);
     };
 
-    const noopPosition = useCallback(() => {}, []);
-    const noopPositionId = useCallback(() => {}, []);
 
     const filteredMitarbeiterListe = mitarbeiterListe.filter(mitarbeiter =>
         mitarbeiter.name.toLowerCase().includes(searchTermPositionen.toLowerCase())
@@ -116,7 +114,7 @@ export default function Uebersicht() {
 
     return (
         <div className='p-4 bg-base-200'>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 mb-4'>
                 <button
                     className={`btn ${openSchichten ? '' : 'btn-outline'}`}
                     onClick={handleOpenSchichten}>
@@ -209,10 +207,6 @@ export default function Uebersicht() {
                     filterRaeumungsposition={filterRaeumungspositionen}
                     filterElder={filterElderPositionen}
                     languageFilter={languageFilter}
-                    enableSelection={false}
-                    onEditClick={noopPosition}
-                    onCopyClick={noopPosition}
-                    onDeleteClick={noopPositionId}
                 />
             )}
 

@@ -1,4 +1,3 @@
-// settings.tsx
 'use client';
 
 import React, { useState, useEffect } from "react";
@@ -7,7 +6,7 @@ import { db, auth } from '@/app/lib/firebase';
 import { useRouter } from "next/navigation";
 import { doc, deleteDoc, collection, onSnapshot, query } from "firebase/firestore";
 import AddTeam from "@/app/components/AddTeam";
-
+import { TeamHeader } from "@/app/components/Icons"; // Assuming you have this icon
 
 export default function TeamsList() {
     const [teams, setTeams] = useState<TeamType[]>([]);
@@ -30,32 +29,30 @@ export default function TeamsList() {
     }, [router]);
 
     useEffect(() => {
-        let unsubscribeFromTeams: (() => void) | undefined;
-
-        if (db && currentUserId) {
-            const teamsCollectionRef = collection(db, 'team');
-            const q = query(teamsCollectionRef);
-
-            onSnapshot(q, (snapshot) => {
-                const fetchedTeams: TeamType[] = snapshot.docs.map((doc) => ({
-                    teamId: doc.id,
-                    team: doc.data().team || '',
-                    // Passen Sie dies an, um das links-Array zu lesen
-                    links: doc.data().links || [],
-                }));
-
-                const sortierteTeams = fetchedTeams.sort((a, b) =>
-                    a.team.localeCompare(b.team)
-                );
-                setTeams(sortierteTeams);
-            }, (err) => {
-                console.error('Fehler beim Laden der Teams: ' + err.message);
-            });
-        } else {
+        if (!db || !currentUserId) {
             console.warn("Firestore DB oder Benutzer-ID nicht verfügbar. Teams können nicht geladen werden.");
+            return;
         }
 
-        return;
+        const teamsCollectionRef = collection(db, 'team');
+        const q = query(teamsCollectionRef);
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const fetchedTeams: TeamType[] = snapshot.docs.map((doc) => ({
+                teamId: doc.id,
+                team: doc.data().team || '',
+                links: doc.data().links || [],
+            }));
+
+            const sortierteTeams = fetchedTeams.sort((a, b) =>
+                a.team.localeCompare(b.team)
+            );
+            setTeams(sortierteTeams);
+        }, (err) => {
+            console.error('Fehler beim Laden der Teams: ' + err.message);
+        });
+
+        return () => unsubscribe();
     }, [currentUserId]);
 
     const openModal = () => {
@@ -74,8 +71,8 @@ export default function TeamsList() {
     };
 
     const handleDelete = async (teamToDelete: TeamType) => {
-        if (!db || !currentUserId) {
-            console.error("Firestore DB oder Benutzer-ID nicht verfügbar für das Löschen von Teams.");
+        if (!db) {
+            console.error("Firestore DB nicht verfügbar für das Löschen von Teams.");
             return;
         }
 
@@ -95,19 +92,18 @@ export default function TeamsList() {
         }
     };
 
-    const handleTeamAdded = (newTeam: TeamType) => {
-        console.log("Neues Team hinzugefügt:", newTeam);
+    const handleTeamAdded = () => {
         closeModal();
     };
 
-    const handleTeamUpdated = (updatedTeam: TeamType) => {
-        console.log("Team aktualisiert:", updatedTeam);
+    const handleTeamUpdated = () => {
         closeModal();
     };
 
     return (
         <div className='p-4 bg-base-200'>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
+            <div className='grid grid-cols-1 md:grid-cols-4 gap-4 mb-4'>
+                <h2 className="text-2xl font-bold col-span-4">Teams</h2>
                 <button
                     className='btn btn-primary'
                     onClick={openModal}
@@ -116,65 +112,66 @@ export default function TeamsList() {
                 </button>
             </div>
 
-            <div className='card rounded-lg my-4'>
-                <div className='overflow-x-auto w-full rounded-lg'>
-                    <table className='table-striped table'>
-                        <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
-                            <th>Team</th>
-                            <th className='hidden md:block'>Link</th>
-                            <th>Aktionen</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {teams.map((team) => (
-                            <tr key={team.teamId}>
-                                <td className='text-xl font-bold'>
-                                    {team.team}
-                                </td>
-                                <td className='hidden md:block'>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+                {teams.length > 0 ? (
+                    teams.map((team) => (
+                        <div key={team.teamId} className="card bg-base-100 shadow-xl rounded-lg p-4">
+                            <div className="card-body p-0">
+                                <div className="flex justify-between items-center mb-2">
+                                    <div className="flex items-center gap-2">
+                                        <h3 className="card-title text-xl font-bold">{team.team}</h3>
+                                        <TeamHeader teamHeader={team.team} />
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            className='btn btn-circle btn-ghost btn-sm'
+                                            aria-label='Team bearbeiten'
+                                            title='Team bearbeiten'
+                                            onClick={() => handleEdit(team)}
+                                        >
+                                            <span className='icon-[tabler--pencil] size-5'></span>
+                                        </button>
+                                        <button
+                                            className='btn btn-circle btn-ghost btn-sm text-error'
+                                            aria-label='Team löschen'
+                                            title='Team löschen'
+                                            onClick={() => handleDelete(team)}
+                                        >
+                                            <span className='icon-[tabler--trash] size-5'></span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="divider my-0"></div>
+                                <div className="mt-2">
+                                    <p className="font-semibold text-sm mb-1">Links:</p>
                                     {team.links && team.links.length > 0 ? (
-                                        <div className='flex flex-row gap-2'>
+                                        <div className='flex flex-col gap-1'>
                                             {team.links.map((link, index) => (
                                                 <a
                                                     key={index}
                                                     href={link.url}
                                                     target='_blank'
                                                     rel='noopener noreferrer'
-                                                    className='link  link-primary truncate'
+                                                    className='link link-hover link-primary text-sm truncate'
                                                     title={link.url}
                                                 >
+                                                    <span className="icon-[tabler--link] mr-1"></span>
                                                     {link.name}
                                                 </a>
                                             ))}
                                         </div>
                                     ) : (
-                                        'N/A'
+                                        <span className='text-sm italic text-gray-500'>Keine Links vorhanden</span>
                                     )}
-                                </td>
-                                <td>
-                                    <button
-                                        className='btn btn-circle btn-text'
-                                        aria-label='Team bearbeiten'
-                                        title='Team bearbeiten'
-                                        onClick={() => handleEdit(team)}
-                                    >
-                                        <span className='icon-[tabler--pencil] size-5'></span>
-                                    </button>
-                                    <button
-                                        className='btn btn-circle btn-text btn-error'
-                                        aria-label='Team löschen'
-                                        title='Team löschen'
-                                        onClick={() => handleDelete(team)}
-                                    >
-                                        <span className='icon-[tabler--trash] size-5'></span>
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                </div>
+                                </div>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div className="col-span-full text-center p-8 text-gray-500">
+                        Keine Teams gefunden. Füge ein neues Team hinzu, um loszulegen!
+                    </div>
+                )}
             </div>
 
             <AddTeam
