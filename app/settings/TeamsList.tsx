@@ -6,7 +6,7 @@ import { db, auth } from '@/app/lib/firebase';
 import { useRouter } from "next/navigation";
 import { doc, deleteDoc, collection, onSnapshot, query } from "firebase/firestore";
 import AddTeam from "@/app/components/AddTeam";
-import { TeamHeader } from "@/app/components/Icons"; // Assuming you have this icon
+import {EditIcon, TrashIcon} from "@/app/components/Icons";
 
 export default function TeamsList() {
     const [teams, setTeams] = useState<TeamType[]>([]);
@@ -103,7 +103,6 @@ export default function TeamsList() {
     return (
         <div className='p-4 bg-base-200'>
             <div className='grid grid-cols-1 md:grid-cols-4 gap-4 mb-4'>
-                <h2 className="text-2xl font-bold col-span-4">Teams</h2>
                 <button
                     className='btn btn-primary'
                     onClick={openModal}
@@ -112,37 +111,34 @@ export default function TeamsList() {
                 </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4'>
                 {teams.length > 0 ? (
                     teams.map((team) => (
-                        <div key={team.teamId} className="card bg-base-100 shadow-xl rounded-lg p-4">
-                            <div className="card-body p-0">
-                                <div className="flex justify-between items-center mb-2">
-                                    <div className="flex items-center gap-2">
-                                        <h3 className="card-title text-xl font-bold">{team.team}</h3>
-                                        <TeamHeader teamHeader={team.team} />
-                                    </div>
-                                    <div className="flex items-center gap-1">
-                                        <button
-                                            className='btn btn-circle btn-ghost btn-sm'
-                                            aria-label='Team bearbeiten'
-                                            title='Team bearbeiten'
-                                            onClick={() => handleEdit(team)}
-                                        >
-                                            <span className='icon-[tabler--pencil] size-5'></span>
-                                        </button>
-                                        <button
-                                            className='btn btn-circle btn-ghost btn-sm text-error'
-                                            aria-label='Team löschen'
-                                            title='Team löschen'
-                                            onClick={() => handleDelete(team)}
-                                        >
-                                            <span className='icon-[tabler--trash] size-5'></span>
-                                        </button>
-                                    </div>
+                        <div key={team.teamId} className='card bg-base-100 shadow-xl p-4'>
+                            <div className='card-header flex items-center justify-between gap-2 p-0'>
+                                <h5 className="card-title"><span className='font-base'>Team: </span>{team.team}</h5>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        className='btn btn-text'
+                                        aria-label='Team bearbeiten'
+                                        title='Team bearbeiten'
+                                        onClick={() => handleEdit(team)}
+                                    >
+                                        <EditIcon />
+                                    </button>
+                                    <button
+                                        className='btn btn-text'
+                                        aria-label='Team löschen'
+                                        title='Team löschen'
+                                        onClick={() => handleDelete(team)}
+                                    >
+                                        <TrashIcon />
+                                    </button>
                                 </div>
+                            </div>
+                            <div className="card-body p-0">
                                 <div className="divider my-0"></div>
-                                <div className="mt-2">
+                                <div>
                                     <p className="font-semibold text-sm mb-1">Links:</p>
                                     {team.links && team.links.length > 0 ? (
                                         <div className='flex flex-col gap-1'>
@@ -152,7 +148,7 @@ export default function TeamsList() {
                                                     href={link.url}
                                                     target='_blank'
                                                     rel='noopener noreferrer'
-                                                    className='link link-hover link-primary text-sm truncate'
+                                                    className='link link-hover link-primary truncate'
                                                     title={link.url}
                                                 >
                                                     <span className="icon-[tabler--link] mr-1"></span>

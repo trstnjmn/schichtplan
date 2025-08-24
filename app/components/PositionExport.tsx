@@ -4,23 +4,19 @@ import React, { useCallback } from 'react';
 import { Position, DayWithTimeSlots, Teams, TimeSlot } from '@/app/lib/types';
 
 interface PositionExportProps {
-    positionenListe?: Position[]; // Als optional markiert
-    teamsListe?: Teams[]; // Als optional markiert (obwohl hier nicht mehr direkt für lookup benötigt)
+    positionenListe?: Position[];
+    teamsListe?: Teams[];
 }
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
-// Hilfsfunktion zum Escapen und Wrappen von Strings für TSV
 const wrapAndEscapeForTsv = (value: string | undefined): string => {
     if (value === undefined || value === null) {
         return '';
     }
     let strValue = String(value);
-    // Prüfen, ob der Wert ein Tab, einen Zeilenumbruch oder ein Anführungszeichen enthält
     if (strValue.includes('\n') || strValue.includes('\t') || strValue.includes('"')) {
-        // Interne Anführungszeichen verdoppeln
         strValue = strValue.replace(/"/g, '""');
-        // Den gesamten String in Anführungszeichen setzen
         return `"${strValue}"`;
     }
     return strValue;
@@ -29,11 +25,7 @@ const wrapAndEscapeForTsv = (value: string | undefined): string => {
 const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsListe }) => {
 
     const downloadPositionsTable = useCallback(() => {
-        // Sicherstellen, dass die Listen definiert sind, sonst leeres Array verwenden
         const currentPositionenListe = positionenListe || [];
-        // Die `currentTeamsListe` wird hier nicht mehr direkt für den Teamnamen-Lookup verwendet,
-        // aber die Prop `teamsListe` bleibt für die Konsistenz des Component-Interfaces.
-        // Falls du die Teams zum Debuggen sehen möchtest, kannst du sie hier noch loggen.
         const currentTeamsListe = teamsListe || [];
 
         if (currentPositionenListe.length === 0) {
@@ -61,7 +53,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
 
             // Schichten für jeden Wochentag vorbereiten
             const daySlots: { [key: string]: string } = {};
-            weekdays.forEach(day => daySlots[day] = ''); // Alle Tage initialisieren
+            weekdays.forEach(day => daySlots[day] = '');
 
             position.tags?.forEach((dayWithTimeSlots: DayWithTimeSlots) => {
                 const day = dayWithTimeSlots.tag;
@@ -71,7 +63,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
                     } else if (dayWithTimeSlots.timeSlots && dayWithTimeSlots.timeSlots.length > 0) {
                         daySlots[day] = dayWithTimeSlots.timeSlots.map((ts: TimeSlot) => `${ts.von}-${ts.bis}`).join(';');
                     } else {
-                        daySlots[day] = ''; // Explizit leer lassen, falls timeSlots leer ist
+                        daySlots[day] = '';
                     }
                 } else {
                     console.warn(`  Warnung: Tag "${day}" aus Position.tags ist kein bekannter Wochentag.`);
@@ -80,7 +72,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
 
             const rowData = [
                 wrapAndEscapeForTsv(position.position),
-                wrapAndEscapeForTsv(teamNameForExport), // HIER die Änderung: Direkte Verwendung des Team-Namens
+                wrapAndEscapeForTsv(teamNameForExport),
                 position.funk ? 'ja' : 'nein',
                 position.raeumungsposition ? 'ja' : 'nein',
                 position.elder ? 'ja' : 'nein',
@@ -111,23 +103,31 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
         URL.revokeObjectURL(url);
 
         console.log("--- Ende Position Export Debugging ---");
-    }, [positionenListe]); // Abhängigkeit von `teamsListe` entfernt, da nicht mehr für Lookup verwendet
+    }, [positionenListe, teamsListe]);
 
-    // Sicherstellen, dass der disabled-Status korrekt ist
     const isDisabled = (positionenListe || []).length === 0;
 
     return (
-        <div className='card rounded-lg my-4 p-4 shadow-md bg-base-100'>
-            <h2 className='text-xl font-bold mb-4'>Positionen exportieren</h2>
-            <p className='text-sm text-gray-500 mb-4'>Lade alle vorhandenen Positionen als TSV-Datei herunter. Die Datei kann später wieder importiert werden. Details- und Wegweiser-Felder mit Absätzen werden korrekt behandelt.</p>
-            <button
-                className='btn btn-neutral'
-                onClick={downloadPositionsTable}
-                disabled={isDisabled}
-            >
-                Positionen exportieren
-            </button>
-        </div>
+        <>
+            <div className='card-header p-0'>
+                <h5 className='card-title'>Positionen exportieren</h5>
+            </div>
+            <div className='card-body p-0'>
+                <div className="divider my-0"></div>
+                <p>Lade alle vorhandenen Positionen als TSV-Datei herunter. Die
+                    Datei kann später wieder importiert werden. Details- und Wegweiser-Felder mit Absätzen werden
+                    korrekt behandelt.</p>
+            </div>
+            <div className='card-action flex-col flex gap-2'>
+                <button
+                    className='btn btn-neutral'
+                    onClick={downloadPositionsTable}
+                    disabled={isDisabled}
+                >
+                    Positionen exportieren
+                </button>
+            </div>
+        </>
     );
 };
 

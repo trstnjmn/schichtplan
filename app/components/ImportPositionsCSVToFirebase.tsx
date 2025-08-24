@@ -7,13 +7,12 @@ import getTeams from "@/app/lib/getTeams";
 import { Teams, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { parse } from "papaparse";
 
-// Definition der Spalten, wie sie in der TSV-Datei erwartet werden
 interface PositionCSVRow {
     Position?: string;
     Team?: string;
-    Funk?: string; // 'ja'/'nein'
-    Raeumungsposition?: string; // 'ja'/'nein'
-    Elder?: string; // 'ja'/'nein'
+    Funk?: string;
+    Raeumungsposition?: string;
+    Elder?: string;
     Language?: string;
     Details?: string;
     Wegweiser?: string;
@@ -162,9 +161,8 @@ const ImportPositionsCSVToFirebase = () => {
                         }
                     }
 
-                    // Team-Zuordnung prüfen
                     const teamFromCSV = row.Team ? row.Team.trim() : '';
-                    const foundTeam = teams.find(t => t && t.name && t.name.toLowerCase() === teamFromCSV.toLowerCase());
+                    const foundTeam = teams.find(t => t && t.team && t.team.toLowerCase() === teamFromCSV.toLowerCase());
                     const positionTeamId = foundTeam ? foundTeam.teamId : '';
 
                     try {
@@ -178,8 +176,7 @@ const ImportPositionsCSVToFirebase = () => {
                             team: positionTeamId,
                             wegweiser: row.Wegweiser || '',
                             language: row.Language || '',
-                            assignments: {}, // Zuweisungen sind beim Import immer leer
-                            // parkausweisAbgegeben und parkausweisErhalten sind nicht relevant für Positionen direkt
+                            assignments: {},
                         });
                         successfulUploads++;
                     } catch (docError) {
@@ -245,38 +242,59 @@ const ImportPositionsCSVToFirebase = () => {
     };
 
     return (
-        <div className='flex flex-col gap-4 p-4 rounded-lg shadow-md bg-base-100'>
-            <h2 className='text-xl font-bold'>Positionen per TSV importieren</h2>
-            <p className='text-sm text-gray-500'>Bitte wähle eine TSV-Datei aus. Die Datei sollte Spalten wie &quot;Position&quot;, &quot;Team&quot;, &quot;Funk&quot;, &quot;Raeumungsposition&quot;, &quot;Elder&quot;, &quot;Language&quot;, &quot;Details&quot;, &quot;Wegweiser&quot; und spezifische Schichtspalten wie &quot;Montag_Slots&quot;, &quot;Dienstag_Slots&quot;, etc. enthalten. Die Slots-Spalten sollten Zeitbereiche wie &quot;07:00-12:00;14:00-18:00&quot; oder &quot;ganztägig&quot; enthalten. Verwende &quot;ja&quot;/&quot;nein&quot; für Ja/Nein-Felder.</p>
-            <div>
-                <input
-                    type='file'
-                    className='file-input file-input-bordered w-full max-w-xs'
-                    id='fileInputLabel'
-                    accept='.csv, .tsv'
-                    onChange={handleFileChange}
-                />
+        <>
+            <div className='card-header p-0'>
+                <h5 className='card-title'>Positionen per TSV importieren</h5>
             </div>
-            <div className='flex gap-2'> {/* Flex-Container für die Buttons */}
-                <button
-                    className='btn btn-primary'
-                    onClick={handleImport}
-                    disabled={uploading || !csvFile || teams.length === 0}
-                >
-                    {uploading ? 'Importiere...' : 'Importieren'}
-                </button>
-                <button
-                    className='btn btn-secondary'
-                    onClick={downloadSampleTsv}
-                >
-                    Beispiel-TSV herunterladen
-                </button>
+            <div className='card-body p-0'>
+                <div className='divider my-0'></div>
+                <p>Bitte wähle eine TSV-Datei aus. Die Datei sollte Spalten
+                    wie &quot;Position&quot;, &quot;Team&quot;, &quot;Funk&quot;, &quot;Raeumungsposition&quot;, &quot;Elder&quot;, &quot;Language&quot;, &quot;Details&quot;, &quot;Wegweiser&quot; und
+                    spezifische Schichtspalten wie &quot;Montag_Slots&quot;, &quot;Dienstag_Slots&quot;, etc. enthalten.
+                    Die Slots-Spalten sollten Zeitbereiche
+                    wie &quot;07:00-12:00;14:00-18:00&quot; oder &quot;ganztägig&quot; enthalten.
+                    Verwende &quot;ja&quot;/&quot;nein&quot; für Ja/Nein-Felder.
+                </p>
+                {!teams.length && !uploading &&
+                    <p className='text-red-500'>Lade Teams...</p>
+                }
+                {teams.length === 0 && !uploading && !uploadError &&
+                    <p className='text-red-500'>Keine Teams in der Datenbank gefunden. Bitte füge zuerst Teams
+                        hinzu.</p>
+                }
+                {uploadSuccess &&
+                    <p className='text-green-500'>Daten erfolgreich importiert!</p>
+                }
+                {uploadError &&
+                    <p className='text-red-500'>Fehler beim Importieren: {uploadError}</p>
+                }
             </div>
-            {!teams.length && !uploading && <p className='text-red-500'>Lade Teams...</p>}
-            {teams.length === 0 && !uploading && !uploadError && <p className='text-red-500'>Keine Teams in der Datenbank gefunden. Bitte füge zuerst Teams hinzu.</p>}
-            {uploadSuccess && <p className='text-green-500'>Daten erfolgreich importiert!</p>}
-            {uploadError && <p className='text-red-500'>Fehler beim Importieren: {uploadError}</p>}
-        </div>
+            <div className='card-action flex-col flex gap-2'>
+                <div>
+                    <input
+                        type='file'
+                        className='input w-full'
+                        id='fileInputLabel'
+                        accept='.csv, .tsv'
+                        onChange={handleFileChange}
+                    />
+                </div>
+                    <button
+                        className='btn btn-primary'
+                        onClick={handleImport}
+                        disabled={uploading || !csvFile || teams.length === 0}
+                    >
+                        <span className="icon-[tabler--upload] size-4 shrink-0"></span>
+                        {uploading ? 'Importiere...' : 'Importieren'}
+                    </button>
+                    <button
+                        className='btn btn-secondary'
+                        onClick={downloadSampleTsv}
+                    >
+                        Beispiel-TSV herunterladen
+                    </button>
+            </div>
+        </>
     );
 };
 

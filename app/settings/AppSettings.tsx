@@ -135,26 +135,8 @@ export default function AppSettings() {
 
     return (
         <div className='p-4'>
-            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 items-center'>
-                <div className="flex items-center justify-between col-span-4">
-                    <h2 className='text-2xl font-bold'>App-Einstellungen</h2>
-                    <div className="text-sm">
-                        {getStatusMessage()}
-                    </div>
-                    <div className='flex flex-row items-center gap-1'>
-                        <input
-                            type='checkbox'
-                            name='active'
-                            className='checkbox checkbox-primary'
-                            checked={settings.active}
-                            onChange={handleInputChange}
-                        />
-                        <label className='label-text'>App aktivieren</label>
-                    </div>
-                </div>
-            </div>
-            <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4 mb-4 items-center'>
-                <div className='card flex flex-row gap-2 items-center col-span-2 p-2'>
+            <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-4 gap-4 mb-4 items-center'>
+                <div className=''>
                     <input
                         type='text'
                         id='appName'
@@ -165,7 +147,23 @@ export default function AppSettings() {
                         placeholder='Name der App'
                     />
                 </div>
-                <div className='card flex flex-row gap-2 items-center col-span-2 p-2'>
+                <div className='flex flex-row items-center gap-1'>
+                    <input
+                        type='checkbox'
+                        name='active'
+                        className='checkbox checkbox-primary'
+                        checked={settings.active}
+                        onChange={handleInputChange}
+                    />
+                    <label className='label-text'>App aktivieren</label>
+                </div>
+                <div className="text-sm">
+                    {getStatusMessage()}
+                </div>
+            </div>
+            <div className="divider my-0"></div>
+            <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4 my-4 items-center'>
+                <div className='flex flex-row gap-2 items-center col-span-2'>
                     <input
                         type='text'
                         className='input'
@@ -187,15 +185,20 @@ export default function AppSettings() {
                         Neue Sprache Hinzufügen
                     </button>
                 </div>
+            </div>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
                 {settings.languages.length > 0 ? (
                     settings.languages.map((lang, index) => (
-                        <div key={index}
-                             className='card p-2 items-center flex flex-row'>
-                            {lang}
+                        <div key={index} className='card flex flex-row gap-2 items-center justify-between p-2'>
+                            <p>
+                                {lang}
+                            </p>
                             <button
                                 type='button'
                                 onClick={() => handleRemoveLanguage(lang)}
                                 className='btn btn-text text-error'
+                                aria-label='Sprache löschen'
+                                title='Sprache löschen'
                             >
                                 <TrashIcon/>
                             </button>
