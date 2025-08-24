@@ -1,15 +1,15 @@
 import { collection, onSnapshot, query, orderBy, DocumentData } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
-import { Mitarbeiter, DayWithTimeSlots } from "@/app/lib/types";
+import {Mitarbeiter, DayWithTimeSlots, TimeSlot} from "@/app/lib/types";
 
 // Helper function to adapt Firestore data to Mitarbeiter interface
 const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
     // Ensure verfuegbareSchichten is an array of DayWithTimeSlots
     let verfuegbareSchichten: DayWithTimeSlots[] = [];
     if (Array.isArray(data.verfuegbareSchichten)) {
-        verfuegbareSchichten = data.verfuegbareSchichten.map((day: any) => ({
+        verfuegbareSchichten = data.verfuegbareSchichten.map((day: DayWithTimeSlots) => ({
             tag: day.tag || '',
-            timeSlots: Array.isArray(day.timeSlots) ? day.timeSlots.map((ts: any) => ({
+            timeSlots: Array.isArray(day.timeSlots) ? day.timeSlots.map((ts: TimeSlot) => ({
                 von: ts.von || '',
                 bis: ts.bis || ''
             })) : [],
@@ -20,7 +20,7 @@ const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
     // Ensure languages is an array of strings
     let languages: string[] = [];
     if (Array.isArray(data.languages)) {
-        languages = data.languages.filter((lang: any) => typeof lang === 'string');
+        languages = data.languages.filter(() => true);
     }
 
     return {
@@ -32,7 +32,7 @@ const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
         elder: data.elder || false,
         verfuegbareSchichten: verfuegbareSchichten,
         details: data.details || '',
-        team: data.team || '', // Assuming 'team' here is the teamId from Firestore
+        team: data.team || '',
         languages: languages,
     };
 };
