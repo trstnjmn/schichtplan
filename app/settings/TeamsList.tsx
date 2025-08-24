@@ -127,7 +127,7 @@ export default function TeamsList() {
                                         <EditIcon />
                                     </button>
                                     <button
-                                        className='btn btn-text'
+                                        className='btn btn-text text-error'
                                         aria-label='Team löschen'
                                         title='Team löschen'
                                         onClick={() => handleDelete(team)}

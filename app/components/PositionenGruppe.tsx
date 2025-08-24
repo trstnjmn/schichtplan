@@ -186,67 +186,67 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     }, [getDayName]);
 
     return (
-        <div>
-            <div className='card rounded-lg my-4 border'>
-                <div className='overflow-x-auto w-full rounded-lg'>
-                    <table className='table-striped table'>
-                        <thead>
-                        <tr className='card-title'>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {currentItems.length > 0 ? (
-                            currentItems.map((gruppe) => (
-                                <tr key={gruppe.positionName}>
-                                    <td>
-                                        <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
-                                            <div className='flex items-center gap-4'>
-                                                <p className="text-lg font-bold">{gruppe.positionName}</p>
-                                                <div className='text-lg font-bold'>
-                                                    {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team} />}
-                                                </div>
-                                                {gruppe.positionen[0]?.funk && <FunkIcon />}
-                                                {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon />}
-                                                {gruppe.positionen[0]?.elder && <ElderIcon />}
+        <>
+            <div className='overflow-x-auto w-full'>
+                <table className='table-striped table'>
+                    <thead>
+                    <tr className='card-title'>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {currentItems.length > 0 ? (
+                        currentItems.map((gruppe) => (
+                            <tr key={gruppe.positionName}>
+                                <td>
+                                    <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
+                                        <div className='flex items-center gap-4'>
+                                            <p className="text-lg font-bold">{gruppe.positionName}</p>
+                                            <div className='text-lg font-bold'>
+                                                {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team} />}
                                             </div>
-                                            {type === 'all' && (
-                                                <span className='badge badge-warning'>
-                                                    {
-                                                        gruppe.positionen.filter(p => {
-                                                            const assignmentDetails = p.assignments?.[p.timeSlotKey];
-                                                            return !assignmentDetails || !assignmentDetails.mitarbeiterId;
-                                                        }).length
-                                                    } offen
-                                                </span>
-                                            )}
+                                            {gruppe.positionen[0]?.funk && <FunkIcon />}
+                                            {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon />}
+                                            {gruppe.positionen[0]?.elder && <ElderIcon />}
                                         </div>
-                                        <div className='flex flex-wrap gap-4'>
-                                            {gruppe.positionen.map((position) => {
-                                                const zugewiesenAnName = assignedPositionsMap[`${position.positionsId}-${position.timeSlotKey}`];
-                                                const isActive = isCurrentTimeSlotActive(position, currentTime);
-                                                const cardClassName = `card border p-2  shadow-sm bg-base-100 min-w-[160px] ${isActive ? 'bg-green-200' : ''}`;
-                                                return (
-                                                    <div key={position.positionsId + position.timeSlotKey} className={cardClassName}>
-                                                        <p className='font-semibold'>{position.tag}</p>
-                                                        <p>{position.von} - {position.bis}</p>
-                                                        <p>{zugewiesenAnName || <span className='badge badge-outline badge-error'>Nicht zugewiesen</span>}</p>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))
-                        ) : (
-                            <tr>
-                                <td colSpan={1} className="text-center py-4">
-                                    Keine Positionen gefunden, die den Filtern entsprechen.
+                                        {type === 'all' && (
+                                            <div className='badge badge-warning'>
+                                                {
+                                                    gruppe.positionen.filter(p => {
+                                                        const assignmentDetails = p.assignments?.[p.timeSlotKey];
+                                                        return !assignmentDetails || !assignmentDetails.mitarbeiterId;
+                                                    }).length
+                                                } offen
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className='flex flex-wrap gap-4'>
+                                        {gruppe.positionen.map((position) => {
+                                            const zugewiesenAnName = assignedPositionsMap[`${position.positionsId}-${position.timeSlotKey}`];
+                                            const isActive = isCurrentTimeSlotActive(position, currentTime);
+                                            const cardClassName = `card border p-2  shadow-sm bg-base-100 min-w-[160px] ${isActive ? 'bg-green-200' : ''}`;
+                                            return (
+                                                <div key={position.positionsId + position.timeSlotKey}
+                                                     className={cardClassName}>
+                                                    <p className='font-semibold'>{position.tag}</p>
+                                                    <p>{position.von} - {position.bis}</p>
+                                                    <p>{zugewiesenAnName ||
+                                                        <span className='badge badge-outline badge-error'>Nicht zugewiesen</span>}</p>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </td>
                             </tr>
-                        )}
-                        </tbody>
-                    </table>
-                </div>
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan={1} className="text-center py-4">
+                                Keine Positionen gefunden, die den Filtern entsprechen.
+                            </td>
+                        </tr>
+                    )}
+                    </tbody>
+                </table>
             </div>
             {sortiertePositionenGruppen.length > ITEMS_PER_PAGE && (
                 <div className='mt-4 flex justify-center'>
@@ -258,7 +258,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                     />
                 </div>
             )}
-        </div>
+        </>
     );
 };
 

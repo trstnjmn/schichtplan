@@ -203,22 +203,25 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     }, [collectedZuweisungen, currentTime, isCurrentTimeSlotActive]);
 
     return (
-        <div className='card w-full shadow-xl bg-base-100'>
-            <div className='card-header'>
+        <div className='card w-full shadow-xl bg-base-100 p-4'>
+            <div className='card-header p-0'>
                 <div className='card-title'>
                     <CardHeader item={mitarbeiter}/>
                 </div>
             </div>
-            <div className='card-body'>
+            <div className='card-body p-0'>
+                <div className="divider my-0"></div>
                 {isFavorite && currentActiveShift && (
                     <div className='alert alert-success text-xl mb-4' role="alert">
                         Deine aktuelle Schicht ist jetzt von <span
-                        className='font-bold'>{currentActiveShift.position.position}</span> von <span className='font-bold'>{currentActiveShift.timeSlot.von} - {currentActiveShift.timeSlot.bis}</span> Uhr
+                        className='font-bold'>{currentActiveShift.position.position}</span> von <span
+                        className='font-bold'>{currentActiveShift.timeSlot.von} - {currentActiveShift.timeSlot.bis}</span> Uhr
                     </div>
                 )}
                 {isFavorite && foundNextShift && minutesUntilNextShift !== null && minutesUntilNextShift <= 60 && (
                     <div className='alert alert-soft alert-primary mb-4' role="alert">
-                        Deine nächste Schicht <span className='font-bold'>{nextPositionName}</span> beginnt in <span className='font-bold'>{minutesUntilNextShift} Minuten.</span>
+                        Deine nächste Schicht <span className='font-bold'>{nextPositionName}</span> beginnt in <span
+                        className='font-bold'>{minutesUntilNextShift} Minuten.</span>
                     </div>
                 )}
                 {collectedZuweisungen.length > 0 ? (
@@ -234,12 +237,13 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                         onClick={() => openModal(index)}
                                     >
                                         <span className='font-bold ml-2'>{zuweisung.position?.position}</span>
-                                        <span className='ml-2'>{zuweisung.tag} {zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis}</span>
+                                        <span
+                                            className='ml-2'>{zuweisung.tag} {zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis}</span>
                                         <span className='flex flex-row gap-1 ml-2'>
                                             {zuweisung.position?.raeumungsposition && <RaeumungspositionIcon/>}
                                             {zuweisung.position?.funk && <FunkIcon/>}
                                             {zuweisung.position?.elder && (<ElderIcon/>)}
-                                        </span >
+                                        </span>
                                         {isFavorite && (
                                             <span className='ml-2'>{zuweisung.position?.wegweiser}</span>
                                         )}
@@ -255,7 +259,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                 ref={modalRef}
                                             >
                                                 <div className='card-header flex justify-between'>
-                                                    <h5 className='card-title'><span>{zuweisung.position?.position}</span><span className='ml-4 font-light text-base'>{zuweisung.tag} {zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis} Uhr</span> </h5>
+                                                    <h5 className='card-title'>
+                                                        <span>{zuweisung.position?.position}</span><span
+                                                        className='ml-4 font-light text-base'>{zuweisung.tag} {zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis} Uhr</span>
+                                                    </h5>
                                                     <button
                                                         type='button'
                                                         className='btn btn-text'
