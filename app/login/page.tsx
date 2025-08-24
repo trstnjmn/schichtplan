@@ -15,13 +15,13 @@ export default function Login() {
 
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (!user) {
                 router.push('/login');
             }
         });
 
-        return () => unsubscribe();
+        return;
     }, [router]);
 
     const handleSignIn = async () => {
@@ -29,7 +29,7 @@ export default function Login() {
             const persistence = rememberMe ? browserLocalPersistence : browserSessionPersistence;
             await setPersistence(auth, persistence);
             await signInWithEmailAndPassword(auth, email, password);
-            router.push('schichteinteilung');
+            router.push('/');
         } catch (error) {
             console.error('Fehler bei der Anmeldung:', error);
             router.push('/');

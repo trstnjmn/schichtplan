@@ -2,9 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import getTeams from "@/app/lib/getTeams";
+import getAppSettings from "@/app/lib/getAppSettings";
 import { addDoc, collection, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
-import { Position, Teams} from "@/app/lib/types";
+import { Position, Teams, DayWithTimeSlots } from "@/app/lib/types";
+import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
 
 interface PositionModalProbs {
     isOpen: boolean;
@@ -17,40 +19,50 @@ interface PositionModalProbs {
 
 const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPositionUpdated, onPositionDeleted }: PositionModalProbs) => {
     const [position, setPosition] = useState('');
-    const [schicht, setSchicht] = useState('');
+    const [tags, setTags] = useState<DayWithTimeSlots[]>([]);
     const [funk, setFunk] = useState(false);
     const [raeumungsposition, setRaeumungsposition] = useState(false);
     const [elder, setElder] = useState(false);
     const [details, setDetails] = useState('');
     const [team, setTeam] = useState('');
     const [mitarbeiter, setMitarbeiter] = useState('');
-    const [von, setVon] = useState('');
-    const [bis, setBis] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
+
+    const [wegweiser, setWegweiser] = useState('');
+    const [language, setLanguage] = useState('');
+    const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
+
+    const allDays = ['Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag'];
 
     useEffect(() => {
         if (initialPosition) {
             setPosition(initialPosition.position ?? '');
-            setSchicht(initialPosition.schicht ?? '');
+            setWegweiser(initialPosition.wegweiser ?? '');
+            setLanguage(initialPosition.language ?? '');
+
+            if (initialPosition.tags) {
+                setTags(initialPosition.tags);
+            } else {
+                setTags([]);
+            }
+
             setFunk(initialPosition.funk ?? false);
             setRaeumungsposition(initialPosition.raeumungsposition ?? false);
             setElder(initialPosition.elder ?? false);
             setDetails(initialPosition.details ?? '');
             setTeam(initialPosition.team ?? '');
             setMitarbeiter(initialPosition.mitarbeiter ?? '');
-            setVon(initialPosition.von ?? '');
-            setBis(initialPosition.bis ?? '');
         } else {
             setPosition('');
-            setSchicht('');
+            setTags([]);
             setFunk(false);
             setRaeumungsposition(false);
             setElder(false);
             setDetails('');
             setTeam('');
             setMitarbeiter('');
-            setVon('');
-            setBis('');
+            setWegweiser('');
+            setLanguage('');
         }
     }, [initialPosition, isOpen]);
 
@@ -58,32 +70,43 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
         getTeams((fetchedTeams) => {
             setTeams(fetchedTeams);
         });
+
+        getAppSettings((settings) => {
+            if (settings) {
+                setAvailableLanguages(settings.languages || []);
+            }
+        });
     }, []);
+
+    const handleRemoveTag = (dayToRemove: string) => {
+        setTags(tags.filter(t => t.tag !== dayToRemove));
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const positionsDataToUpdate = {
+
+        const positionsDataToSave = {
             position,
-            schicht,
+            tags,
             funk,
             raeumungsposition,
             elder,
             details,
             team,
             mitarbeiter: mitarbeiter,
-            von,
-            bis,
+            wegweiser,
+            language,
         };
 
         try {
             if (initialPosition?.positionsId) {
                 const positionsDocRef = doc(db, 'position', initialPosition.positionsId);
-                await updateDoc(positionsDocRef, positionsDataToUpdate);
-                onPositionUpdated?.({ positionsId: initialPosition.positionsId, ...positionsDataToUpdate });
+                await updateDoc(positionsDocRef, positionsDataToSave);
+                onPositionUpdated?.({ positionsId: initialPosition.positionsId, ...positionsDataToSave });
             } else {
                 const mitarbeiterCollectionRef = collection(db, 'position');
-                const docRef = await addDoc(mitarbeiterCollectionRef, positionsDataToUpdate);
-                onPositionAdded?.({ positionsId: docRef.id, ...positionsDataToUpdate });
+                const docRef = await addDoc(mitarbeiterCollectionRef, positionsDataToSave);
+                onPositionAdded?.({ positionsId: docRef.id, ...positionsDataToSave });
             }
             onClose();
         } catch (error) {
@@ -106,29 +129,39 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
         }
     };
 
+    const handleUpdateTags = (updatedDay: DayWithTimeSlots) => {
+        setTags(prev => prev.map(t => t.tag === updatedDay.tag ? updatedDay : t));
+    };
+
+    const handleAddDay = (day: string) => {
+        if (day && !tags.some(t => t.tag === day)) {
+            setTags(prevTags => [...prevTags, { tag: day, timeSlots: [] }]);
+        }
+    };
+
     if (!isOpen) return null;
 
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
-            <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col'>
-                <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
-                <div className='p-4'>
+            <div className='card bg-base-200 h-full w-full overflow-y-auto'>
+                <div className='card-header'>
+                    <h1 className='card-title'>{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
+                </div>
+                <div className='card-body'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
-                        <div className='flex flex-wrap gap-4'>
+                        <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4'>
                             <div>
-                                <label htmlFor='position' className='label-text'>Position</label>
                                 <input
                                     type='text'
                                     id='position'
                                     className='input'
                                     value={position}
                                     onChange={(e) => setPosition(e.target.value)}
-                                    placeholder='Position'
+                                    placeholder='Position Name'
                                     required
                                 />
                             </div>
                             <div>
-                                <label htmlFor='team' className='label-text'>Team</label>
                                 <select
                                     id='team'
                                     className='select'
@@ -144,57 +177,23 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor='schicht' className='label-text'>Tageszeit</label>
                                 <select
-                                    id='schicht'
-                                    className='select select-bordered'
-                                    value={schicht}
-                                    onChange={(e) => setSchicht(e.target.value)}
-                                    required
+                                    id='language'
+                                    className='select'
+                                    value={language}
+                                    onChange={(e) => setLanguage(e.target.value)}
                                 >
-                                    <option value=''>Tageszeit auswählen ...</option>
-                                    <option value="Freitag Früh">Freitag Früh</option>
-                                    <option value="Freitag Mittag">Freitag Mittag</option>
-                                    <option value="Freitag Spät">Freitag Spät</option>
-                                    <option value="Freitag Open End">Freitag Open End</option>
-                                    <option value="Freitag Dauer">Freitag Dauer</option>
-                                    <option value="Samstag Früh">Samstag Früh</option>
-                                    <option value="Samstag Mittag">Samstag Mittag</option>
-                                    <option value="Samstag Spät">Samstag Spät</option>
-                                    <option value="Samstag Open End">Samstag Open End</option>
-                                    <option value="Samstag Dauer">Samstag Dauer</option>
-                                    <option value="Sonntag Früh">Sonntag Früh</option>
-                                    <option value="Sonntag Mittag">Sonntag Mittag</option>
-                                    <option value="Sonntag Spät">Sonntag Spät</option>
-                                    <option value="Sonntag Open End">Sonntag Open End</option>
-                                    <option value="Sonntag Dauer">Sonntag Dauer</option>
+                                    <option value="">Sprachsektor wählen</option>
+                                    {availableLanguages.length > 0 ? (
+                                        availableLanguages.map((lang) => (
+                                            <option key={lang} value={lang}>{lang}</option>
+                                        ))
+                                    ) : (
+                                        <option value="" disabled>Keine Sprachen in den App-Einstellungen
+                                            definiert</option>
+                                    )}
                                 </select>
                             </div>
-                            <div>
-                                <label htmlFor='von' className='label-text'>Von</label>
-                                <input
-                                    type='time'
-                                    id='von'
-                                    className='input'
-                                    value={von}
-                                    onChange={(e) => setVon(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor='bis' className='label-text'>Bis</label>
-                                <input
-                                    type='time'
-                                    id='bis'
-                                    className='input'
-                                    value={bis}
-                                    onChange={(e) => setBis(e.target.value)}
-                                    required
-                                />
-                            </div>
-
-                        </div>
-                        <div className='flex flex-wrap gap-4'>
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
@@ -211,7 +210,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                     checked={raeumungsposition}
                                     onChange={(e) => setRaeumungsposition(e.target.checked)}
                                 />
-                            <label className='label-text'>Räumungsposition</label>
+                                <label className='label-text'>Räumungsposition</label>
                             </div>
                             <div className='flex items-center gap-1'>
                                 <input
@@ -223,38 +222,84 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 <label className='label-text'>Nur Älteste</label>
                             </div>
                         </div>
+                        <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
+                            <div>
+                                <select
+                                    className='select select-bordered'
+                                    onChange={(e) => handleAddDay(e.target.value)}
+                                    value=""
+                                >
+                                    <option value=''>Tag hinzufügen ...</option>
+                                    {allDays.filter(day => !tags.some(t => t.tag === day)).map(day => (
+                                        <option key={day} value={day}>
+                                            {day}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
                         <div>
-                            <label htmlFor='details' className='label-text'>Information</label>
-                            <textarea
-                                id='details'
-                                className='textarea'
-                                rows={8}
-                                value={details}
-                                onChange={(e) => setDetails(e.target.value)}
-                                placeholder='Information'
-                            />
-                        </div>
-                        <div className='flex justify-end gap-2'>
-                            <button
-                                type='button'
-                                className='btn'
-                                onClick={onClose}>
-                                Abbrechen
-                            </button>
-                            {initialPosition?.positionsId && (
-                                <button
-                                    type="button"
-                                    className='btn btn-error'
-                                    onClick={handleDelete}>
-                                    Löschen
-                                </button>
+                            {tags.length > 0 && (
+                                <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
+                                    {tags
+                                        .sort((a, b) => allDays.indexOf(a.tag) - allDays.indexOf(b.tag))
+                                        .map(tagWithTimeSlots => (
+                                            <DayTimeSlotEditor
+                                                key={tagWithTimeSlots.tag}
+                                                dayWithTimeSlots={tagWithTimeSlots}
+                                                onUpdate={handleUpdateTags}
+                                                onRemove={handleRemoveTag}
+                                            />
+                                        ))}
+                                </div>
                             )}
-                            <button type='submit'
-                                    className='btn btn-primary'>
-                                {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
-                            </button>
                         </div>
+                        <div>
+                            <div>
+                                <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
+                                <textarea
+                                    id='wegweiser'
+                                    placeholder='Wegweiser'
+                                    className='textarea'
+                                    rows={1}
+                                    value={wegweiser}
+                                    onChange={(e) => setWegweiser(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor='details' className='label-text'>Information:</label>
+                                <textarea
+                                    id='details'
+                                    className='textarea'
+                                    rows={8}
+                                    value={details}
+                                    onChange={(e) => setDetails(e.target.value)}
+                                    placeholder='Information'
+                                />
+                            </div>
+                        </div>
+
                     </form>
+                </div>
+                <div className='card-action flex justify-end gap-2 p-2'>
+                    <button
+                        type='button'
+                        className='btn'
+                        onClick={onClose}>
+                        Abbrechen
+                    </button>
+                    {initialPosition?.positionsId && (
+                        <button
+                            type="button"
+                            className='btn btn-error'
+                            onClick={handleDelete}>
+                            Löschen
+                        </button>
+                    )}
+                    <button type='submit'
+                            className='btn btn-primary'>
+                        {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
+                    </button>
                 </div>
             </div>
         </div>

@@ -1,28 +1,25 @@
-
-export interface MitarbeiterMitZuweisungen extends Mitarbeiter {
-    freitagZuweisung1?: Position | null;
-    freitagZuweisung2?: Position | null;
-    freitagZuweisung3?: Position | null;
-    samstagZuweisung1?: Position | null;
-    samstagZuweisung2?: Position | null;
-    samstagZuweisung3?: Position | null;
-    sonntagZuweisung1?: Position | null;
-    sonntagZuweisung2?: Position | null;
-    sonntagZuweisung3?: Position | null;
-}
-
 export interface Position {
     positionsId?: string;
     position: string;
-    schicht: string;
+    tags: DayWithTimeSlots[];
+    funk: boolean;
     raeumungsposition: boolean;
     elder: boolean;
-    funk: boolean;
     details: string;
     team: string;
-    von: string;
-    bis: string;
-    mitarbeiter?: string;
+    mitarbeiter: string;
+    wegweiser: string;
+    language: string;
+    assignments?: { [timeSlotKey: string]: AssignmentDetails };
+    parkausweisAbgegeben?: boolean;
+    parkausweisErhalten?: boolean;
+    [key: string]: unknown;
+}
+
+export interface AssignmentDetails {
+    mitarbeiterId: string;
+    parkausweisAbgegeben?: boolean;
+    parkausweisErhalten?: boolean;
 }
 
 export interface Mitarbeiter {
@@ -32,23 +29,43 @@ export interface Mitarbeiter {
     funk: boolean;
     raeumungsposition: boolean;
     elder: boolean;
-    verfuegbareSchichten: string;
+    verfuegbareSchichten: DayWithTimeSlots[];
     details: string;
     team: string;
-    freitagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
-    samstagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
-    sonntagZuweisung?: Omit<Position, 'mitarbeiter'> | null;
+    languages: string[];
     [key: string]: unknown;
+}
+
+export interface DayWithTimeSlots {
+    tag: string;
+    timeSlots: TimeSlot[];
+    ganztagig?: boolean;
+}
+
+export interface TimeSlot {
+    von: string;
+    bis: string;
 }
 
 export interface Teams {
     teamId: string;
     team: string;
-    link: string;
+    links: Link[];
+}
+
+export interface Link {
+    name: string;
+    url: string;
 }
 
 export interface PositionenTableProps {
     positionenListe: Position[];
-    mitarbeiterListe: MitarbeiterMitZuweisungen[];
+    mitarbeiterListe: Mitarbeiter[];
     teamFilterPositionen?: string;
+}
+
+export interface AppSettings {
+    active: boolean;
+    appName: string;
+    languages: string[];
 }

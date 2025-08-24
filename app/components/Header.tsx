@@ -1,41 +1,36 @@
 'use client';
 
+import React from 'react';
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
-import { usePathname } from 'next/navigation';
 import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
-
-interface NavItem {
-    label: string;
-    href: string;
-}
+import getAppSettings from "@/app/lib/getAppSettings";
+import { usePathname } from 'next/navigation'; // Import usePathname
 
 export default function Header(){
-    const pathname = usePathname();
-    const [user, setUser] = useState(false);
+    const [appName, setAppName] = useState('');
+    const [isAdmin, setIsAdmin] = useState(false);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const pathname = usePathname(); // Get the current path
 
-    const navigationItems: NavItem[] = [
-        { label: 'Einsatzplan', href: '/' },
-        { label: 'Übersicht', href: '/uebersicht' },
-        ...(user ? [
-            { label: 'Schichteinteilung', href: '/schichteinteilung' },
-            { label: 'Positionen', href: '/positionen' },
-            { label: 'Mitarbeiter', href: '/mitarbeiter' },
-            { label: 'Teams', href: '/teams' },
-        ] : []),
-    ];
+    React.useEffect(() => {
+        getAppSettings((n) => {
+            setAppName(n?.appName || '');
+        });
+    }, []);
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged((user) => {
             if (user) {
-                setUser(true);
+                // Check if the user has a specific admin claim or role
+                // For this example, we'll assume a user is an admin
+                setIsAdmin(true);
             } else {
-                setUser(false);
+                setIsAdmin(false);
             }
         });
-        return () => unsubscribe();
+        return;
     }, []);
 
     const toggleDrawer = () => {
@@ -46,36 +41,44 @@ export default function Header(){
         setIsDrawerOpen(false);
     };
 
+    const getLinkClasses = (href: string) => {
+        const isActive = href === pathname || (href === '/' && pathname === '/');
+        return `${isActive ? 'text-primary font-bold' : ''}`;
+    };
+
+    const naviLinks = () => {
+        return (
+            <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
+                <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
+                <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
+                {isAdmin && (
+                    <Link href='/schichten' className={getLinkClasses('/schichten')}>Schichten</Link>
+                )}
+                {isAdmin && (
+                    <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
+                )}
+                {isAdmin && (
+                    <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
+                )}
+            </div>
+        )
+    }
+
     return (
         <>
             <nav className='navbar rounded-box shadow-base-300/20 shadow-sm'>
                 <div className='navbar-start'>
                     <Link className='link text-base-content hover:text-primary text-xl font-bold no-underline' href='#'>
-                        Schichtplan
+                        {appName}
                     </Link>
                 </div>
-                <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
-                    {navigationItems.map((item) => {
-                        const isActive = pathname === item.href;
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={closeDrawer}
-                                className={`block py-2 ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}
-                            >
-                                {item.label}
-                            </Link>
-                        );
-                    })}
-
-                </div>
+                {naviLinks()}
                 <div className='navbar-end items-center gap-4'>
                     <div className='hidden md:inline-block'>
-                        {!user && (
+                        {!isAdmin && (
                             <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
                         )}
-                        {user && (
+                        {isAdmin && (
                             <div >
                                 <LogoutButton />
                             </div>
@@ -92,7 +95,6 @@ export default function Header(){
                         >Navigation öffnen
                         </button>
                     </div>
-
                 </div>
             </nav>
 
@@ -114,30 +116,26 @@ export default function Header(){
                     >X
                     </button>
                 </div>
-                <div className='drawer-body p-4'>
-                    <nav className='space-y-2'>
-                        {navigationItems.map((item) => {
-                            const isActive = pathname === item.href;
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={closeDrawer}
-                                    className={`block ${isActive ? 'text-primary font-bold' : 'text-base-content hover:text-primary'}`}
-                                >
-                                    {item.label}
-                                </Link>
-                            );
-                        })}
-                    </nav>
+                <div className='p-4 flex flex-col gap-2'>
+                    <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
+                    <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
+                    {isAdmin && (
+                        <Link href='/schichten' className={getLinkClasses('/schichten')}>Schichten</Link>
+                    )}
+                    {isAdmin && (
+                        <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
+                    )}
+                    {isAdmin && (
+                        <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
+                    )}
                 </div>
                 <div className='drawer-footer p-4 border-t'>
-                        {!user && (
-                            <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
-                        )}
-                        {user && (
-                            <LogoutButton />
-                        )}
+                    {!isAdmin && (
+                        <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
+                    )}
+                    {isAdmin && (
+                        <LogoutButton />
+                    )}
                 </div>
             </div>
             {isDrawerOpen && (
