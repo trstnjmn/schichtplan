@@ -1,20 +1,75 @@
+// app/components/RaeumungsPositionenTable.tsx
 'use client';
 
-import React from 'react';
+import React, {useCallback, useMemo} from 'react';
 import {Position, PositionenTableProps} from "@/app/lib/types";
+import {TeamHeader} from "@/app/components/Icons";
+
+const weekdaysOrder = [ 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag',];
+
+interface ShiftInstance {
+    positionDetails: Position;
+    day: string;
+    timeSlot: { von: string; bis: string };
+    timeSlotKey: string;
+}
 
 const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe }) => {
-    const raeumungsPositionen = positionenListe
-        .filter(position => position.raeumungsposition)
-        .sort((a, b) => {
-            const aString = `${a.position} (${a.schicht}, ${a.von}`;
-            const bString = `${b.position} (${b.schicht}, ${b.von}`;
-            return aString.localeCompare(bString);
+    const raeumungsSchichten = useMemo(() => {
+        const shifts: ShiftInstance[] = [];
+        // Die Liste ist bereits vorgefiltert, daher müssen wir nur noch über die "tags" iterieren
+        positionenListe.forEach(position => {
+            position.tags?.forEach(tag => {
+                tag.timeSlots.forEach((timeSlot, index) => {
+                    shifts.push({
+                        positionDetails: position,
+                        day: tag.tag,
+                        timeSlot: timeSlot,
+                        timeSlotKey: `${tag.tag}-${index}`
+                    });
+                });
+            });
         });
 
+        shifts.sort((a, b) => {
+            const positionComparison = a.positionDetails.position.localeCompare(b.positionDetails.position);
+            if (positionComparison !== 0) {
+                return positionComparison;
+            }
+            const dayComparison = weekdaysOrder.indexOf(a.day) - weekdaysOrder.indexOf(b.day);
+            if (dayComparison !== 0) {
+                return dayComparison;
+            }
+            return a.timeSlot.von.localeCompare(b.timeSlot.von);
+        });
+
+        return shifts;
+    }, [positionenListe]);
+
+    const getAssignedMitarbeiterName = useCallback((position: Position, timeSlotKey: string): string => {
+        if (!position.assignments || !position.positionsId || !position.assignments[timeSlotKey]) {
+            return "Nicht zugewiesen";
+        }
+
+        const assignmentDetails = position.assignments[timeSlotKey];
+
+        if (assignmentDetails && typeof assignmentDetails === 'object' && 'mitarbeiterId' in assignmentDetails) {
+            const assignedMitarbeiterId = assignmentDetails.mitarbeiterId;
+            const mitarbeiter = mitarbeiterListe.find(m => m.mitarbeiterId === assignedMitarbeiterId);
+            return mitarbeiter ? mitarbeiter.name : "Unbekannter Mitarbeiter";
+        }
+
+        if (assignmentDetails) {
+            const mitarbeiter = mitarbeiterListe.find(m => m.mitarbeiterId === assignmentDetails);
+            return mitarbeiter ? mitarbeiter.name : "Unbekannter Mitarbeiter (alt)";
+        }
+
+        return "Nicht zugewiesen";
+    }, [mitarbeiterListe]);
+
     const downloadTable = (format: 'csv' | 'tsv') => {
-        if (raeumungsPositionen.length === 0) {
-            alert('Keine Daten zum Herunterladen.');
+        if (raeumungsSchichten.length === 0) {
+            console.warn('Keine Daten zum Herunterladen (Räumungspositionen).');
             return;
         }
 
@@ -25,36 +80,21 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
         const now = new Date();
         const currentDate = `Download Datum: ${now.toLocaleDateString('de-DE')} ${now.toLocaleTimeString('de-DE')}`;
 
-        const headers = ["Position", "Schicht", "Von", "Bis", "Räumungshelfer"];
+        const headers = ["Position", "Tag", "Von", "Bis", "Räumungshelfer", "Team"];
         const dataRows = [
             headers.join(delimiter)
         ];
 
-        raeumungsPositionen.forEach(position => {
-            let zugewiesenerMitarbeiterName: string | null = null;
-            const zugewiesenerMitarbeiter = mitarbeiterListe.find(mitarbeiter => {
-                const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                for (const tag of tage) {
-                    for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                        const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                        if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                            return true;
-                        }
-                    }
-                }
-                return false;
-            });
-            if (zugewiesenerMitarbeiter) {
-                zugewiesenerMitarbeiterName = zugewiesenerMitarbeiter.name;
-            }
+        raeumungsSchichten.forEach(shift => {
+            const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(shift.positionDetails, shift.timeSlotKey);
 
             const rowData = [
-                position.position,
-                position.schicht,
-                position.von,
-                position.bis,
-                zugewiesenerMitarbeiterName || "Nicht zugewiesen"
+                shift.positionDetails.position,
+                shift.day,
+                shift.timeSlot.von,
+                shift.timeSlot.bis,
+                zugewiesenerMitarbeiterName,
+                shift.positionDetails.team || ''
             ];
             dataRows.push(rowData.join(delimiter));
         });
@@ -84,35 +124,20 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                 <div className='overflow-x-auto w-full rounded-lg'>
                     <table className='table-striped table'>
                         <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
+                        <tr>
                             <th>Position</th>
                             <th>Räumungshelfer</th>
+                            <th>Team</th>
                         </tr>
                         </thead>
                         <tbody>
-                        {raeumungsPositionen.map(position => {
-                            let zugewiesenerMitarbeiterName: string | null = null;
-                            const zugewiesenerMitarbeiter = mitarbeiterListe.find(mitarbeiter => {
-                                const tage = ['Freitag', 'Samstag', 'Sonntag'];
-                                for (const tag of tage) {
-                                    for (let i = 1; i <= (mitarbeiter.extraschicht ? 3 : 1); i++) {
-                                        const zuweisungsFeld = `${tag.toLowerCase()}Zuweisung${i}`;
-                                        const zuweisung = mitarbeiter[zuweisungsFeld] as Position | null;
-                                        if (zuweisung && zuweisung.positionsId === position.positionsId) {
-                                            return true;
-                                        }
-                                    }
-                                }
-                                return false;
-                            });
-                            if (zugewiesenerMitarbeiter) {
-                                zugewiesenerMitarbeiterName = zugewiesenerMitarbeiter.name;
-                            }
+                        {raeumungsSchichten.map(shift => {
+                            const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(shift.positionDetails, shift.timeSlotKey);
 
                             return (
-                                <tr key={position.positionsId}>
-                                    <td className="">{position.position} ({position.schicht}, {position.von}-{position.bis})</td>
-                                    {zugewiesenerMitarbeiter ? (
+                                <tr key={shift.positionDetails.positionsId + shift.timeSlotKey}>
+                                    <td><span className='font-bold'>{shift.positionDetails.position}</span> {shift.day} {shift.timeSlot.von} - {shift.timeSlot.bis}</td>
+                                    {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
                                         <td><span
                                             className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
                                         </td>
@@ -121,22 +146,20 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenLi
                                             className='badge badge-outline badge-error'>Nicht zugewiesen</span>
                                         </td>
                                     )}
-
+                                    <td><TeamHeader teamHeader={shift.positionDetails.team} /></td>
                                 </tr>
                             );
                         })}
-                        {raeumungsPositionen.length === 0 && (
+                        {raeumungsSchichten.length === 0 && (
                             <tr>
-                                <td colSpan={3} className='text-center'>Keine Räumungspositionen vorhanden</td>
+                                <td colSpan={6} className='text-center'>Keine Räumungspositionen vorhanden</td>
                             </tr>
                         )}
                         </tbody>
                     </table>
                 </div>
-
             </div>
         </>
-
     );
 };
 

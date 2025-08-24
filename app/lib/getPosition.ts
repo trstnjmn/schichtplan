@@ -1,40 +1,96 @@
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy, DocumentData } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
-import {Position} from "@/app/lib/types";
+import { Position, AssignmentDetails } from "@/app/lib/types"; // AssignmentDetails importieren
 
-export default function getPosition(callback: (positionen: Position[]) => void) {
-    const teamCollection = collection(db, 'position');
+const adaptPositionData = (data: DocumentData, id: string): Position => {
+    const adaptedAssignments: { [timeSlotKey: string]: AssignmentDetails } = {};
+    if (data.assignments) {
+        for (const key in data.assignments) {
+            const value = data.assignments[key];
+            if (typeof value === 'string') {
+                adaptedAssignments[key] = {
+                    mitarbeiterId: value,
+                    parkausweisAbgegeben: false,
+                    parkausweisErhalten: false,
+                };
+            } else if (typeof value === 'object' && value !== null && 'mitarbeiterId' in value) {
+                // Neues Format: AssignmentDetails-Objekt
+                adaptedAssignments[key] = {
+                    mitarbeiterId: value.mitarbeiterId,
+                    parkausweisAbgegeben: value.parkausweisAbgegeben || false,
+                    parkausweisErhalten: value.parkausweisErhalten || false,
+                };
+            }
+        }
+    }
 
-    onSnapshot(teamCollection, (snapshot) => {
+    const commonProps = {
+        positionsId: id,
+        position: data.position || '',
+        funk: data.funk || false,
+        raeumungsposition: data.raeumungsposition || false,
+        elder: data.elder || false,
+        details: data.details || '',
+        team: data.team || '',
+        mitarbeiter: data.mitarbeiter || '',
+        wegweiser: data.wegweiser || '',
+        language: data.language || '',
+        assignments: adaptedAssignments,
+        parkausweisAbgegeben: data.parkausweisAbgegeben || false,
+        parkausweisErhalten: data.parkausweisErhalten || false,
+    };
+
+    if (data.tags) {
+        return {
+            ...commonProps,
+            tags: data.tags || [],
+        };
+    }
+
+    if (data.schicht) {
+        return {
+            ...commonProps,
+            tags: [
+                {
+                    tag: data.schicht,
+                    timeSlots: [
+                        {
+                            von: data.von || '',
+                            bis: data.bis || '',
+                        },
+                    ],
+                },
+            ],
+        };
+    }
+
+    return {
+        ...commonProps,
+        tags: [],
+    };
+};
+
+export default function getPositions(callback: (positionen: Position[]) => void) {
+    const positionCollectionRef = collection(db, 'position');
+    const positionQuery = query(positionCollectionRef, orderBy('position'));
+
+    onSnapshot(positionQuery, (snapshot) => {
         if (snapshot.empty) {
             console.log("Keine Daten gefunden");
+            callback([]);
             return;
         }
 
         const fetchedPositionen: Position[] = snapshot.docs.map((doc) => {
             const data = doc.data();
-            return {
-                positionsId: doc.id,
-                position: data.position || '',
-                schicht: data.schicht || '',
-                raeumungsposition: data.raeumungsposition || false,
-                funk: data.funk || false,
-                elder: data.elder || false,
-                details: data.details || '',
-                team: data.team || '',
-                von: data.von || '',
-                bis: data.bis || '',
-            };
+            return adaptPositionData(data, doc.id);
         });
 
-        // Sortiere das fetchedPositionen Array nach der Position
-        const sortiertePositionen = fetchedPositionen.sort((a, b) =>
-            a.position.localeCompare(b.position)
-        );
-
-        callback(sortiertePositionen); // Pass the sorted data to the callback
+        callback(fetchedPositionen);
     }, (err) => {
         console.log('Fehler beim Laden der Daten: ' + err.message);
+        callback([]);
     });
 
+    return;
 }

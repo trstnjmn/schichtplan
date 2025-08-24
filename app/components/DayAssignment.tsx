@@ -1,123 +1,101 @@
-import React, { memo } from 'react';
-import { MitarbeiterMitZuweisungen, Position } from "@/app/lib/types";
+'use client';
+
+import React, { memo, useMemo } from 'react';
+import { Position, Mitarbeiter, AssignmentDetails } from '@/app/lib/types'; // NEU: AssignmentDetails importieren
 
 interface DayAssignmentProps {
-    tag: string;
-    mitarbeiter: MitarbeiterMitZuweisungen;
-    positionenListe: Position[];
-    handleSchichtZuweisen: (mitarbeiterId: string, schichtId: string | null, tag: string, index: number) => Promise<void>;
-    getZuweisung: (m: MitarbeiterMitZuweisungen, tag: string, index: number) => Position | null;
-    alreadyAssignedPositions: string[];
-    disabled?: boolean;
+    mitarbeiter: Mitarbeiter;
+    day: string;
+    availablePositions: {
+        position: Position;
+        timeSlotKey: string;
+        timeSlot: { von: string; bis: string };
+        assignedTo?: string;
+    }[];
+    currentAssignment: {
+        position: Position;
+        timeSlotKey: string;
+        text: string;
+    } | null;
+    onChange: (oldTimeSlotKey: string, newPositionTimeSlotId: string) => void;
+    allPositions: Position[];
 }
 
 const DayAssignment: React.FC<DayAssignmentProps> = memo(
-    ({
-         tag,
-         mitarbeiter,
-         positionenListe,
-         handleSchichtZuweisen,
-         getZuweisung,
-         alreadyAssignedPositions,
-         disabled,
-     }) => {
-        const numSchichten = mitarbeiter.extraschicht ? 3 : 1;
+    ({ mitarbeiter, day, availablePositions, currentAssignment, onChange, allPositions }) => {
+        const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+            const newPositionTimeSlotId = e.target.value === 'none' ? '' : e.target.value;
+            const oldTimeSlotKey = currentAssignment ? currentAssignment.timeSlotKey : '';
+            onChange(oldTimeSlotKey, newPositionTimeSlotId);
+        };
 
-        const filteredPositionen = React.useMemo(() => {
-            const assignedPositionsForThisDay = [
-                getZuweisung(mitarbeiter, tag, 0),
-                getZuweisung(mitarbeiter, tag, 1),
-                getZuweisung(mitarbeiter, tag, 2)
-            ].filter(Boolean) as Position[];
+        const hasAvailableTimeSlot = mitarbeiter.verfuegbareSchichten?.some(
+            (verfuegbarkeit) => verfuegbarkeit.tag === day
+        );
 
-            const positions = positionenListe.filter((pos) => {
-                const position = pos as Position;
-                const isPositionCurrentlyAssigned = assignedPositionsForThisDay.some(
-                    (assignedPos) => assignedPos.positionsId === position.positionsId
-                );
-
-                return (
-                    position.positionsId !== undefined &&
-                    (!alreadyAssignedPositions.includes(position.positionsId) || isPositionCurrentlyAssigned) &&
-                    mitarbeiter.verfuegbareSchichten
-                        ?.toLowerCase()
-                        ?.split('; ')
-                        ?.map(s => s.trim())
-                        ?.includes(position.schicht?.toLowerCase()) &&
-                    position.schicht?.toLowerCase().includes(tag.toLowerCase()) &&
-                    position.team === mitarbeiter.team &&
-                    (!position.funk || mitarbeiter.funk) &&
-                    (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
-                    (!position.elder || mitarbeiter.elder)
-                );
-            });
-
-            // Add assigned positions to the list if they are not already there
-            assignedPositionsForThisDay.forEach(assignedPos => {
-                if (!positions.some(pos => pos.positionsId === assignedPos.positionsId)) {
-                    positions.push(assignedPos);
+        // NEUE, KORRIGIERTE LOGIK: Zuweisungen für den aktuellen Mitarbeiter am Tag zählen
+        const assignmentsCount = useMemo(() => {
+            let count = 0;
+            allPositions.forEach(pos => {
+                if (pos.assignments) {
+                    Object.entries(pos.assignments).forEach(([timeSlotKey, assignmentDetails]) => {
+                        // Überprüfen, ob die Zuweisungsdetails das erwartete Objektformat haben
+                        const assignedAsObject = assignmentDetails as AssignmentDetails | undefined;
+                        if (timeSlotKey.startsWith(day) && assignedAsObject?.mitarbeiterId === mitarbeiter.mitarbeiterId) {
+                            count++;
+                        }
+                    });
                 }
             });
+            return count;
+        }, [allPositions, mitarbeiter.mitarbeiterId, day]);
 
-            return positions.sort((a, b) => {
-                const posA = a as Position;
-                const posB = b as Position;
-                return (posA.position || '').localeCompare(posB.position || '');
-            });
-        }, [tag, mitarbeiter, positionenListe, alreadyAssignedPositions, getZuweisung]);
+
+        if (!hasAvailableTimeSlot) {
+            return null;
+        }
+
+        const currentValue = currentAssignment ? `${currentAssignment.position.positionsId}-${currentAssignment.timeSlotKey}` : 'none';
 
         return (
-            <div>
-                <label className='label-text'>{tag}</label>
-                <div>
-                    {Array.from({ length: numSchichten }).map((_, index) => {
-                        const currentZuweisung = getZuweisung(mitarbeiter, tag, index);
-                        const isZuweisungValid = currentZuweisung && filteredPositionen.some(p => p.positionsId === currentZuweisung.positionsId);
+            <div className="mb-4">
+                <p className="font-semibold text-lg flex justify-between">
+                    <span>{day}</span>
+                    <span className="text-sm text-gray-500">
+                        {assignmentsCount} Zuweisung{assignmentsCount !== 1 ? 'en' : ''}
+                    </span>
+                </p>
+                <select
+                    className="select select-bordered w-full"
+                    value={currentValue}
+                    onChange={handleSelectChange}
+                >
+                    <option value="none">Keine Zuweisung</option>
+                    {availablePositions.map((item) => {
+                        const optionText = `${item.position.position} (${item.timeSlot.von} - ${item.timeSlot.bis})`;
+                        const assignedText = item.assignedTo && item.assignedTo !== mitarbeiter.name
+                            ? ` - zugewiesen an ${item.assignedTo}`
+                            : '';
 
                         return (
-                            (index === 0 || (index > 0 && getZuweisung(mitarbeiter, tag, index - 1) !== null)) && (
-                                <div key={`${mitarbeiter.mitarbeiterId}-${tag.toLowerCase()}-${index}`} className="relative">
-                                    <select
-                                        className={`select w-full ${!isZuweisungValid && currentZuweisung ? 'bg-red-200 text-red-800 border-red-500' : ''}`}
-                                        value={currentZuweisung?.positionsId || ''}
-                                        onChange={(e) => handleSchichtZuweisen(mitarbeiter.mitarbeiterId!, e.target.value || null, tag, index)}
-                                        disabled={disabled}
-                                    >
-                                        <option value=''>Schicht wählen ...</option>
-                                        {filteredPositionen.map((position) => (
-                                            <option key={position.positionsId} value={position.positionsId}>
-                                                {position.position}: {position.schicht.split(' ')[1]} {position.von} - {position.bis}
-                                                {position.raeumungsposition ? ' (R)' : ''}
-                                                {position.funk ? ' (F)' : ''}
-                                                {position.elder ? ' (Ä)' : ''}
-                                                {/* Hinweis: Diese Zuweisung passt nicht mehr zum Mitarbeiter */}
-                                                {!isZuweisungValid && currentZuweisung?.positionsId === position.positionsId && " (Passt nicht mehr)"}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {!isZuweisungValid && currentZuweisung && (
-                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-red-500 text-sm italic">
-                                            (Passt nicht mehr)
-                                        </span>
-                                    )}
-                                </div>
-                            )
+                            <option
+                                key={`${item.position.positionsId}-${item.timeSlotKey}`}
+                                value={`${item.position.positionsId}-${item.timeSlotKey}`}
+                                disabled={!!item.assignedTo && item.assignedTo !== mitarbeiter.name}
+                            >
+                                {optionText}{assignedText}
+                            </option>
                         );
                     })}
-                </div>
+                    {currentAssignment && !availablePositions.find(
+                        item => item.position.positionsId === currentAssignment.position.positionsId
+                    ) && (
+                        <option value={currentValue} disabled>
+                            (Aktuell: {currentAssignment.text})
+                        </option>
+                    )}
+                </select>
             </div>
-        );
-    },
-    (prevProps, nextProps) => {
-        // ... (existing memo check)
-        return (
-            prevProps.tag === nextProps.tag &&
-            prevProps.mitarbeiter === nextProps.mitarbeiter &&
-            prevProps.positionenListe === nextProps.positionenListe &&
-            prevProps.handleSchichtZuweisen === nextProps.handleSchichtZuweisen &&
-            prevProps.getZuweisung === nextProps.getZuweisung &&
-            prevProps.alreadyAssignedPositions === nextProps.alreadyAssignedPositions &&
-            prevProps.disabled === nextProps.disabled
         );
     }
 );
