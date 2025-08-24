@@ -1,60 +1,72 @@
-import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { collection, onSnapshot, query } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
-import { Position } from "@/app/lib/types";
+import { Position, DayWithTimeSlots, TimeSlot, AssignmentDetails } from "@/app/lib/types";
+import { DocumentData } from "@firebase/firestore";
 
-const adaptPositionData = (data: Position, id: string): Position => {
-    if (data.tags) {
-        return {
-            positionsId: id,
-            ...data,
-            mitarbeiter: data.mitarbeiter || '',
-        };
-    }
-
-    if (data.schicht) {
-        return {
-            positionsId: id,
-            position: data.position || '',
-            raeumungsposition: data.raeumungsposition || false,
-            funk: data.funk || false,
-            elder: data.elder || false,
-            details: data.details || '',
-            team: data.team || '',
-            mitarbeiter: data.mitarbeiter || '',
-            tags: [
-                {
-                    tag: data.schicht,
-                    timeSlots: [
-                        {
-                            von: data.von || '',
-                            bis: data.bis || '',
-                        },
-                    ],
-                },
-            ],
-            wegweiser: data.wegweiser || '',
-            language: data.language || '',
-        };
-    }
-
-    return {
+const adaptPositionData = (data: DocumentData, id: string): Position => {
+    const defaultPosition: Position = {
         positionsId: id,
         position: '',
-        raeumungsposition: false,
+        tags: [],
         funk: false,
+        raeumungsposition: false,
         elder: false,
         details: '',
         team: '',
-        tags: [],
         mitarbeiter: '',
         wegweiser: '',
         language: '',
+        assignments: {},
+        parkausweisAbgegeben: false,
+        parkausweisErhalten: false,
     };
+
+    if (data.tags && Array.isArray(data.tags)) {
+        return {
+            ...defaultPosition,
+            ...data as Partial<Position>,
+            positionsId: id,
+            tags: data.tags as DayWithTimeSlots[],
+            mitarbeiter: (data.mitarbeiter as string) || defaultPosition.mitarbeiter,
+            assignments: (data.assignments as { [key: string]: AssignmentDetails }) || defaultPosition.assignments,
+            parkausweisAbgegeben: (data.parkausweisAbgegeben as boolean) || defaultPosition.parkausweisAbgegeben,
+            parkausweisErhalten: (data.parkausweisErhalten as boolean) || defaultPosition.parkausweisErhalten,
+        };
+    }
+
+    if (data.schicht && typeof data.schicht === 'string') {
+        const von = (data.von as string) || '';
+        const bis = (data.bis as string) || '';
+        const timeSlots: TimeSlot[] = von && bis ? [{ von, bis }] : [];
+
+        return {
+            ...defaultPosition,
+            positionsId: id,
+            position: (data.position as string) || defaultPosition.position,
+            raeumungsposition: (data.raeumungsposition as boolean) || defaultPosition.raeumungsposition,
+            funk: (data.funk as boolean) || defaultPosition.funk,
+            elder: (data.elder as boolean) || defaultPosition.elder,
+            details: (data.details as string) || defaultPosition.details,
+            team: (data.team as string) || defaultPosition.team,
+            mitarbeiter: (data.mitarbeiter as string) || defaultPosition.mitarbeiter,
+            tags: [
+                {
+                    tag: data.schicht as string,
+                    timeSlots: timeSlots,
+                    ganztagig: false,
+                },
+            ],
+            wegweiser: (data.wegweiser as string) || defaultPosition.wegweiser,
+            language: (data.language as string) || defaultPosition.language,
+        };
+    }
+
+    return defaultPosition;
 };
 
 export default function getPositions(callback: (positionen: Position[]) => void) {
     const positionCollectionRef = collection(db, 'position');
-    const positionQuery = query(positionCollectionRef, orderBy('position'));
+    const positionQuery = query(positionCollectionRef);
 
     onSnapshot(positionQuery, (snapshot) => {
         if (snapshot.empty) {
@@ -67,11 +79,11 @@ export default function getPositions(callback: (positionen: Position[]) => void)
             const data = doc.data();
             return adaptPositionData(data, doc.id);
         });
+
+        fetchedPositionen.sort((a, b) => a.position.localeCompare(b.position));
         callback(fetchedPositionen);
     }, (err) => {
         console.log('Fehler beim Laden der Daten: ' + err.message);
         callback([]);
     });
-
-    return;
 }
