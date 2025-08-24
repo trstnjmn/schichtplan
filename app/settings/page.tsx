@@ -3,16 +3,15 @@
 import React, { useState, useEffect } from "react";
 import TeamsList from "@/app/settings/TeamsList";
 import AppSettings from "@/app/settings/AppSettings";
-import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase"; // Import der Import-Komponente
-import MitarbeiterExport from "@/app/components/MitarbeiterExport"; // Import der Export-Komponente
-import ImportPositionsCSVToFirebase from "@/app/components/ImportPositionsCSVToFirebase"; // NEU: Import für Positionen
-import PositionExport from "@/app/components/PositionExport"; // NEU: Export für Positionen
-
-import { collection, getDocs, writeBatch, doc } from "firebase/firestore"; // Firebase-Importe für Löschen (doc hinzugefügt)
+import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
+import MitarbeiterExport from "@/app/components/MitarbeiterExport";
+import ImportPositionsCSVToFirebase from "@/app/components/ImportPositionsCSVToFirebase";
+import PositionExport from "@/app/components/PositionExport";
+import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
 import { db } from '@/app/lib/firebase';
-import getMitarbeiter from "@/app/lib/getMitarbeiter"; // Um die Mitarbeiterliste für den Export zu holen
-import getTeams from "@/app/lib/getTeams"; // Um die Teamliste für den Export zu holen
-import getPositions from "@/app/lib/getPositions"; // Um die Positionenliste für Zuweisungen zu holen
+import getMitarbeiter from "@/app/lib/getMitarbeiter";
+import getTeams from "@/app/lib/getTeams";
+import getPositions from "@/app/lib/getPositions";
 import { Mitarbeiter, Teams, Position } from "@/app/lib/types";
 
 
@@ -29,7 +28,6 @@ export default function Settings() {
     const [deleteAssignmentsError, setDeleteAssignmentsError] = useState<string | null>(null);
     const [deleteAssignmentsSuccess, setDeleteAssignmentsSuccess] = useState(false);
 
-    // NEU: States für das Löschen von Positionen
     const [deletingPositions, setDeletingPositions] = useState(false);
     const [deletePositionsError, setDeletePositionsError] = useState<string | null>(null);
     const [deletePositionsSuccess, setDeletePositionsSuccess] = useState(false);
@@ -173,71 +171,110 @@ export default function Settings() {
     return (
         <div className='p-4 bg-base-200'>
             <AppSettings/>
+            <div className='divider px-4'></div>
             <TeamsList/>
-            <h1 className='text-2xl font-bold mb-4 mt-8'>Mitarbeiter- und Positionsverwaltung</h1>
-            <h2 className='text-xl font-bold mb-4 mt-8'>Positionen verwalten</h2>
-            <ImportPositionsCSVToFirebase />
-            <PositionExport positionenListe={positionenListe} teamsListe={teamsListe} /> {/* Nur einmaliger Export */}
-            <div className='card rounded-lg my-4 p-4 shadow-md bg-base-100'>
-                <h2 className='text-xl font-bold mb-4'>Alle Positionen löschen</h2>
-                <p className='text-sm text-gray-500 mb-4'>
-                    WARNUNG: Diese Aktion löscht unwiderruflich alle Positionsdaten aus der Datenbank.
-                    Stelle sicher, dass du ein Backup hast (z.B. durch den Export oben)!
-                </p>
-                <button
-                    className='btn btn-error'
-                    onClick={handleDeleteAllPositions}
-                    disabled={deletingPositions}
-                >
-                    {deletingPositions ? 'Lösche Positionen...' : 'Alle Positionen löschen'}
-                </button>
-                {deletePositionsSuccess && <p className='text-green-500 mt-2'>Alle Positionen erfolgreich gelöscht!</p>}
-                {deletePositionsError && <p className='text-red-500 mt-2'>Fehler: {deletePositionsError}</p>}
+            <div className='divider p-4'></div>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 p-4'>
+                <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
+                    <ImportPositionsCSVToFirebase/>
+                </div>
+                <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
+                    <PositionExport positionenListe={positionenListe} teamsListe={teamsListe}/>
+                </div>
+
+                <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
+                    <div className='card-header p-0'>
+                        <h5 className='card-title'>Alle Positionen löschen</h5>
+                    </div>
+                    <div className='card-body p-0'>
+                        <div className="divider my-0"></div>
+                        <p>
+                            WARNUNG: Diese Aktion löscht unwiderruflich alle Positionsdaten aus der Datenbank.
+                            Stelle sicher, dass du ein Backup hast (z.B. durch den Export oben)!
+                        </p>
+                        {deletePositionsSuccess &&
+                            <p className='text-green-500 mt-2'>Alle Positionen erfolgreich gelöscht!</p>
+                        }
+                        {deletePositionsError &&
+                            <p className='text-red-500 mt-2'>Fehler: {deletePositionsError}</p>
+                        }
+                    </div>
+                    <div className='card-action flex-col flex gap-2'>
+                        <button
+                            className='btn btn-error'
+                            onClick={handleDeleteAllPositions}
+                            disabled={deletingPositions}
+                        >
+                            {deletingPositions ? 'Lösche Positionen...' : 'Alle Positionen löschen'}
+                        </button>
+                    </div>
+                </div>
             </div>
-
-            {/* Abschnitt für Mitarbeiterverwaltung */}
-            <h2 className='text-xl font-bold mb-4 mt-8'>Mitarbeiter verwalten</h2>
-            {/* Mitarbeiter importieren */}
-            <ImportCSVToFirebase/>
-
-            {/* Mitarbeiter exportieren - WIEDERHERGESTELLT */}
-            <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} teamsListe={teamsListe} />
-
-            {/* Alle Zuweisungen löschen */}
-            <div className='card rounded-lg my-4 p-4 shadow-md bg-base-100'>
-                <h2 className='text-xl font-bold mb-4'>Alle Zuweisungen löschen</h2>
-                <p className='text-sm text-gray-500 mb-4'>
-                    WARNUNG: Diese Aktion löscht unwiderruflich alle Mitarbeiter-Zuweisungen zu Positionen.
-                    Die Positionen und Mitarbeiter selbst bleiben erhalten.
-                </p>
-                <button
-                    className='btn btn-warning'
-                    onClick={handleDeleteAllAssignments}
-                    disabled={deletingAssignments}
-                >
-                    {deletingAssignments ? 'Lösche Zuweisungen...' : 'Alle Zuweisungen löschen'}
-                </button>
-                {deleteAssignmentsSuccess && <p className='text-green-500 mt-2'>Alle Zuweisungen erfolgreich gelöscht!</p>}
-                {deleteAssignmentsError && <p className='text-red-500 mt-2'>Fehler: {deleteAssignmentsError}</p>}
-            </div>
-
-            {/* Alle Mitarbeiter löschen */}
-            <div className='card rounded-lg my-4 p-4 shadow-md bg-base-100'>
-                <h2 className='text-xl font-bold mb-4'>Alle Mitarbeiter löschen</h2>
-                <p className='text-sm text-gray-500 mb-4'>
-                    WARNUNG: Diese Aktion löscht unwiderruflich alle Mitarbeiterdaten aus der Datenbank.
-                    Stelle sicher, dass du ein Backup hast (z.B. durch den Export oben)!
-                </p>
-                <button
-                    className='btn btn-error'
-                    onClick={handleDeleteAllMitarbeiter}
-                    disabled={deletingMitarbeiter || loadingMitarbeiter}
-                >
-                    {deletingMitarbeiter ? 'Lösche Mitarbeiter...' : 'Alle Mitarbeiter löschen'}
-                </button>
-                {deleteMitarbeiterSuccess && <p className='text-green-500 mt-2'>Alle Mitarbeiter erfolgreich gelöscht!</p>}
-                {deleteMitarbeiterError && <p className='text-red-500 mt-2'>Fehler: {deleteMitarbeiterError}</p>}
-                {loadingMitarbeiter && <p className='text-gray-500 mt-2'>Lade Mitarbeiter für den Löschvorgang...</p>}
+            <div className='divider p-4'></div>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 p-4'>
+                <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
+                    <ImportCSVToFirebase/>
+                </div>
+                <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
+                    <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} teamsListe={teamsListe}/>
+                </div>
+                <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
+                    <div className='card-header p-0'>
+                        <h5 className='card-title'>Alle Zuweisungen löschen</h5>
+                    </div>
+                    <div className='card-body p-0'>
+                        <div className="divider my-0"></div>
+                        <p>
+                            WARNUNG: Diese Aktion löscht unwiderruflich alle Mitarbeiter-Zuweisungen zu Positionen.
+                            Die Positionen und Mitarbeiter selbst bleiben erhalten.
+                        </p>
+                        {deleteAssignmentsSuccess &&
+                            <p className='text-green-500 mt-2'>Alle Zuweisungen erfolgreich gelöscht!</p>
+                        }
+                        {deleteAssignmentsError &&
+                            <p className='text-red-500 mt-2'>Fehler: {deleteAssignmentsError}</p>
+                        }
+                    </div>
+                    <div className='card-action flex-col flex gap-2'>
+                        <button
+                            className='btn btn-warning'
+                            onClick={handleDeleteAllAssignments}
+                            disabled={deletingAssignments}
+                        >
+                            {deletingAssignments ? 'Lösche Zuweisungen...' : 'Alle Zuweisungen löschen'}
+                        </button>
+                    </div>
+                </div>
+                <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
+                    <div className='card-header p-0'>
+                        <h5 className='card-title'>Alle Mitarbeiter löschen</h5>
+                    </div>
+                    <div className='card-body p-0'>
+                        <div className="divider my-0"></div>
+                        <p>
+                            WARNUNG: Diese Aktion löscht unwiderruflich alle Mitarbeiterdaten aus der Datenbank.
+                            Stelle sicher, dass du ein Backup hast (z.B. durch den Export oben)!
+                        </p>
+                        {deleteMitarbeiterSuccess &&
+                            <p className='text-green-500 mt-2'>Alle Mitarbeiter erfolgreich gelöscht!</p>
+                        }
+                        {deleteMitarbeiterError &&
+                            <p className='text-red-500 mt-2'>Fehler: {deleteMitarbeiterError}</p>
+                        }
+                        {loadingMitarbeiter &&
+                            <p className='text-gray-500 mt-2'>Lade Mitarbeiter für den Löschvorgang...</p>
+                        }
+                    </div>
+                    <div className='card-action flex-col flex gap-2'>
+                        <button
+                            className='btn btn-error'
+                            onClick={handleDeleteAllMitarbeiter}
+                            disabled={deletingMitarbeiter || loadingMitarbeiter}
+                            >
+                            {deletingMitarbeiter ? 'Lösche Mitarbeiter...' : 'Alle Mitarbeiter löschen'}
+                    </button>
+                </div>
+                </div>
             </div>
         </div>
     );
