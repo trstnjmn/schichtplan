@@ -137,6 +137,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                     <h1 className='card-title'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
                 </div>
                 <div className='card-body'>
+                    {/* The form tag now wraps all input elements and the action buttons */}
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
                         <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4'>
                             <div>
@@ -264,20 +265,21 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 onChange={(e) => setDetails(e.target.value)}
                             />
                         </div>
+                        {/* AKTIONEN-BEREICH IN DAS FORMULAR VERSCHOBEN */}
+                        <div className='card-action flex justify-end gap-2 p-2'>
+                            <button
+                                type='button'
+                                className='btn'
+                                onClick={onClose}>
+                                Abbrechen
+                            </button>
+                            <button
+                                type='submit'
+                                className='btn btn-primary'>
+                                {initialData ? 'Speichern' : 'Hinzufügen'}
+                            </button>
+                        </div>
                     </form>
-                </div>
-                <div className='card-action flex justify-end gap-2 p-2'>
-                    <button
-                        type='button'
-                        className='btn'
-                        onClick={onClose}>
-                        Abbrechen
-                    </button>
-                    <button
-                        type='submit'
-                        className='btn btn-primary'>
-                        {initialData ? 'Speichern' : 'Hinzufügen'}
-                    </button>
                 </div>
             </div>
         </div>
