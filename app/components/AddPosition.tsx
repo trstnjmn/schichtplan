@@ -148,6 +148,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                     <h1 className='card-title'>{initialPosition?.positionsId ? 'Position bearbeiten' : 'Neue Position hinzufügen'}</h1>
                 </div>
                 <div className='card-body'>
+                    {/* Das Formular-Tag umfasst jetzt auch die Buttons */}
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
                         <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4'>
                             <div>
@@ -278,28 +279,28 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 />
                             </div>
                         </div>
-
+                        {/* AKTIONEN-BEREICH IN DAS FORMULAR VERSCHOBEN */}
+                        <div className='card-action flex justify-end gap-2 p-2'>
+                            <button
+                                type='button'
+                                className='btn'
+                                onClick={onClose}>
+                                Abbrechen
+                            </button>
+                            {initialPosition?.positionsId && (
+                                <button
+                                    type="button"
+                                    className='btn btn-error'
+                                    onClick={handleDelete}>
+                                    Löschen
+                                </button>
+                            )}
+                            <button type='submit'
+                                    className='btn btn-primary'>
+                                {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
+                            </button>
+                        </div>
                     </form>
-                </div>
-                <div className='card-action flex justify-end gap-2 p-2'>
-                    <button
-                        type='button'
-                        className='btn'
-                        onClick={onClose}>
-                        Abbrechen
-                    </button>
-                    {initialPosition?.positionsId && (
-                        <button
-                            type="button"
-                            className='btn btn-error'
-                            onClick={handleDelete}>
-                            Löschen
-                        </button>
-                    )}
-                    <button type='submit'
-                            className='btn btn-primary'>
-                        {initialPosition?.positionsId ? 'Speichern' : 'Hinzufügen'}
-                    </button>
                 </div>
             </div>
         </div>
