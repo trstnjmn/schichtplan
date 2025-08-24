@@ -6,12 +6,13 @@ import Link from "next/link";
 import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
 import getAppSettings from "@/app/lib/getAppSettings";
-
+import { usePathname } from 'next/navigation'; // Import usePathname
 
 export default function Header(){
     const [appName, setAppName] = useState('');
     const [isAdmin, setIsAdmin] = useState(false);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const pathname = usePathname(); // Get the current path
 
     React.useEffect(() => {
         getAppSettings((n) => {
@@ -20,8 +21,10 @@ export default function Header(){
     }, []);
 
     useEffect(() => {
-        auth.onAuthStateChanged((isAdmin) => {
-            if (isAdmin) {
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // Check if the user has a specific admin claim or role
+                // For this example, we'll assume a user is an admin
                 setIsAdmin(true);
             } else {
                 setIsAdmin(false);
@@ -38,19 +41,24 @@ export default function Header(){
         setIsDrawerOpen(false);
     };
 
+    const getLinkClasses = (href: string) => {
+        const isActive = href === pathname || (href === '/' && pathname === '/');
+        return `${isActive ? 'text-primary font-bold' : ''}`;
+    };
+
     const naviLinks = () => {
         return (
             <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
-                <Link href='/'>Einsatzplan</Link>
-                <Link href='/uebersicht'>Übersicht</Link>
+                <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
+                <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
                 {isAdmin && (
-                    <Link href='/schichten'>Schichten</Link>
+                    <Link href='/schichten' className={getLinkClasses('/schichten')}>Schichten</Link>
                 )}
                 {isAdmin && (
-                    <Link href='/mitarbeiter'>Mitarbeiter</Link>
+                    <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
                 )}
                 {isAdmin && (
-                    <Link href='/settings'>Einstellungen</Link>
+                    <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
                 )}
             </div>
         )
@@ -87,7 +95,6 @@ export default function Header(){
                         >Navigation öffnen
                         </button>
                     </div>
-
                 </div>
             </nav>
 
@@ -109,14 +116,26 @@ export default function Header(){
                     >X
                     </button>
                 </div>
-                {naviLinks()}
+                <div className='p-4 flex flex-col gap-2'>
+                    <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
+                    <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
+                    {isAdmin && (
+                        <Link href='/schichten' className={getLinkClasses('/schichten')}>Schichten</Link>
+                    )}
+                    {isAdmin && (
+                        <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
+                    )}
+                    {isAdmin && (
+                        <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
+                    )}
+                </div>
                 <div className='drawer-footer p-4 border-t'>
-                        {!isAdmin && (
-                            <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
-                        )}
-                        {isAdmin && (
-                            <LogoutButton />
-                        )}
+                    {!isAdmin && (
+                        <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
+                    )}
+                    {isAdmin && (
+                        <LogoutButton />
+                    )}
                 </div>
             </div>
             {isDrawerOpen && (
