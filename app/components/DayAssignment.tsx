@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useMemo } from 'react';
-import { Position, Mitarbeiter } from '@/app/lib/types';
+import { Position, Mitarbeiter, AssignmentDetails } from '@/app/lib/types'; // NEU: AssignmentDetails importieren
 
 interface DayAssignmentProps {
     mitarbeiter: Mitarbeiter;
@@ -18,7 +18,7 @@ interface DayAssignmentProps {
         text: string;
     } | null;
     onChange: (oldTimeSlotKey: string, newPositionTimeSlotId: string) => void;
-    allPositions: Position[]; // NEU: Alle Positionen, um Zuweisungen zu zählen
+    allPositions: Position[];
 }
 
 const DayAssignment: React.FC<DayAssignmentProps> = memo(
@@ -33,13 +33,15 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
             (verfuegbarkeit) => verfuegbarkeit.tag === day
         );
 
-        // NEUE LOGIK: Zuweisungen für den aktuellen Mitarbeiter am Tag zählen
+        // NEUE, KORRIGIERTE LOGIK: Zuweisungen für den aktuellen Mitarbeiter am Tag zählen
         const assignmentsCount = useMemo(() => {
             let count = 0;
             allPositions.forEach(pos => {
                 if (pos.assignments) {
-                    Object.entries(pos.assignments).forEach(([timeSlotKey, mitarbeiterId]) => {
-                        if (timeSlotKey.startsWith(day) && mitarbeiterId === mitarbeiter.mitarbeiterId) {
+                    Object.entries(pos.assignments).forEach(([timeSlotKey, assignmentDetails]) => {
+                        // Überprüfen, ob die Zuweisungsdetails das erwartete Objektformat haben
+                        const assignedAsObject = assignmentDetails as AssignmentDetails | undefined;
+                        if (timeSlotKey.startsWith(day) && assignedAsObject?.mitarbeiterId === mitarbeiter.mitarbeiterId) {
                             count++;
                         }
                     });
@@ -47,6 +49,7 @@ const DayAssignment: React.FC<DayAssignmentProps> = memo(
             });
             return count;
         }, [allPositions, mitarbeiter.mitarbeiterId, day]);
+
 
         if (!hasAvailableTimeSlot) {
             return null;
