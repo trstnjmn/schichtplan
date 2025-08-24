@@ -6,7 +6,8 @@ import {
     RaeumungspositionIcon,
     ElderIcon,
     EditIcon,
-    TrashIcon, ChairIcon, LanguagesIcon
+    TrashIcon,
+    TeamHeader
 } from "@/app/components/Icons";
 import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 
@@ -18,7 +19,7 @@ interface MitarbeiterListeProps {
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
-const normalizeVerfuegbareSchichten = (data: any): DayWithTimeSlots[] => {
+const normalizeVerfuegbareSchichten = (data: DayWithTimeSlots[] | string | undefined): DayWithTimeSlots[] => {
     if (Array.isArray(data)) {
         return data;
     }
@@ -50,136 +51,63 @@ const normalizeVerfuegbareSchichten = (data: any): DayWithTimeSlots[] => {
 
 const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handleEdit, handleDelete }) => {
     return (
-        <>
-            <div className='card rounded-lg hidden md:block'>
-                <div className='overflow-x-auto w-full rounded-lg'>
-                    <table className='table-striped table'>
-                        <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
-                            <th>Name</th>
-                            <th>Team</th>
-                            <th>Einsatz</th>
-                            <th>Verfügbare Zeiten</th>
-                            <th>Aktionen</th>
-                        </tr>
-                        </thead>
-                        <tbody className='text-lg'>
-                        {mitarbeiter.map((mitarbeiterItem) => {
-                            const normalizedSchichten = normalizeVerfuegbareSchichten(mitarbeiterItem.verfuegbareSchichten);
-                            return (
-                                <tr key={mitarbeiterItem.mitarbeiterId}>
-                                    <td className='text-xl font-bold'>{mitarbeiterItem.name}</td>
-                                    <td className='text-xl'>{mitarbeiterItem.team}</td>
-                                    <td>
-                                        <div className='flex flex-row items-center gap-2'>
-                                            {mitarbeiterItem.extraschicht && <ExtraSchichtIcon />}
-                                            {mitarbeiterItem.funk && <FunkIcon />}
-                                            {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon />}
-                                            {mitarbeiterItem.elder && <ElderIcon />}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        {normalizedSchichten
-                                            .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
-                                            .map((dayWithTimeSlots) => (
-                                                <div key={dayWithTimeSlots.tag}>
-                                                    <span className='font-bold'>{dayWithTimeSlots.tag}:</span>{' '}
-                                                    {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
-                                                        <span key={index}>
-                                                            {timeSlot.von} - {timeSlot.bis}
-                                                            {index < dayWithTimeSlots.timeSlots.length - 1 && ', '}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            ))}
-                                    </td>
-                                    <td>
-                                        <button className='btn btn-text mr-2'
-                                                aria-label='Mitarbeiter bearbeiten'
-                                                title='Mitarbeiter bearbeiten'
-                                                onClick={() => handleEdit(mitarbeiterItem)}>
-                                            <EditIcon />
-                                        </button>
-                                        <button
-                                            className='btn btn-text btn-error'
-                                            aria-label='Mitarbeiter Löschen'
-                                            title='Löschen'
-                                            onClick={() => handleDelete(mitarbeiterItem)}
-                                        >
-                                            <TrashIcon />
-                                        </button>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div className="card rounded-lg md:hidden text-lg ">
-                <div className="overflow-x-auto w-full rounded-lg">
-                    <table className="table-striped table">
-                        <thead>
-                        <tr className='bg-base-300/20 card-title rounded-lg'>
-                            <th>Mitarbeiter</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {mitarbeiter.map((mitarbeiterItem) => {
-                            const normalizedSchichten = normalizeVerfuegbareSchichten(mitarbeiterItem.verfuegbareSchichten);
-                            return (
-                                <tr key={mitarbeiterItem.mitarbeiterId} className='items-center'>
-                                    <td>
-                                        <div className='flex flex-row justify-between items-center gap-1 mb-2'>
-                                            <div>
-                                                <p className='text-xl font-bold'>{mitarbeiterItem.name}</p>
-                                            </div>
-                                            <div className="flex flex-row ml-4">
-                                                <button className='btn btn-circle btn-text'
-                                                        aria-label='Mitarbeiter bearbeiten'
-                                                        title='Mitarbeiter bearbeiten'
-                                                        onClick={() => handleEdit(mitarbeiterItem)}>
-                                                    <span className='icon-[tabler--pencil] size-5'></span>
-                                                </button>
-                                                <button
-                                                    className='btn btn-circle btn-text btn-error'
-                                                    aria-label='Mitarbeiter Löschen'
-                                                    title='Löschen'
-                                                    onClick={() => handleDelete(mitarbeiterItem)}
-                                                >
-                                                    <span className='icon-[tabler--trash] size-5'></span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div className='flex flex-row items-center gap-2 mb-2'>
-                                            <p><span className='font-bold'>Team: </span>{mitarbeiterItem.team}</p>
-                                            {mitarbeiterItem.extraschicht && <ExtraSchichtIcon />}
-                                            {mitarbeiterItem.funk && <FunkIcon />}
-                                            {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon />}
-                                            {mitarbeiterItem.elder && <ElderIcon />}
-                                        </div>
-                                        {normalizedSchichten
-                                            .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
-                                            .map((dayWithTimeSlots) => (
-                                                <div key={dayWithTimeSlots.tag} className='mb-2'>
-                                                    <span className='font-bold'>{dayWithTimeSlots.tag}:</span>{' '}
-                                                    {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
-                                                        <span key={index}>
-                                                            {timeSlot.von} - {timeSlot.bis}
-                                                            {index < dayWithTimeSlots.timeSlots.length - 1 && ', '}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            ))}
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </>
+        <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4'>
+            {mitarbeiter.map((mitarbeiterItem) => {
+                const normalizedSchichten = normalizeVerfuegbareSchichten(mitarbeiterItem.verfuegbareSchichten);
+                return (
+                    <div key={mitarbeiterItem.mitarbeiterId} className='card bg-base-100 shadow-xl p-4'>
+                        <div className='card-header flex items-center justify-between gap-2 p-0'>
+                            <h5 className='card-title'>{mitarbeiterItem.name}</h5>
+                            <div className='flex items-center gap-1'>
+                                <button
+                                    className='btn btn-text'
+                                    aria-label='Mitarbeiter bearbeiten'
+                                    title='Mitarbeiter bearbeiten'
+                                    onClick={() => handleEdit(mitarbeiterItem)}
+                                >
+                                    <EditIcon />
+                                </button>
+                                <button
+                                    className='btn btn-text text-error'
+                                    aria-label='Mitarbeiter Löschen'
+                                    title='Löschen'
+                                    onClick={() => handleDelete(mitarbeiterItem)}
+                                >
+                                    <TrashIcon />
+                                </button>
+                            </div>
+                        </div>
+                        <div className="card-body p-0 font-base">
+                            <div className="divider my-2"></div>
+                            <div className='flex flex-row items-center gap-2'>
+                                <div className='flex flex-row'>
+                                    <span className='font-bold mr-2'>Team:</span>
+                                    <TeamHeader teamHeader={mitarbeiterItem.team}/>
+                                </div>
+                                {mitarbeiterItem.extraschicht && <ExtraSchichtIcon/>}
+                                {mitarbeiterItem.funk && <FunkIcon/>}
+                                {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
+                                {mitarbeiterItem.elder && <ElderIcon/>}
+                            </div>
+                            <p className='font-bold mt-2'>Verfügbare Zeiten:</p>
+                            {normalizedSchichten
+                                .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
+                                .map((dayWithTimeSlots) => (
+                                    <div key={dayWithTimeSlots.tag} className='flex flex-wrap bg-base-200 items-center p-2 mb-2 rounded-lg '>
+                                        <span className='font-semibold'>{dayWithTimeSlots.tag}:</span>{' '}
+                                        {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
+                                            <span key={index}>
+                                                {timeSlot.von} - {timeSlot.bis}
+                                                {index < dayWithTimeSlots.timeSlots.length - 1 && ', '}
+                                            </span>
+                                        ))}
+                                    </div>
+                                ))}
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
     );
 };
 
