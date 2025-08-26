@@ -511,7 +511,7 @@ export default function ZuweisungsSeite() {
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
-                        className='checkbox checkbox-success bg-white'
+                        className='checkbox checkbox-success bg-base-100'
                         checked={filterFunkPositionen}
                         onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                     />
@@ -520,7 +520,7 @@ export default function ZuweisungsSeite() {
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
-                        className='checkbox checkbox-warning bg-white'
+                        className='checkbox checkbox-warning bg-base-100'
                         checked={filterRaeumungspositionen}
                         onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                     />
@@ -529,7 +529,7 @@ export default function ZuweisungsSeite() {
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
-                        className='checkbox checkbox-primary bg-white'
+                        className='checkbox checkbox-primary bg-base-100'
                         checked={filterElderPositionen}
                         onChange={(e) => setFilterElderPositionen(e.target.checked)}
                     />
@@ -545,8 +545,8 @@ export default function ZuweisungsSeite() {
 
                         return (
                             <div key={position.positionsId} className="relative">
-                                <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden">
-                                    <div className='card-header'>
+                                <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden p-4">
+                                    <div className='card-header p-0'>
                                         <div className='flex flex-wrap justify-between mb-2'>
                                             <h2 className='card-title'>{position.position}</h2>
                                             <div>
@@ -564,6 +564,7 @@ export default function ZuweisungsSeite() {
                                                 </button>
                                             </div>
                                         </div>
+                                        <div className="divider my-2"></div>
                                         <div className="flex flex-wrap justify-between">
                                             <div className='flex gap-1'>
                                                 {position.funk && <FunkIcon/>}
@@ -607,7 +608,8 @@ export default function ZuweisungsSeite() {
                                         </div>
                                     </div>
 
-                                    <div className="card-body">
+                                    <div className="card-body p-0">
+                                        <div className="divider my-2"></div>
                                         {position.tags && position.tags
                                             .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
                                             .map((tag, tagIndex) => (
@@ -652,16 +654,16 @@ export default function ZuweisungsSeite() {
                                                     })}
                                                 </div>
                                             ))}
-                                    {position.positionsId && (
-                                        <div className="card-action flex justify-end">
-                                            <button
-                                                className="btn btn-error btn-sm"
-                                                onClick={() => handleClearPositionAssignments(position.positionsId as string)}
-                                            >
-                                                Alle Mitarbeiter für diese Position entfernen
-                                            </button>
-                                        </div>
-                                    )}
+                                        {position.positionsId && (
+                                            <div className="card-action flex justify-end">
+                                                <button
+                                                    className="btn btn-error btn-sm"
+                                                    onClick={() => handleClearPositionAssignments(position.positionsId as string)}
+                                                >
+                                                    Alle Mitarbeiter für diese Position entfernen
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>

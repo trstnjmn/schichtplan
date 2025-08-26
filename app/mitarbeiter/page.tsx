@@ -6,7 +6,7 @@ import { deleteDoc } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import {DayWithTimeSlots, Mitarbeiter, TimeSlot} from "@/app/lib/types"; // <-- NEU: Importiere TimeSlotGroup und TimeSlot
+import {DayWithTimeSlots, Mitarbeiter, TimeSlot} from "@/app/lib/types";
 import { useRouter } from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
@@ -171,7 +171,7 @@ export default function MitarbeiterSeite() {
                 />
                 <label className='flex flex-row gap-1'>
                     <input
-                        className='checkbox checkbox-secondary bg-white'
+                        className='checkbox checkbox-secondary bg-base-100'
                         type='checkbox'
                         checked={filterExtraschicht}
                         onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>
@@ -179,7 +179,7 @@ export default function MitarbeiterSeite() {
                 </label>
                 <label className='flex flex-row gap-1'>
                     <input
-                        className='checkbox checkbox-success bg-white'
+                        className='checkbox checkbox-success bg-base-100'
                         type='checkbox'
                         checked={filterFunk}
                         onChange={() => setFilterFunk(!filterFunk)}/>
@@ -188,7 +188,7 @@ export default function MitarbeiterSeite() {
 
                 <label className='flex flex-row gap-1'>
                     <input
-                        className='checkbox checkbox-warning bg-white'
+                        className='checkbox checkbox-warning bg-base-100'
                         type="checkbox"
                         checked={filterRaeumungsposition}
                         onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
@@ -196,7 +196,7 @@ export default function MitarbeiterSeite() {
                 </label>
                 <label className='flex flex-row gap-1'>
                     <input
-                        className='checkbox checkbox-info bg-white'
+                        className='checkbox checkbox-info bg-base-100'
                         type='checkbox'
                         checked={filterElder}
                         onChange={() => setFilterElder(!filterElder)}/>

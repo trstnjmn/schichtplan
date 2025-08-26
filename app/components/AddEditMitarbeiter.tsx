@@ -168,7 +168,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-secondary bg-white'
+                                    className='checkbox checkbox-secondary bg-base-100'
                                     checked={extraschicht}
                                     onChange={(e) => setExtraschicht(e.target.checked)}/>
                                 <label className='label-text'>Extraschicht</label>
@@ -176,7 +176,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-success bg-white'
+                                    className='checkbox checkbox-success bg-base-100'
                                     checked={funk}
                                     onChange={(e) => setFunk(e.target.checked)}/>
                                 <label className='label-text'>Funkposition</label>
@@ -184,7 +184,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-warning bg-white'
+                                    className='checkbox checkbox-warning bg-base-100'
                                     checked={raeumungsposition}
                                     onChange={(e) => setRaeumungsposition(e.target.checked)}/>
                                 <label className='label-text'>Räumungshelfer</label>
@@ -192,7 +192,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-primary bg-white'
+                                    className='checkbox checkbox-primary bg-base-100'
                                     checked={elder}
                                     onChange={(e) => setElder(e.target.checked)}/>
                                 <label className='label-text'>Ältester</label>
@@ -206,7 +206,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                         className='flex items-center gap-1'>
                                         <input
                                             type='checkbox'
-                                            className='checkbox bg-white'
+                                            className='checkbox bg-base-100'
                                             checked={languages.includes(lang)}
                                             onChange={(e) => handleLanguageChange(lang, e.target.checked)}
                                         />
