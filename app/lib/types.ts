@@ -54,8 +54,8 @@ export interface Teams {
 }
 
 export interface Link {
-    name: string;
-    url: string;
+    title: string;
+    link: string;
 }
 
 export interface PositionenTableProps {

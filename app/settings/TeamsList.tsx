@@ -145,14 +145,14 @@ export default function TeamsList() {
                                             {team.links.map((link, index) => (
                                                 <a
                                                     key={index}
-                                                    href={link.url}
+                                                    href={link.link}
                                                     target='_blank'
                                                     rel='noopener noreferrer'
                                                     className='link link-hover link-primary truncate'
-                                                    title={link.url}
+                                                    title={link.link}
                                                 >
                                                     <span className="icon-[tabler--link] mr-1"></span>
-                                                    {link.name}
+                                                    {link.title}
                                                 </a>
                                             ))}
                                         </div>
