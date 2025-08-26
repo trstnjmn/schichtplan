@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { Mitarbeiter, Position, TimeSlot, AssignmentDetails } from "@/app/lib/types";
+import { Mitarbeiter, Position, TimeSlot, AssignmentDetails, Teams } from "@/app/lib/types"; // Import Teams
 import {ElderIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
@@ -11,13 +11,15 @@ interface MitarbeiterCardUebersichtProps {
     positionenListe: Position[];
     isFavorite: boolean;
     onToggleFavorite: (mitarbeiterId: string) => void;
+    teams: Teams[];
 }
 
 const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                                  mitarbeiter,
                                                                                  positionenListe,
                                                                                  isFavorite,
-                                                                                 onToggleFavorite
+                                                                                 onToggleFavorite,
+                                                                                 teams
                                                                              }) => {
     const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
     const modalRef = useRef<HTMLDivElement>(null);
@@ -29,7 +31,6 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         };
 
         const intervalId = setInterval(updateTime, 60 * 1000);
-
         return () => clearInterval(intervalId);
     }, []);
 
@@ -38,6 +39,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         const newIndex = (dayIndex + 5) % 7;
         return weekdays[newIndex];
     };
+
+    const employeeTeam = teams.find(t => t.team === mitarbeiter.team);
 
     const collectedZuweisungen = useMemo(() => {
         const zuweisungen: { tag: string; position: Position; timeSlot: TimeSlot; assignmentDetails: AssignmentDetails; timeSlotKey: string }[] = [];
@@ -119,7 +122,6 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 }
             }
         });
-
         return { minutes: closestShiftTimeInMinutes, found: foundNextShift, positionName: nextPositionName };
     }, [collectedZuweisungen]);
 
@@ -224,8 +226,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                         className='font-bold'>{minutesUntilNextShift} Minuten.</span>
                     </div>
                 )}
+
+                <div className='grid grid-cols-1 md:grid-cols-2 md:gap-4'>
                 {collectedZuweisungen.length > 0 ? (
-                    <div className='flex flex-col'>
+                    <div className={`flex flex-col ${isFavorite ? 'col-span-1':'col-span-2'}`}>
                         {collectedZuweisungen.map((zuweisung, index) => {
                             const isActive = isCurrentTimeSlotActive(zuweisung, currentTime);
 
@@ -298,12 +302,33 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                             <p>{renderDetailsWithLineBreaks(zuweisung.position?.wegweiser)}</p>
                                                         </div>
                                                     )}
+                                                    {zuweisung.position?.team && teams.length > 0 && (
+                                                        <div className='flex flex-col mt-4'>
+                                                            <p className='font-semibold'>Wichtige-Links:</p>
+                                                            <div className="flex flex-col gap-2">
+                                                                {teams.map((team, teamIndex) => (
+                                                                    team.links.map((link, linkIndex) => (
+                                                                        <a
+                                                                            key={`${teamIndex}-${linkIndex}`}
+                                                                            href={link.link}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            className="link link-primary"
+                                                                        >
+                                                                            {link.title}
+                                                                        </a>
+                                                                    ))
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                     {zuweisung.position?.details && (
                                                         <div className='flex flex-col'>
                                                             <p className='font-semibold'>Hinweis:</p>
                                                             <p>{renderDetailsWithLineBreaks(zuweisung.position?.details)}</p>
                                                         </div>
                                                     )}
+
                                                 </div>
                                                 <div className='p-4 flex justify-end gap-2 flex-shrink-0'>
                                                     <button
@@ -320,9 +345,31 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                             );
                         })}
                     </div>
+
                 ) : (
                     <p>Keine Schichten zugewiesen.</p>
                 )}
+                <div>
+                    {isFavorite && employeeTeam && employeeTeam.links && (
+                        <div className='flex flex-col'>
+                            <p className='font-semibold'>Wichtige-Links:</p>
+                            <div className="flex flex-col gap-2">
+                                {employeeTeam.links.map((link, linkIndex) => (
+                                    <a
+                                        key={linkIndex}
+                                        href={link.link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="link link-primary"
+                                    >
+                                        {link.title}
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+                </div>
                 <div className='card-actions flex justify-end'>
                     <button
                         onClick={handleFavoriteClick}
