@@ -6,13 +6,13 @@ import Link from "next/link";
 import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
 import getAppSettings from "@/app/lib/getAppSettings";
-import { usePathname } from 'next/navigation'; // Import usePathname
+import { usePathname } from 'next/navigation';
 
 export default function Header(){
     const [appName, setAppName] = useState('');
     const [isAdmin, setIsAdmin] = useState(false);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-    const pathname = usePathname(); // Get the current path
+    const pathname = usePathname()
 
     React.useEffect(() => {
         getAppSettings((n) => {
@@ -23,8 +23,6 @@ export default function Header(){
     useEffect(() => {
         auth.onAuthStateChanged((user) => {
             if (user) {
-                // Check if the user has a specific admin claim or role
-                // For this example, we'll assume a user is an admin
                 setIsAdmin(true);
             } else {
                 setIsAdmin(false);
@@ -100,7 +98,7 @@ export default function Header(){
 
             <div
                 id='overlay-end-example'
-                className={`fixed top-0 right-0 bottom-0 z-50 w-80 bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${
+                className={`fixed top-0 right-0 bottom-0 z-50 w-80 bg-secondary shadow-lg transform transition-transform duration-300 ease-in-out ${
                     isDrawerOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
                 role='dialog'
@@ -129,7 +127,7 @@ export default function Header(){
                         <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
                     )}
                 </div>
-                <div className='drawer-footer p-4 border-t'>
+                <div className='drawer-footer p-4'>
                     {!isAdmin && (
                         <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
                     )}

@@ -167,7 +167,7 @@ export default function Uebersicht() {
                                 <>
                                     <label className='flex flex-row gap-1 items-center'>
                                         <input
-                                            className='checkbox checkbox-error bg-white'
+                                            className='checkbox checkbox-error bg-base-100'
                                             type='checkbox'
                                             checked={showUnassignedOnly}
                                             onChange={handleShowUnassignedOnlyChange}/>
@@ -176,7 +176,7 @@ export default function Uebersicht() {
                                     <label className='flex items-center gap-1'>
                                         <input
                                             type='checkbox'
-                                            className='checkbox checkbox-success bg-white'
+                                            className='checkbox checkbox-success bg-base-100'
                                             checked={filterFunkPositionen}
                                             onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                                         />
@@ -185,7 +185,7 @@ export default function Uebersicht() {
                                     <label className='flex items-center gap-1'>
                                         <input
                                             type='checkbox'
-                                            className='checkbox checkbox-warning bg-white'
+                                            className='checkbox checkbox-warning bg-base-100'
                                             checked={filterRaeumungspositionen}
                                             onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                                         />
@@ -195,7 +195,7 @@ export default function Uebersicht() {
                                         <label className='flex items-center gap-1'>
                                             <input
                                                 type='checkbox'
-                                                className='checkbox checkbox-info bg-white'
+                                                className='checkbox checkbox-info bg-base-100'
                                                 checked={filterElderPositionen}
                                                 onChange={(e) => setFilterElderPositionen(e.target.checked)}
                                             />
@@ -244,13 +244,13 @@ export default function Uebersicht() {
             </div>
             :
             <div className='flex justify-center items-center h-screen'>
-                <div className="alert alert-warning shadow-lg max-w-lg mx-auto">
-                    <div>
+                <div className="alert alert-warning shadow-lg max-w-lg m-8">
+                    <div className='text-center text-2xl p-8'>
                         <span>Der Schichtplan wurde noch nicht freigegeben</span>
                     </div>
                 </div>
             </div>
-            }
+        }
         </>
     );
 }
