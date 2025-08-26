@@ -304,7 +304,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                     )}
                                                     {zuweisung.position?.team && teams.length > 0 && (
                                                         <div className='flex flex-col mt-4'>
-                                                            <p className='font-semibold'>Wichtige-Links:</p>
+                                                            <p className='font-semibold'>Wichtige Links:</p>
                                                             <div className="flex flex-col gap-2">
                                                                 {teams.map((team, teamIndex) => (
                                                                     team.links.map((link, linkIndex) => (
@@ -352,7 +352,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 <div>
                     {isFavorite && employeeTeam && employeeTeam.links && (
                         <div className='flex flex-col'>
-                            <p className='font-semibold'>Wichtige-Links:</p>
+                            <p className='font-semibold'>Wichtige Links:</p>
                             <div className="flex flex-col gap-2">
                                 {employeeTeam.links.map((link, linkIndex) => (
                                     <a
