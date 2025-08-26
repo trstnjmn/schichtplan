@@ -547,9 +547,9 @@ export default function ZuweisungsSeite() {
                             <div key={position.positionsId} className="relative">
                                 <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden">
                                     <div className='card-header'>
-                                        <div className='flex justify-between mb-2'>
+                                        <div className='flex flex-wrap justify-between mb-2'>
                                             <h2 className='card-title'>{position.position}</h2>
-                                            <div className="flex gap-1">
+                                            <div>
                                                 <button className='btn btn-text'
                                                         onClick={() => handleEditPosition(position)}>
                                                     <EditIcon/>
@@ -564,32 +564,46 @@ export default function ZuweisungsSeite() {
                                                 </button>
                                             </div>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-2 items-center">
-                                            {unassignedCount > 0 && (
-                                                <div className="badge badge-lg badge-warning"
-                                                     title={`${unassignedCount} offene Schichten`}
-                                                >
-                                                    {unassignedCount} offene Schichten
-                                                </div>
-                                            )}
-                                            {position.team &&
-                                                <div className="badge badge-lg badge-primary">
-                                                    Team: {position.team}
-                                                </div>
-                                            }
-                                            {position.language &&
-                                                <div className="badge badge-lg badge-primary">
-                                                    Sprache: {position.language}
-                                                </div>
-                                            }
+                                        <div className="flex flex-wrap justify-between">
                                             <div className='flex gap-1'>
                                                 {position.funk && <FunkIcon/>}
                                                 {position.raeumungsposition && <RaeumungspositionIcon/>}
                                                 {position.elder && <ElderIcon/>}
                                             </div>
-                                            <div className='col-span-2'>
-                                                {position.wegweiser}
+                                            {unassignedCount > 0 && (
+                                                <div className='col-span-1'>
+                                                    <div className="badge badge-lg badge-warning"
+                                                         title={`${unassignedCount} offene Schichten`}
+                                                    >
+                                                        {unassignedCount} offen
+                                                    </div>
+                                                </div>
+
+                                            )}
+                                        </div>
+                                        <div>
+                                            <div className='col-span-1'>
+                                                {position.team &&
+                                                    <p className="">
+                                                        <span className='font-bold'>Team: </span>
+                                                        {position.team}
+                                                    </p>
+                                                }
+                                                {position.language &&
+                                                    <p className="">
+                                                        <span className='font-bold'>Sprache: </span>
+                                                        {position.language}
+                                                    </p>
+                                                }
+                                                {position.wegweiser && (
+                                                    <p>
+                                                        <span className='font-bold'>Wegweiser: </span>
+                                                        {position.wegweiser}
+                                                    </p>
+
+                                                )}
                                             </div>
+
                                         </div>
                                     </div>
 

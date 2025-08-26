@@ -244,13 +244,13 @@ export default function Uebersicht() {
             </div>
             :
             <div className='flex justify-center items-center h-screen'>
-                <div className="alert alert-warning shadow-lg max-w-lg mx-auto">
-                    <div>
+                <div className="alert alert-warning shadow-lg max-w-lg m-8">
+                    <div className='text-center text-2xl p-8'>
                         <span>Der Schichtplan wurde noch nicht freigegeben</span>
                     </div>
                 </div>
             </div>
-            }
+        }
         </>
     );
 }
