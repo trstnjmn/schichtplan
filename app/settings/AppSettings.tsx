@@ -151,7 +151,7 @@ export default function AppSettings() {
                     <input
                         type='checkbox'
                         name='active'
-                        className='checkbox checkbox-primary'
+                        className='checkbox checkbox-primary bg-base-100'
                         checked={settings.active}
                         onChange={handleInputChange}
                     />

@@ -184,7 +184,7 @@ export default function Home() {
                         />
                         <label className='flex items-center gap-1'>
                             <input
-                                className='checkbox checkbox-error bg-white'
+                                className='checkbox checkbox-error bg-base-100'
                                 type='checkbox'
                                 checked={openPositions}
                                 onChange={() => setOpenPositions(!openPositions)}/>
@@ -194,7 +194,7 @@ export default function Home() {
                             <label className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-success bg-white'
+                                    className='checkbox checkbox-success bg-base-100'
                                     checked={filterFunkMitarbeiter}
                                     onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
                                 />
@@ -205,7 +205,7 @@ export default function Home() {
                             <label className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-warning bg-white'
+                                    className='checkbox checkbox-warning bg-base-100'
                                     checked={filterRaeumungspositionMitarbeiter}
                                     onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
                                 />
@@ -216,7 +216,7 @@ export default function Home() {
                             <label className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-info bg-white'
+                                    className='checkbox checkbox-info bg-base-100'
                                     checked={filterElderMitarbeiter}
                                     onChange={(e) => setFilterElderMitarbeiter(e.target.checked)}
                                 />
