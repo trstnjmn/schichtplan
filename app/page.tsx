@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useCallback, useEffect, useState} from 'react';
-import {AppSettings, Mitarbeiter, Position} from "@/app/lib/types";
+import {AppSettings, Mitarbeiter, Position, Teams} from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPosition from '@/app/lib/getPosition';
 import {auth} from '@/app/lib/firebase';
@@ -13,6 +13,7 @@ import Pagination from "@/app/components/Pagination";
 import {useRouter} from "next/navigation";
 import getAppSettings from "@/app/lib/getAppSettings";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import getTeams from "@/app/lib/getTeams";
 
 const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = 'favoriteMitarbeiterIds';
@@ -32,6 +33,7 @@ export default function Home() {
     const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
     const [filterRaeumungspositionMitarbeiter, setFilterRaeumungspositionMitarbeiter] = useState(false);
     const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
+    const [teams, setTeams] = useState<Teams[]>([]);
 
     const router = useRouter();
 
@@ -101,6 +103,10 @@ export default function Home() {
 
         getPosition((positionen) => {
             setPositionenListe(positionen);
+        });
+
+        getTeams((teams) => {
+            setTeams(teams);
         });
 
         const savedTeamFilter = sessionStorage.getItem('selectedTeam');
@@ -234,6 +240,7 @@ export default function Home() {
                                     positionenListe={positionenListe}
                                     isFavorite={true}
                                     onToggleFavorite={handleToggleFavorite}
+                                    teams={teams}
                                 />
                             ))}
                         </div>
@@ -256,6 +263,7 @@ export default function Home() {
                                 positionenListe={positionenListe}
                                 isFavorite={false}
                                 onToggleFavorite={handleToggleFavorite}
+                                teams={teams}
                             />
                         ))}
                         {currentNonFavoritedMitarbeiter.length === 0 && favoritedMitarbeiter.length === 0 && (
