@@ -511,7 +511,7 @@ export default function ZuweisungsSeite() {
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
-                        className='checkbox checkbox-success bg-white'
+                        className='checkbox checkbox-success bg-base-100'
                         checked={filterFunkPositionen}
                         onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                     />
@@ -520,7 +520,7 @@ export default function ZuweisungsSeite() {
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
-                        className='checkbox checkbox-warning bg-white'
+                        className='checkbox checkbox-warning bg-base-100'
                         checked={filterRaeumungspositionen}
                         onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                     />
@@ -529,7 +529,7 @@ export default function ZuweisungsSeite() {
                 <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
-                        className='checkbox checkbox-primary bg-white'
+                        className='checkbox checkbox-primary bg-base-100'
                         checked={filterElderPositionen}
                         onChange={(e) => setFilterElderPositionen(e.target.checked)}
                     />
@@ -545,11 +545,11 @@ export default function ZuweisungsSeite() {
 
                         return (
                             <div key={position.positionsId} className="relative">
-                                <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden">
-                                    <div className='card-header'>
-                                        <div className='flex justify-between mb-2'>
+                                <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden p-4">
+                                    <div className='card-header p-0'>
+                                        <div className='flex flex-wrap justify-between mb-2'>
                                             <h2 className='card-title'>{position.position}</h2>
-                                            <div className="flex gap-1">
+                                            <div>
                                                 <button className='btn btn-text'
                                                         onClick={() => handleEditPosition(position)}>
                                                     <EditIcon/>
@@ -564,36 +564,52 @@ export default function ZuweisungsSeite() {
                                                 </button>
                                             </div>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-2 items-center">
-                                            {unassignedCount > 0 && (
-                                                <div className="badge badge-lg badge-warning"
-                                                     title={`${unassignedCount} offene Schichten`}
-                                                >
-                                                    {unassignedCount} offene Schichten
-                                                </div>
-                                            )}
-                                            {position.team &&
-                                                <div className="badge badge-lg badge-primary">
-                                                    Team: {position.team}
-                                                </div>
-                                            }
-                                            {position.language &&
-                                                <div className="badge badge-lg badge-primary">
-                                                    Sprache: {position.language}
-                                                </div>
-                                            }
+                                        <div className="divider my-2"></div>
+                                        <div className="flex flex-wrap justify-between">
                                             <div className='flex gap-1'>
                                                 {position.funk && <FunkIcon/>}
                                                 {position.raeumungsposition && <RaeumungspositionIcon/>}
                                                 {position.elder && <ElderIcon/>}
                                             </div>
-                                            <div className='col-span-2'>
-                                                {position.wegweiser}
+                                            {unassignedCount > 0 && (
+                                                <div className='col-span-1'>
+                                                    <div className="badge badge-lg badge-warning"
+                                                         title={`${unassignedCount} offene Schichten`}
+                                                    >
+                                                        {unassignedCount} offen
+                                                    </div>
+                                                </div>
+
+                                            )}
+                                        </div>
+                                        <div>
+                                            <div className='col-span-1'>
+                                                {position.team &&
+                                                    <p className="">
+                                                        <span className='font-bold'>Team: </span>
+                                                        {position.team}
+                                                    </p>
+                                                }
+                                                {position.language &&
+                                                    <p className="">
+                                                        <span className='font-bold'>Sprache: </span>
+                                                        {position.language}
+                                                    </p>
+                                                }
+                                                {position.wegweiser && (
+                                                    <p>
+                                                        <span className='font-bold'>Wegweiser: </span>
+                                                        {position.wegweiser}
+                                                    </p>
+
+                                                )}
                                             </div>
+
                                         </div>
                                     </div>
 
-                                    <div className="card-body">
+                                    <div className="card-body p-0">
+                                        <div className="divider my-2"></div>
                                         {position.tags && position.tags
                                             .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
                                             .map((tag, tagIndex) => (
@@ -638,16 +654,16 @@ export default function ZuweisungsSeite() {
                                                     })}
                                                 </div>
                                             ))}
-                                    {position.positionsId && (
-                                        <div className="card-action flex justify-end">
-                                            <button
-                                                className="btn btn-error btn-sm"
-                                                onClick={() => handleClearPositionAssignments(position.positionsId as string)}
-                                            >
-                                                Alle Mitarbeiter für diese Position entfernen
-                                            </button>
-                                        </div>
-                                    )}
+                                        {position.positionsId && (
+                                            <div className="card-action flex justify-end">
+                                                <button
+                                                    className="btn btn-error btn-sm"
+                                                    onClick={() => handleClearPositionAssignments(position.positionsId as string)}
+                                                >
+                                                    Alle Mitarbeiter für diese Position entfernen
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>

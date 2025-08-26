@@ -2,7 +2,7 @@
 
 'use client';
 
-import {useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import { auth } from "@/app/lib/firebase";
 import { signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from "@firebase/auth";
 import { useRouter } from 'next/navigation';
@@ -37,11 +37,14 @@ export default function Login() {
     };
 
     return (
-        <div className='p-4 bg-base-200 flex justify-center items-center'>
+        <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50'>
         <div className='lg:w-1/5 md:w-1/3'>
-            <div className='bg-base-100 w-full rounded-lg shadow-base-300/20 shadow-sm'>
-                <h5 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>Anmelden</h5>
-                <div className='w-full p-4'>
+            <div className='card w-full shadow-xl bg-base-100 p-4'>
+                <div className='card-header p-0'>
+                    <h5 className='card-title'>Anmelden</h5>
+                </div>
+                <div className='card-body p-0'>
+                    <div className="divider my-0"></div>
                     <form className='needs-validation peer flex flex-col gap-4' noValidate>
                         <div>
                             <label className='label-text' htmlFor='userEmail'>Email</label>

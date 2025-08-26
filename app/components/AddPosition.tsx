@@ -198,7 +198,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-success bg-white'
+                                    className='checkbox checkbox-success bg-base-100'
                                     checked={funk}
                                     onChange={(e) => setFunk(e.target.checked)}
                                 />
@@ -207,7 +207,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-warning bg-white'
+                                    className='checkbox checkbox-warning bg-base-100'
                                     checked={raeumungsposition}
                                     onChange={(e) => setRaeumungsposition(e.target.checked)}
                                 />
@@ -216,7 +216,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             <div className='flex items-center gap-1'>
                                 <input
                                     type='checkbox'
-                                    className='checkbox checkbox-info bg-white'
+                                    className='checkbox checkbox-info bg-base-100'
                                     checked={elder}
                                     onChange={(e) => setElder(e.target.checked)}
                                 />
