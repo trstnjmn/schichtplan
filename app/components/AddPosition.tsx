@@ -289,6 +289,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             </div>
                             {wegweiserUrl && (
                                 <div className="mb-4">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img src={wegweiserUrl} alt={wegweiserUrl}
                                          className="rounded-box md:max-h-[180px] object-cover"
                                     />
