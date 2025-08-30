@@ -98,7 +98,7 @@ export default function Header(){
 
             <div
                 id='overlay-end-example'
-                className={`fixed top-0 right-0 bottom-0 z-50 w-80 bg-secondary shadow-lg transform transition-transform duration-300 ease-in-out ${
+                className={`fixed top-0 right-0 bottom-0 z-50 w-80 bg-base-100 shadow-lg transform transition-transform duration-300 ease-in-out ${
                     isDrawerOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
                 role='dialog'
