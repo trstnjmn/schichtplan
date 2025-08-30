@@ -27,8 +27,8 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
     const [team, setTeam] = useState('');
     const [mitarbeiter, setMitarbeiter] = useState('');
     const [teams, setTeams] = useState<Teams[]>([]);
-
     const [wegweiser, setWegweiser] = useState('');
+    const [wegweiserUrl, setWegweiserUrl] = useState('');
     const [language, setLanguage] = useState('');
     const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
 
@@ -38,6 +38,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
         if (initialPosition) {
             setPosition(initialPosition.position ?? '');
             setWegweiser(initialPosition.wegweiser ?? '');
+            setWegweiserUrl(initialPosition.wegweiserUrl ?? '');
             setLanguage(initialPosition.language ?? '');
 
             if (initialPosition.tags) {
@@ -62,6 +63,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
             setTeam('');
             setMitarbeiter('');
             setWegweiser('');
+            setWegweiserUrl('');
             setLanguage('');
         }
     }, [initialPosition, isOpen]);
@@ -95,6 +97,7 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
             team,
             mitarbeiter: mitarbeiter,
             wegweiser,
+            wegweiserUrl,
             language,
         };
 
@@ -259,29 +262,49 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 </div>
                             )}
                         </div>
+                        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                            <div>
+                                <div>
+                                    <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
+                                    <textarea
+                                        id='wegweiser'
+                                        placeholder='Wegweiser'
+                                        className='textarea'
+                                        rows={1}
+                                        value={wegweiser}
+                                        onChange={(e) => setWegweiser(e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="wegweiserImageUrl" className='label-text'>Bild URL:</label>
+                                    <input
+                                        type='url'
+                                        id='imageUrl'
+                                        className='input'
+                                        value={wegweiserUrl}
+                                        onChange={(e) => setWegweiserUrl(e.target.value)}
+                                        placeholder='Bild-URL einfügen'
+                                    />
+                                </div>
+                            </div>
+                            {wegweiserUrl && (
+                                <div className="mb-4">
+                                    <img src={wegweiserUrl} alt={wegweiserUrl}
+                                         className="rounded-box md:max-h-[180px] object-cover"
+                                    />
+                                </div>
+                            )}
+                        </div>
                         <div>
-                            <div>
-                                <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
-                                <textarea
-                                    id='wegweiser'
-                                    placeholder='Wegweiser'
-                                    className='textarea'
-                                    rows={1}
-                                    value={wegweiser}
-                                    onChange={(e) => setWegweiser(e.target.value)}
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor='details' className='label-text'>Information:</label>
-                                <textarea
-                                    id='details'
-                                    className='textarea'
-                                    rows={8}
-                                    value={details}
-                                    onChange={(e) => setDetails(e.target.value)}
-                                    placeholder='Information'
-                                />
-                            </div>
+                            <label htmlFor='details' className='label-text'>Information:</label>
+                            <textarea
+                                id='details'
+                                className='textarea'
+                                rows={8}
+                                value={details}
+                                onChange={(e) => setDetails(e.target.value)}
+                                placeholder='Information'
+                            />
                         </div>
                         <div className='modal-footer  p-0 mt-4'>
                             <button
