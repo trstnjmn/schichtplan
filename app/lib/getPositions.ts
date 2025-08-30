@@ -1,7 +1,7 @@
-import { collection, onSnapshot, query } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
-import { Position, DayWithTimeSlots, TimeSlot, AssignmentDetails } from "@/app/lib/types";
-import { DocumentData } from "@firebase/firestore";
+import {collection, onSnapshot, query} from "firebase/firestore";
+import {db} from "@/app/lib/firebase";
+import {AssignmentDetails, DayWithTimeSlots, Position, TimeSlot} from "@/app/lib/types";
+import {DocumentData} from "@firebase/firestore";
 
 const adaptPositionData = (data: DocumentData, id: string): Position => {
     const defaultPosition: Position = {
@@ -15,6 +15,7 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
         team: '',
         mitarbeiter: '',
         wegweiser: '',
+        wegweiserUrl: '',
         language: '',
         assignments: {},
         parkausweisAbgegeben: false,
@@ -57,6 +58,7 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
                 },
             ],
             wegweiser: (data.wegweiser as string) || defaultPosition.wegweiser,
+            wegweiserUrl: (data.wegweiserUrl as string) || defaultPosition.wegweiserUrl,
             language: (data.language as string) || defaultPosition.language,
         };
     }
