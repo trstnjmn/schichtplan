@@ -1,0 +1,969 @@
+GIT-CONFIG(1)                                                                        Git Manual                                                                       GIT-CONFIG(1)
+
+NNAAMMEE
+       git-config - Get and set repository or global options
+
+SSYYNNOOPPSSIISS
+       _g_i_t _c_o_n_f_i_g _l_i_s_t [<file-option>] [<display-option>] [--includes]
+       _g_i_t _c_o_n_f_i_g _g_e_t [<file-option>] [<display-option>] [--includes] [--all] [--regexp] [--value=<value>] [--fixed-value] [--default=<default>] <name>
+       _g_i_t _c_o_n_f_i_g _s_e_t [<file-option>] [--type=<type>] [--all] [--value=<value>] [--fixed-value] <name> <value>
+       _g_i_t _c_o_n_f_i_g _u_n_s_e_t [<file-option>] [--all] [--value=<value>] [--fixed-value] <name>
+       _g_i_t _c_o_n_f_i_g _r_e_n_a_m_e_-_s_e_c_t_i_o_n [<file-option>] <old-name> <new-name>
+       _g_i_t _c_o_n_f_i_g _r_e_m_o_v_e_-_s_e_c_t_i_o_n [<file-option>] <name>
+       _g_i_t _c_o_n_f_i_g _e_d_i_t [<file-option>]
+       _g_i_t _c_o_n_f_i_g [<file-option>] --get-colorbool <name> [<stdout-is-tty>]
+
+DDEESSCCRRIIPPTTIIOONN
+       You can query/set/replace/unset options with this command. The name is actually the section and the key separated by a dot, and the value will be escaped.
+
+       Multiple lines can be added to an option by using the ----aappppeenndd option. If you want to update or unset an option which can occur on multiple lines, a vvaalluuee--ppaatttteerrnn (which is
+       an extended regular expression, unless the ----ffiixxeedd--vvaalluuee option is given) needs to be given. Only the existing values that match the pattern are updated or unset. If you
+       want to handle the lines that do nnoott match the pattern, just prepend a single exclamation mark in front (see also the section called “EXAMPLES”), but note that this only
+       works when the ----ffiixxeedd--vvaalluuee option is not in use.
+
+       The ----ttyyppee==_<_t_y_p_e_> option instructs _g_i_t _c_o_n_f_i_g to ensure that incoming and outgoing values are canonicalize-able under the given <type>. If no ----ttyyppee==_<_t_y_p_e_> is given, no
+       canonicalization will be performed. Callers may unset an existing ----ttyyppee specifier with ----nnoo--ttyyppee.
+
+       When reading, the values are read from the system, global and repository local configuration files by default, and options ----ssyysstteemm, ----gglloobbaall, ----llooccaall, ----wwoorrkkttrreeee and
+       ----ffiillee _<_f_i_l_e_n_a_m_e_> can be used to tell the command to read from only that location (see the section called “FILES”).
+
+       When writing, the new value is written to the repository local configuration file by default, and options ----ssyysstteemm, ----gglloobbaall, ----wwoorrkkttrreeee, ----ffiillee _<_f_i_l_e_n_a_m_e_> can be used to
+       tell the command to write to that location (you can say ----llooccaall but that is the default).
+
+       This command will fail with non-zero status upon error. Some exit codes are:
+
+       •   The section or key is invalid (ret=1),
+
+       •   no section or name was provided (ret=2),
+
+       •   the config file is invalid (ret=3),
+
+       •   the config file cannot be written (ret=4),
+
+       •   you try to unset an option which does not exist (ret=5),
+
+       •   you try to unset/set an option for which multiple lines match (ret=5), or
+
+       •   you try to use an invalid regexp (ret=6).
+
+       On success, the command returns the exit code 0.
+
+       A list of all available configuration variables can be obtained using the ggiitt hheellpp ----ccoonnffiigg command.
+
+CCOOMMMMAANNDDSS
+       list
+           List all variables set in config file, along with their values.
+
+       get
+           Emits the value of the specified key. If key is present multiple times in the configuration, emits the last value. If ----aallll is specified, emits all values associated
+           with key. Returns error code 1 if key is not present.
+
+       set
+           Set value for one or more config options. By default, this command refuses to write multi-valued config options. Passing ----aallll will replace all multi-valued config
+           options with the new value, whereas ----vvaalluuee== will replace all config options whose values match the given pattern.
+
+       unset
+           Unset value for one or more config options. By default, this command refuses to unset multi-valued keys. Passing ----aallll will unset all multi-valued config options,
+           whereas ----vvaalluuee will unset all config options whose values match the given pattern.
+
+       rename-section
+           Rename the given section to a new name.
+
+       remove-section
+           Remove the given section from the configuration file.
+
+       edit
+           Opens an editor to modify the specified config file; either ----ssyysstteemm, ----gglloobbaall, ----llooccaall (default), ----wwoorrkkttrreeee, or ----ffiillee _<_c_o_n_f_i_g_-_f_i_l_e_>.
+
+OOPPTTIIOONNSS
+       --replace-all
+           Default behavior is to replace at most one line. This replaces all lines matching the key (and optionally the vvaalluuee--ppaatttteerrnn).
+
+       --append
+           Adds a new line to the option without altering any existing values. This is the same as providing _-_-_v_a_l_u_e_=_^_$ in sseett.
+
+       --comment <message>
+           Append a comment at the end of new or modified lines.
+
+               If _<message>_ begins with one or more whitespaces followed
+               by "#", it is used as-is.  If it begins with "#", a space is
+               prepended before it is used.  Otherwise, a string " # " (a
+               space followed by a hash followed by a space) is prepended
+               to it.  And the resulting string is placed immediately after
+               the value defined for the variable.  The _<message>_ must
+               not contain linefeed characters (no multi-line comments are
+               permitted).
+
+       --all
+           With ggeett, return all values for a multi-valued key.
+
+       --regexp
+           With ggeett, interpret the name as a regular expression. Regular expression matching is currently case-sensitive and done against a canonicalized version of the key in
+           which section and variable names are lowercased, but subsection names are not.
+
+       --url=<URL>
+           When given a two-part <name> as <section>.<key>, the value for <section>.<URL>.<key> whose <URL> part matches the best to the given URL is returned (if no such key
+           exists, the value for <section>.<key> is used as a fallback). When given just the <section> as name, do so for all the keys in the section and list them. Returns error
+           code 1 if no value is found.
+
+       --global
+           For writing options: write to global ~~//..ggiittccoonnffiigg file rather than the repository ..ggiitt//ccoonnffiigg, write to $$XXDDGG__CCOONNFFIIGG__HHOOMMEE//ggiitt//ccoonnffiigg file if this file exists and the
+           ~~//..ggiittccoonnffiigg file doesn’t.
+
+           For reading options: read only from global ~~//..ggiittccoonnffiigg and from $$XXDDGG__CCOONNFFIIGG__HHOOMMEE//ggiitt//ccoonnffiigg rather than from all available files.
+
+           See also the section called “FILES”.
+
+       --system
+           For writing options: write to system-wide $$(pprreeffiixx)//eettcc//ggiittccoonnffiigg rather than the repository ..ggiitt//ccoonnffiigg.
+
+           For reading options: read only from system-wide $$(pprreeffiixx)//eettcc//ggiittccoonnffiigg rather than from all available files.
+
+           See also the section called “FILES”.
+
+       --local
+           For writing options: write to the repository ..ggiitt//ccoonnffiigg file. This is the default behavior.
+
+           For reading options: read only from the repository ..ggiitt//ccoonnffiigg rather than from all available files.
+
+           See also the section called “FILES”.
+
+       --worktree
+           Similar to ----llooccaall except that $$GGIITT__DDIIRR//ccoonnffiigg..wwoorrkkttrreeee is read from or written to if eexxtteennssiioonnss..wwoorrkkttrreeeeCCoonnffiigg is enabled. If not it’s the same as ----llooccaall. Note that
+           $$GGIITT__DDIIRR is equal to $$GGIITT__CCOOMMMMOONN__DDIIRR for the main working tree, but is of the form $$GGIITT__DDIIRR//wwoorrkkttrreeeess//_<_i_d_>// for other working trees. See ggiitt--wwoorrkkttrreeee(1) to learn how to
+           enable eexxtteennssiioonnss..wwoorrkkttrreeeeCCoonnffiigg.
+
+       -f <config-file>, --file <config-file>
+           For writing options: write to the specified file rather than the repository ..ggiitt//ccoonnffiigg.
+
+           For reading options: read only from the specified file rather than from all available files.
+
+           See also the section called “FILES”.
+
+       --blob <blob>
+           Similar to ----ffiillee but use the given blob instead of a file. E.g. you can use _m_a_s_t_e_r_:_._g_i_t_m_o_d_u_l_e_s to read values from the file _._g_i_t_m_o_d_u_l_e_s in the master branch. See
+           "SPECIFYING REVISIONS" section in ggiittrreevviissiioonnss(7) for a more complete list of ways to spell blob names.
+
+       --fixed-value
+           When used with the vvaalluuee--ppaatttteerrnn argument, treat vvaalluuee--ppaatttteerrnn as an exact string instead of a regular expression. This will restrict the name/value pairs that are
+           matched to only those where the value is exactly equal to the vvaalluuee--ppaatttteerrnn.
+
+       --type <type>
+           _g_i_t _c_o_n_f_i_g will ensure that any input or output is valid under the given type constraint(s), and will canonicalize outgoing values in _<_t_y_p_e_>'s canonical form.
+
+           Valid _<_t_y_p_e_>'s include:
+
+           •   _b_o_o_l: canonicalize values ttrruuee, yyeess,oonn, and positive numbers as "true", and values ffaallssee, nnoo, ooffff and 00 as "false".
+
+           •   _i_n_t: canonicalize values as simple decimal numbers. An optional suffix of _k, _m, or _g will cause the value to be multiplied by 1024, 1048576, or 1073741824 upon
+               input.
+
+           •   _b_o_o_l_-_o_r_-_i_n_t: canonicalize according to either _b_o_o_l or _i_n_t, as described above.
+
+           •   _p_a_t_h: canonicalize by expanding a leading ~~ to the value of $$HHOOMMEE and ~~uusseerr to the home directory for the specified user. This specifier has no effect when setting
+               the value (but you can use ggiitt ccoonnffiigg sseeccttiioonn..vvaarriiaabbllee ~~// from the command line to let your shell do the expansion.)
+
+           •   _e_x_p_i_r_y_-_d_a_t_e: canonicalize by converting from a fixed or relative date-string to a timestamp. This specifier has no effect when setting the value.
+
+           •   _c_o_l_o_r: When getting a value, canonicalize by converting to an ANSI color escape sequence. When setting a value, a sanity-check is performed to ensure that the given
+               value is canonicalize-able as an ANSI color, but it is written as-is.
+
+       --bool, --int, --bool-or-int, --path, --expiry-date
+           Historical options for selecting a type specifier. Prefer instead ----ttyyppee (see above).
+
+       --no-type
+           Un-sets the previously set type specifier (if one was previously set). This option requests that _g_i_t _c_o_n_f_i_g not canonicalize the retrieved variable.  ----nnoo--ttyyppee has no
+           effect without ----ttyyppee==_<_t_y_p_e_> or ----_<_t_y_p_e_>.
+
+       -z, --null
+           For all options that output values and/or keys, always end values with the null character (instead of a newline). Use newline instead as a delimiter between key and
+           value. This allows for secure parsing of the output without getting confused e.g. by values that contain line breaks.
+
+       --name-only
+           Output only the names of config variables for lliisstt or ggeett.
+
+       --show-origin
+           Augment the output of all queried config options with the origin type (file, standard input, blob, command line) and the actual origin (config file path, ref, or blob
+           id if applicable).
+
+       --show-scope
+           Similar to ----sshhooww--oorriiggiinn in that it augments the output of all queried config options with the scope of that value (worktree, local, global, system, command).
+
+       --get-colorbool <name> [<stdout-is-tty>]
+           Find the color setting for _<_n_a_m_e_> (e.g.  ccoolloorr..ddiiffff) and output "true" or "false".  _<_s_t_d_o_u_t_-_i_s_-_t_t_y_> should be either "true" or "false", and is taken into account when
+           configuration says "auto". If _<_s_t_d_o_u_t_-_i_s_-_t_t_y_> is missing, then checks the standard output of the command itself, and exits with status 0 if color is to be used, or
+           exits with status 1 otherwise. When the color setting for nnaammee is undefined, the command uses ccoolloorr..uuii as fallback.
+
+       --[no-]includes
+           Respect iinncclluuddee..* directives in config files when looking up values. Defaults to ooffff when a specific file is given (e.g., using ----ffiillee, ----gglloobbaall, etc) and oonn when
+           searching all config files.
+
+       --default <value>
+           When using ggeett, and the requested variable is not found, behave as if <value> were the value assigned to that variable.
+
+DDEEPPRREECCAATTEEDD MMOODDEESS
+       The following modes have been deprecated in favor of subcommands. It is recommended to migrate to the new syntax.
+
+       _g_i_t _c_o_n_f_i_g _<_n_a_m_e_>
+           Replaced by ggiitt ccoonnffiigg ggeett _<_n_a_m_e_>.
+
+       _g_i_t _c_o_n_f_i_g _<_n_a_m_e_> _<_v_a_l_u_e_> _[_<_v_a_l_u_e_-_p_a_t_t_e_r_n_>_]
+           Replaced by ggiitt ccoonnffiigg sseett [----vvaalluuee==_<_p_a_t_t_e_r_n_>] _<_n_a_m_e_> _<_v_a_l_u_e_>.
+
+       -l, --list
+           Replaced by ggiitt ccoonnffiigg lliisstt.
+
+       --get <name> [<value-pattern>]
+           Replaced by ggiitt ccoonnffiigg ggeett [----vvaalluuee==_<_p_a_t_t_e_r_n_>] _<_n_a_m_e_>.
+
+       --get-all <name> [<value-pattern>]
+           Replaced by ggiitt ccoonnffiigg ggeett [----vvaalluuee==_<_p_a_t_t_e_r_n_>] ----aallll _<_n_a_m_e_>.
+
+       --get-regexp <name-regexp>
+           Replaced by ggiitt ccoonnffiigg ggeett ----aallll ----sshhooww--nnaammeess ----rreeggeexxpp _<_n_a_m_e_-_r_e_g_e_x_p_>.
+
+       --get-urlmatch <name> <URL>
+           Replaced by ggiitt ccoonnffiigg ggeett ----aallll ----sshhooww--nnaammeess ----uurrll==_<_U_R_L_> _<_n_a_m_e_>.
+
+       --get-color <name> [<default>]
+           Replaced by ggiitt ccoonnffiigg ggeett ----ttyyppee==ccoolloorr [----ddeeffaauulltt==_<_d_e_f_a_u_l_t_>] _<_n_a_m_e_>.
+
+       --add <name> <value>
+           Replaced by ggiitt ccoonnffiigg sseett ----aappppeenndd _<_n_a_m_e_> _<_v_a_l_u_e_>.
+
+       --unset <name> [<value-pattern>]
+           Replaced by ggiitt ccoonnffiigg uunnsseett [----vvaalluuee==_<_p_a_t_t_e_r_n_>] _<_n_a_m_e_>.
+
+       --unset-all <name> [<value-pattern>]
+           Replaced by ggiitt ccoonnffiigg uunnsseett [----vvaalluuee==_<_p_a_t_t_e_r_n_>] ----aallll _<_n_a_m_e_>.
+
+       --rename-section <old-name> <new-name>
+           Replaced by ggiitt ccoonnffiigg rreennaammee--sseeccttiioonn _<_o_l_d_-_n_a_m_e_> _<_n_e_w_-_n_a_m_e_>.
+
+       --remove-section <name>
+           Replaced by ggiitt ccoonnffiigg rreemmoovvee--sseeccttiioonn _<_n_a_m_e_>.
+
+       -e, --edit
+           Replaced by ggiitt ccoonnffiigg eeddiitt.
+
+CCOONNFFIIGGUURRAATTIIOONN
+       ppaaggeerr..ccoonnffiigg is only respected when listing configuration, i.e., when using lliisstt or ggeett which may return multiple results. The default is to use a pager.
+
+FFIILLEESS
+       By default, _g_i_t _c_o_n_f_i_g will read configuration options from multiple files:
+
+       $(prefix)/etc/gitconfig
+           System-wide configuration file.
+
+       $XDG_CONFIG_HOME/git/config, ~/.gitconfig
+           User-specific configuration files. When the XDG_CONFIG_HOME environment variable is not set or empty, $HOME/.config/ is used as $XDG_CONFIG_HOME.
+
+           These are also called "global" configuration files. If both files exist, both files are read in the order given above.
+
+       $GIT_DIR/config
+           Repository specific configuration file.
+
+       $GIT_DIR/config.worktree
+           This is optional and is only searched when eexxtteennssiioonnss..wwoorrkkttrreeeeCCoonnffiigg is present in $GIT_DIR/config.
+
+       You may also provide additional configuration parameters when running any git command by using the --cc option. See ggiitt(1) for details.
+
+       Options will be read from all of these files that are available. If the global or the system-wide configuration files are missing or unreadable they will be ignored. If the
+       repository configuration file is missing or unreadable, _g_i_t _c_o_n_f_i_g will exit with a non-zero error code. An error message is produced if the file is unreadable, but not if
+       it is missing.
+
+       The files are read in the order given above, with last value found taking precedence over values read earlier. When multiple values are taken then all values of a key from
+       all files will be used.
+
+       By default, options are only written to the repository specific configuration file. Note that this also affects options like sseett and uunnsseett. _g_i_t _c_o_n_f_i_g wwiillll oonnllyy eevveerr cchhaannggee
+       oonnee ffiillee aatt aa ttiimmee.
+
+       You can limit which configuration sources are read from or written to by specifying the path of a file with the ----ffiillee option, or by specifying a configuration scope with
+       ----ssyysstteemm, ----gglloobbaall, ----llooccaall, or ----wwoorrkkttrreeee. For more, see the section called “OPTIONS” above.
+
+SSCCOOPPEESS
+       Each configuration source falls within a configuration scope. The scopes are:
+
+       system
+           $(prefix)/etc/gitconfig
+
+       global
+           $XDG_CONFIG_HOME/git/config
+
+           ~/.gitconfig
+
+       local
+           $GIT_DIR/config
+
+       worktree
+           $GIT_DIR/config.worktree
+
+       command
+           GIT_CONFIG_{COUNT,KEY,VALUE} environment variables (see the section called “ENVIRONMENT” below)
+
+           the --cc option
+
+       With the exception of _c_o_m_m_a_n_d, each scope corresponds to a command line option: ----ssyysstteemm, ----gglloobbaall, ----llooccaall, ----wwoorrkkttrreeee.
+
+       When reading options, specifying a scope will only read options from the files within that scope. When writing options, specifying a scope will write to the files within
+       that scope (instead of the repository specific configuration file). See the section called “OPTIONS” above for a complete description.
+
+       Most configuration options are respected regardless of the scope it is defined in, but some options are only respected in certain scopes. See the respective option’s
+       documentation for the full details.
+
+   PPrrootteecctteedd ccoonnffiigguurraattiioonn
+       Protected configuration refers to the _s_y_s_t_e_m, _g_l_o_b_a_l, and _c_o_m_m_a_n_d scopes. For security reasons, certain options are only respected when they are specified in protected
+       configuration, and ignored otherwise.
+
+       Git treats these scopes as if they are controlled by the user or a trusted administrator. This is because an attacker who controls these scopes can do substantial harm
+       without using Git, so it is assumed that the user’s environment protects these scopes against attackers.
+
+EENNVVIIRROONNMMEENNTT
+       GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM
+           Take the configuration from the given files instead from global or system-level configuration. See ggiitt(1) for details.
+
+       GIT_CONFIG_NOSYSTEM
+           Whether to skip reading settings from the system-wide $(prefix)/etc/gitconfig file. See ggiitt(1) for details.
+
+       See also the section called “FILES”.
+
+       GIT_CONFIG_COUNT, GIT_CONFIG_KEY_<n>, GIT_CONFIG_VALUE_<n>
+           If GIT_CONFIG_COUNT is set to a positive number, all environment pairs GIT_CONFIG_KEY_<n> and GIT_CONFIG_VALUE_<n> up to that number will be added to the process’s
+           runtime configuration. The config pairs are zero-indexed. Any missing key or value is treated as an error. An empty GIT_CONFIG_COUNT is treated the same as
+           GIT_CONFIG_COUNT=0, namely no pairs are processed. These environment variables will override values in configuration files, but will be overridden by any explicit
+           options passed via ggiitt --cc.
+
+           This is useful for cases where you want to spawn multiple git commands with a common configuration but cannot depend on a configuration file, for example when writing
+           scripts.
+
+       GIT_CONFIG
+           If no ----ffiillee option is provided to ggiitt ccoonnffiigg, use the file given by GGIITT__CCOONNFFIIGG as if it were provided via ----ffiillee. This variable has no effect on other Git commands,
+           and is mostly for historical compatibility; there is generally no reason to use it instead of the ----ffiillee option.
+
+EEXXAAMMPPLLEESS
+       Given a .git/config like this:
+
+           #
+           # This is the config file, and
+           # a '#' or ';' character indicates
+           # a comment
+           #
+
+           ; core variables
+           [core]
+                   ; Don't trust file modes
+                   filemode = false
+
+           ; Our diff algorithm
+           [diff]
+                   external = /usr/local/bin/diff-wrapper
+                   renames = true
+
+           ; Proxy settings
+           [core]
+                   gitproxy=proxy-command for kernel.org
+                   gitproxy=default-proxy ; for all the rest
+
+           ; HTTP
+           [http]
+                   sslVerify
+           [http "https://weak.example.com"]
+                   sslVerify = false
+                   cookieFile = /tmp/cookie.txt
+
+       you can set the filemode to true with
+
+           % git config set core.filemode true
+
+       The hypothetical proxy command entries actually have a postfix to discern what URL they apply to. Here is how to change the entry for kernel.org to "ssh".
+
+           % git config set --value='for kernel.org$' core.gitproxy '"ssh" for kernel.org'
+
+       This makes sure that only the key/value pair for kernel.org is replaced.
+
+       To delete the entry for renames, do
+
+           % git config unset diff.renames
+
+       If you want to delete an entry for a multivar (like core.gitproxy above), you have to provide a regex matching the value of exactly one line.
+
+       To query the value for a given key, do
+
+           % git config get core.filemode
+
+       or, to query a multivar:
+
+           % git config get --value="for kernel.org$" core.gitproxy
+
+       If you want to know all the values for a multivar, do:
+
+           % git config get --all --show-names core.gitproxy
+
+       If you like to live dangerously, you can replace aallll core.gitproxy by a new one with
+
+           % git config set --all core.gitproxy ssh
+
+       However, if you really only want to replace the line for the default proxy, i.e. the one without a "for ..." postfix, do something like this:
+
+           % git config set --value='! for ' core.gitproxy ssh
+
+       To actually match only values with an exclamation mark, you have to
+
+           % git config set --value='[!]' section.key value
+
+       To add a new proxy, without altering any of the existing ones, use
+
+           % git config set --append core.gitproxy '"proxy-command" for example.com'
+
+       An example to use customized color from the configuration in your script:
+
+           #!/bin/sh
+           WS=$(git config get --type=color --default="blue reverse" color.diff.whitespace)
+           RESET=$(git config get --type=color --default="reset" "")
+           echo "${WS}your whitespace color or blue reverse${RESET}"
+
+       For URLs in hhttttppss::////wweeaakk..eexxaammppllee..ccoomm, hhttttpp..ssssllVVeerriiffyy is set to false, while it is set to ttrruuee for all others:
+
+           % git config get --type=bool --url=https://good.example.com http.sslverify
+           true
+           % git config get --type=bool --url=https://weak.example.com http.sslverify
+           false
+           % git config get --url=https://weak.example.com http
+           http.cookieFile /tmp/cookie.txt
+           http.sslverify false
+
+CCOONNFFIIGGUURRAATTIIOONN FFIILLEE
+       The Git configuration file contains a number of variables that affect the Git commands' behavior. The files ..ggiitt//ccoonnffiigg and optionally ccoonnffiigg..wwoorrkkttrreeee (see the
+       "CONFIGURATION FILE" section of ggiitt--wwoorrkkttrreeee(1)) in each repository are used to store the configuration for that repository, and $$HHOOMMEE//..ggiittccoonnffiigg is used to store a
+       per-user configuration as fallback values for the ..ggiitt//ccoonnffiigg file. The file //eettcc//ggiittccoonnffiigg can be used to store a system-wide default configuration.
+
+       The configuration variables are used by both the Git plumbing and the porcelain commands. The variables are divided into sections, wherein the fully qualified variable name
+       of the variable itself is the last dot-separated segment and the section name is everything before the last dot. The variable names are case-insensitive, allow only
+       alphanumeric characters and --, and must start with an alphabetic character. Some variables may appear multiple times; we say then that the variable is multivalued.
+
+   SSyynnttaaxx
+       The syntax is fairly flexible and permissive. Whitespace characters, which in this context are the space character (SP) and the horizontal tabulation (HT), are mostly
+       ignored. The _# and _; characters begin comments to the end of line. Blank lines are ignored.
+
+       The file consists of sections and variables. A section begins with the name of the section in square brackets and continues until the next section begins. Section names are
+       case-insensitive. Only alphanumeric characters, -- and . are allowed in section names. Each variable must belong to some section, which means that there must be a section
+       header before the first setting of a variable.
+
+       Sections can be further divided into subsections. To begin a subsection put its name in double quotes, separated by space from the section name, in the section header, like
+       in the example below:
+
+                   [section "subsection"]
+
+       Subsection names are case sensitive and can contain any characters except newline and the null byte. Doublequote " and backslash can be included by escaping them as \" and
+       \\, respectively. Backslashes preceding other characters are dropped when reading; for example, \t is read as tt and \0 is read as 00. Section headers cannot span multiple
+       lines. Variables may belong directly to a section or to a given subsection. You can have [sseeccttiioonn] if you have [sseeccttiioonn "subsection"], but you don’t need to.
+
+       There is also a deprecated [sseeccttiioonn..ssuubbsseeccttiioonn] syntax. With this syntax, the subsection name is converted to lower-case and is also compared case sensitively. These
+       subsection names follow the same restrictions as section names.
+
+       All the other lines (and the remainder of the line after the section header) are recognized as setting variables, in the form _n_a_m_e _= _v_a_l_u_e (or just _n_a_m_e, which is a
+       short-hand to say that the variable is the boolean "true"). The variable names are case-insensitive, allow only alphanumeric characters and --, and must start with an
+       alphabetic character.
+
+       Whitespace characters surrounding nnaammee, == and vvaalluuee are discarded. Internal whitespace characters within _v_a_l_u_e are retained verbatim. Comments starting with either # or ;
+       and extending to the end of line are discarded. A line that defines a value can be continued to the next line by ending it with a backslash (\); the backslash and the
+       end-of-line characters are discarded.
+
+       If vvaalluuee needs to contain leading or trailing whitespace characters, it must be enclosed in double quotation marks ("). Inside double quotation marks, double quote (") and
+       backslash (\) characters must be escaped: use \" for " and \\ for \.
+
+       The following escape sequences (beside \" and \\) are recognized: \n for newline character (NL), \t for horizontal tabulation (HT, TAB) and \b for backspace (BS). Other
+       char escape sequences (including octal escape sequences) are invalid.
+
+   IInncclluuddeess
+       The iinncclluuddee and iinncclluuddeeIIff sections allow you to include config directives from another source. These sections behave identically to each other with the exception that
+       iinncclluuddeeIIff sections may be ignored if their condition does not evaluate to true; see "Conditional includes" below.
+
+       You can include a config file from another by setting the special iinncclluuddee..ppaatthh (or iinncclluuddeeIIff..*.path) variable to the name of the file to be included. The variable takes a
+       pathname as its value, and is subject to tilde expansion. These variables can be given multiple times.
+
+       The contents of the included file are inserted immediately, as if they had been found at the location of the include directive. If the value of the variable is a relative
+       path, the path is considered to be relative to the configuration file in which the include directive was found. See below for examples.
+
+   CCoonnddiittiioonnaall iinncclluuddeess
+       You can conditionally include a config file from another by setting an iinncclluuddeeIIff.._<_c_o_n_d_i_t_i_o_n_>..ppaatthh variable to the name of the file to be included.
+
+       The condition starts with a keyword followed by a colon and some data whose format and meaning depends on the keyword. Supported keywords are:
+
+       ggiittddiirr
+           The data that follows the keyword ggiittddiirr:: is used as a glob pattern. If the location of the .git directory matches the pattern, the include condition is met.
+
+           The .git location may be auto-discovered, or come from $$GGIITT__DDIIRR environment variable. If the repository is auto-discovered via a .git file (e.g. from submodules, or a
+           linked worktree), the .git location would be the final location where the .git directory is, not where the .git file is.
+
+           The pattern can contain standard globbing wildcards and two additional ones, **/ and //**, that can match multiple path components. Please refer to ggiittiiggnnoorree(5) for
+           details. For convenience:
+
+           •   If the pattern starts with ~~//, ~~ will be substituted with the content of the environment variable HHOOMMEE.
+
+           •   If the pattern starts with ..//, it is replaced with the directory containing the current config file.
+
+           •   If the pattern does not start with either ~~//, ..// or //, **/ will be automatically prepended. For example, the pattern ffoooo//bbaarr becomes **/foo/bar and would match
+               //aannyy//ppaatthh//ttoo//ffoooo//bbaarr.
+
+           •   If the pattern ends with //, ** will be automatically added. For example, the pattern ffoooo// becomes ffoooo//**. In other words, it matches "foo" and everything inside,
+               recursively.
+
+       ggiittddiirr//ii
+           This is the same as ggiittddiirr except that matching is done case-insensitively (e.g. on case-insensitive file systems)
+
+       oonnbbrraanncchh
+           The data that follows the keyword oonnbbrraanncchh:: is taken to be a pattern with standard globbing wildcards and two additional ones, **/ and //**, that can match multiple path
+           components. If we are in a worktree where the name of the branch that is currently checked out matches the pattern, the include condition is met.
+
+           If the pattern ends with //, ** will be automatically added. For example, the pattern ffoooo// becomes ffoooo//**. In other words, it matches all branches that begin with ffoooo//.
+           This is useful if your branches are organized hierarchically and you would like to apply a configuration to all the branches in that hierarchy.
+
+       hhaassccoonnffiigg::rreemmoottee..*.url:
+           The data that follows this keyword is taken to be a pattern with standard globbing wildcards and two additional ones, **/ and //**, that can match multiple components.
+           The first time this keyword is seen, the rest of the config files will be scanned for remote URLs (without applying any values). If there exists at least one remote URL
+           that matches this pattern, the include condition is met.
+
+           Files included by this option (directly or indirectly) are not allowed to contain remote URLs.
+
+           Note that unlike other includeIf conditions, resolving this condition relies on information that is not yet known at the point of reading the condition. A typical use
+           case is this option being present as a system-level or global-level config, and the remote URL being in a local-level config; hence the need to scan ahead when
+           resolving this condition. In order to avoid the chicken-and-egg problem in which potentially-included files can affect whether such files are potentially included, Git
+           breaks the cycle by prohibiting these files from affecting the resolution of these conditions (thus, prohibiting them from declaring remote URLs).
+
+           As for the naming of this keyword, it is for forwards compatibility with a naming scheme that supports more variable-based include conditions, but currently Git only
+           supports the exact keyword described above.
+
+       A few more notes on matching via ggiittddiirr and ggiittddiirr//ii:
+
+       •   Symlinks in $$GGIITT__DDIIRR are not resolved before matching.
+
+       •   Both the symlink & realpath versions of paths will be matched outside of $$GGIITT__DDIIRR. E.g. if ~/git is a symlink to /mnt/storage/git, both ggiittddiirr::~~//ggiitt and
+           ggiittddiirr:://mmnntt//ssttoorraaggee//ggiitt will match.
+
+           This was not the case in the initial release of this feature in v2.13.0, which only matched the realpath version. Configuration that wants to be compatible with the
+           initial release of this feature needs to either specify only the realpath version, or both versions.
+
+       •   Note that "../" is not special and will match literally, which is unlikely what you want.
+
+   EExxaammppllee
+           # Core variables
+           [core]
+                   ; Don't trust file modes
+                   filemode = false
+
+           # Our diff algorithm
+           [diff]
+                   external = /usr/local/bin/diff-wrapper
+                   renames = true
+
+           [branch "devel"]
+                   remote = origin
+                   merge = refs/heads/devel
+
+           # Proxy settings
+           [core]
+                   gitProxy="ssh" for "kernel.org"
+                   gitProxy=default-proxy ; for the rest
+
+           [include]
+                   path = /path/to/foo.inc ; include by absolute path
+                   path = foo.inc ; find "foo.inc" relative to the current file
+                   path = ~/foo.inc ; find "foo.inc" in your `$HOME` directory
+
+           ; include if $GIT_DIR is /path/to/foo/.git
+           [includeIf "gitdir:/path/to/foo/.git"]
+                   path = /path/to/foo.inc
+
+           ; include for all repositories inside /path/to/group
+           [includeIf "gitdir:/path/to/group/"]
+                   path = /path/to/foo.inc
+
+           ; include for all repositories inside $HOME/to/group
+           [includeIf "gitdir:~/to/group/"]
+                   path = /path/to/foo.inc
+
+           ; relative paths are always relative to the including
+           ; file (if the condition is true); their location is not
+           ; affected by the condition
+           [includeIf "gitdir:/path/to/group/"]
+                   path = foo.inc
+
+           ; include only if we are in a worktree where foo-branch is
+           ; currently checked out
+           [includeIf "onbranch:foo-branch"]
+                   path = foo.inc
+
+           ; include only if a remote with the given URL exists (note
+           ; that such a URL may be provided later in a file or in a
+           ; file read after this file is read, as seen in this example)
+           [includeIf "hasconfig:remote.*.url:https://example.com/**"]
+                   path = foo.inc
+           [remote "origin"]
+                   url = https://example.com/git
+
+   VVaalluueess
+       Values of many variables are treated as a simple string, but there are variables that take values of specific types and there are rules as to how to spell them.
+
+       boolean
+           When a variable is said to take a boolean value, many synonyms are accepted for _t_r_u_e and _f_a_l_s_e; these are all case-insensitive.
+
+           true
+               Boolean true literals are yyeess, oonn, ttrruuee, and 11. Also, a variable defined without == _<_v_a_l_u_e_> is taken as true.
+
+           false
+               Boolean false literals are nnoo, ooffff, ffaallssee, 00 and the empty string.
+
+               When converting a value to its canonical form using the ----ttyyppee==bbooooll type specifier, _g_i_t _c_o_n_f_i_g will ensure that the output is "true" or "false" (spelled in
+               lowercase).
+
+       integer
+           The value for many variables that specify various sizes can be suffixed with kk, MM,... to mean "scale the number by 1024", "by 1024x1024", etc.
+
+       color
+           The value for a variable that takes a color is a list of colors (at most two, one for foreground and one for background) and attributes (as many as you want), separated
+           by spaces.
+
+           The basic colors accepted are nnoorrmmaall, bbllaacckk, rreedd, ggrreeeenn, yyeellllooww, bblluuee, mmaaggeennttaa, ccyyaann, wwhhiittee and ddeeffaauulltt. The first color given is the foreground; the second is the
+           background. All the basic colors except nnoorrmmaall and ddeeffaauulltt have a bright variant that can be specified by prefixing the color with bbrriigghhtt, like bbrriigghhttrreedd.
+
+           The color nnoorrmmaall makes no change to the color. It is the same as an empty string, but can be used as the foreground color when specifying a background color alone (for
+           example, "normal red").
+
+           The color ddeeffaauulltt explicitly resets the color to the terminal default, for example to specify a cleared background. Although it varies between terminals, this is
+           usually not the same as setting to "white black".
+
+           Colors may also be given as numbers between 0 and 255; these use ANSI 256-color mode (but note that not all terminals may support this). If your terminal supports it,
+           you may also specify 24-bit RGB values as hex, like #ff0ab3, or 12-bit RGB values like #f1b, which is equivalent to the 24-bit color #ff11bb.
+
+           The accepted attributes are bboolldd, ddiimm, uull, bblliinnkk, rreevveerrssee, iittaalliicc, and ssttrriikkee (for crossed-out or "strikethrough" letters). The position of any attributes with respect
+           to the colors (before, after, or in between), doesn’t matter. Specific attributes may be turned off by prefixing them with nnoo or nnoo-- (e.g., nnoorreevveerrssee, nnoo--uull, etc).
+
+           The pseudo-attribute rreesseett resets all colors and attributes before applying the specified coloring. For example, rreesseett ggrreeeenn will result in a green foreground and
+           default background without any active attributes.
+
+           An empty color string produces no color effect at all. This can be used to avoid coloring specific elements without disabling color entirely.
+
+           For git’s pre-defined color slots, the attributes are meant to be reset at the beginning of each item in the colored output. So setting ccoolloorr..ddeeccoorraattee..bbrraanncchh to bbllaacckk
+           will paint that branch name in a plain bbllaacckk, even if the previous thing on the same output line (e.g. opening parenthesis before the list of branch names in lloogg
+           ----ddeeccoorraattee output) is set to be painted with bboolldd or some other attribute. However, custom log formats may do more complicated and layered coloring, and the negated
+           forms may be useful there.
+
+       pathname
+           A variable that takes a pathname value can be given a string that begins with "~~//" or "~~uusseerr//", and the usual tilde expansion happens to such a string: ~~// is expanded
+           to the value of $$HHOOMMEE, and ~~uusseerr// to the specified user’s home directory.
+
+           If a path starts with %(pprreeffiixx)//, the remainder is interpreted as a path relative to Git’s "runtime prefix", i.e. relative to the location where Git itself was
+           installed. For example, %(pprreeffiixx)//bbiinn// refers to the directory in which the Git executable itself lives. If Git was compiled without runtime prefix support, the
+           compiled-in prefix will be substituted instead. In the unlikely event that a literal path needs to be specified that should _n_o_t be expanded, it needs to be prefixed by
+           ..//, like so: ..//%(pprreeffiixx)//bbiinn.
+
+   VVaarriiaabblleess
+       Note that this list is non-comprehensive and not necessarily complete. For command-specific variables, you will find a more detailed description in the appropriate manual
+       page.
+
+       Other git-related tools may and do use their own variables. When inventing new variables for use in your own tool, make sure their names do not conflict with those that are
+       used by Git itself and other popular tools, and describe them in your documentation.
+
+       aadddd..iiggnnoorreeEErrrroorrss, aadddd..iiggnnoorree--eerrrroorrss (deprecated)
+           Tells ggiitt aadddd to continue adding files when some files cannot be added due to indexing errors. Equivalent to the ----iiggnnoorree--eerrrroorrss option of ggiitt--aadddd(1).
+           aadddd..iiggnnoorree--eerrrroorrss is deprecated, as it does not follow the usual naming convention for configuration variables.
+
+       advice.*
+           These variables control various optional help messages designed to aid new users. When left unconfigured, Git will give the message alongside instructions on how to
+           squelch it. You can tell Git that you have understood the issue and no longer need a specific help message by setting the corresponding variable to ffaallssee.
+
+           As they are intended to help human users, these messages are output to the standard error. When tools that run Git as a subprocess find them disruptive, they can set
+           GGIITT__AADDVVIICCEE==00 in the environment to squelch all advice messages.
+
+           addEmbeddedRepo
+               Shown when the user accidentally adds one git repo inside of another.
+
+           addEmptyPathspec
+               Shown when the user runs ggiitt aadddd without providing the pathspec parameter.
+
+           addIgnoredFile
+               Shown when the user attempts to add an ignored file to the index.
+
+           amWorkDir
+               Shown when ggiitt--aamm(1) fails to apply a patch file, to tell the user the location of the file.
+
+           ambiguousFetchRefspec
+               Shown when a fetch refspec for multiple remotes maps to the same remote-tracking branch namespace and causes branch tracking set-up to fail.
+
+           checkoutAmbiguousRemoteBranchName
+               Shown when the argument to ggiitt--cchheecckkoouutt(1) and ggiitt--sswwiittcchh(1) ambiguously resolves to a remote tracking branch on more than one remote in situations where an
+               unambiguous argument would have otherwise caused a remote-tracking branch to be checked out. See the cchheecckkoouutt..ddeeffaauullttRReemmoottee configuration variable for how to set a
+               given remote to be used by default in some situations where this advice would be printed.
+
+           commitBeforeMerge
+               Shown when ggiitt--mmeerrggee(1) refuses to merge to avoid overwriting local changes.
+
+           detachedHead
+               Shown when the user uses ggiitt--sswwiittcchh(1) or ggiitt--cchheecckkoouutt(1) to move to the detached HEAD state, to tell the user how to create a local branch after the fact.
+
+           diverging
+               Shown when a fast-forward is not possible.
+
+           fetchShowForcedUpdates
+               Shown when ggiitt--ffeettcchh(1) takes a long time to calculate forced updates after ref updates, or to warn that the check is disabled.
+
+           forceDeleteBranch
+               Shown when the user tries to delete a not fully merged branch without the force option set.
+
+           ignoredHook
+               Shown when a hook is ignored because the hook is not set as executable.
+
+           implicitIdentity
+               Shown when the user’s information is guessed from the system username and domain name, to tell the user how to set their identity configuration.
+
+           mergeConflict
+               Shown when various commands stop because of conflicts.
+
+           nestedTag
+               Shown when a user attempts to recursively tag a tag object.
+
+           pushAlreadyExists
+               Shown when ggiitt--ppuusshh(1) rejects an update that does not qualify for fast-forwarding (e.g., a tag.)
+
+           pushFetchFirst
+               Shown when ggiitt--ppuusshh(1) rejects an update that tries to overwrite a remote ref that points at an object we do not have.
+
+           pushNeedsForce
+               Shown when ggiitt--ppuusshh(1) rejects an update that tries to overwrite a remote ref that points at an object that is not a commit-ish, or make the remote ref point at an
+               object that is not a commit-ish.
+
+           pushNonFFCurrent
+               Shown when ggiitt--ppuusshh(1) fails due to a non-fast-forward update to the current branch.
+
+           pushNonFFMatching
+               Shown when the user ran ggiitt--ppuusshh(1) and pushed "matching refs" explicitly (i.e. used ::, or specified a refspec that isn’t the current branch) and it resulted in a
+               non-fast-forward error.
+
+           pushRefNeedsUpdate
+               Shown when ggiitt--ppuusshh(1) rejects a forced update of a branch when its remote-tracking ref has updates that we do not have locally.
+
+           pushUnqualifiedRefname
+               Shown when ggiitt--ppuusshh(1) gives up trying to guess based on the source and destination refs what remote ref namespace the source belongs in, but where we can still
+               suggest that the user push to either rreeffss//hheeaaddss//* or rreeffss//ttaaggss//* based on the type of the source object.
+
+           pushUpdateRejected
+               Set this variable to ffaallssee if you want to disable ppuusshhNNoonnFFFFCCuurrrreenntt, ppuusshhNNoonnFFFFMMaattcchhiinngg, ppuusshhAAllrreeaaddyyEExxiissttss, ppuusshhFFeettcchhFFiirrsstt, ppuusshhNNeeeeddssFFoorrccee, and ppuusshhRReeffNNeeeeddssUUppddaattee
+               simultaneously.
+
+           rebaseTodoError
+               Shown when there is an error after editing the rebase todo list.
+
+           refSyntax
+               Shown when the user provides an illegal ref name, to tell the user about the ref syntax documentation.
+
+           resetNoRefresh
+               Shown when ggiitt--rreesseett(1) takes more than 2 seconds to refresh the index after reset, to tell the user that they can use the ----nnoo--rreeffrreesshh option.
+
+           resolveConflict
+               Shown by various commands when conflicts prevent the operation from being performed.
+
+           rmHints
+               Shown on failure in the output of ggiitt--rrmm(1), to give directions on how to proceed from the current state.
+
+           sequencerInUse
+               Shown when a sequencer command is already in progress.
+
+           skippedCherryPicks
+               Shown when ggiitt--rreebbaassee(1) skips a commit that has already been cherry-picked onto the upstream branch.
+
+           sparseIndexExpanded
+               Shown when a sparse index is expanded to a full index, which is likely due to an unexpected set of files existing outside of the sparse-checkout.
+
+           statusAheadBehind
+               Shown when ggiitt--ssttaattuuss(1) computes the ahead/behind counts for a local ref compared to its remote tracking ref, and that calculation takes longer than expected. Will
+               not appear if ssttaattuuss..aahheeaaddBBeehhiinndd is false or the option ----nnoo--aahheeaadd--bbeehhiinndd is given.
+
+           statusHints
+               Show directions on how to proceed from the current state in the output of ggiitt--ssttaattuuss(1), in the template shown when writing commit messages in ggiitt--ccoommmmiitt(1), and in
+               the help message shown by ggiitt--sswwiittcchh(1) or ggiitt--cchheecckkoouutt(1) when switching branches.
+
+           statusUoption
+               Shown when ggiitt--ssttaattuuss(1) takes more than 2 seconds to enumerate untracked files, to tell the user that they can use the --uu option.
+
+           submoduleAlternateErrorStrategyDie
+               Shown when a submodule.alternateErrorStrategy option configured to "die" causes a fatal error.
+
+           submoduleMergeConflict
+               Advice shown when a non-trivial submodule merge conflict is encountered.
+
+           submodulesNotUpdated
+               Shown when a user runs a submodule command that fails because ggiitt ssuubbmmoodduullee uuppddaattee ----iinniitt was not run.
+
+           suggestDetachingHead
+               Shown when ggiitt--sswwiittcchh(1) refuses to detach HEAD without the explicit ----ddeettaacchh option.
+
+           updateSparsePath
+               Shown when either ggiitt--aadddd(1) or ggiitt--rrmm(1) is asked to update index entries outside the current sparse checkout.
+
+           waitingForEditor
+               Shown when Git is waiting for editor input. Relevant when e.g. the editor is not launched inside the terminal.
+
+           worktreeAddOrphan
+               Shown when the user tries to create a worktree from an invalid reference, to tell the user how to create a new unborn branch instead.
+
+       alias.*
+           Command aliases for the ggiitt(1) command wrapper - e.g. after defining aalliiaass..llaasstt == ccaatt--ffiillee ccoommmmiitt HHEEAADD, the invocation ggiitt llaasstt is equivalent to ggiitt ccaatt--ffiillee ccoommmmiitt
+           HHEEAADD. To avoid confusion and troubles with script usage, aliases that hide existing Git commands are ignored. Arguments are split by spaces, the usual shell quoting and
+           escaping are supported. A quote pair or a backslash can be used to quote them.
+
+           Note that the first word of an alias does not necessarily have to be a command. It can be a command-line option that will be passed into the invocation of ggiitt. In
+           particular, this is useful when used with --cc to pass in one-time configurations or --pp to force pagination. For example, lloouudd--rreebbaassee == --cc ccoommmmiitt..vveerrbboossee==ttrruuee rreebbaassee can
+           be defined such that running ggiitt lloouudd--rreebbaassee would be equivalent to ggiitt --cc ccoommmmiitt..vveerrbboossee==ttrruuee rreebbaassee. Also, ppss == --pp ssttaattuuss would be a helpful alias since ggiitt ppss would
+           paginate the output of ggiitt ssttaattuuss where the original command does not.
+
+           If the alias expansion is prefixed with an exclamation point, it will be treated as a shell command. For example, defining aalliiaass..nneeww == !gitk ----aallll ----nnoott OORRIIGG__HHEEAADD, the
+           invocation ggiitt nneeww is equivalent to running the shell command ggiittkk ----aallll ----nnoott OORRIIGG__HHEEAADD. Note:
+
+           •   Shell commands will be executed from the top-level directory of a repository, which may not necessarily be the current directory.
+
+           •   GGIITT__PPRREEFFIIXX is set as returned by running ggiitt rreevv--ppaarrssee ----sshhooww--pprreeffiixx from the original current directory. See ggiitt--rreevv--ppaarrssee(1).
+
+           •   Shell command aliases always receive any extra arguments provided to the Git command-line as positional arguments.
+
+               •   Care should be taken if your shell alias is a "one-liner" script with multiple commands (e.g. in a pipeline), references multiple arguments, or is otherwise not
+                   able to handle positional arguments added at the end. For example: aalliiaass..ccmmdd == "!echo $$11 | ggrreepp $$22" called as ggiitt ccmmdd 11 22 will be executed as _e_c_h_o _$_1 _| _g_r_e_p _$_2
+                   _1 _2, which is not what you want.
+
+               •   A convenient way to deal with this is to write your script operations in an inline function that is then called with any arguments from the command-line. For
+                   example `alias.cmd = "!c() { echo $1 | grep $2 ; }; c" will correctly execute the prior example.
+
+               •   Setting GGIITT__TTRRAACCEE==11 can help you debug the command being run for your alias.
+
+       am.keepcr
+           If true, git-am will call git-mailsplit for patches in mbox format with parameter ----kkeeeepp--ccrr. In this case git-mailsplit will not remove \r from lines ending with \r\n.
+           Can be overridden by giving ----nnoo--kkeeeepp--ccrr from the command line. See ggiitt--aamm(1), ggiitt--mmaaiillsspplliitt(1).
+
+       am.threeWay
+           By default, ggiitt aamm will fail if the patch does not apply cleanly. When set to true, this setting tells ggiitt aamm to fall back on 3-way merge if the patch records the
+           identity of blobs it is supposed to apply to and we have those blobs available locally (equivalent to giving the ----33wwaayy option from the command line). Defaults to
+           ffaallssee. See ggiitt--aamm(1).
+
+       apply.ignoreWhitespace
+           When set to _c_h_a_n_g_e, tells _g_i_t _a_p_p_l_y to ignore changes in whitespace, in the same way as the ----iiggnnoorree--ssppaaccee--cchhaannggee option. When set to one of: no, none, never, false, it
+           tells _g_i_t _a_p_p_l_y to respect all whitespace differences. See ggiitt--aappppllyy(1).
+
+       apply.whitespace
+           Tells _g_i_t _a_p_p_l_y how to handle whitespace, in the same way as the ----wwhhiitteessppaaccee option. See ggiitt--aappppllyy(1).
+
+       attr.tree
+           A reference to a tree in the repository from which to read attributes, instead of the ..ggiittaattttrriibbuutteess file in the working tree. If the value does not resolve to a valid
+           tree object, an empty tree is used instead. When the GGIITT__AATTTTRR__SSOOUURRCCEE environment variable or ----aattttrr--ssoouurrccee command line option are used, this configuration variable has
+           no effect.
+
+           NNoottee
+           The configuration options in bbiittmmaappPPsseeuuddooMMeerrggee..* are considered EXPERIMENTAL and may be subject to change or be removed entirely in the future. For more information
+           about the pseudo-merge bitmap feature, see the "Pseudo-merge bitmaps" section of ggiittppaacckkiinngg(7).
+
+       bitmapPseudoMerge.<name>.pattern
+           Regular expression used to match reference names. Commits pointed to by references matching this pattern (and meeting the below criteria, like
+           bbiittmmaappPPsseeuuddooMMeerrggee.._<_n_a_m_e_>..ssaammpplleeRRaattee and bbiittmmaappPPsseeuuddooMMeerrggee.._<_n_a_m_e_>..tthhrreesshhoolldd) will be considered for inclusion in a pseudo-merge bitmap.
+
+           Commits are grouped into pseudo-merge groups based on whether or not any reference(s) that point at a given commit match the pattern, which is an extended regular
+           expression.
+
+           Within a pseudo-merge group, commits may be further grouped into sub-groups based on the capture groups in the pattern. These sub-groupings are formed from the regular
+           expressions by concatenating any capture groups from the regular expression, with a _- dash in between.
+
+           For example, if the pattern is rreeffss//ttaaggss//, then all tags (provided they meet the below criteria) will be considered candidates for the same pseudo-merge group. However,
+           if the pattern is instead rreeffss//rreemmootteess//([00--99])++//ttaaggss//, then tags from different remotes will be grouped into separate pseudo-merge groups, based on the remote number.
+
+       bitmapPseudoMerge.<name>.decay
+           Determines the rate at which consecutive pseudo-merge bitmap groups decrease in size. Must be non-negative. This parameter can be thought of as kk in the function ff(nn) ==
+           CC * nn^^--kk, where ff(nn) is the size of the `n`th group.
+
+           Setting the decay rate equal to 00 will cause all groups to be the same size. Setting the decay rate equal to 11 will cause the nn`th ggrroouupp ttoo bbee `1/n the size of the
+           initial group. Higher values of the decay rate cause consecutive groups to shrink at an increasing rate. The default is 11.
+
+           If all groups are the same size, it is possible that groups containing newer commits will be able to be used less often than earlier groups, since it is more likely
+           that the references pointing at newer commits will be updated more often than a reference pointing at an old commit.
+
+       bitmapPseudoMerge.<name>.sampleRate
+           Determines the proportion of non-bitmapped commits (among reference tips) which are selected for inclusion in an unstable pseudo-merge bitmap. Must be between 00 and 11
+           (inclusive). The default is 11.
+
+       bitmapPseudoMerge.<name>.threshold
+           Determines the minimum age of non-bitmapped commits (among reference tips, as above) which are candidates for inclusion in an unstable pseudo-merge bitmap. The default
+           is 11..wweeeekk..aaggoo.
+
+       bitmapPseudoMerge.<name>.maxMerges
+           Determines the maximum number of pseudo-merge commits among which commits may be distributed.
+
+           For pseudo-merge groups whose pattern does not contain any capture groups, this setting is applied for all commits matching the regular expression. For patterns that
+           have one or more capture groups, this setting is applied for each distinct capture group.
+
+           For example, if your capture group is rreeffss//ttaaggss//, then this setting will distribute all tags into a maximum of mmaaxxMMeerrggeess pseudo-merge commits. However, if your capture
+           group is, say, rreeffss//rreemmootteess//([00--99]++)//ttaaggss//, then this setting will be applied to each remote’s set of tags individually.
+
+           Must be non-negative. The default value is 64.
+
+       bitmapPseudoMerge.<name>.stableThreshold
+           Determines the minimum age of commits (among reference tips, as above, however stable commits are still considered candidates even when they have been covered by a
+           bitmap) which are candidates for a stable a pseudo-merge bitmap. The default is 11..mmoonntthh..aaggoo.
+
+           Setting this threshold to a smaller value (e.g., 1.week.ago) will cause more stable groups to be generated (which impose a one-time generation cost) but those groups
+           will likely become stale over time. Using a larger value incurs the opposite penalty (fewer stable groups which are more useful).
+
+       bitmapPseudoMerge.<name>.stableSize
+           Determines the size (in number of commits) of a stable psuedo-merge bitmap. The default is 551122.
+
+       blame.blankBoundary
+           Show blank commit object name for boundary commits in ggiitt--bbllaammee(1). This option defaults to false.
+
+       blame.coloring
+           This determines the coloring scheme to be applied to blame output. It can be _r_e_p_e_a_t_e_d_L_i_n_e_s, _h_i_g_h_l_i_g_h_t_R_e_c_e_n_t, or _n_o_n_e which is the default.
+
+       blame.date
+           Specifies the format used to output dates in ggiitt--bbllaammee(1). If unset the iso format is used. For supported values, see the discussion of the ----ddaattee option at ggiitt--lloogg(1).
+
+       blame.showEmail
+           Show the author email instead of author name in ggiitt--bbllaammee(1). This option defaults to false.
+
+       blame.showRoot
+           Do not treat root commits as boundaries in ggiitt--bbllaammee(1). This option defaults to false.
+
+       blame.ignoreRevsFile
+           Ignore revisions listed in the file, one unabbreviated object name per line, in ggiitt--bbllaammee(1). Whitespace and comments beginning with # are ignored. This option may be
+           repeated multiple times. Empty file names will reset the list of ignored revisions. This option will be handled before the command line option ----iiggnnoorree--rreevvss--ffiillee.
+
+       blame.markUnblamableLines
+           Mark lines that were changed by an ignored revision that we could not attribute to another commit with a _* in the output of ggiitt--bbllaammee(1).
+
+       blame.markIgnoredLines
+           Mark lines that were changed by an ignored revision that we attributed to another commit with a _?  in the output of ggiitt--bbllaammee(1).
+
+       branch.autoSetupMerge
+           Tells _g_i_t _b_r_a_n_c_h, _g_i_t _s_w_i_t_c_h and _g_i_t _c_h_e_c_k_o_u_t to set up new branches so that ggiitt--ppuullll(1) will appropriately merge from the starting point branch. Note that even if this
+           option is not set, this behavior can be chosen per-branch using the ----ttrraacckk and ----nnoo--ttrraacckk options. The valid settings are: ffaallssee — no automatic setup is done; ttrruuee —
+           automatic setup is done when the starting point is a remote-tracking branch; aallwwaayyss —  automatic setup is done when the starting point is either a local branch or
+           remote-tracking branch; iinnhheerriitt — if the starting point has a tracking configuration, it is copied to the new branch; ssiimmppllee — automatic setup is done only when the
+           starting point is a remote-tracking branch and the new branch has the same name as the remote branch. This option defaults to true.
+
+       branch.autoSetupRebase
+           When a new branch is created with _g_i_t _b_r_a_n_c_h, _g_i_t _s_w_i_t_c_h or _g_i_t _c_h_e_c_k_o_u_t that tracks another branch, this variable tells Git to set up pull to rebase instead of merge
+           (see "branch.<name>.rebase"). When nneevveerr, rebase is never automatically set to true. When llooccaall, rebase is set to true for tracked branches of other local branches.
+           When rreemmoottee, rebase is set to true for tracked branches of remote-tracking branches. When aallwwaayyss, rebase will be set to true for all tracking branches. See
+           "branch.autoSetupMerge" for details on how to set up a branch to track another branch. This option defaults to never.
+
+       branch.sort
+           This variable controls the sort ordering of branches when displayed by ggiitt--bbrraanncchh(1). Without the "--sort=<value>" option provided, the value of this variable will be
+           used as the default. See ggiitt--ffoorr--eeaacchh--rreeff(1) field names for valid values.
+
+       branch.<name>.remote
+           When on branch <name>, it tells _g_i_t _f_e_t_c_h and _g_i_t _p_u_s_h which remote to fetch from or push to. The remote to push to may be overridden with rreemmoottee..ppuusshhDDeeffaauulltt (for all
+           branches). The remote to push to, for the current branch, may be further overridden by bbrraanncchh.._<_n_a_m_e_>..ppuusshhRReemmoottee. If no remote is configured, or if you are not on any
+           branch and there is more than one remote defined in the repository, it defaults to oorriiggiinn for fetching and rreemmoottee..ppuusshhDDeeffaauulltt for pushing. Additionally, . (a period) is
+           the current local repository (a dot-repository), see bbrraanncchh.._<_n_a_m_e_>..mmeerrggee's final note below.
+
+       branch.<name>.pushRemote
+           When on branch <name>, it overrides bbrraanncchh.._<_n_a_m_e_>..rreemmoottee for pushing. It also overrides rreemmoottee..ppuusshhDDeeffaauulltt for pushing from branch <name>. When you pull from one place
+           (e.g. your upstream) and push to another place (e.g. your own publishing repository), you would want to set rreemmoottee..ppuusshhDDeeffaauulltt to specify the remote to push to for all
+           branches, and use this option to override it for a specific branch.
+
+       branch.<name>.merge
+           Defines, together with branch.<name>.remote, the upstrea
