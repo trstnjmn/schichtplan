@@ -14,7 +14,6 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
                     parkausweisErhalten: false,
                 };
             } else if (typeof value === 'object' && value !== null && 'mitarbeiterId' in value) {
-                // Neues Format: AssignmentDetails-Objekt
                 adaptedAssignments[key] = {
                     mitarbeiterId: value.mitarbeiterId,
                     parkausweisAbgegeben: value.parkausweisAbgegeben || false,
@@ -34,6 +33,7 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
         team: data.team || '',
         mitarbeiter: data.mitarbeiter || '',
         wegweiser: data.wegweiser || '',
+        wegweiserUrl: data.wegweiserUrl || '',
         language: data.language || '',
         assignments: adaptedAssignments,
         parkausweisAbgegeben: data.parkausweisAbgegeben || false,
