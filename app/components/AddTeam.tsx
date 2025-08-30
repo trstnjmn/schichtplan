@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from "react";
-import { Teams, Link } from "@/app/lib/types";
+import { Teams, Link } from "@/app/lib/types"; // Make sure to import Link
 import { db, auth } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from "firebase/firestore";
 
@@ -16,27 +16,31 @@ interface AddTeamProps {
 const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: AddTeamProps) => {
     const [teamName, setTeamName] = useState('');
     const [links, setLinks] = useState<Link[]>([]);
-    const [newLinkName, setNewLinkName] = useState('');
-    const [newLinkUrl, setNewLinkUrl] = useState('');
+    const [newLinkTitle, setNewLinkTitle] = useState(''); // Geändert von newLinkName
+    const [newLinkUrl, setNewLinkUrl] = useState('');     // Behält 'newLinkUrl' für das Eingabefeld
 
     useEffect(() => {
         if (initialData) {
             setTeamName(initialData.team);
-            setLinks(initialData.links || []);
+            // Sicherstellen, dass Links korrekt auf das neue Format abgebildet werden
+            setLinks(initialData.links?.map(link => ({
+                title: link.title || '', // Verwende title
+                link: link.link || ''    // Verwende link
+            })) || []);
         } else {
             setTeamName('');
             setLinks([]);
         }
-        setNewLinkName('');
-        setNewLinkUrl('');
+        setNewLinkTitle(''); // Zustand zurücksetzen
+        setNewLinkUrl('');  // Zustand zurücksetzen
     }, [initialData, isOpen]);
 
     if (!isOpen) return null;
 
     const handleAddLink = () => {
-        if (newLinkName.trim() && newLinkUrl.trim()) {
-            setLinks([...links, { name: newLinkName, url: newLinkUrl }]);
-            setNewLinkName('');
+        if (newLinkTitle.trim() && newLinkUrl.trim()) {
+            setLinks([...links, { title: newLinkTitle, link: newLinkUrl }]); // Jetzt mit 'title' und 'link'
+            setNewLinkTitle('');
             setNewLinkUrl('');
         }
     };
@@ -49,32 +53,35 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
         e.preventDefault();
 
         if (!teamName.trim()) {
+            console.error('Teamname darf nicht leer sein.');
             return;
         }
 
         const userId = auth.currentUser?.uid;
         if (!db || !userId) {
+            console.error('Benutzer ist nicht authentifiziert oder Firestore-Datenbank nicht verfügbar.');
             return;
         }
 
         const teamsCollectionRef = collection(db, 'team');
 
         try {
+            const teamDataToSave = { team: teamName, links: links };
+
             if (initialData) {
                 const teamDocRef = doc(teamsCollectionRef, initialData.teamId);
-                await updateDoc(teamDocRef, { team: teamName, links: links });
+                await updateDoc(teamDocRef, teamDataToSave);
 
-                onTeamUpdated({ ...initialData, team: teamName, links: links });
+                onTeamUpdated({ ...initialData, ...teamDataToSave });
                 onClose();
             } else {
-                const docRef = await addDoc(teamsCollectionRef, { team: teamName, links: links });
+                const docRef = await addDoc(teamsCollectionRef, teamDataToSave);
 
-                const newTeam: Teams = { teamId: docRef.id, team: teamName, links: links };
+                const newTeam: Teams = { teamId: docRef.id, ...teamDataToSave };
                 onTeamAdded(newTeam);
                 onClose();
             }
         } catch (error) {
-            window.alert('Fehler beim Speichern des Teams');
             console.error('Fehler beim Speichern des Teams:', error);
         }
     };
@@ -108,9 +115,9 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                         <div>
                             <label className='label-text'>Links:</label>
                             {links.map((link, index) => (
-                                <div key={index} className='flex items-center gap-2 p-2 mb-4 bg-base-100 rounded-md'>
-                                    <a href={link.url} target='_blank' rel='noopener noreferrer' className='link link-primary flex-grow truncate'>
-                                        {link.name}
+                                <div key={link.link + link.title + index} className='flex items-center gap-2 p-2 mb-4 bg-base-100 rounded-md'>
+                                    <a href={link.link} target='_blank' rel='noopener noreferrer' className='link link-primary flex-grow truncate'>
+                                        {link.title} {/* Jetzt mit link.title */}
                                     </a>
                                     <button type='button' className='btn btn-circle btn-text btn-error' onClick={() => handleRemoveLink(index)}>
                                         <span className='icon-[tabler--trash] size-5'></span>
@@ -121,9 +128,9 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                                 <input
                                     type='text'
                                     className='input input-sm flex-grow'
-                                    value={newLinkName}
-                                    onChange={(e) => setNewLinkName(e.target.value)}
-                                    placeholder='Link-Name'
+                                    value={newLinkTitle} // Jetzt mit newLinkTitle
+                                    onChange={(e) => setNewLinkTitle(e.target.value)}
+                                    placeholder='Link-Titel'
                                 />
                                 <input
                                     type='url'
@@ -149,6 +156,8 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                                     onClose();
                                     setTeamName('');
                                     setLinks([]);
+                                    setNewLinkTitle(''); // Zustand zurücksetzen
+                                    setNewLinkUrl('');  // Zustand zurücksetzen
                                 }}>
                                 Abbrechen
                             </button>
