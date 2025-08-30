@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from "react";
-import { Teams, Link } from "@/app/lib/types"; // Make sure to import Link
+import { Teams, Link } from "@/app/lib/types";
 import { db, auth } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from "firebase/firestore";
 
@@ -81,9 +81,16 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
 
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
-            <div className='bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative flex flex-col'>
-                <h1 className='bg-base-300/10 rounded-t-lg p-4 text-xl font-bold'>{initialData ? 'Team bearbeiten' : 'Neues Team hinzufügen'}</h1>
-                <div className='p-4'>
+            <div className='modal-content'>
+                <div className='modal-header'>
+                    <h1 className='modal-title'>{initialData ? 'Team bearbeiten' : 'Neues Team hinzufügen'}</h1>
+                    <button type="button" className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+                            aria-label="Close" data-overlay="#slide-up-animated-modal"
+                            onClick={onClose}>
+                        <span className="icon-[tabler--x] size-4"></span>
+                    </button>
+                </div>
+                <div className='modal-body'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
                         <div>
                             <label htmlFor="teamName" className='label-text'>Teamname:</label>
@@ -134,7 +141,7 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                             </div>
                         </div>
 
-                        <div className='flex justify-end gap-2'>
+                        <div className='modal-footer p-0 mt-4'>
                             <button
                                 type='button'
                                 className='btn'
