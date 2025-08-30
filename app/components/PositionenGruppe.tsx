@@ -19,6 +19,7 @@ interface PositionenGruppeProps {
     filterRaeumungsposition?: boolean;
     filterElder?: boolean;
     languageFilter?: string;
+    showActiveOnly?: boolean; // NEU
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -31,6 +32,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                                                filterRaeumungsposition = false,
                                                                filterElder = false,
                                                                languageFilter,
+                                                               showActiveOnly = false, // NEU
                                                            }) => {
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
@@ -53,7 +55,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, languageFilter]);
+    }, [teamFilterPositionen, searchTerm, type, initialPositionenListe, filterFunk, filterRaeumungsposition, filterElder, languageFilter, showActiveOnly]);
 
     const getDayName = useCallback((date: Date): string => {
         const dayIndex = date.getDay();
@@ -114,20 +116,43 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         return flatPositions;
     }, [initialPositionenListe, teamFilterPositionen, filterFunk, filterRaeumungsposition, filterElder, searchTerm, languageFilter]);
 
+    const isCurrentTimeSlotActive = useCallback((position: (Position & { tag: string; timeSlotKey: string; von: string; bis: string }), time: Date): boolean => {
+        const currentDayName = getDayName(time);
+        if (position.tag !== currentDayName) {
+            return false;
+        }
+        const currentHours = time.getHours();
+        const currentMinutes = time.getMinutes();
+        const currentTotalMinutes = currentHours * 60 + currentMinutes;
+        const [shiftVonHours, shiftVonMinutes] = position.von.split(':').map(Number);
+        const [shiftBisHours, shiftBisMinutes] = position.bis.split(':').map(Number);
+        const shiftStartTotalMinutes = shiftVonHours * 60 + shiftVonMinutes;
+        const shiftEndTotalMinutes = shiftBisHours * 60 + shiftBisMinutes;
+        const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
+        return roundedCurrentMinutes >= shiftStartTotalMinutes && roundedCurrentMinutes < shiftEndTotalMinutes;
+    }, [getDayName]);
+
     const positionenToShow = useMemo(() => {
+        let filtered = flattenedPositions;
+
+        if (showActiveOnly) { // NEUE FILTERLOGIK
+            filtered = filtered.filter(pos => isCurrentTimeSlotActive(pos, currentTime));
+        }
+
         if (type === 'unassigned') {
-            return flattenedPositions.filter(pos => {
+            return filtered.filter(pos => {
                 const assignmentDetails = pos.assignments?.[pos.timeSlotKey];
                 return !assignmentDetails || !assignmentDetails.mitarbeiterId;
             });
         } else if (type === 'assigned') {
-            return flattenedPositions.filter(pos => {
+            return filtered.filter(pos => {
                 const assignmentDetails = pos.assignments?.[pos.timeSlotKey];
                 return !!assignmentDetails && !!assignmentDetails.mitarbeiterId;
             });
         }
-        return flattenedPositions;
-    }, [type, flattenedPositions]);
+
+        return filtered;
+    }, [type, flattenedPositions, showActiveOnly, currentTime, isCurrentTimeSlotActive]);
 
     const positionenGruppiert = positionenToShow.reduce((acc, position) => {
         acc[position.position] = acc[position.position] || [];
@@ -168,22 +193,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             }
         });
     });
-
-    const isCurrentTimeSlotActive = useCallback((position: (Position & { tag: string; timeSlotKey: string; von: string; bis: string }), time: Date): boolean => {
-        const currentDayName = getDayName(time);
-        if (position.tag !== currentDayName) {
-            return false;
-        }
-        const currentHours = time.getHours();
-        const currentMinutes = time.getMinutes();
-        const currentTotalMinutes = currentHours * 60 + currentMinutes;
-        const [shiftVonHours, shiftVonMinutes] = position.von.split(':').map(Number);
-        const [shiftBisHours, shiftBisMinutes] = position.bis.split(':').map(Number);
-        const shiftStartTotalMinutes = shiftVonHours * 60 + shiftVonMinutes;
-        const shiftEndTotalMinutes = shiftBisHours * 60 + shiftBisMinutes;
-        const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
-        return roundedCurrentMinutes >= shiftStartTotalMinutes && roundedCurrentMinutes < shiftEndTotalMinutes;
-    }, [getDayName]);
 
     return (
         <>
