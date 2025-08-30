@@ -276,50 +276,67 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                 </div>
                                                 <div
                                                     className='modal-body flex flex-col gap-2'>
-                                                    {zuweisung.position?.raeumungsposition &&
-                                                        <p className='flex items-center gap-1'>
+                                                    <div className='grid grid-cols-2 gap-4'>
+                                                        <div className='flex flex-col justify-start gap-2'>
+                                                            {zuweisung.position?.position && (
+                                                                <p><span className='font-bold'>Position: </span>{zuweisung.position.position}</p>
+                                                            )}
+                                                            {zuweisung.timeSlot.von && (
+                                                                <p><span className='font-bold'>Zeit: </span>{zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis} Uhr</p>
+                                                            )}
+                                                            {zuweisung.position?.raeumungsposition &&
+                                                                <p className='flex gap-1'>
                                                                 <span
                                                                     className='font-semibold'>Räumungsposition:</span><RaeumungspositionIcon/>
-                                                        </p>
-                                                    }
-                                                    {zuweisung.position?.funk &&
-                                                        <p className='flex items-center gap-1'>
+                                                                </p>
+                                                            }
+                                                            {zuweisung.position?.funk &&
+                                                                <p className='flex gap-1'>
                                                                 <span
                                                                     className='font-semibold'>Funkposition:</span><FunkIcon/>
-                                                        </p>
-                                                    }
-                                                    {zuweisung.position?.elder &&
-                                                        <p className='flex items-center gap-1'>
+                                                                </p>
+                                                            }
+                                                            {zuweisung.position?.elder &&
+                                                                <p className='flex gap-1'>
                                                                 <span
                                                                     className='font-semibold'>Nur Älteste:</span><ElderIcon/>
-                                                        </p>
-                                                    }
-                                                    {zuweisung.position?.wegweiser && (
-                                                        <div className='flex flex-col'>
-                                                            <p className='font-semibold'>Wegweiser:</p>
-                                                            <p>{renderDetailsWithLineBreaks(zuweisung.position?.wegweiser)}</p>
+                                                                </p>
+                                                            }
+                                                            {zuweisung.position?.wegweiser && (
+                                                                <div className='flex flex-col'>
+                                                                    <p className='font-semibold'>Wegweiser:</p>
+                                                                    <p>{renderDetailsWithLineBreaks(zuweisung.position?.wegweiser)}</p>
+                                                                </div>
+                                                            )}
+                                                            {zuweisung.position?.team && teams.length > 0 && (
+                                                                <div className='flex flex-col mt-4'>
+                                                                    <p className='font-semibold'>Wichtige Links:</p>
+                                                                    <div className="flex flex-col gap-2">
+                                                                        {teams.map((team, teamIndex) => (
+                                                                            team.links.map((link, linkIndex) => (
+                                                                                <a
+                                                                                    key={`${teamIndex}-${linkIndex}`}
+                                                                                    href={link.link}
+                                                                                    target="_blank"
+                                                                                    rel="noopener noreferrer"
+                                                                                    className="link link-primary"
+                                                                                >
+                                                                                    {link.title}
+                                                                                </a>
+                                                                            ))
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            )}
                                                         </div>
-                                                    )}
-                                                    {zuweisung.position?.team && teams.length > 0 && (
-                                                        <div className='flex flex-col mt-4'>
-                                                            <p className='font-semibold'>Wichtige Links:</p>
-                                                            <div className="flex flex-col gap-2">
-                                                                {teams.map((team, teamIndex) => (
-                                                                    team.links.map((link, linkIndex) => (
-                                                                        <a
-                                                                            key={`${teamIndex}-${linkIndex}`}
-                                                                            href={link.link}
-                                                                            target="_blank"
-                                                                            rel="noopener noreferrer"
-                                                                            className="link link-primary"
-                                                                        >
-                                                                            {link.title}
-                                                                        </a>
-                                                                    ))
-                                                                ))}
-                                                            </div>
+                                                        <div>
+                                                            {zuweisung.position?.wegweiserUrl && (
+                                                                <img src={zuweisung.position?.wegweiserUrl} alt={zuweisung.position?.wegweiserUrl}
+                                                                     className="rounded-box object-cover"
+                                                                />
+                                                            )}
                                                         </div>
-                                                    )}
+                                                    </div>
                                                     {zuweisung.position?.details && (
                                                         <div className='flex flex-col'>
                                                             <p className='font-semibold'>Hinweis:</p>

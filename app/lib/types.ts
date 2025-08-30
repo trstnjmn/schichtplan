@@ -9,6 +9,7 @@ export interface Position {
     team: string;
     mitarbeiter: string;
     wegweiser: string;
+    wegweiserUrl: string;
     language: string;
     assignments?: { [timeSlotKey: string]: AssignmentDetails };
     parkausweisAbgegeben?: boolean;
