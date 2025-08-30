@@ -331,6 +331,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                         </div>
                                                         <div>
                                                             {zuweisung.position?.wegweiserUrl && (
+                                                                // eslint-disable-next-line @next/next/no-img-element
                                                                 <img src={zuweisung.position?.wegweiserUrl} alt={zuweisung.position?.wegweiserUrl}
                                                                      className="rounded-box object-cover"
                                                                 />
