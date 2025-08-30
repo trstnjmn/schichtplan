@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from "react";
-import { Teams, Link } from "@/app/lib/types"; // Make sure to import Link
+import { Teams, Link } from "@/app/lib/types";
 import { db, auth } from '@/app/lib/firebase';
 import { doc, addDoc, updateDoc, collection } from "firebase/firestore";
+import {TrashIcon} from "@/app/components/Icons";
 
 interface AddTeamProps {
     isOpen: boolean;
@@ -16,30 +17,29 @@ interface AddTeamProps {
 const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: AddTeamProps) => {
     const [teamName, setTeamName] = useState('');
     const [links, setLinks] = useState<Link[]>([]);
-    const [newLinkTitle, setNewLinkTitle] = useState(''); // Geändert von newLinkName
-    const [newLinkUrl, setNewLinkUrl] = useState('');     // Behält 'newLinkUrl' für das Eingabefeld
+    const [newLinkTitle, setNewLinkTitle] = useState('');
+    const [newLinkUrl, setNewLinkUrl] = useState('');
 
     useEffect(() => {
         if (initialData) {
             setTeamName(initialData.team);
-            // Sicherstellen, dass Links korrekt auf das neue Format abgebildet werden
             setLinks(initialData.links?.map(link => ({
-                title: link.title || '', // Verwende title
-                link: link.link || ''    // Verwende link
+                title: link.title || '',
+                link: link.link || ''
             })) || []);
         } else {
             setTeamName('');
             setLinks([]);
         }
-        setNewLinkTitle(''); // Zustand zurücksetzen
-        setNewLinkUrl('');  // Zustand zurücksetzen
+        setNewLinkTitle('');
+        setNewLinkUrl('');
     }, [initialData, isOpen]);
 
     if (!isOpen) return null;
 
     const handleAddLink = () => {
         if (newLinkTitle.trim() && newLinkUrl.trim()) {
-            setLinks([...links, { title: newLinkTitle, link: newLinkUrl }]); // Jetzt mit 'title' und 'link'
+            setLinks([...links, { title: newLinkTitle, link: newLinkUrl }]);
             setNewLinkTitle('');
             setNewLinkUrl('');
         }
@@ -112,36 +112,36 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                             />
                         </div>
 
-                        <div>
-                            <label className='label-text'>Links:</label>
+                        <div >
+                            <label className='label-text'>Wichtige Links:</label>
                             {links.map((link, index) => (
-                                <div key={link.link + link.title + index} className='flex items-center gap-2 p-2 mb-4 bg-base-100 rounded-md'>
+                                <div key={link.link + link.title + index} className='card p-2 flex flex-row w-full items-center justify-center mb-4'>
                                     <a href={link.link} target='_blank' rel='noopener noreferrer' className='link link-primary flex-grow truncate'>
-                                        {link.title} {/* Jetzt mit link.title */}
+                                        {link.title}
                                     </a>
-                                    <button type='button' className='btn btn-circle btn-text btn-error' onClick={() => handleRemoveLink(index)}>
-                                        <span className='icon-[tabler--trash] size-5'></span>
+                                    <button type='button' className='btn btn-text btn-error' onClick={() => handleRemoveLink(index)}>
+                                        <TrashIcon />
                                     </button>
                                 </div>
                             ))}
                             <div className='flex gap-2 mt-2'>
                                 <input
                                     type='text'
-                                    className='input input-sm flex-grow'
+                                    className='input'
                                     value={newLinkTitle} // Jetzt mit newLinkTitle
                                     onChange={(e) => setNewLinkTitle(e.target.value)}
                                     placeholder='Link-Titel'
                                 />
                                 <input
                                     type='url'
-                                    className='input input-sm flex-grow'
+                                    className='input'
                                     value={newLinkUrl}
                                     onChange={(e) => setNewLinkUrl(e.target.value)}
                                     placeholder='Link-URL'
                                 />
                                 <button
                                     type='button'
-                                    className='btn btn-sm btn-accent'
+                                    className='btn btn-accent'
                                     onClick={handleAddLink}>
                                     Link hinzufügen
                                 </button>
