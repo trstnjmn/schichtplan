@@ -254,30 +254,28 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                     </div>
                                     {openModalIndex === index && (
                                         <div
-                                            className='fixed inset-0 bg-base-300/60 bg-opacity-50 flex z-50 p-4'
+                                            className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'
                                             onClick={closeModal}
                                         >
                                             <div
-                                                className='card bg-base-200 rounded-xl shadow-xl w-full m-2 md:m-16 relative'
+                                                className='modal-content'
                                                 onClick={(e) => e.stopPropagation()}
                                                 ref={modalRef}
                                             >
-                                                <div className='card-header flex justify-between'>
-                                                    <h5 className='card-title'>
+                                                <div className='modal-header'>
+                                                    <h1 className='modal-title'>
                                                         <span>{zuweisung.position?.position}</span><span
                                                         className='ml-4 font-light text-base'>{zuweisung.tag} {zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis} Uhr</span>
-                                                    </h5>
-                                                    <button
-                                                        type='button'
-                                                        className='btn btn-text'
-                                                        aria-label='Schließen'
-                                                        onClick={closeModal}
-                                                    >
-                                                        <span className='icon-[tabler--x] size-5'></span>
+                                                    </h1>
+                                                    <button type="button"
+                                                            className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+                                                            aria-label="Close" data-overlay="#slide-up-animated-modal"
+                                                            onClick={closeModal}>
+                                                        <span className="icon-[tabler--x] size-4"></span>
                                                     </button>
                                                 </div>
                                                 <div
-                                                    className='px-6 flex flex-col gap-2 overflow-y-auto flex-grow'>
+                                                    className='modal-body flex flex-col gap-2'>
                                                     {zuweisung.position?.raeumungsposition &&
                                                         <p className='flex items-center gap-1'>
                                                                 <span

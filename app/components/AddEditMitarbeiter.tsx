@@ -132,12 +132,16 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
 
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
-            <div className='card bg-base-200 h-full w-full overflow-y-auto flex flex-col'>
-                <div className='card-header'>
-                    <h1 className='card-title'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
+            <div className='modal-content'>
+                <div className='modal-header'>
+                    <h1 className='modal-title'>{initialData ? 'Mitarbeiter bearbeiten' : 'Neuen Mitarbeiter hinzufügen'}</h1>
+                    <button type="button" className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+                            aria-label="Close" data-overlay="#slide-up-animated-modal"
+                            onClick={onClose}>
+                        <span className="icon-[tabler--x] size-4"></span>
+                    </button>
                 </div>
-                <div className='card-body'>
-                    {/* The form tag now wraps all input elements and the action buttons */}
+                <div className='modal-body'>
                     <form onSubmit={handleSubmit} className='needs-validation peer grid gap-4'>
                         <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4'>
                             <div>
@@ -265,8 +269,7 @@ const AddEditMitarbeiterModal = ({ isOpen, onClose, initialData, onMitarbeiterAd
                                 onChange={(e) => setDetails(e.target.value)}
                             />
                         </div>
-                        {/* AKTIONEN-BEREICH IN DAS FORMULAR VERSCHOBEN */}
-                        <div className='card-action flex justify-end gap-2 p-2'>
+                        <div className='modal-footer  p-0 mt-4'>
                             <button
                                 type='button'
                                 className='btn'
