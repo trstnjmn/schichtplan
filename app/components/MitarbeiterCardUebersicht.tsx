@@ -276,7 +276,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                 </div>
                                                 <div
                                                     className='modal-body flex flex-col gap-2'>
-                                                    <div className='grid grid-cols-2 gap-4'>
+                                                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                                                         <div className='flex flex-col justify-start gap-2'>
                                                             {zuweisung.position?.position && (
                                                                 <p><span className='font-bold'>Position: </span>{zuweisung.position.position}</p>
@@ -309,7 +309,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                 </div>
                                                             )}
                                                             {zuweisung.position?.team && teams.length > 0 && (
-                                                                <div className='flex flex-col mt-4'>
+                                                                <div className='flex flex-col mt-4 hidden md:block'>
                                                                     <p className='font-semibold'>Wichtige Links:</p>
                                                                     <div className="flex flex-col gap-2">
                                                                         {teams.map((team, teamIndex) => (
@@ -335,6 +335,26 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                 <img src={zuweisung.position?.wegweiserUrl} alt={zuweisung.position?.wegweiserUrl}
                                                                      className="rounded-box object-cover"
                                                                 />
+                                                            )}
+                                                            {zuweisung.position?.team && teams.length > 0 && (
+                                                                <div className='flex flex-col mt-4 block md:hidden'>
+                                                                    <p className='font-semibold'>Wichtige Links:</p>
+                                                                    <div className="flex flex-col gap-2">
+                                                                        {teams.map((team, teamIndex) => (
+                                                                            team.links.map((link, linkIndex) => (
+                                                                                <a
+                                                                                    key={`${teamIndex}-${linkIndex}`}
+                                                                                    href={link.link}
+                                                                                    target="_blank"
+                                                                                    rel="noopener noreferrer"
+                                                                                    className="link link-primary"
+                                                                                >
+                                                                                    {link.title}
+                                                                                </a>
+                                                                            ))
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
                                                             )}
                                                         </div>
                                                     </div>

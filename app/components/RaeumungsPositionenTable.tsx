@@ -17,7 +17,6 @@ interface ShiftInstance {
 const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({ positionenListe, mitarbeiterListe }) => {
     const raeumungsSchichten = useMemo(() => {
         const shifts: ShiftInstance[] = [];
-        // Die Liste ist bereits vorgefiltert, daher müssen wir nur noch über die "tags" iterieren
         positionenListe.forEach(position => {
             position.tags?.forEach(tag => {
                 tag.timeSlots.forEach((timeSlot, index) => {

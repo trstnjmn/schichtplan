@@ -8,11 +8,14 @@ interface StatisticCardProps {
 
 export const StatisticCard: React.FC<StatisticCardProps> = ({ title, value }) => {
     return (
-        <div className='card col-span-1 border text-center'>
-            <div className='card-title p-2 bg-base-300/10'>
-                {title}
+        <div className='card w-full shadow-xl bg-base-100 p-4'>
+            <div className='card-header p-0'>
+                <h5 className='card-title'>
+                    {title}
+                </h5>
             </div>
-            <div className='card-body p-4 text-xl'>
+            <div className='card-body p-0'>
+                <div className="divider my-0"></div>
                 {value}
             </div>
         </div>
