@@ -12,7 +12,6 @@ interface MitarbeiterStatistikProps {
     positionenListe: Position[];
 }
 
-// Definiere ein Interface für eine abgeflachte Schicht-Instanz
 interface FlattenedShift {
     positionsId: string;
     positionName: string;
@@ -189,12 +188,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         return mitarbeiterListe.filter(mitarbeiter => mitarbeiter.mitarbeiterId && !assignedMitarbeiterIds.has(mitarbeiter.mitarbeiterId));
     }, [mitarbeiterListe, assignedFlattenedShifts]);
 
-    // NEUE STATISTIK: Zuweisungsquote
-    const assignmentRate = useMemo(() => {
-        if (allFlattenedShifts.length === 0) return 0;
-        return (assignedFlattenedShifts.length / allFlattenedShifts.length) * 100;
-    }, [assignedFlattenedShifts.length, allFlattenedShifts.length]);
-
     // NEUE STATISTIK: Schichten pro Wochentag
     const shiftsPerWeekday = useMemo(() => {
         const total: { [key: string]: number } = {};
@@ -237,54 +230,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
     return (
         <>
             <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
-                {/* Allgemeine Schicht- und Ordnerübersicht */}
-                <StatisticCard title='Schichten Gesamt' value={allFlattenedShifts.length}/>
-                <StatisticCard title='Zugewiesene Schichten' value={assignedFlattenedShifts.length}/>
-                <StatisticCard title='Offene Schichten Gesamt' value={unassignedFlattenedShifts.length}/>
-                <StatisticCard
-                    title='Zuweisungsquote'
-                    value={<span className={assignmentRate < 100 ? 'text-red-500' : 'text-green-500'}>{assignmentRate.toFixed(1)}%</span>}
-                />
-
-                <StatisticCard title='Ordner Gesamt' value={mitarbeiterStats.totalMitarbeiter}/>
-                <StatisticCard title='Ordner ohne Zuweisung' value={unassignedMitarbeiter.length}/>
-                <StatisticCard
-                    title='Durchschn. Schichten/Ordner'
-                    value={averageShiftsPerAssignedMitarbeiter.toFixed(2)}
-                />
-                <StatisticCard
-                    title='Theoretische Ordner-Kapazität'
-                    value={`${totalMitarbeiterCapacity} Schichten`}
-                />
-
-                {/* Parkschein-Statistiken */}
-                <StatisticCard
-                    title='Parkschein abgegeben (Gesamt)'
-                    value={
-                        assignedFlattenedShifts.filter(shift => shift.parkausweisAbgegeben).length
-                    }
-                />
-                <StatisticCard
-                    title='Parkschein nicht abgegeben'
-                    value={
-                        assignedFlattenedShifts.filter(shift => !shift.parkausweisAbgegeben).length
-                    }
-                />
-                <StatisticCard
-                    title='Parkschein erhalten (Gesamt)'
-                    value={
-                        assignedFlattenedShifts.filter(shift => shift.parkausweisErhalten).length
-                    }
-                />
-                <StatisticCard
-                    title='Parkschein nicht erhalten'
-                    value={
-                        assignedFlattenedShifts.filter(shift => !shift.parkausweisErhalten).length
-                    }
-                />
-            </div>
-
-            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4'>
                 {/* Bedarf und Team-Statistiken */}
                 <StatisticCard
                     title="Bedarf an Ordner"
@@ -349,22 +294,38 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                         ))}
                 />
             </div>
-
             <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4'>
-                {/* Spezialisierte Positionen */}
-                <StatisticCard title='Ordner mit Extraschicht' value={mitarbeiterStats.mitarbeiterMitExtraschicht}/>
-                <StatisticCard title='Ordner mit Funkschulung' value={mitarbeiterStats.mitarbeiterMitFunkMitarbeiter}/>
-                <StatisticCard title='Ordner als Räumungshelfer' value={mitarbeiterStats.mitarbeiterMitRaeumungsposition}/>
-                <StatisticCard title='Ordner als Älteste' value={mitarbeiterStats.mitarbeiterMitElder}/>
-                <StatisticCard title='Positionen mit Räumungs-Tag' value={anzahlEindeutigerRaeumungspositionen}/>
-                <StatisticCard title='Positionen mit Funk-Tag' value={anzahlEindeutigerFunkPositionen}/>
-                <StatisticCard title='Positionen mit Elder-Tag' value={anzahlEindeutigerElderPositionen}/>
+                <StatisticCard title='Schichten Gesamt' value={allFlattenedShifts.length}/>
+                <StatisticCard title='Zugewiesene Schichten' value={assignedFlattenedShifts.length}/>
+                <StatisticCard title='Offene Schichten Gesamt' value={unassignedFlattenedShifts.length}/>
+                <StatisticCard title='Ordner Gesamt' value={mitarbeiterStats.totalMitarbeiter}/>
+                <StatisticCard title='Ordner ohne Zuweisung' value={unassignedMitarbeiter.length}/>
+                <StatisticCard
+                    title='Durchschn. Schichten/Ordner'
+                    value={averageShiftsPerAssignedMitarbeiter.toFixed(2)}
+                />
+                <StatisticCard
+                    title='Theoretische Ordner-Kapazität'
+                    value={`${totalMitarbeiterCapacity} Schichten`}
+                />
             </div>
 
-            {/* NEUE STATISTIK: Schichten pro Wochentag Detailansicht */}
-            <div className='card rounded-lg my-4 border'>
-                <div className='card-title p-2 bg-base-300/10 rounded-t-lg'>Schichten pro Wochentag</div>
-                <div className='card-body p-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4'>
+                <StatisticCard title='Ordner mit Extraschicht' value={mitarbeiterStats.mitarbeiterMitExtraschicht}/>
+                <StatisticCard title='OFunker' value={mitarbeiterStats.mitarbeiterMitFunkMitarbeiter}/>
+                <StatisticCard title='Räumungshelfer' value={mitarbeiterStats.mitarbeiterMitRaeumungsposition}/>
+                <StatisticCard title='Älteste' value={mitarbeiterStats.mitarbeiterMitElder}/>
+                <StatisticCard title='Räumungspositionen' value={anzahlEindeutigerRaeumungspositionen}/>
+                <StatisticCard title='Funkpositionen' value={anzahlEindeutigerFunkPositionen}/>
+                <StatisticCard title='Altestenpositionen' value={anzahlEindeutigerElderPositionen}/>
+            </div>
+
+            <div className='card w-full shadow-xl bg-base-100 p-4 mt-4'>
+                <div className='card-header p-0'>
+                    <h5 className='card-title'>Schichten pro Wochentag</h5>
+                </div>
+                <div className='card-body p-0'>
+                    <div className="divider my-0"></div>
                     <div className='overflow-x-auto w-full'>
                         <table className='table-striped table w-full'>
                             <thead>

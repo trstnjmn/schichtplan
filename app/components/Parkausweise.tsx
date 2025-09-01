@@ -128,7 +128,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
         const delimiter = format === 'csv' ? ',' : '\t';
         const fileExtension = format === 'csv' ? 'csv' : 'tsv';
         const filename = `Parkausweise ${dayFilter ? dayFilter.toLowerCase() + '_' : ''}${new Date().toLocaleDateString('de-DE').replace(/\./g, '-')}.${fileExtension}`;
-        // Header angepasst, um beide Parkschein-Status aufzunehmen
         const headers = ["Position", "Tag", "Von", "Bis", "Ordner", "Team", "Parkschein abgegeben", "Parkschein erhalten"];
         const dataRows = [
             headers.join(delimiter)
@@ -164,7 +163,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
 
     return (
         <>
-            <div className='flex flex-wrap gap-4 items-center mb-4'>
+            <div className='grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-4 mb-4'>
                 <button
                     className={`btn ${dayFilter === null ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setDayFilter(null)}
@@ -191,19 +190,19 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                 </button>
                 {isAdmin && (
                     <button
-                        className='btn btn-primary'
+                        className='btn btn-primary col-span-2'
                         onClick={() => downloadTable('tsv')}>
                         Als Tabelle herunterladen
                     </button>
                 )}
             </div>
             {isAdmin && (
-                <div className='card rounded-lg my-4'>
+                <div className='card w-full shadow-xl bg-base-100 p-4'>
                     {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
-                        <div className='overflow-x-auto w-full rounded-lg'>
+                        <div className='overflow-x-auto w-full'>
                             <table className='table-striped table'>
                                 <thead>
-                                <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
+                                <tr>
                                     <th>Team</th>
                                     <th>Anzahl</th>
                                 </tr>
@@ -227,22 +226,20 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                     )}
                 </div>
             )}
-            <div className='card rounded-lg my-4 border'>
-                <div className='overflow-x-auto w-full rounded-lg'>
+            <div className='card w-full shadow-xl bg-base-100 p-4'>
+                <div className='overflow-x-auto w-full'>
                     <table className='table-striped table'>
                         <thead>
-                        <tr className='bg-base-300/20 card-title mb-2.5 rounded-lg'>
+                        <tr>
                             <th>Position</th>
-                            <th className='hidden md:table-cell'>Tag</th>
-                            <th className='hidden md:table-cell'>Von</th>
-                            <th className='hidden md:table-cell'>Bis</th>
+                            <th className='hidden md:table-cell'>Zeit</th>
                             <th className='hidden md:table-cell'>Ordner</th>
                             <th className='hidden md:table-cell'>Team</th>
                             {isAdmin && (
-                                <th className='hidden md:table-cell'>Parkschein abgegeben</th>
+                                <th className='hidden md:table-cell'>Abgegeben</th>
                             )}
                             {isAdmin && (
-                                <th className='hidden md:table-cell'>Parkschein erhalten</th>
+                                <th className='hidden md:table-cell'>Erhalten</th>
                             )}
                         </tr>
                         </thead>
@@ -286,9 +283,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                                             </label>
                                         </div>
                                     </td>
-                                    <td className='hidden md:table-cell'>{shift.day}</td>
-                                    <td className='hidden md:table-cell'>{shift.timeSlot.von}</td>
-                                    <td className='hidden md:table-cell'>{shift.timeSlot.bis}</td>
+                                    <td className='hidden md:table-cell'>{shift.day}: {shift.timeSlot.von} - {shift.timeSlot.bis}</td>
                                     {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
                                         <td className='hidden md:table-cell'><span
                                             className='badge badge-outline badge-success'>{zugewiesenerMitarbeiterName}</span>
