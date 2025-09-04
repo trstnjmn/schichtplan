@@ -226,7 +226,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
                     )}
                 </div>
             )}
-            <div className='card w-full shadow-xl bg-base-100 p-4'>
+            <div className='card w-full shadow-xl bg-base-100 p-4 mt-4'>
                 <div className='overflow-x-auto w-full'>
                     <table className='table-striped table'>
                         <thead>
