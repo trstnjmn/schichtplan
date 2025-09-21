@@ -212,10 +212,9 @@ const ImportCSVToFirebase = () => {
         ];
 
         const sampleData = [
-            ["Anna", "Muster", "Team A", "ja", "nein", "ja", "nein", "Deutsch,Englisch", "08:00-12:00", "", "09:00-13:00", "", "ganztägig", "", "", "Ist sehr zuverlässig"],
-            ["Max", "Mustermann", "Team B", "nein", "ja", "nein", "nein", "Deutsch", "07:00-11:00", "", "ganztägig", "", "10:00-14:00", "", "", "Hat eine gute Ausdauer"],
-            ["Lena", "Schmidt", "Team A", "nein", "nein", "ja", "nein", "Deutsch,Spanisch", "", "13:00-17:00", "", "", "", "18:00-22:00", "", "Benötigt längere Pausen"],
-            ["Tim", "Meier", "Team C", "ja", "ja", "ja", "ja", "Deutsch,Englisch,Französisch", "ganztägig", "ganztägig", "ganztägig", "ganztägig", "ganztägig", "ganztägig", "ganztägig", "Kann alle Schichten abdecken"]
+            ["Anna", "Muster", "Rot", "ja", "nein", "ja", "nein", "Deutsch,Russisch", "08:00-12:00", "", "09:00-13:00", "", "07:00-11:00", "", "", "Ist sehr zuverlässig"],
+            ["Max", "Mustermann", "Blau", "nein", "ja", "nein", "nein", "Deutsch", "07:00-11:00", "", "07:00-11:00", "", "10:00-14:00", "", "", "Hat eine gute Ausdauer"],
+            ["Lena", "Schmidt", "Gelb", "nein", "nein", "ja", "nein", "Deutsch,Russisch", "", "13:00-17:00", "", "", "", "18:00-22:00", "", "Benötigt längere Pausen"],
         ];
 
         const tsvContent = [
