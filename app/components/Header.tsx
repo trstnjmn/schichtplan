@@ -115,21 +115,45 @@ export default function Header(){
                     </button>
                 </div>
                 <div className='p-4 flex flex-col gap-2'>
-                    <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
-                    <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
+                    <Link href='/' className={getLinkClasses('/')}
+                          onClick={closeDrawer}
+                    >
+                        Einsatzplan
+                    </Link>
+                    <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}
+                          onClick={closeDrawer}
+                    >
+                        Übersicht
+                    </Link>
                     {isAdmin && (
-                        <Link href='/schichten' className={getLinkClasses('/schichten')}>Schichten</Link>
+                        <Link href='/schichten' className={getLinkClasses('/schichten')}
+                              onClick={closeDrawer}
+                        >
+                            Schichten
+                        </Link>
                     )}
                     {isAdmin && (
-                        <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
+                        <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}
+                              onClick={closeDrawer}
+                        >
+                            Mitarbeiter
+                        </Link>
                     )}
                     {isAdmin && (
-                        <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
+                        <Link href='/settings' className={getLinkClasses('/settings')}
+                              onClick={closeDrawer}
+                        >
+                            Einstellungen
+                        </Link>
                     )}
                 </div>
                 <div className='drawer-footer p-4'>
                     {!isAdmin && (
-                        <Link className='text-base-content hover:text-primary' href='login'>Admin Login</Link>
+                        <Link className='text-base-content hover:text-primary' href='login'
+                              onClick={closeDrawer}
+                        >
+                            Admin Login
+                        </Link>
                     )}
                     {isAdmin && (
                         <LogoutButton />
