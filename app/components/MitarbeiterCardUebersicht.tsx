@@ -215,8 +215,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 <div className="divider my-0"></div>
                 {isFavorite && currentActiveShift && (
                     <div className='alert alert-success text-xl mb-4' role="alert">
-                        Deine aktuelle Schicht ist jetzt von <span
-                        className='font-bold'>{currentActiveShift.position.position}</span> von <span
+                        Deine aktuelle Schicht <span
+                        className='font-bold'>{currentActiveShift.position.position}</span> ist jetzt von <span
                         className='font-bold'>{currentActiveShift.timeSlot.von} - {currentActiveShift.timeSlot.bis}</span> Uhr
                     </div>
                 )}

@@ -135,7 +135,7 @@ export default function AppSettings() {
 
     return (
         <div className='p-4'>
-            <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-4 gap-4 mb-4 items-center'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 items-center'>
                 <div className=''>
                     <input
                         type='text'
@@ -162,8 +162,7 @@ export default function AppSettings() {
                 </div>
             </div>
             <div className="divider my-0"></div>
-            <div className='grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4 my-4 items-center'>
-                <div className='flex flex-row gap-2 items-center col-span-2'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 my-4 items-center'>
                     <input
                         type='text'
                         className='input'
@@ -184,9 +183,8 @@ export default function AppSettings() {
                     >
                         Neue Sprache Hinzufügen
                     </button>
-                </div>
             </div>
-            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4'>
                 {settings.languages.length > 0 ? (
                     settings.languages.map((lang, index) => (
                         <div key={index} className='card flex flex-row gap-2 items-center justify-between p-2'>

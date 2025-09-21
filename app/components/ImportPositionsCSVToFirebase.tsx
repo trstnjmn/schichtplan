@@ -216,13 +216,12 @@ const ImportPositionsCSVToFirebase = () => {
         ];
 
         const sampleData = [
-            ["Eingang Süd", "Team A", "ja", "nein", "nein", "Deutsch", "Kontrolle der Tickets.", "Folgen Sie den Schildern."],
-            ["Saal C Bühne", "Team B", "nein", "ja", "ja", "Englisch", "Hilfe beim Aufbau.", "Links vom Haupteingang."],
-            ["Parkplatz P1", "Team C", "ja", "nein", "nein", "Deutsch", "Einweisung der Fahrzeuge.", "Nach der Brücke rechts."],
-            ["Info Stand Ost", "Team A", "nein", "nein", "nein", "Deutsch,Englisch", "Allgemeine Auskünfte.", "Am Eingangsbereich."],
-            ["Notausgang 3", "Team B", "nein", "ja", "nein", "Deutsch", "Freihalten des Notausgangs.", ""],
-            ["Sanitätsstation", "Team C", "nein", "nein", "ja", "Deutsch,Spanisch", "Erste Hilfe leisten.", "Nähe der Toiletten."],
-            ["Ausgang West", "Team A", "nein", "nein", "nein", "Deutsch", "Verabschiedung der Besucher.", "Gegenüber vom Eingang Süd."],
+            ["Beispiel Position 1", "Blau", "ja", "nein", "nein", "Deutsch", "Beispiel Aufgaben Text", "Beispiel Wegweiser 1"],
+            ["Beispiel Position 2", "Rot", "nein", "ja", "ja", "Russisch", "Beispiel Aufgaben Text 2", "Beispiel Wegweiser 2"],
+            ["Beispiel Position 3", "Gelb", "ja", "nein", "nein", "Deutsch", "Beispiel Aufgaben Text 3", "Beispiel Wegweiser 3"],
+            ["Beispiel Position 4", "Blau", "nein", "nein", "nein", "Deutsch,Englisch", "Beispiel Aufgaben Text 4", "Beispiel Wegweiser 4"],
+            ["Beispiel Position 5", "Rot", "nein", "ja", "nein", "Deutsch", "Beispiel Aufgaben Text 5", "Beispiel Wegweiser 5"],
+            ["Beispiel Position 6", "Gelb", "nein", "nein", "nein", "Russisch", "Beispiel Aufgaben Text 6", "Beispiel Wegweiser 6"]
         ];
 
         const tsvContent = [
