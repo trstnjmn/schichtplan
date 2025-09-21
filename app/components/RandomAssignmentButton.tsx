@@ -16,7 +16,7 @@ interface RandomAssignmentButtonProps {
     positionen: Position[];
     mitarbeiterListe: Mitarbeiter[];
     assignments: Record<string, Record<string, AssignmentDetails>>;
-    etAssignmentsAction: React.Dispatch<React.SetStateAction<Record<string, Record<string, AssignmentDetails>>>>;
+    setAssignmentsAction: React.Dispatch<React.SetStateAction<Record<string, Record<string, AssignmentDetails>>>>;
     handleOpenAlertModalAction: (message: string) => void;
 }
 
@@ -24,16 +24,15 @@ export default function RandomAssignmentButton({
                                                    positionen,
                                                    mitarbeiterListe,
                                                    assignments,
-                                                   etAssignmentsAction,
+                                                   setAssignmentsAction,
                                                    handleOpenAlertModalAction,
                                                }: RandomAssignmentButtonProps) {
 
-    // Hilfsfunktion, die aus dem Originalcode übernommen wurde
     const getAvailableMitarbeiter = useCallback((
         position: Position,
         currentDay: string,
         positionTimeSlot: TimeSlot
-    ): { mitarbeiter: Mitarbeiter, languageMismatch: boolean, assignedShiftsCount: number }[] => {
+    ): { mitarbeiter: Mitarbeiter; languageMismatch: boolean; assignedShiftsCount: number }[] => {
 
         const filtered = mitarbeiterListe.filter(mitarbeiter => {
             const matchesCriteria =
@@ -48,12 +47,23 @@ export default function RandomAssignmentButton({
 
             const isTimeSlotAvailable = mitarbeiterAvailabilityForDay?.timeSlots?.some(
                 mitarbeiterTimeSlot => {
-                    const positionStartMinutes = parseInt(positionTimeSlot.von.split(':')[0]) * 60 + parseInt(positionTimeSlot.von.split(':')[1]);
-                    const positionEndMinutes = parseInt(positionTimeSlot.bis.split(':')[0]) * 60 + parseInt(positionTimeSlot.bis.split(':')[1]);
-                    const mitarbeiterStartMinutes = parseInt(mitarbeiterTimeSlot.von.split(':')[0]) * 60 + parseInt(mitarbeiterTimeSlot.von.split(':')[1]);
-                    const mitarbeiterEndMinutes = parseInt(mitarbeiterTimeSlot.bis.split(':')[0]) * 60 + parseInt(mitarbeiterTimeSlot.bis.split(':')[1]);
+                    const positionStartMinutes =
+                        parseInt(positionTimeSlot.von.split(':')[0]) * 60 +
+                        parseInt(positionTimeSlot.von.split(':')[1]);
+                    const positionEndMinutes =
+                        parseInt(positionTimeSlot.bis.split(':')[0]) * 60 +
+                        parseInt(positionTimeSlot.bis.split(':')[1]);
+                    const mitarbeiterStartMinutes =
+                        parseInt(mitarbeiterTimeSlot.von.split(':')[0]) * 60 +
+                        parseInt(mitarbeiterTimeSlot.von.split(':')[1]);
+                    const mitarbeiterEndMinutes =
+                        parseInt(mitarbeiterTimeSlot.bis.split(':')[0]) * 60 +
+                        parseInt(mitarbeiterTimeSlot.bis.split(':')[1]);
 
-                    return positionStartMinutes >= mitarbeiterStartMinutes && positionEndMinutes <= mitarbeiterEndMinutes;
+                    return (
+                        positionStartMinutes >= mitarbeiterStartMinutes &&
+                        positionEndMinutes <= mitarbeiterEndMinutes
+                    );
                 }
             );
 
@@ -64,13 +74,23 @@ export default function RandomAssignmentButton({
                         const assignedMitarbeiterId = assignedDetails?.mitarbeiterId;
                         if (assignedMitarbeiterId === mitarbeiter.mitarbeiterId && otherTimeSlotKey.startsWith(currentDay)) {
                             const otherAssignedPosition = positionen.find(p_ => p_.positionsId === p.positionsId);
-                            const otherAssignedTimeSlot = otherAssignedPosition?.tags?.find(t => t.tag === currentDay)?.timeSlots?.[parseInt(otherTimeSlotKey.split('-')[1])];
+                            const otherAssignedTimeSlot = otherAssignedPosition?.tags
+                                ?.find(t => t.tag === currentDay)
+                                ?.timeSlots?.[parseInt(otherTimeSlotKey.split('-')[1])];
 
                             if (otherAssignedTimeSlot) {
-                                const posStartMin = parseInt(positionTimeSlot.von.split(':')[0]) * 60 + parseInt(positionTimeSlot.von.split(':')[1]);
-                                const posEndMin = parseInt(positionTimeSlot.bis.split(':')[0]) * 60 + parseInt(positionTimeSlot.bis.split(':')[1]);
-                                const otherStartMin = parseInt(otherAssignedTimeSlot.von.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.von.split(':')[1]);
-                                const otherEndMin = parseInt(otherAssignedTimeSlot.bis.split(':')[0]) * 60 + parseInt(otherAssignedTimeSlot.bis.split(':')[1]);
+                                const posStartMin =
+                                    parseInt(positionTimeSlot.von.split(':')[0]) * 60 +
+                                    parseInt(positionTimeSlot.von.split(':')[1]);
+                                const posEndMin =
+                                    parseInt(positionTimeSlot.bis.split(':')[0]) * 60 +
+                                    parseInt(positionTimeSlot.bis.split(':')[1]);
+                                const otherStartMin =
+                                    parseInt(otherAssignedTimeSlot.von.split(':')[0]) * 60 +
+                                    parseInt(otherAssignedTimeSlot.von.split(':')[1]);
+                                const otherEndMin =
+                                    parseInt(otherAssignedTimeSlot.bis.split(':')[0]) * 60 +
+                                    parseInt(otherAssignedTimeSlot.bis.split(':')[1]);
 
                                 const overlaps = otherEndMin > posStartMin && otherStartMin < posEndMin;
                                 if (overlaps) {
@@ -86,7 +106,7 @@ export default function RandomAssignmentButton({
         });
 
         return filtered.map(mitarbeiter => {
-            const languageMismatch = position.language && !mitarbeiter.languages?.includes(position.language);
+            // Hier zählen wir, wie viele Schichten der Mitarbeiter schon an diesem Tag hat:
             let assignedShiftsCount = 0;
             positionen.forEach(pos_ => {
                 if (pos_.assignments && pos_.positionsId) {
@@ -98,7 +118,14 @@ export default function RandomAssignmentButton({
                     });
                 }
             });
-            return { mitarbeiter, languageMismatch: !!languageMismatch, assignedShiftsCount };
+
+            const languageMismatch = !!(position.language && !mitarbeiter.languages?.includes(position.language));
+
+            return {
+                mitarbeiter,
+                languageMismatch,
+                assignedShiftsCount
+            };
         });
     }, [mitarbeiterListe, positionen]);
 
@@ -110,7 +137,7 @@ export default function RandomAssignmentButton({
             mitarbeiter: Mitarbeiter;
         }[] = [];
 
-        const assignedMitarbeiterDailyTracker = new Map<string, Set<string>>();
+        const assignedMitarbeiterDailyCount = new Map<string, Map<string, number>>();
         const assignedSlotKeysInCurrentBatch = new Set<string>();
 
         const allUnassignedSlotsWithAvailableMitarbeiter: {
@@ -118,39 +145,47 @@ export default function RandomAssignmentButton({
             timeSlot: TimeSlot;
             timeSlotKey: string;
             day: string;
-            mitarbeiterId: string;
+            mitarbeiter: Mitarbeiter;
+            assignedShiftsCount: number;
         }[] = [];
 
+        // Zuerst alle offenen Slots sammeln
         for (const position of positionen) {
             if (!position.positionsId || !position.tags) continue;
             if (position.raeumungsposition) {
                 continue;
             }
 
-            position.tags.forEach(tag => {
-                tag.timeSlots.forEach((ts, timeSlotIndex) => {
-                    const timeSlotKey = `${tag.tag}-${timeSlotIndex}`;
-                    const currentAssignmentDetails = assignments[position.positionsId as string]?.[timeSlotKey];
+            for (const tag of position.tags) {
+                const day = tag.tag;
+                for (let timeSlotIndex = 0; timeSlotIndex < tag.timeSlots.length; timeSlotIndex++) {
+                    const ts = tag.timeSlots[timeSlotIndex];
+                    const timeSlotKey = `${day}-${timeSlotIndex}`;
 
-                    if (!currentAssignmentDetails || !currentAssignmentDetails.mitarbeiterId) {
-                        const availableMitarbeiterOptions = getAvailableMitarbeiter(position, tag.tag, ts);
+                    const currentAssignmentDetails = assignments[position.positionsId]?.[timeSlotKey];
+                    if (currentAssignmentDetails && currentAssignmentDetails.mitarbeiterId) {
+                        continue; // schon belegt
+                    }
 
-                        const trulyAvailableMitarbeiterOptions = availableMitarbeiterOptions.filter(item => !item.languageMismatch);
+                    const availableMitarbeiterOptions = getAvailableMitarbeiter(position, day, ts);
 
-                        trulyAvailableMitarbeiterOptions.forEach(item => {
-                            if (item.mitarbeiter.mitarbeiterId) {
-                                allUnassignedSlotsWithAvailableMitarbeiter.push({
-                                    position: position,
-                                    timeSlot: ts,
-                                    timeSlotKey: timeSlotKey,
-                                    day: tag.tag,
-                                    mitarbeiterId: item.mitarbeiter.mitarbeiterId
-                                });
-                            }
+                    for (const item of availableMitarbeiterOptions) {
+                        const { mitarbeiter, languageMismatch, assignedShiftsCount } = item;
+                        if (!mitarbeiter.mitarbeiterId) continue;
+                        if (languageMismatch) continue;
+                        if (assignedShiftsCount >= 2) continue; // **Hier: maximal 2 Schichten pro Tag**
+
+                        allUnassignedSlotsWithAvailableMitarbeiter.push({
+                            position,
+                            timeSlot: ts,
+                            timeSlotKey,
+                            day,
+                            mitarbeiter,
+                            assignedShiftsCount
                         });
                     }
-                });
-            });
+                }
+            }
         }
 
         if (allUnassignedSlotsWithAvailableMitarbeiter.length === 0) {
@@ -158,46 +193,53 @@ export default function RandomAssignmentButton({
             return;
         }
 
+        // Mischen der Mitarbeiterliste, damit die Zuweisung zufällig wirkt
         const shuffledMitarbeiterList = [...mitarbeiterListe].sort(() => Math.random() - 0.5);
 
         for (const mitarbeiter of shuffledMitarbeiterList) {
             if (!mitarbeiter.mitarbeiterId) continue;
 
+            // Mischen der Tage
             const shuffledWeekdays = [...weekdays].sort(() => Math.random() - 0.5);
 
             for (const day of shuffledWeekdays) {
-                if (assignedMitarbeiterDailyTracker.get(mitarbeiter.mitarbeiterId)?.has(day)) {
-                    continue;
+                // Zähler holen
+                const dayCountMap = assignedMitarbeiterDailyCount.get(mitarbeiter.mitarbeiterId) || new Map<string, number>();
+                const currentCount = dayCountMap.get(day) || 0;
+
+                if (currentCount >= 2) {
+                    continue; // schon zwei Schichten an diesem Tag
                 }
 
-                const eligibleAndUnassignedSlotsOnThisDay = allUnassignedSlotsWithAvailableMitarbeiter.filter(slotData =>
-                    slotData.mitarbeiterId === mitarbeiter.mitarbeiterId &&
-                    slotData.day === day &&
-                    !assignedSlotKeysInCurrentBatch.has(`${slotData.position.positionsId}-${slotData.timeSlotKey}`)
+                // passende Slots für diesen Mitarbeiter & Tag
+                const eligibleSlots = allUnassignedSlotsWithAvailableMitarbeiter.filter(slot =>
+                    slot.mitarbeiter.mitarbeiterId === mitarbeiter.mitarbeiterId &&
+                    slot.day === day &&
+                    !assignedSlotKeysInCurrentBatch.has(`${slot.position.positionsId}-${slot.timeSlotKey}`)
                 );
 
-                if (eligibleAndUnassignedSlotsOnThisDay.length > 0) {
-                    const randomSlotIndex = Math.floor(Math.random() * eligibleAndUnassignedSlotsOnThisDay.length);
-                    const selectedSlot = eligibleAndUnassignedSlotsOnThisDay[randomSlotIndex];
+                if (eligibleSlots.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * eligibleSlots.length);
+                    const selected = eligibleSlots[randomIndex];
 
+                    // Zuweisung vorbereiten
                     assignmentsToAttempt.push({
-                        position: selectedSlot.position,
-                        timeSlotKey: selectedSlot.timeSlotKey,
+                        position: selected.position,
+                        timeSlotKey: selected.timeSlotKey,
                         mitarbeiter: mitarbeiter,
                     });
 
-                    if (!assignedMitarbeiterDailyTracker.has(mitarbeiter.mitarbeiterId)) {
-                        assignedMitarbeiterDailyTracker.set(mitarbeiter.mitarbeiterId, new Set());
-                    }
-                    assignedMitarbeiterDailyTracker.get(mitarbeiter.mitarbeiterId)?.add(day);
+                    // Zähler aktualisieren
+                    dayCountMap.set(day, currentCount + 1);
+                    assignedMitarbeiterDailyCount.set(mitarbeiter.mitarbeiterId, dayCountMap);
 
-                    assignedSlotKeysInCurrentBatch.add(`${selectedSlot.position.positionsId}-${selectedSlot.timeSlotKey}`);
+                    assignedSlotKeysInCurrentBatch.add(`${selected.position.positionsId}-${selected.timeSlotKey}`);
                 }
             }
         }
 
         if (assignmentsToAttempt.length === 0) {
-            handleOpenAlertModalAction('Es konnten keine weiteren Schichten in dieser Runde zugewiesen werden. Alle passenden, verfügbaren Mitarbeiter haben bereits eine Schicht an jedem passenden Tag in dieser Zuweisung erhalten oder es gibt keine unzugewiesenen Schichten (außer Räumungspositionen), die ihren Kriterien entsprechen.');
+            handleOpenAlertModalAction('Es konnten keine weiteren Schichten in dieser Runde zugewiesen werden. Alle passenden, verfügbaren Mitarbeiter haben bereits 2 Schichten an jedem passenden Tag erhalten oder es gibt keine unzugewiesenen Schichten (außer Räumungspositionen), die ihren Kriterien entsprechen.');
             return;
         }
 
@@ -232,7 +274,7 @@ export default function RandomAssignmentButton({
         try {
             await batch.commit();
 
-            etAssignmentsAction(prev => {
+            setAssignmentsAction(prev => {
                 const newState = { ...prev };
                 for (const posId in localAssignmentsUpdates) {
                     newState[posId] = { ...(newState[posId] || {}), ...localAssignmentsUpdates[posId] };
@@ -240,12 +282,19 @@ export default function RandomAssignmentButton({
                 return newState;
             });
 
-            handleOpenAlertModalAction(`${assignmentsToAttempt.length} Schichte(n) erfolgreich zufällig zugewiesen. (Räumungspositionen wurden ignoriert.)`);
+            handleOpenAlertModalAction(`${assignmentsToAttempt.length} Schichte(n) erfolgreich zugewiesen. (Räumungspositionen wurden ignoriert.)`);
         } catch (error) {
             console.error("Fehler bei der zufälligen Zuweisung (Batch):", error);
             handleOpenAlertModalAction("Fehler bei der zufälligen Zuweisung.");
         }
-    }, [positionen, mitarbeiterListe, assignments, getAvailableMitarbeiter, handleOpenAlertModalAction, etAssignmentsAction]);
+    }, [
+        positionen,
+        mitarbeiterListe,
+        assignments,
+        getAvailableMitarbeiter,
+        handleOpenAlertModalAction,
+        setAssignmentsAction
+    ]);
 
     return (
         <button
