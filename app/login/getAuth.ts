@@ -1,5 +1,5 @@
-import { auth } from "@/app/lib/firebase"; // Behalten Sie diesen Import für Ihre auth-Instanz bei
-import { User } from '@firebase/auth'; // Importieren Sie User von @firebase/auth
+import { auth } from "@/app/lib/firebase";
+import { User } from '@firebase/auth';
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from 'react';
 

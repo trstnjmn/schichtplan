@@ -66,11 +66,10 @@ export default function ZuweisungsSeite() {
             setPositionen(fetchedPositions);
             const initialAssignments: Record<string, Record<string, AssignmentDetails>> = {};
             fetchedPositions.forEach(p => {
-                if (p.positionsId) { // Sicherstellen, dass positionsId existiert
+                if (p.positionsId) {
                     const positionAssignments: Record<string, AssignmentDetails> = {};
-                    if (p.assignments) { // p.assignments ist bereits Record<string, AssignmentDetails>
+                    if (p.assignments) {
                         Object.entries(p.assignments).forEach(([timeSlotKey, details]) => {
-                            // Stellen Sie sicher, dass details ein Objekt ist und mitarbeiterId hat, bevor es verwendet wird
                             if (details && typeof details === 'object' && 'mitarbeiterId' in details && details.mitarbeiterId) {
                                 positionAssignments[timeSlotKey] = {
                                     mitarbeiterId: details.mitarbeiterId,
@@ -230,7 +229,6 @@ export default function ZuweisungsSeite() {
             batch.update(positionDocRef, { assignments: newAssignmentsForPosition });
             await batch.commit();
 
-            // Aktualisiere den lokalen State
             setAssignments(prev => ({
                 ...prev,
                 [positionsId]: newAssignmentsForPosition,
@@ -242,7 +240,7 @@ export default function ZuweisungsSeite() {
     };
 
     const handleClearPositionAssignments = async (positionsId: string) => {
-        const confirmClear = window.confirm('Möchten Sie wirklich alle Zuweisungen für diese Position löschen?');
+        const confirmClear = window.confirm('Möchtest du wirklich alle Zuweisungen für diese Position löschen?');
         if (!confirmClear) return;
 
         try {
@@ -286,7 +284,7 @@ export default function ZuweisungsSeite() {
     };
 
     const handleDeletePosition = async (positionToDelete: Position) => {
-        const confirmDelete = window.confirm(`Möchten Sie die Position "${positionToDelete.position}" wirklich löschen?`);
+        const confirmDelete = window.confirm(`Möchtest du die Position "${positionToDelete.position}" wirklich löschen?`);
         if (confirmDelete && positionToDelete.positionsId) {
             try {
                 const positionDocRef = doc(db, 'position', positionToDelete.positionsId);

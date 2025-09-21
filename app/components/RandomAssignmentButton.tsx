@@ -189,7 +189,7 @@ export default function RandomAssignmentButton({
         }
 
         if (allUnassignedSlotsWithAvailableMitarbeiter.length === 0) {
-            handleOpenAlertModalAction('Keine offenen Schichten gefunden, die zugewiesen werden können, oder keine passenden Mitarbeiter verfügbar. (Beachten Sie, dass Räumungspositionen nicht automatisch zugewiesen werden.)');
+            handleOpenAlertModalAction('Keine offenen Schichten gefunden, die zugewiesen werden können, oder keine passenden Mitarbeiter verfügbar. (Beachte, dass Räumungspositionen nicht automatisch zugewiesen werden.)');
             return;
         }
 
