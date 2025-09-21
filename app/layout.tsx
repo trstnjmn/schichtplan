@@ -44,7 +44,7 @@ export default function RootLayout({
         localStorage.setItem('isAuthenticated', 'true');
       }
     } else {
-      setError('Falsches Passwort. Bitte versuchen Sie es erneut.');
+      setError('Falsches Passwort. Bitte versuche es erneut.');
       setPassword('');
     }
   };

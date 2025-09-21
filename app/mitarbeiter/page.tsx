@@ -129,7 +129,7 @@ export default function MitarbeiterSeite() {
 
     const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
         if (mitarbeiterToDelete?.mitarbeiterId) {
-            const confirmDelete = window.confirm(`Möchten Sie den Mitarbeiter "${mitarbeiterToDelete.name}" wirklich löschen?`);
+            const confirmDelete = window.confirm(`Möchten du den Mitarbeiter "${mitarbeiterToDelete.name}" wirklich löschen?`);
             if (confirmDelete) {
                 try {
                     await deleteDoc(doc(db, 'mitarbeiter', mitarbeiterToDelete.mitarbeiterId));

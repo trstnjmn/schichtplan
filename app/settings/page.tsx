@@ -57,7 +57,7 @@ export default function Settings() {
 
     const handleDeleteAllMitarbeiter = async () => {
         const confirmation = window.confirm(
-            'Sind Sie sicher, dass Sie ALLE Mitarbeiter unwiderruflich löschen möchten?\n' +
+            'Bist du sicher, dass du ALLE Mitarbeiter unwiderruflich löschen möchten?\n' +
             'Diese Aktion kann NICHT rückgängig gemacht werden!'
         );
 
@@ -94,7 +94,7 @@ export default function Settings() {
 
     const handleDeleteAllAssignments = async () => {
         const confirmation = window.confirm(
-            'Sind Sie sicher, dass Sie ALLE Zuweisungen unwiderruflich löschen möchten?\n' +
+            'Bist du sicher, dass du ALLE Zuweisungen unwiderruflich löschen möchten?\n' +
             'Dies entfernt nur die Zuweisungen, nicht die Positionen oder Mitarbeiter selbst.'
         );
 
@@ -121,7 +121,7 @@ export default function Settings() {
             await batch.commit();
             console.log(`Erfolgreich Zuweisungen für ${updatedCount} Positionen gelöscht.`);
             setDeleteAssignmentsSuccess(true);
-            setPositionenListe(prev => prev.map(p => ({ ...p, assignments: {} }))); // Lokalen Zustand aktualisieren
+            setPositionenListe(prev => prev.map(p => ({ ...p, assignments: {} })));
         } catch (error) {
             console.error('Fehler beim Löschen aller Zuweisungen:', error);
             setDeleteAssignmentsError('Fehler beim Löschen der Zuweisungen: ' + (error as Error).message);
@@ -133,7 +133,7 @@ export default function Settings() {
     // NEU: Funktion zum Löschen aller Positionen
     const handleDeleteAllPositions = async () => {
         const confirmation = window.confirm(
-            'Sind Sie sicher, dass Sie ALLE Positionen unwiderruflich löschen möchten?\n' +
+            'Bist du sicher, dass du ALLE Positionen unwiderruflich löschen möchten?\n' +
             'Diese Aktion kann NICHT rückgängig gemacht werden!'
         );
 
