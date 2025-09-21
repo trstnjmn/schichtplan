@@ -331,7 +331,7 @@ export default function ZuweisungsSeite() {
                     positionen={positionen}
                     mitarbeiterListe={mitarbeiterListe}
                     assignments={assignments}
-                    etAssignmentsAction={setAssignments}
+                    setAssignmentsAction={setAssignments}
                     handleOpenAlertModalAction={handleOpenAlertModal}
                 />
                 <SearchInput
