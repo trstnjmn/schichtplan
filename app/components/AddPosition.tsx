@@ -262,40 +262,6 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                                 </div>
                             )}
                         </div>
-                        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                            <div>
-                                <div>
-                                    <label htmlFor='wegweiser' className='label-text'>Wegweiser:</label>
-                                    <textarea
-                                        id='wegweiser'
-                                        placeholder='Wegweiser'
-                                        className='textarea'
-                                        rows={1}
-                                        value={wegweiser}
-                                        onChange={(e) => setWegweiser(e.target.value)}
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="wegweiserImageUrl" className='label-text'>Bild URL:</label>
-                                    <input
-                                        type='url'
-                                        id='imageUrl'
-                                        className='input'
-                                        value={wegweiserUrl}
-                                        onChange={(e) => setWegweiserUrl(e.target.value)}
-                                        placeholder='Bild-URL einfügen'
-                                    />
-                                </div>
-                            </div>
-                            {wegweiserUrl && (
-                                <div className="mb-4">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={wegweiserUrl} alt={wegweiserUrl}
-                                         className="rounded-box md:max-h-[180px] object-cover"
-                                    />
-                                </div>
-                            )}
-                        </div>
                         <div>
                             <label htmlFor='details' className='label-text'>Information:</label>
                             <textarea
