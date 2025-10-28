@@ -113,6 +113,12 @@ const Tiptap = ({ initialContent, onContentChange, placeholder = 'Beginne mit de
                 >
                     <span className="icon-[tabler--italic] size-5" />
                 </MenuButton>
+                <MenuButton
+                    onClick={() => editor.chain().focus().toggleUnderline().run()}
+                    isActive={editor.isActive('underline')}
+                >
+                    <span className="icon-[tabler--underline] size-5" />
+                </MenuButton>
                 <div className="w-px h-6 bg-base-300 mx-1" />
                 <MenuButton
                     onClick={() => editor.chain().focus().toggleBulletList().run()}
@@ -143,12 +149,6 @@ const Tiptap = ({ initialContent, onContentChange, placeholder = 'Beginne mit de
                     onClick={() => editor.commands.insertContent('<br>')}
                 >
                     <span className="icon-[tabler--line-height] size-5" />
-                </MenuButton>
-                <MenuButton
-                    onClick={() => editor.chain().focus().toggleUnderline().run()}
-                    isActive={editor.isActive('underline')}
-                >
-                    <span className="icon-[tabler--underline] size-5" />
                 </MenuButton>
             </div>
             <EditorContent editor={editor} />
