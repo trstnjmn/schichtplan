@@ -3,6 +3,7 @@ import { Mitarbeiter, Position, TimeSlot, AssignmentDetails, Teams } from "@/app
 import {ElderIcon, FunkIcon, RaeumungspositionIcon} from "@/app/components/Icons";
 import { CardHeader } from "@/app/components/CardHeader";
 import {HeartIcon, HeartIconOutline} from "@/app/components/Icons";
+import RichTextContent from "@/app/components/RichTextContent";
 
 const weekdays = [ 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag' ];
 
@@ -160,6 +161,11 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
 
     const renderDetailsWithLineBreaks = (text: string | undefined) => {
         if (!text) return null;
+        if (text.includes('<')) {
+            // If the text contains HTML tags, use RichTextContent
+            return <RichTextContent content={text} />;
+        }
+        // For plain text, preserve existing behavior
         return text.split('\n').map((line, index) => (
             <React.Fragment key={index}>
                 {line}
@@ -309,7 +315,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                                 </div>
                                                             )}
                                                             {zuweisung.position?.team && teams.length > 0 && (
-                                                                <div className='flex flex-col mt-4 hidden md:block'>
+                                                                <div className='hidden md:flex flex-col mt-4'>
                                                                     <p className='font-semibold'>Wichtige Links:</p>
                                                                     <div className="flex flex-col gap-2">
                                                                         {teams.map((team, teamIndex) => (
@@ -331,7 +337,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                         </div>
                                                         <div>
                                                             {zuweisung.position?.team && teams.length > 0 && (
-                                                                <div className='flex flex-col mt-4 block md:hidden'>
+                                                                <div className='md:hidden flex flex-col mt-4'>
                                                                     <p className='font-semibold'>Wichtige Links:</p>
                                                                     <div className="flex flex-col gap-2">
                                                                         {teams.map((team, teamIndex) => (
@@ -355,7 +361,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                     {zuweisung.position?.details && (
                                                         <div className='flex flex-col'>
                                                             <p className='font-semibold'>Hinweis:</p>
-                                                            <p>{renderDetailsWithLineBreaks(zuweisung.position?.details)}</p>
+                                                            <RichTextContent content={zuweisung.position?.details || ''} />
                                                         </div>
                                                     )}
 
