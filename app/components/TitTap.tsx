@@ -37,7 +37,7 @@ const MenuButton = ({
     </button>
 );
 
-const Tiptap = ({ initialContent, onContentChange, placeholder = 'Beginne mit der Eingabe...' }: TiptapProps) => {
+const Tiptap = ({ initialContent, onContentChange }: TiptapProps) => {
     const editor = useEditor({
         extensions: [
             StarterKit.configure({
@@ -155,5 +155,6 @@ const Tiptap = ({ initialContent, onContentChange, placeholder = 'Beginne mit de
         </div>
     );
 };
+
 
 export default Tiptap;
