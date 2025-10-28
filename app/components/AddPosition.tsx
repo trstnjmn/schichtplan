@@ -7,6 +7,7 @@ import { addDoc, collection, deleteDoc, doc, updateDoc } from "firebase/firestor
 import { db } from "@/app/lib/firebase";
 import { Position, Teams, DayWithTimeSlots } from "@/app/lib/types";
 import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
+import ClientTipTap from "@/app/components/ClientTipTap";
 
 interface PositionModalProbs {
     isOpen: boolean;
@@ -263,14 +264,10 @@ const AddPosition = ({ isOpen, onClose, initialPosition, onPositionAdded, onPosi
                             )}
                         </div>
                         <div>
-                            <label htmlFor='details' className='label-text'>Information:</label>
-                            <textarea
-                                id='details'
-                                className='textarea'
-                                rows={8}
-                                value={details}
-                                onChange={(e) => setDetails(e.target.value)}
-                                placeholder='Information'
+                            <ClientTipTap
+                                initialContent={details}
+                                onContentChange={(newContent) => setDetails(newContent)}
+                                placeholder="Information zur Position eingeben..."
                             />
                         </div>
                         <div className='modal-footer  p-0 mt-4'>
