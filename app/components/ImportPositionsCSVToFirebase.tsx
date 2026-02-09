@@ -31,7 +31,7 @@ const timeSlotTypeMapping: { [key: string]: { von: string; bis: string; ganztagi
     'mittag': { von: '12:00', bis: '17:00' },
     'spät': { von: '17:00', bis: '22:00' },
     'open end': { von: '22:00', bis: '00:00' },
-    'dauer': { von: '00:00', bis: '23:59', ganztagig: true }, // Ganzer Tag
+    'dauer': { von: '00:00', bis: '23:59', ganztagig: true },
 };
 
 const ImportPositionsCSVToFirebase = () => {
@@ -162,8 +162,6 @@ const ImportPositionsCSVToFirebase = () => {
                     }
 
                     const teamFromCSV = row.Team ? row.Team.trim() : '';
-                    const foundTeam = teams.find(t => t && t.team && t.team.toLowerCase() === teamFromCSV.toLowerCase());
-                    const positionTeamId = foundTeam ? foundTeam.teamId : '';
 
                     try {
                         await addDoc(positionCollection, {
@@ -173,7 +171,7 @@ const ImportPositionsCSVToFirebase = () => {
                             raeumungsposition: row.Raeumungsposition ? row.Raeumungsposition.toLowerCase() === 'ja' : false,
                             elder: row.Elder ? row.Elder.toLowerCase() === 'ja' : false,
                             details: row.Details || '',
-                            team: positionTeamId,
+                            team: teamFromCSV,
                             wegweiser: row.Wegweiser || '',
                             language: row.Language || '',
                             assignments: {},
@@ -208,38 +206,6 @@ const ImportPositionsCSVToFirebase = () => {
         }
     };
 
-    // Funktion zum Herunterladen der Beispiel-TSV-Datei für Positionen
-    const downloadSampleTsv = () => {
-        const headers = [
-            "Position", "Team", "Funk", "Raeumungsposition", "Elder", "Language", "Details", "Wegweiser",
-            "Montag_Slots", "Dienstag_Slots", "Mittwoch_Slots", "Donnerstag_Slots", "Freitag_Slots", "Samstag_Slots", "Sonntag_Slots"
-        ];
-
-        const sampleData = [
-            ["Beispiel Position 1", "Blau", "ja", "nein", "nein", "Deutsch", "Beispiel Aufgaben Text", "Beispiel Wegweiser 1"],
-            ["Beispiel Position 2", "Rot", "nein", "ja", "ja", "Russisch", "Beispiel Aufgaben Text 2", "Beispiel Wegweiser 2"],
-            ["Beispiel Position 3", "Gelb", "ja", "nein", "nein", "Deutsch", "Beispiel Aufgaben Text 3", "Beispiel Wegweiser 3"],
-            ["Beispiel Position 4", "Blau", "nein", "nein", "nein", "Deutsch,Englisch", "Beispiel Aufgaben Text 4", "Beispiel Wegweiser 4"],
-            ["Beispiel Position 5", "Rot", "nein", "ja", "nein", "Deutsch", "Beispiel Aufgaben Text 5", "Beispiel Wegweiser 5"],
-            ["Beispiel Position 6", "Gelb", "nein", "nein", "nein", "Russisch", "Beispiel Aufgaben Text 6", "Beispiel Wegweiser 6"]
-        ];
-
-        const tsvContent = [
-            headers.join('\t'),
-            ...sampleData.map(row => row.join('\t'))
-        ].join('\n');
-
-        const blob = new Blob([tsvContent], { type: 'text/tab-separated-values;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'positionen_beispiel.tsv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    };
-
     return (
         <>
             <div className='card-header p-0'>
@@ -247,13 +213,7 @@ const ImportPositionsCSVToFirebase = () => {
             </div>
             <div className='card-body p-0'>
                 <div className='divider my-0'></div>
-                <p>Bitte wähle eine TSV-Datei aus. Die Datei sollte Spalten
-                    wie &quot;Position&quot;, &quot;Team&quot;, &quot;Funk&quot;, &quot;Raeumungsposition&quot;, &quot;Elder&quot;, &quot;Language&quot;, &quot;Details&quot;, &quot;Wegweiser&quot; und
-                    spezifische Schichtspalten wie &quot;Montag_Slots&quot;, &quot;Dienstag_Slots&quot;, etc. enthalten.
-                    Die Slots-Spalten sollten Zeitbereiche
-                    wie &quot;07:00-12:00;14:00-18:00&quot; oder &quot;ganztägig&quot; enthalten.
-                    Verwende &quot;ja&quot;/&quot;nein&quot; für Ja/Nein-Felder.
-                </p>
+                <p>Importiere Positionen als TSV-Datei.</p>
                 {!teams.length && !uploading &&
                     <p className='text-red-500'>Lade Teams...</p>
                 }
@@ -285,12 +245,6 @@ const ImportPositionsCSVToFirebase = () => {
                     >
                         <span className="icon-[tabler--upload] size-4 shrink-0"></span>
                         {uploading ? 'Importiere...' : 'Importieren'}
-                    </button>
-                    <button
-                        className='btn btn-secondary'
-                        onClick={downloadSampleTsv}
-                    >
-                        Beispiel-TSV herunterladen
                     </button>
             </div>
         </>
