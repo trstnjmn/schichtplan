@@ -212,69 +212,26 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         return { total, assigned, unassigned };
     }, [allFlattenedShifts]);
 
-    // NEUE STATISTIK: Gesamtkapazität der Mitarbeiter (theoretisch abdeckbare Schichten)
-    const totalMitarbeiterCapacity = useMemo(() => {
-        return mitarbeiterListe.reduce((sum, mitarbeiter) => {
-            let employeeCapacity = 0;
-            mitarbeiter.verfuegbareSchichten?.forEach(day => {
-                if (day.ganztagig) {
-                    employeeCapacity += 1; // Zählt einen ganztägigen Slot als 1 Schicht
-                } else {
-                    employeeCapacity += (day.timeSlots?.length || 0);
-                }
-            });
-            return sum + employeeCapacity;
-        }, 0);
-    }, [mitarbeiterListe]);
-
     return (
         <>
             <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
                 {/* Bedarf und Team-Statistiken */}
                 <StatisticCard
-                    title="Bedarf an Ordner"
-                    value={
-                        <>
-                            {Object.entries(mitarbeiterBedarfProTeam)
-                                .filter(([, anzahl]) => anzahl > 0)
-                                .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
-                                .map(([team, anzahl]) => (
-                                    <div
-                                        key={team}
-                                        className="stat-value text-red-500"
-                                    >
-                                        <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
-                                    </div>
-                                ))}
-                            <div className="stat-value">
-                                <span className={totalMitarbeiterBedarf > 0 ? 'text-red-500' : 'text-green-500'}>
-                                    <strong>Gesamt: </strong>
-                                    {totalMitarbeiterBedarf}
-                                </span>
-                            </div>
-                        </>
-                    }
+                    title={`Bedarf an Ordner: ${totalMitarbeiterBedarf}`}
+                    value={Object.entries(mitarbeiterBedarfProTeam)
+                            .filter(([, anzahl]) => anzahl > 0)
+                            .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
+                            .map(([team, anzahl]) => (
+                                <div
+                                    key={team}
+                                    className="stat-value text-red-500"
+                                >
+                                    <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
+                                </div>
+                            ))}
                 />
                 <StatisticCard
-                    title="Offene Schichten pro Team"
-                    value={
-                        <>
-                            {Object.entries(unzugewieseneSchichtenProTeam)
-                                .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
-                                .map(([team, anzahl]) => (
-                                    <div key={team} className="stat-value text-red-500">
-                                        <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
-                                    </div>
-                                ))}
-                            <div className="stat-value text-red-500">
-                                <strong>Gesamt: </strong>
-                                {unassignedFlattenedShifts.length}
-                            </div>
-                        </>
-                    }
-                />
-                <StatisticCard
-                    title="Ordner pro Team"
+                    title={`Anzahl Ordner: ${mitarbeiterStats.totalMitarbeiter}`}
                     value={Object.entries(mitarbeiterStats.mitarbeiterProTeam)
                         .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
                         .map(([team, anzahl]) => (
@@ -284,40 +241,63 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
                         ))}
                 />
                 <StatisticCard
-                    title="Schichten pro Team"
+                    title={`Offene Schichten: ${unassignedFlattenedShifts.length}`}
+                    value={Object.entries(unzugewieseneSchichtenProTeam)
+                            .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
+                            .map(([team, anzahl]) => (
+                                <div key={team} className="stat-value text-red-500">
+                                    <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
+                                </div>
+                            ))}
+                />
+                <StatisticCard
+                    title={`Anzahl Schichten: ${allFlattenedShifts.length}`}
                     value={Object.entries(positionStats.positionenProTeam)
                         .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
                         .map(([team, anzahl]) => (
                             <div key={team} className="stat-value">
-                                <strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}
+                                <p><strong>{team || 'Nicht zugewiesen'}:</strong> {anzahl}</p>
                             </div>
                         ))}
                 />
             </div>
             <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4'>
-                <StatisticCard title='Schichten Gesamt' value={allFlattenedShifts.length}/>
-                <StatisticCard title='Zugewiesene Schichten' value={assignedFlattenedShifts.length}/>
-                <StatisticCard title='Offene Schichten Gesamt' value={unassignedFlattenedShifts.length}/>
-                <StatisticCard title='Ordner Gesamt' value={mitarbeiterStats.totalMitarbeiter}/>
-                <StatisticCard title='Ordner ohne Zuweisung' value={unassignedMitarbeiter.length}/>
-                <StatisticCard
-                    title='Durchschn. Schichten/Ordner'
-                    value={averageShiftsPerAssignedMitarbeiter.toFixed(2)}
+                <StatisticCard 
+                    title='Funk' 
+                    value={
+                        <div className="stat-value">
+                            <p><strong>Positionen mit Funk: </strong>{anzahlEindeutigerFunkPositionen}</p>
+                            <p><strong>Ordner mit Funk: </strong>{mitarbeiterStats.mitarbeiterMitFunkMitarbeiter}</p>
+                        </div>
+                    }
                 />
-                <StatisticCard
-                    title='Theoretische Ordner-Kapazität'
-                    value={`${totalMitarbeiterCapacity} Schichten`}
+                <StatisticCard 
+                    title='Älteste' 
+                    value={
+                        <div className="stat-value">
+                            <p><strong>Positionen für Alteste: </strong>{anzahlEindeutigerElderPositionen}</p>
+                            <p><strong>Älteste: </strong>{mitarbeiterStats.mitarbeiterMitElder}</p>
+                        </div>
+                    }
                 />
-            </div>
-
-            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4'>
-                <StatisticCard title='Ordner mit Extraschicht' value={mitarbeiterStats.mitarbeiterMitExtraschicht}/>
-                <StatisticCard title='OFunker' value={mitarbeiterStats.mitarbeiterMitFunkMitarbeiter}/>
-                <StatisticCard title='Räumungshelfer' value={mitarbeiterStats.mitarbeiterMitRaeumungsposition}/>
-                <StatisticCard title='Älteste' value={mitarbeiterStats.mitarbeiterMitElder}/>
-                <StatisticCard title='Räumungspositionen' value={anzahlEindeutigerRaeumungspositionen}/>
-                <StatisticCard title='Funkpositionen' value={anzahlEindeutigerFunkPositionen}/>
-                <StatisticCard title='Altestenpositionen' value={anzahlEindeutigerElderPositionen}/>
+                <StatisticCard 
+                    title='Räumung' 
+                    value={
+                        <div className="stat-value">
+                            <p><strong>Räumungspositionen: </strong>{anzahlEindeutigerRaeumungspositionen}</p>
+                            <p><strong>Räumungshelfer: </strong>{mitarbeiterStats.mitarbeiterMitRaeumungsposition}</p>
+                        </div>
+                    }
+                />
+                <StatisticCard 
+                    title='Sonstiges' 
+                    value={
+                        <div className="stat-value">
+                            <p><strong>Durchschn Schicht pro Ordner: </strong>{averageShiftsPerAssignedMitarbeiter.toFixed(2)}</p>
+                            <p><strong>Ordner mit Extraschicht: </strong>{mitarbeiterStats.mitarbeiterMitExtraschicht}</p>
+                        </div>
+                    }
+                />
             </div>
 
             <div className='card w-full shadow-xl bg-base-100 p-4 mt-4'>

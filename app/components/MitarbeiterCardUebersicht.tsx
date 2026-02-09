@@ -366,7 +366,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                                     )}
 
                                                 </div>
-                                                <div className='p-4 flex justify-end gap-2 flex-shrink-0'>
+                                                <div className='p-4 flex justify-end gap-2 shrink-0'>
                                                     <button
                                                         type='button'
                                                         className='btn btn-secondary'
