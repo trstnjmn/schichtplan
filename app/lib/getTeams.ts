@@ -21,6 +21,7 @@ export default function getTeams(callback: (teams: Teams[]) => void) {
         );
 
         callback(sortierteTeams);
-    }, (err) => {
+    }, (_err) => {
+        console.error(_err);
     });
 }
