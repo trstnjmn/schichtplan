@@ -22,7 +22,7 @@ const wrapAndEscapeForTsv = (value: string | undefined): string => {
     return strValue;
 };
 
-const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
+const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsListe }) => {
 
     const downloadPositionsTable = useCallback(() => {
         const currentPositionenListe = positionenListe || [];
@@ -40,9 +40,6 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
         const tsvRows: string[] = [headers.join('\t')]; // Header-Zeile
 
         currentPositionenListe.forEach((position) => {
-            const teamNameForExport = position.team || '';
-
-            // Schichten für jeden Wochentag vorbereiten
             const daySlots: { [key: string]: string } = {};
             weekdays.forEach(day => daySlots[day] = '');
 
@@ -63,7 +60,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
 
             const rowData = [
                 wrapAndEscapeForTsv(position.position),
-                wrapAndEscapeForTsv(teamNameForExport),
+                wrapAndEscapeForTsv(position.team),
                 position.funk ? 'ja' : 'nein',
                 position.raeumungsposition ? 'ja' : 'nein',
                 position.elder ? 'ja' : 'nein',
@@ -92,7 +89,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-    }, [positionenListe]);
+    }, [positionenListe, teamsListe]);
 
     const isDisabled = (positionenListe || []).length === 0;
 
@@ -104,8 +101,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
             <div className='card-body p-0'>
                 <div className="divider my-0"></div>
                 <p>Lade alle vorhandenen Positionen als TSV-Datei herunter. Die
-                    Datei kann später wieder importiert werden. Details- und Wegweiser-Felder mit Absätzen werden
-                    korrekt behandelt.</p>
+                    Datei kann später wieder importiert werden.</p>
             </div>
             <div className='card-action flex-col flex gap-2'>
                 <button
