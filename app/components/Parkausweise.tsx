@@ -100,7 +100,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             await updateDoc(positionDocRef, {
                 parkausweisAbgegeben: isChecked
             });
-            console.log(`Parkscheinstatus 'Abgegeben' für Position ${positionId} auf ${isChecked} aktualisiert.`);
         } catch (error) {
             console.error('Fehler beim Aktualisieren des Parkschein "Abgegeben"-Status:', error);
             window.alert('Fehler beim Aktualisieren des Parkschein "Abgegeben"-Status.');
@@ -113,7 +112,6 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             await updateDoc(positionDocRef, {
                 parkausweisErhalten: isChecked
             });
-            console.log(`Parkscheinstatus 'Erhalten' für Position ${positionId} auf ${isChecked} aktualisiert.`);
         } catch (error) {
             console.error('Fehler beim Aktualisieren des Parkschein "Erhalten"-Status:', error);
             window.alert('Fehler beim Aktualisieren des Parkschein "Erhalten"-Status.');

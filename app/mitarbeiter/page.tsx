@@ -134,7 +134,6 @@ export default function MitarbeiterSeite() {
                 try {
                     await deleteDoc(doc(db, 'mitarbeiter', mitarbeiterToDelete.mitarbeiterId));
                     setMitarbeiter(prevMitarbeiter => prevMitarbeiter.filter(m => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId));
-                    console.log('Mitarbeiter erfolgreich gelöscht!');
                     if (currentMitarbeiter.length === 1 && currentPage > 1) {
                         setCurrentPage(currentPage - 1);
                     }

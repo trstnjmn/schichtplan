@@ -10,10 +10,8 @@ export default function useAuth() {
     useEffect(() => {
         auth.onAuthStateChanged((authUser) => {
             if (authUser) {
-                console.log("Benutzer authentifiziert (Client-Seite):", authUser);
                 setUser(authUser);
             } else {
-                console.log("Benutzer nicht authentifiziert (Client-Seite)");
                 setUser(null);
                 router.push('/login');
             }
