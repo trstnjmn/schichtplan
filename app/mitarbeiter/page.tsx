@@ -148,7 +148,7 @@ export default function MitarbeiterSeite() {
     };
     return (
         <div className='p-4 bg-base-200'>
-            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 mb-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4'>
                 <button
                     className='btn btn-primary'
                     onClick={openModal}>
