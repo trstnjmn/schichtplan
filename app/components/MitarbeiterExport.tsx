@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { Mitarbeiter, DayWithTimeSlots, Teams, TimeSlot } from '@/app/lib/types';
+import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from '@/app/lib/types';
 
 interface MitarbeiterExportProps {
     mitarbeiterListe: Mitarbeiter[];
-    teamsListe: Teams[];
 }
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
