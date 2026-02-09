@@ -254,9 +254,7 @@ export default function ZuweisungsSeite() {
                 }
                 return newState;
             });
-            console.log(`Alle Zuweisungen für Position ${positionsId} erfolgreich gelöscht.`);
         } catch (error) {
-            console.error('Fehler beim Löschen der Zuweisungen für die Position:', error);
             handleOpenAlertModal('Fehler beim Löschen der Zuweisungen für die Position.');
         }
     };

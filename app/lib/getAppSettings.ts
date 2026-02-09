@@ -22,7 +22,6 @@ export default function getAppSettings(callback: (settings: AppSettings | null) 
             callback(null);
         }
     }, (err) => {
-        console.log('Fehler beim Laden der App-Einstellungen: ' + err.message);
         callback(null);
     });
 }

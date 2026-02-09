@@ -43,7 +43,6 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
 
     onSnapshot(mitarbeiterQuery, (snapshot) => {
         if (snapshot.empty) {
-            console.log("Keine Mitarbeiterdaten gefunden");
             callback([]);
             return;
         }
