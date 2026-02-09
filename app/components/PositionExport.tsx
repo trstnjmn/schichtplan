@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { Position, DayWithTimeSlots, Teams, TimeSlot } from '@/app/lib/types';
+import { Position, DayWithTimeSlots, TimeSlot } from '@/app/lib/types';
 
 interface PositionExportProps {
     positionenListe?: Position[];
-    teamsListe?: Teams[];
 }
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -22,7 +21,7 @@ const wrapAndEscapeForTsv = (value: string | undefined): string => {
     return strValue;
 };
 
-const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsListe }) => {
+const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
 
     const downloadPositionsTable = useCallback(() => {
         const currentPositionenListe = positionenListe || [];
@@ -89,7 +88,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-    }, [positionenListe, teamsListe]);
+    }, [positionenListe]);
 
     const isDisabled = (positionenListe || []).length === 0;
 

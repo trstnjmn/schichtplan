@@ -83,7 +83,8 @@ export default function getPositions(callback: (positionen: Position[]) => void)
 
         fetchedPositionen.sort((a, b) => a.position.localeCompare(b.position));
         callback(fetchedPositionen);
-    }, (err) => {
+    }, (_err) => {
+        console.error(_err);
         callback([]);
     });
 }
