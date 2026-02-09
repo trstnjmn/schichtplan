@@ -182,12 +182,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
         return assignedFlattenedShifts.length / uniqueAssignedMitarbeiterIds.size;
     }, [assignedFlattenedShifts.length, uniqueAssignedMitarbeiterIds.size]);
 
-    // NEUE STATISTIK: Unzugewiesene Ordner (Mitarbeiter, die keiner Schicht zugewiesen sind)
-    const unassignedMitarbeiter = useMemo(() => {
-        const assignedMitarbeiterIds = new Set(assignedFlattenedShifts.map(shift => shift.assignedMitarbeiterId).filter((id): id is string => !!id));
-        return mitarbeiterListe.filter(mitarbeiter => mitarbeiter.mitarbeiterId && !assignedMitarbeiterIds.has(mitarbeiter.mitarbeiterId));
-    }, [mitarbeiterListe, assignedFlattenedShifts]);
-
     // NEUE STATISTIK: Schichten pro Wochentag
     const shiftsPerWeekday = useMemo(() => {
         const total: { [key: string]: number } = {};
