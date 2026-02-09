@@ -255,6 +255,7 @@ export default function ZuweisungsSeite() {
                 return newState;
             });
         } catch (error) {
+            console.error(error);
             handleOpenAlertModal('Fehler beim Löschen der Zuweisungen für die Position.');
         }
     };

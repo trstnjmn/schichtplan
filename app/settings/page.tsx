@@ -110,12 +110,10 @@ export default function Settings() {
             const positionsCollectionRef = collection(db, 'position');
             const querySnapshot = await getDocs(positionsCollectionRef);
             const batch = writeBatch(db);
-            let updatedCount = 0;
 
             querySnapshot.docs.forEach((docSnapshot) => {
                 const positionRef = doc(db, 'position', docSnapshot.id);
                 batch.update(positionRef, { assignments: {} });
-                updatedCount++;
             });
 
             await batch.commit();
@@ -148,11 +146,9 @@ export default function Settings() {
             const positionsCollectionRef = collection(db, 'position');
             const querySnapshot = await getDocs(positionsCollectionRef);
             const batch = writeBatch(db);
-            let deletedCount = 0;
 
             querySnapshot.docs.forEach((doc) => {
                 batch.delete(doc.ref);
-                deletedCount++;
             });
 
             await batch.commit();
