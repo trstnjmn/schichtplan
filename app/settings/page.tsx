@@ -210,7 +210,7 @@ export default function Settings() {
                     <ImportCSVToFirebase/>
                 </div>
                 <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
-                    <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} teamsListe={teamsListe}/>
+                    <MitarbeiterExport mitarbeiterListe={mitarbeiterListe}/>
                 </div>
                 <div className='card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100'>
                     <div className='card-header p-0'>

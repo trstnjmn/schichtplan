@@ -48,8 +48,8 @@ export default function TeamsList() {
                 a.team.localeCompare(b.team)
             );
             setTeams(sortierteTeams);
-        }, (err) => {
-            console.error('Fehler beim Laden der Teams: ' + err.message);
+        }, (_err) => {
+            console.error('Fehler beim Laden der Teams: ' + _err.message);
         });
 
         return () => unsubscribe();

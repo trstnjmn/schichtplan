@@ -86,8 +86,8 @@ export default function getPositions(callback: (positionen: Position[]) => void)
         });
 
         callback(fetchedPositionen);
-    }, (err) => {
-        console.error(err);
+    }, (_err) => {
+        console.error(_err);
         callback([]);
     });
 

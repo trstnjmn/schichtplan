@@ -53,8 +53,8 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
         });
 
         callback(fetchedMitarbeiter);
-    }, (err) => {
-        console.error('Fehler beim Laden der Mitarbeiterdaten: ' + err.message);
+    }, (_err) => {
+        console.error('Fehler beim Laden der Mitarbeiterdaten: ' + _err.message);
         callback([]);
     });
 

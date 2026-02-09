@@ -21,8 +21,8 @@ export default function getAppSettings(callback: (settings: AppSettings | null) 
             console.warn("App-Einstellungen Dokument nicht gefunden.");
             callback(null);
         }
-    }, (err) => {
-        console.warn(err);
+    }, (_err) => {
+        console.warn(_err);
         callback(null);
     });
 }
