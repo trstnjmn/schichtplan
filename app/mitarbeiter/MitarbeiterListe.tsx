@@ -93,8 +93,8 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handle
                             {normalizedSchichten
                                 .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
                                 .map((dayWithTimeSlots) => (
-                                    <div key={dayWithTimeSlots.tag} className='flex flex-wrap bg-base-200 items-center p-2 mb-2 rounded-lg '>
-                                        <span className='font-semibold'>{dayWithTimeSlots.tag}:</span>{' '}
+                                    <div key={dayWithTimeSlots.tag} className='flex flex-wrap bg-base-200 items-center p-2 rounded-lg '>
+                                        <span className='font-semibold mr-2'>{dayWithTimeSlots.tag}:</span>
                                         {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
                                             <span key={index}>
                                                 {timeSlot.von} - {timeSlot.bis}
