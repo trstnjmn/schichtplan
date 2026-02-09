@@ -22,6 +22,7 @@ export default function getAppSettings(callback: (settings: AppSettings | null) 
             callback(null);
         }
     }, (err) => {
+        console.warn(err);
         callback(null);
     });
 }
