@@ -497,7 +497,7 @@ export default function ZuweisungsSeite() {
                                                     className="btn btn-error btn-sm"
                                                     onClick={() => handleClearPositionAssignments(position.positionsId as string)}
                                                 >
-                                                    Alle Mitarbeiter für diese Position entfernen
+                                                    Alle Mitarbeiter entfernen
                                                 </button>
                                             </div>
                                         )}
