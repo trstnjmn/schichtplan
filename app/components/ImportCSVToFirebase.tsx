@@ -205,34 +205,6 @@ const ImportCSVToFirebase = () => {
         }
     };
 
-    const downloadSampleTsv = () => {
-        const headers = [
-            "Vorname", "Nachname", "Team", "extraschicht", "funk", "raeumungsposition", "elder", "languages",
-            "Montag_Slots", "Dienstag_Slots", "Mittwoch_Slots", "Donnerstag_Slots", "Freitag_Slots", "Samstag_Slots", "Sonntag_Slots", "details"
-        ];
-
-        const sampleData = [
-            ["Anna", "Muster", "Rot", "ja", "nein", "ja", "nein", "Deutsch,Russisch", "08:00-12:00", "", "09:00-13:00", "", "07:00-11:00", "", "", "Ist sehr zuverlässig"],
-            ["Max", "Mustermann", "Blau", "nein", "ja", "nein", "nein", "Deutsch", "07:00-11:00", "", "07:00-11:00", "", "10:00-14:00", "", "", "Hat eine gute Ausdauer"],
-            ["Lena", "Schmidt", "Gelb", "nein", "nein", "ja", "nein", "Deutsch,Russisch", "", "13:00-17:00", "", "", "", "18:00-22:00", "", "Benötigt längere Pausen"],
-        ];
-
-        const tsvContent = [
-            headers.join('\t'),
-            ...sampleData.map(row => row.join('\t'))
-        ].join('\n');
-
-        const blob = new Blob([tsvContent], { type: 'text/tab-separated-values;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'mitarbeiter_beispiel.tsv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    };
-
     return (
         <>
             <div className='card-header p-0'>
@@ -240,14 +212,7 @@ const ImportCSVToFirebase = () => {
             </div>
             <div className='card-body p-0'>
                 <div className="divider my-0"></div>
-                <p>
-                    Bitte wähle eine TSV-Datei aus. Die Datei sollte Spalten
-                    wie &quot;Vorname&quot;, &quot;Nachname&quot;, &quot;Team&quot;, &quot;extraschicht&quot;, &quot;funk&quot;, &quot;raeumungsposition&quot;, &quot;elder&quot;, &quot;languages&quot;, &quot;details&quot; und
-                    spezifische Schichtspalten wie &quot;Montag_Slots&quot;, &quot;Dienstag_Slots&quot;, etc. enthalten.
-                    Die Slots-Spalten sollten Zeitbereiche
-                    wie &quot;07:00-12:00;14:00-18:00&quot; oder &quot;ganztägig&quot; enthalten.
-                    Verwende &quot;ja&quot;/&quot;nein&quot; für Ja/Nein-Felder.
-                </p>
+                <p>Importiere Mitarbeiter als TSV-Datei.</p>
                 {teams.length === 0 && !uploading && !uploadSuccess &&
                     <p className='text-orange-500 mt-2'>
                         Hinweis: Es wurden keine Teams in der Datenbank gefunden.
@@ -278,12 +243,6 @@ const ImportCSVToFirebase = () => {
                     disabled={uploading || !csvFile}
                 >
                     {uploading ? 'Importiere...' : 'Importieren'}
-                </button>
-                <button
-                    className='btn btn-secondary'
-                    onClick={downloadSampleTsv}
-                >
-                    Beispiel-TSV herunterladen
                 </button>
             </div>
         </>

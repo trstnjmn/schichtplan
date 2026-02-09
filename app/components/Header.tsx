@@ -50,7 +50,7 @@ export default function Header(){
                 <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
                 <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
                 {isAdmin && (
-                    <Link href='/schichten' className={getLinkClasses('/schichten')}>Schichten</Link>
+                    <Link href='/schichten' className={getLinkClasses('/schichten')}>Positionen</Link>
                 )}
                 {isAdmin && (
                     <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
@@ -129,7 +129,7 @@ export default function Header(){
                         <Link href='/schichten' className={getLinkClasses('/schichten')}
                               onClick={closeDrawer}
                         >
-                            Schichten
+                            Positionen
                         </Link>
                     )}
                     {isAdmin && (

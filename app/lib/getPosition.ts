@@ -76,7 +76,6 @@ export default function getPositions(callback: (positionen: Position[]) => void)
 
     onSnapshot(positionQuery, (snapshot) => {
         if (snapshot.empty) {
-            console.log("Keine Daten gefunden");
             callback([]);
             return;
         }
@@ -88,7 +87,6 @@ export default function getPositions(callback: (positionen: Position[]) => void)
 
         callback(fetchedPositionen);
     }, (err) => {
-        console.log('Fehler beim Laden der Daten: ' + err.message);
         callback([]);
     });
 

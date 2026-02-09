@@ -22,6 +22,5 @@ export default function getTeams(callback: (teams: Teams[]) => void) {
 
         callback(sortierteTeams);
     }, (err) => {
-        console.log('Fehler beim Laden der Daten: ' + err.message);
     });
 }

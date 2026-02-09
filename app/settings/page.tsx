@@ -73,6 +73,7 @@ export default function Settings() {
             const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
             const querySnapshot = await getDocs(mitarbeiterCollectionRef);
             const batch = writeBatch(db);
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             let deletedCount = 0;
 
             querySnapshot.docs.forEach((doc) => {
@@ -81,9 +82,8 @@ export default function Settings() {
             });
 
             await batch.commit();
-            console.log(`Erfolgreich ${deletedCount} Mitarbeiter gelöscht.`);
             setDeleteMitarbeiterSuccess(true);
-            setMitarbeiterListe([]); // Leere die Liste nach dem Löschen
+            setMitarbeiterListe([]);
         } catch (error) {
             console.error('Fehler beim Löschen aller Mitarbeiter:', error);
             setDeleteMitarbeiterError('Fehler beim Löschen der Mitarbeiter: ' + (error as Error).message);
@@ -119,7 +119,6 @@ export default function Settings() {
             });
 
             await batch.commit();
-            console.log(`Erfolgreich Zuweisungen für ${updatedCount} Positionen gelöscht.`);
             setDeleteAssignmentsSuccess(true);
             setPositionenListe(prev => prev.map(p => ({ ...p, assignments: {} })));
         } catch (error) {
@@ -157,7 +156,6 @@ export default function Settings() {
             });
 
             await batch.commit();
-            console.log(`Erfolgreich ${deletedCount} Positionen gelöscht.`);
             setDeletePositionsSuccess(true);
             setPositionenListe([]); // Leere die Liste nach dem Löschen
         } catch (error) {

@@ -26,16 +26,11 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
 
     const downloadPositionsTable = useCallback(() => {
         const currentPositionenListe = positionenListe || [];
-        const currentTeamsListe = teamsListe || [];
 
         if (currentPositionenListe.length === 0) {
             console.warn('Keine Positionsdaten zum Herunterladen.');
             return;
         }
-
-        console.log("--- Start Position Export Debugging ---");
-        console.log("Anzahl der Positionen in der Liste:", currentPositionenListe.length);
-        console.log("Aktuelle Teams Liste (wird hier nicht für Namens-Lookup verwendet, nur zur Info):", currentTeamsListe);
 
         const headers = [
             "Position", "Team", "Funk", "Raeumungsposition", "Elder", "Language", "Details", "Wegweiser",
@@ -44,14 +39,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
 
         const tsvRows: string[] = [headers.join('\t')]; // Header-Zeile
 
-        currentPositionenListe.forEach((position, index) => {
-            console.log(`\n--- Verarbeite Position ${index + 1}: ${position.position} (ID: ${position.positionsId}) ---`);
-            console.log("Raw Position Tags:", position.tags);
-            // NEU: Verwende position.team direkt als Team-Name für den Export
-            const teamNameForExport = position.team || '';
-            console.log("Position.team (direkt für Export verwendet):", teamNameForExport);
-
-            // Schichten für jeden Wochentag vorbereiten
+        currentPositionenListe.forEach((position) => {
             const daySlots: { [key: string]: string } = {};
             weekdays.forEach(day => daySlots[day] = '');
 
@@ -72,7 +60,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
 
             const rowData = [
                 wrapAndEscapeForTsv(position.position),
-                wrapAndEscapeForTsv(teamNameForExport),
+                wrapAndEscapeForTsv(position.team),
                 position.funk ? 'ja' : 'nein',
                 position.raeumungsposition ? 'ja' : 'nein',
                 position.elder ? 'ja' : 'nein',
@@ -88,7 +76,6 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
                 wrapAndEscapeForTsv(daySlots['Sonntag']),
             ];
             tsvRows.push(rowData.join('\t'));
-            console.log("Generierte TSV-Zeile für diese Position:", rowData.join('\t'));
         });
 
         const tsvContent = tsvRows.join('\n');
@@ -102,7 +89,6 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        console.log("--- Ende Position Export Debugging ---");
     }, [positionenListe, teamsListe]);
 
     const isDisabled = (positionenListe || []).length === 0;
@@ -115,8 +101,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe, teamsL
             <div className='card-body p-0'>
                 <div className="divider my-0"></div>
                 <p>Lade alle vorhandenen Positionen als TSV-Datei herunter. Die
-                    Datei kann später wieder importiert werden. Details- und Wegweiser-Felder mit Absätzen werden
-                    korrekt behandelt.</p>
+                    Datei kann später wieder importiert werden.</p>
             </div>
             <div className='card-action flex-col flex gap-2'>
                 <button

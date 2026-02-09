@@ -30,8 +30,6 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe 
             return;
         }
 
-        console.log("--- Start Mitarbeiter Export Debugging ---");
-        console.log("Anzahl der Mitarbeiter in der Liste:", mitarbeiterListe.length);
 
         const headers = [
             "Vorname", "Nachname", "Team", "extraschicht", "funk", "raeumungsposition", "elder", "languages", "details",
@@ -42,11 +40,9 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe 
 
         mitarbeiterListe.forEach(mitarbeiter => {
             const teamNameForExport = mitarbeiter.team || '';
-            console.log(`Verarbeite Mitarbeiter: ${mitarbeiter.name}, Team im Mitarbeiter-Objekt: "${mitarbeiter.team}"`);
-            console.log(`Team-Name für Export: "${teamNameForExport}"`);
 
             const daySlots: { [key: string]: string } = {};
-            weekdays.forEach(day => daySlots[day] = ''); // Alle Tage initialisieren
+            weekdays.forEach(day => daySlots[day] = '');
 
             mitarbeiter.verfuegbareSchichten?.forEach((dayWithTimeSlots: DayWithTimeSlots) => {
                 const day = dayWithTimeSlots.tag;
@@ -80,7 +76,6 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe 
                 wrapAndEscapeForTsv(daySlots['Sonntag']),
             ];
             tsvRows.push(rowData.join('\t'));
-            console.log("Generierte TSV-Zeile für diesen Mitarbeiter:", rowData.join('\t'));
         });
 
         const tsvContent = tsvRows.join('\n');
@@ -93,7 +88,6 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe 
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        console.log("--- Ende Mitarbeiter Export Debugging ---");
 
     }, [mitarbeiterListe]);
 
@@ -104,10 +98,7 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({ mitarbeiterListe 
             </div>
             <div className='card-body p-0'>
                 <div className="divider my-0"></div>
-                <p className='text-sm text-gray-500 mb-4'>
-                    Lade alle vorhandenen Mitarbeiter als TSV-Datei herunter. Die
-                    Datei kann später wieder importiert werden.
-                </p>
+                <p>Lade alle vorhandenen Mitarbeiter als TSV-Datei herunter. Die Datei kann später wieder importiert werden.</p>
             </div>
             <div className='card-action flex-col flex gap-2'>
                 <button
