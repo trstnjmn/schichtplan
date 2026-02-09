@@ -82,7 +82,6 @@ export default function TeamsList() {
                     const teamsCollectionRef = collection(db, 'team');
                     const teamDocRef = doc(teamsCollectionRef, teamToDelete.teamId);
                     await deleteDoc(teamDocRef);
-                    console.log(`Team "${teamToDelete.team}" erfolgreich gelöscht.`);
                 } catch (error) {
                     console.error('Fehler beim Löschen des Teams:', error);
                 }
