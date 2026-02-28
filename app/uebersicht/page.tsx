@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { AppSettings, Mitarbeiter, Position, Teams } from "@/app/lib/types";
+import { AppSettings, Mitarbeiter, Position } from "@/app/lib/types";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
 import getPosition from "@/app/lib/getPosition";
 import TeamFilter from "@/app/components/TeamFilter";
@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 import { auth } from "@/app/lib/firebase";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import getAppSettings from "@/app/lib/getAppSettings";
-import getTeams from "@/app/lib/getTeams";
 
 const initialPositionen: Position[] = [];
 
@@ -37,7 +36,6 @@ export default function Uebersicht() {
   const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [languageFilter, setLanguageFilter] = useState("");
   const [showActiveOnly, setShowActiveOnly] = useState(false);
-  const [teams, setTeams] = useState<Teams[]>([]);
   const isAppActive = appSettings.length > 0 && appSettings[0].active;
   const router = useRouter();
 
@@ -72,9 +70,6 @@ export default function Uebersicht() {
     });
     getPosition((positionen) => {
       setPositionenListe(positionen);
-    });
-    getTeams((teams) => {
-      setTeams(teams);
     });
     const savedTeamFilter = sessionStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
