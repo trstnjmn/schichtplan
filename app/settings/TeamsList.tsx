@@ -42,6 +42,7 @@ export default function TeamsList() {
                 teamId: doc.id,
                 team: doc.data().team || '',
                 links: doc.data().links || [],
+                color: doc.data().color || [],
             }));
 
             const sortierteTeams = fetchedTeams.sort((a, b) =>
@@ -114,7 +115,7 @@ export default function TeamsList() {
                 {teams.length > 0 ? (
                     teams.map((team) => (
                         <div key={team.teamId} className='card bg-base-100 shadow-xl p-4'>
-                            <div className='card-header flex items-center justify-between gap-2 p-0'>
+                            <div className='flex items-center justify-between gap-2 p-0'>
                                 <h5 className="card-title"><span className='font-base'>Team: </span>{team.team}</h5>
                                 <div className="flex items-center gap-1">
                                     <button
@@ -136,7 +137,7 @@ export default function TeamsList() {
                                 </div>
                             </div>
                             <div className="card-body p-0">
-                                <div className="divider my-0"></div>
+                                 <div className="h-1 w-full rounded-lg" style={{ backgroundColor: team.color || '#000000' }}></div>
                                 <div>
                                     <p className="font-semibold text-sm mb-1">Links:</p>
                                     {team.links && team.links.length > 0 ? (

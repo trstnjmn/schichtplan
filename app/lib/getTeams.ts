@@ -14,6 +14,7 @@ export default function getTeams(callback: (teams: Teams[]) => void) {
                 title: linkItem.title ||  '',
                 link: linkItem.link ||  '',
             })),
+            color: doc.data().color || '',
         }));
 
         const sortierteTeams = fetchedTeams.sort((a, b) =>

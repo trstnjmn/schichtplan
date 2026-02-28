@@ -52,11 +52,13 @@ export interface Teams {
     teamId: string;
     team: string;
     links: Link[];
+    color?: string;
 }
 
 export interface Link {
     title: string;
     link: string;
+    color?: string;
 }
 
 export interface PositionenTableProps {
