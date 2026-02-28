@@ -58,7 +58,6 @@ export interface Teams {
 export interface Link {
     title: string;
     link: string;
-    color?: string;
 }
 
 export interface PositionenTableProps {

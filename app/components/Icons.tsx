@@ -101,9 +101,8 @@ interface TeamHeaderProps {
 export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader }) => {
 
     return (
-        <div className="flex gap-2 items-center">
             <p title={`Team: ${teamHeader}`}>Team: {teamHeader}</p>
-        </div>
+
     )
 }
 

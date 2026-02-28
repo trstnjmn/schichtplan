@@ -80,7 +80,7 @@ export default function RootLayout({
                     <p className="text-center mt-2">Gib bitte das Passwort ein, welches du von deinem Hauptordner
                         bekommen hast.</p>
                     <input
-                        // type="password"
+                        type="password"
                         placeholder="Passwort eingeben"
                         className="input input-bordered w-full max-w-xs mt-6 text-center border"
                         value={password}
