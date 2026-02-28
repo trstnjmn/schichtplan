@@ -24,7 +24,13 @@ export default function RootLayout({
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-    const CORRECT_PASSWORD = process.env.NEXT_PUBLIC_APP_PASSWORD;
+  const CORRECT_PASSWORD = process.env.NEXT_PUBLIC_APP_PASSWORD;
+  
+  // Debug Log
+  useEffect(() => {
+    console.log('CORRECT_PASSWORD:', CORRECT_PASSWORD);
+    console.log('process.env:', Object.keys(process.env).filter(key => key.includes('APP')));
+  }, [CORRECT_PASSWORD]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -74,7 +80,7 @@ export default function RootLayout({
                     <p className="text-center mt-2">Gib bitte das Passwort ein, welches du von deinem Hauptordner
                         bekommen hast.</p>
                     <input
-                        type="password"
+                        // type="password"
                         placeholder="Passwort eingeben"
                         className="input input-bordered w-full max-w-xs mt-6 text-center border"
                         value={password}
