@@ -214,11 +214,30 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         <div className='card w-full shadow-xl bg-base-100 p-4'>
             <div className='card-header p-0'>
                 <div className='card-title'>
-                    <CardHeader item={mitarbeiter}/>
+                    <div className='flex justify-between mb-2'>
+                        <h2 className='card-title'>{mitarbeiter.name}</h2>   
+                        <div className='card-actions flex justify-end'>
+                            <button
+                                onClick={handleFavoriteClick}
+                                className='btn btn-circle h-8 w-8'
+                                aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                            >
+                                {isFavorite ? <HeartIcon/> : <HeartIconOutline/>}
+                            </button>
+                        </div>
+                    </div>
+                    <div className='flex justify-between mb-2'>
+                        <span>Team: {mitarbeiter.team}</span>
+                        <div className='flex gap-2 items-center'>
+                            {mitarbeiter.raeumungsposition && <RaeumungspositionIcon/>}
+                            {mitarbeiter.funk && <FunkIcon/>}
+                            {mitarbeiter.elder && <ElderIcon/>}
+                        </div>
+                    </div>
+                    <div className="w-full h-1 rounded-lg mb-4" style={{ backgroundColor:  employeeTeam?.color || '#000000' }}></div>
                 </div>
             </div>
             <div className='card-body p-0'>
-                <div className="divider my-0"></div>
                 {isFavorite && currentActiveShift && (
                     <div className='alert alert-success text-xl mb-4' role="alert">
                         Deine aktuelle Schicht <span
@@ -406,15 +425,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                     )}
                 </div>
                 </div>
-                <div className='card-actions flex justify-end'>
-                    <button
-                        onClick={handleFavoriteClick}
-                        className='btn btn-circle'
-                        aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                    >
-                        {isFavorite ? <HeartIcon/> : <HeartIconOutline/>}
-                    </button>
-                </div>
+
             </div>
         </div>
     );

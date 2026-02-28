@@ -86,76 +86,6 @@ export const PlusIcon = () => {
     )
 }
 
-interface TeamIconProps {
-    team: string;
-}
-
-export const TeamIcon: React.FC<TeamIconProps> = ({ team }) => {
-    let textColorClass: string;
-
-    switch (team) {
-        case "Rot":
-            textColorClass = "text-red-500 icon-[tabler--users] size-5";
-            break;
-        case "Blau":
-            textColorClass = "text-blue-500 icon-[tabler--users] size-5";
-            break;
-        case "Blau Russisch":
-            textColorClass = "text-blue-500 icon-[tabler--users] size-5";
-            break;
-        case "Gelb":
-            textColorClass = "text-yellow-500 icon-[tabler--users] size-5";
-            break;
-            case "Gelb Russisch":
-            textColorClass = "text-yellow-500 icon-[tabler--users] size-5";
-            break;
-        default:
-            textColorClass = "";
-            break;
-    }
-
-    return (
-        <>
-            <span className={textColorClass} title={`Team: ${team}`}></span>
-        </>
-    )
-}
-
-interface TeamHeaderProps {
-    teamHeader: string;
-}
-
-export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader }) => {
-    let textColorClass: string;
-
-    switch (teamHeader) {
-        case "Rot":
-            textColorClass = "text-red-500";
-            break;
-        case "Blau":
-            textColorClass = "text-blue-500";
-            break;
-        case "Blau Russisch":
-            textColorClass = "text-blue-500";
-            break;
-        case "Gelb":
-            textColorClass = "text-yellow-500";
-            break;
-        case "Gelb Russisch":
-            textColorClass = "text-yellow-500";
-            break;
-        default:
-            textColorClass = "";
-            break;
-    }
-
-    return (
-        <div className="flex gap-2 items-center">
-            <p className={textColorClass} title={`Team: ${teamHeader}`}>{teamHeader}</p>
-        </div>
-    )
-}
-
 export const HeartIcon = () => (
     <span className="icon-[tabler--heart-filled] size-6 text-red-500" title="Als Favorit markiert"></span>
 );
@@ -163,6 +93,19 @@ export const HeartIcon = () => (
 export const HeartIconOutline = () => (
     <span className="icon-[tabler--heart] size-6 text-white" title="Als Favorit markieren"></span>
 );
+
+interface TeamHeaderProps {
+    teamHeader: string;
+}
+
+export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader }) => {
+
+    return (
+        <div className="flex gap-2 items-center">
+            <p title={`Team: ${teamHeader}`}>Team: {teamHeader}</p>
+        </div>
+    )
+}
 
 
 

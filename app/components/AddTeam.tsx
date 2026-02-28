@@ -19,17 +19,22 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
     const [links, setLinks] = useState<Link[]>([]);
     const [newLinkTitle, setNewLinkTitle] = useState('');
     const [newLinkUrl, setNewLinkUrl] = useState('');
+    const [color, setColor] = useState('');
 
     useEffect(() => {
         if (initialData) {
             setTeamName(initialData.team);
+            setColor(initialData.color || '');
+
             setLinks(initialData.links?.map(link => ({
                 title: link.title || '',
-                link: link.link || ''
+                link: link.link || '',
+                
             })) || []);
         } else {
             setTeamName('');
             setLinks([]);
+            setColor('');
         }
         setNewLinkTitle('');
         setNewLinkUrl('');
@@ -66,7 +71,7 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
         const teamsCollectionRef = collection(db, 'team');
 
         try {
-            const teamDataToSave = { team: teamName, links: links };
+            const teamDataToSave = { team: teamName, links: links, color: color };
 
             if (initialData) {
                 const teamDocRef = doc(teamsCollectionRef, initialData.teamId);
@@ -89,8 +94,9 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
     return (
         <div className='fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4'>
             <div className='modal-content'>
+                <div className="w-full h-12 rounded-lg" style={{ backgroundColor: color || '#000000' }}></div>
                 <div className='modal-header'>
-                    <h1 className='modal-title'>{initialData ? 'Team bearbeiten' : 'Neues Team hinzufügen'}</h1>
+                    <h1 className='modal-title'>{initialData ? `Team ${teamName} bearbeiten` : 'Neues Team hinzufügen'}</h1>
                     <button type="button" className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
                             aria-label="Close" data-overlay="#slide-up-animated-modal"
                             onClick={onClose}>
@@ -111,6 +117,25 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                                 required
                             />
                         </div>
+                        <div>
+                            <label htmlFor="color" className='label-text'>Teamfarbe:</label>
+                            <div className='flex gap-2 mt-2'>
+                                <input
+                                    type='color'
+                                    className='w-32 h-10 cursor-pointer'
+                                    value={color || '#000000'}
+                                    onChange={(e) => setColor(e.target.value)}
+                                    title='Farbe für Link wählen'
+                                />
+                                <input
+                                        type='text'
+                                        className='input'
+                                        value={color}
+                                        onChange={(e) => setColor(e.target.value)}
+                                        placeholder='Farbe (z.B. #FF0000)'
+                                    />
+                            </div>
+                        </div>
 
                         <div >
                             <label className='label-text'>Wichtige Links:</label>
@@ -128,7 +153,7 @@ const AddTeam = ({ isOpen, onClose, initialData, onTeamAdded, onTeamUpdated }: A
                                 <input
                                     type='text'
                                     className='input'
-                                    value={newLinkTitle} // Jetzt mit newLinkTitle
+                                    value={newLinkTitle} 
                                     onChange={(e) => setNewLinkTitle(e.target.value)}
                                     placeholder='Link-Titel'
                                 />
