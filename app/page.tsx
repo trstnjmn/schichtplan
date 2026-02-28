@@ -252,6 +252,7 @@ export default function Home() {
                                 mitarbeiterListe={mitarbeiterListe}
                                 positionenListe={gefiltertePositionen}
                                 teamFilterPositionen={teamFilterPositionen}
+                                teams={teams}
                             />
                         </div>
                     )}

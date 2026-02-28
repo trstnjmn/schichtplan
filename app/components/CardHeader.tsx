@@ -18,19 +18,21 @@ interface CardHeaderProbs {
 
 export const CardHeader = ({ item }: CardHeaderProbs) => {
     return (
-        <div className='card-title mb-2.5 flex flex-row gap-2 justify-between'>
-            <h2 className="">{item.name || item.position}</h2>
-            <div className='flex justify-start items-center gap-2'>
-                <TeamHeader teamHeader={item.team}/>
-                {item.raeumungsposition && (
-                    <RaeumungspositionIcon/>
-                )}
-                {item.funk && (
-                    <FunkIcon/>
-                )}
-                {item.elder && (
-                    <ElderIcon/>
-                )}
+        <div className='flex flex-col gap-2 mb-2'>
+            <h2 className='card-title'>{item.name || item.position}</h2>
+            <div className='flex flex-row gap-2 '>
+                <div className='text-lg'>Team: {item.team}</div>
+                 <div className='flex gap-2 flex justify-end items-center'>   
+                    {item.raeumungsposition && (
+                        <RaeumungspositionIcon/>
+                    )}
+                    {item.funk && (
+                        <FunkIcon/>
+                    )}
+                    {item.elder && (
+                        <ElderIcon/>
+                    )}
+                </div>
             </div>
         </div>
     );
