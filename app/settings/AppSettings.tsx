@@ -43,7 +43,7 @@ export default function AppSettings() {
                     languages: data.languages ?? [],
                 });
             } else {
-                const defaultSettings = { active: true, raeumungActive: false, appName: "Meine App", languages: [] };
+                const defaultSettings = { active: true, raeumungActive: false, eldersActive: false, appName: "Meine App", languages: [] };
                 setDoc(settingsDocRef, defaultSettings).catch(console.error);
                 setSettings(defaultSettings);
             }
