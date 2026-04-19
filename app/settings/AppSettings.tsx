@@ -37,11 +37,13 @@ export default function AppSettings() {
                 const data = docSnap.data() as AppSettingsType;
                 setSettings({
                     active: data.active ?? false,
+                    raeumungActive: data.raeumungActive ?? false,
+                    eldersActive: data.eldersActive ?? false,
                     appName: data.appName ?? '',
                     languages: data.languages ?? [],
                 });
             } else {
-                const defaultSettings = { active: true, appName: "Meine App", languages: [] };
+                const defaultSettings = { active: true, raeumungActive: false, appName: "Meine App", languages: [] };
                 setDoc(settingsDocRef, defaultSettings).catch(console.error);
                 setSettings(defaultSettings);
             }
@@ -68,6 +70,8 @@ export default function AppSettings() {
             try {
                 await updateDoc(settingsDocRef, {
                     appName: settings.appName,
+                    raeumungActive: settings.raeumungActive,
+                    eldersActive: settings.eldersActive,
                     active: settings.active,
                     languages: settings.languages,
                 });
@@ -156,6 +160,26 @@ export default function AppSettings() {
                         onChange={handleInputChange}
                     />
                     <label className='label-text'>App aktivieren</label>
+                </div>
+                <div className='flex flex-row items-center gap-1'>
+                    <input
+                        type='checkbox'
+                        name='raeumungActive'
+                        className='checkbox checkbox-primary bg-base-100'
+                        checked={settings.raeumungActive}
+                        onChange={handleInputChange}
+                    />
+                    <label className='label-text'>Räumungshelfer aktivieren</label>
+                </div>
+                <div className='flex flex-row items-center gap-1'>
+                    <input
+                        type='checkbox'
+                        name='eldersActive'
+                        className='checkbox checkbox-primary bg-base-100'
+                        checked={settings.eldersActive}
+                        onChange={handleInputChange}
+                    />
+                    <label className='label-text'>Ältestenpositionen aktivieren</label>
                 </div>
                 <div className="text-sm">
                     {getStatusMessage()}
