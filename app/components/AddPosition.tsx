@@ -228,7 +228,6 @@ const AddPosition = ({
                 value={wegweiser}
                 onChange={(e) => setWegweiser(e.target.value)}
                 placeholder="Wegweiser"
-                required
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4">
