@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { doc, writeBatch, deleteDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
-import { Position, Mitarbeiter, AssignmentDetails, TimeSlot } from '@/app/lib/types';
+import { Position, Mitarbeiter, AssignmentDetails, TimeSlot, AppSettings } from '@/app/lib/types';
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPositions from '@/app/lib/getPositions';
 import AddPosition from "@/app/components/AddPosition";
@@ -19,11 +19,13 @@ import {
 } from "@/app/components/Icons";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
+import getAppSettings from '../lib/getAppSettings';
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const ITEMS_PER_PAGE = 8;
 
 export default function ZuweisungsSeite() {
+    const [settings, setSettings] = useState<AppSettings | null>(null);
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
     const [positionen, setPositionen] = useState<Position[]>([]);
     const [assignments, setAssignments] = useState<Record<string, Record<string, AssignmentDetails>>>({});
@@ -52,7 +54,12 @@ export default function ZuweisungsSeite() {
         setAlertMessage('');
     }, []);
 
-
+    useEffect(() => {
+      getAppSettings((data) => {
+        setSettings(data);
+      });
+    }, []);
+    
     useEffect(() => {
         const savedLanguageFilter = sessionStorage.getItem('selectedLanguage');
         if (savedLanguageFilter) {
@@ -353,7 +360,8 @@ export default function ZuweisungsSeite() {
                     />
                     Funkpositionen
                 </label>
-                <label className='flex items-center gap-1'>
+                {settings?.raeumungActive && (
+                   <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
                         className='checkbox checkbox-warning bg-base-100'
@@ -361,8 +369,10 @@ export default function ZuweisungsSeite() {
                         onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
                     />
                     Räumungspositionen
-                </label>
-                <label className='flex items-center gap-1'>
+                </label> 
+                )}
+                {settings?.eldersActive && (
+                   <label className='flex items-center gap-1'>
                     <input
                         type='checkbox'
                         className='checkbox checkbox-primary bg-base-100'
@@ -370,7 +380,8 @@ export default function ZuweisungsSeite() {
                         onChange={(e) => setFilterElderPositionen(e.target.checked)}
                     />
                     Ältestenpositionen
-                </label>
+                </label> 
+                )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {currentPositions.length > 0 ? (

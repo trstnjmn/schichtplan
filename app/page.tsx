@@ -20,7 +20,7 @@ const FAVORITES_STORAGE_KEY = "favoriteMitarbeiterIds";
 const LANGUAGE_FILTER_STORAGE_KEY = "selectedLanguage";
 
 export default function Home() {
-  const [appSettings, setAppSettings] = useState<AppSettings[]>([]);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
   const [positionenListe, setPositionenListe] = useState<Position[]>([]);
@@ -68,11 +68,11 @@ export default function Home() {
     return;
   }, [router]);
 
-  useEffect(() => {
-    getAppSettings((settings) => {
-      setAppSettings(settings ? [settings] : []);
-    });
-  }, []);
+useEffect(() => {
+  getAppSettings((data) => {
+    setSettings(data);
+  });
+}, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -190,8 +190,6 @@ export default function Home() {
     setCurrentPage(1);
   }, []);
 
-  const isAppActive = appSettings.length > 0 && appSettings[0].active;
-
   if (!dataLoaded) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -203,7 +201,7 @@ export default function Home() {
 
   return (
     <>
-      {isAppActive || isAdmin ? (
+      {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
             <SearchInput
@@ -239,20 +237,18 @@ export default function Home() {
                 Funkpositionen
               </label>
             )}
-            {isAdmin && (
+            {isAdmin && settings?.raeumungActive && (
               <label className="flex items-center gap-1">
                 <input
                   type="checkbox"
                   className="checkbox checkbox-warning bg-base-100"
                   checked={filterRaeumungspositionMitarbeiter}
-                  onChange={(e) =>
-                    setFilterRaeumungspositionMitarbeiter(e.target.checked)
-                  }
+                  onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
                 />
                 Räumungshelfer
               </label>
             )}
-            {isAdmin && (
+            {isAdmin && settings?.eldersActive && (
               <label className="flex items-center gap-1">
                 <input
                   type="checkbox"

@@ -1,4 +1,3 @@
-// getAppSettings.ts
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
 import { AppSettings } from "@/app/lib/types";
@@ -8,21 +7,25 @@ const settingsDocId = "app_settings";
 export default function getAppSettings(callback: (settings: AppSettings | null) => void) {
     const settingsDocRef = doc(db, 'settings', settingsDocId);
 
-    onSnapshot(settingsDocRef, (docSnap) => {
+    return onSnapshot(settingsDocRef, (docSnap) => {
         if (docSnap.exists()) {
             const data = docSnap.data();
+            
             const settingsData: AppSettings = {
-                active: data.active || false,
+                active: data.active ?? false,
+                raeumungActive: data.raeumungActive ?? false, 
+                eldersActive: data.eldersActive ?? false, 
                 appName: data.appName || '',
                 languages: data.languages || [],
             };
+            
             callback(settingsData);
         } else {
             console.warn("App-Einstellungen Dokument nicht gefunden.");
             callback(null);
         }
-    }, (_err) => {
-        console.warn(_err);
+    }, (error) => {
+        console.error("Firebase Snapshot Fehler:", error);
         callback(null);
     });
 }
