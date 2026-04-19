@@ -18,7 +18,7 @@ import getAppSettings from "@/app/lib/getAppSettings";
 const initialPositionen: Position[] = [];
 
 export default function Uebersicht() {
-  const [appSettings, setAppSettings] = useState<AppSettings[]>([]);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
   const [positionenListe, setPositionenListe] =
@@ -36,7 +36,6 @@ export default function Uebersicht() {
   const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [languageFilter, setLanguageFilter] = useState("");
   const [showActiveOnly, setShowActiveOnly] = useState(false);
-  const isAppActive = appSettings.length > 0 && appSettings[0].active;
   const router = useRouter();
 
   useEffect(() => {
@@ -51,11 +50,11 @@ export default function Uebersicht() {
     return;
   }, [router]);
 
-  useEffect(() => {
-    getAppSettings((settings) => {
-      setAppSettings(settings ? [settings] : []);
-    });
-  }, []);
+useEffect(() => {
+      getAppSettings((data) => {
+        setSettings(data);
+      });
+    }, []);
 
   useEffect(() => {
     const savedLanguageFilter = sessionStorage.getItem("selectedLanguage");
@@ -141,7 +140,7 @@ export default function Uebersicht() {
 
   return (
     <>
-      {isAppActive || isAdmin ? (
+      {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 mb-4">
             <button
@@ -156,7 +155,7 @@ export default function Uebersicht() {
             >
               Parkausweise
             </button>
-            {isAdmin && (
+            {isAdmin && settings?.raeumungActive && (
               <button
                 className={`btn ${openRaeumung ? "" : "btn-outline"}`}
                 onClick={handleOpenRaeumung}
@@ -170,6 +169,8 @@ export default function Uebersicht() {
             >
               Statistik
             </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 mb-4">
             {!openStats && (
               <>
                 <SearchInput
@@ -185,6 +186,7 @@ export default function Uebersicht() {
                   filterValue={languageFilter}
                   onChange={setLanguageFilter}
                 />
+                <span></span>
                 {openSchichten && (
                   <>
                     <label className="flex flex-row gap-1 items-center">
@@ -216,7 +218,8 @@ export default function Uebersicht() {
                       />
                       Funkpositionen
                     </label>
-                    <label className="flex items-center gap-1">
+                    {settings?.raeumungActive && (
+                      <label className="flex items-center gap-1">
                       <input
                         type="checkbox"
                         className="checkbox checkbox-warning bg-base-100"
@@ -227,7 +230,8 @@ export default function Uebersicht() {
                       />
                       Räumungspositionen
                     </label>
-                    {isAdmin && (
+                    )}
+                    {isAdmin && settings?.eldersActive && (
                       <label className="flex items-center gap-1">
                         <input
                           type="checkbox"
@@ -237,7 +241,7 @@ export default function Uebersicht() {
                             setFilterElderPositionen(e.target.checked)
                           }
                         />
-                        Ältester
+                        Ältestenpositionen
                       </label>
                     )}
                   </>
