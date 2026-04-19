@@ -6,18 +6,20 @@ import { deleteDoc } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
 import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import {DayWithTimeSlots, Mitarbeiter, TimeSlot} from "@/app/lib/types";
+import {AppSettings, DayWithTimeSlots, Mitarbeiter, TimeSlot} from "@/app/lib/types";
 import { useRouter } from "next/navigation";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
+import getAppSettings from "../lib/getAppSettings";
 
 const ITEMS_PER_PAGE = 24;
 
 
 export default function MitarbeiterSeite() {
+    const [settings, setSettings] = useState<AppSettings | null>(null);
     const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState('');
@@ -32,6 +34,12 @@ export default function MitarbeiterSeite() {
 
     const router = useRouter();
 
+    useEffect(() => {
+          getAppSettings((data) => {
+            setSettings(data);
+          });
+        }, []);
+        
     useEffect(() => {
         auth.onAuthStateChanged((user) => {
             if (!user) {
@@ -176,6 +184,7 @@ export default function MitarbeiterSeite() {
                         onChange={() => setFilterExtraschicht(!filterExtraschicht)}/>
                     Extraschicht
                 </label>
+
                 <label className='flex flex-row gap-1'>
                     <input
                         className='checkbox checkbox-success bg-base-100'
@@ -183,24 +192,29 @@ export default function MitarbeiterSeite() {
                         checked={filterFunk}
                         onChange={() => setFilterFunk(!filterFunk)}/>
                     Funkpositionen
-                </label>
+                </label> 
 
-                <label className='flex flex-row gap-1'>
-                    <input
-                        className='checkbox checkbox-warning bg-base-100'
-                        type="checkbox"
-                        checked={filterRaeumungsposition}
-                        onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
-                    Räumungshelfer
-                </label>
-                <label className='flex flex-row gap-1'>
+                {settings?.raeumungActive && (
+                    <label className='flex flex-row gap-1'>
+                        <input
+                            className='checkbox checkbox-warning bg-base-100'
+                            type="checkbox"
+                            checked={filterRaeumungsposition}
+                            onChange={() => setFilterRaeumungsposition(!filterRaeumungsposition)}/>
+                        Räumungshelfer
+                    </label>
+                )}
+
+                {settings?.eldersActive && (
+                 <label className='flex flex-row gap-1'>
                     <input
                         className='checkbox checkbox-info bg-base-100'
                         type='checkbox'
                         checked={filterElder}
                         onChange={() => setFilterElder(!filterElder)}/>
                     Ältester
-                </label>
+                </label>  
+                )}
 
             </div>
             <MitarbeiterListe

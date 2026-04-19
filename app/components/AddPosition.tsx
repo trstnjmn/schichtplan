@@ -11,7 +11,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
-import { Position, Teams, DayWithTimeSlots } from "@/app/lib/types";
+import { Position, Teams, DayWithTimeSlots, AppSettings } from "@/app/lib/types";
 import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
 import ClientTipTap from "@/app/components/ClientTipTap";
 
@@ -32,6 +32,7 @@ const AddPosition = ({
   onPositionUpdated,
   onPositionDeleted,
 }: PositionModalProbs) => {
+  const [appSettings, setAppSettings] = useState<AppSettings[]>([]);
   const [position, setPosition] = useState("");
   const [tags, setTags] = useState<DayWithTimeSlots[]>([]);
   const [funk, setFunk] = useState(false);
@@ -56,6 +57,12 @@ const AddPosition = ({
     "Montag",
   ];
 
+   useEffect(() => {
+      getAppSettings((settings) => {
+        setAppSettings(settings ? [settings] : []);
+      });
+    }, []);
+    
   useEffect(() => {
     if (initialPosition) {
       setPosition(initialPosition.position ?? "");
@@ -182,6 +189,8 @@ const AddPosition = ({
       setTags((prevTags) => [...prevTags, { tag: day, timeSlots: [] }]);
     }
   };
+
+   const isRaumungctive = appSettings.length > 0 && appSettings[0].raeumungActive;
 
   if (!isOpen) return null;
 

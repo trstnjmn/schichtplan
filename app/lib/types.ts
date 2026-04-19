@@ -68,6 +68,8 @@ export interface PositionenTableProps {
 
 export interface AppSettings {
     active: boolean;
+    raeumungActive: boolean;
+    eldersActive: boolean;
     appName: string;
     languages: string[];
 }
