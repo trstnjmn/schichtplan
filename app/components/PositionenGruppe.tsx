@@ -214,14 +214,11 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                             <tr key={gruppe.positionName}>
                                 <td>
                                     <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
-                                        <div className='flex items-center gap-4'>
+                                        <div className='flex items-center gap-4 mt-6'>
                                             <p className="text-2xl font-bold">{gruppe.positionName}</p>
                                             <div className='text-2xl font-bold'>
                                                 {gruppe.positionen[0]?.team &&
-                                                    <TeamHeader
-                                                    teamHeader={gruppe.positionen[0].team}
-                                                    color={teams.find(t => t.team === gruppe.positionen[0]?.team)?.color || "#000000"}
-                                                    />}
+                                                    <TeamHeader teamHeader={gruppe.positionen[0].team}/>}
                                             </div>
                                             {gruppe.positionen[0]?.funk && <FunkIcon />}
                                             {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon />}
@@ -239,6 +236,10 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                             </div>
                                         )}
                                     </div>
+                                    <div
+                                        className="w-full h-1 rounded-lg mb-4"
+                                        style={{ backgroundColor: teams.find(t => t.team === gruppe.positionen[0]?.team)?.color || "#000000"}}
+                                    ></div>
                                     <div className='flex flex-wrap gap-4'>
                                         {gruppe.positionen.map((position) => {
                                             const zugewiesenAnName = assignedPositionsMap[`${position.positionsId}-${position.timeSlotKey}`];
