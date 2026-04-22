@@ -175,6 +175,7 @@ export default function MitarbeiterSeite() {
                 <TeamFilter
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
+                    showUnassigned
                 />
                 <label className='flex flex-row gap-1'>
                     <input

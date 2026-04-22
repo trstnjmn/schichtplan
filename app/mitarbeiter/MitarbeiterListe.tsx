@@ -1,5 +1,7 @@
+'use client';
+
 // app/components/MitarbeiterListe.tsx
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     ExtraSchichtIcon,
     FunkIcon,
@@ -9,7 +11,8 @@ import {
     TrashIcon,
     TeamHeader
 } from "@/app/components/Icons";
-import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
+import {Mitarbeiter, DayWithTimeSlots, TimeSlot, Teams} from "@/app/lib/types";
+import getTeams from "@/app/lib/getTeams";
 
 interface MitarbeiterListeProps {
     mitarbeiter: Mitarbeiter[];
@@ -49,7 +52,16 @@ const normalizeVerfuegbareSchichten = (data: DayWithTimeSlots[] | string | undef
     return [];
 };
 
+
 const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handleEdit, handleDelete }) => {
+    const [teams, setTeams] = useState<Teams[]>([]);
+
+    useEffect(() => {
+        getTeams((teams) => {
+            setTeams(teams);
+        });
+    })
+
     return (
         <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4'>
             {mitarbeiter.map((mitarbeiterItem) => {
@@ -78,7 +90,10 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handle
                             </div>
                         </div>
                         <div className="card-body p-0 font-base">
-                            <div className="divider my-2"></div>
+                            <div
+                                className="w-full h-1 rounded-lg mb-4"
+                                style={{ backgroundColor: teams.find(t => t.team === mitarbeiterItem.team)?.color || "#000000" }}
+                            ></div>
                             <div className='flex flex-row items-center gap-2'>
                                 <div className='flex flex-row'>
                                     <span className='font-bold mr-2'>Team:</span>

@@ -301,13 +301,6 @@ useEffect(() => {
                   Keine Mitarbeiter gefunden, die den Kriterien entsprechen.
                 </p>
               )}
-            {currentNonFavoritedMitarbeiter.length > 0 &&
-              favoritedMitarbeiter.length === 0 && (
-                <p className="col-span-full text-center">
-                  Keine weiteren Mitarbeiter gefunden, die den Kriterien
-                  entsprechen.
-                </p>
-              )}
           </div>
           {nonFavoritedMitarbeiter.length > ITEMS_PER_PAGE && (
             <div className="mt-4 flex justify-center">
