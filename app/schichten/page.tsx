@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { doc, writeBatch, deleteDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
-import { Position, Mitarbeiter, AssignmentDetails, TimeSlot, AppSettings } from '@/app/lib/types';
+import {Position, Mitarbeiter, AssignmentDetails, TimeSlot, AppSettings, Teams} from '@/app/lib/types';
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import getPositions from '@/app/lib/getPositions';
 import AddPosition from "@/app/components/AddPosition";
@@ -20,6 +20,7 @@ import {
 import LanguageFilter from "@/app/components/LanguageFilter";
 import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
 import getAppSettings from '../lib/getAppSettings';
+import getTeams from "@/app/lib/getTeams";
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const ITEMS_PER_PAGE = 8;
@@ -39,6 +40,7 @@ export default function ZuweisungsSeite() {
     const [filterElderPositionen, setFilterElderPositionen] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [languageFilter, setLanguageFilter] = useState<string>('');
+    const [teams, setTeams] = useState<Teams[]>([]);
 
     // States für das benutzerdefinierte Alert-Modal
     const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
@@ -58,6 +60,9 @@ export default function ZuweisungsSeite() {
       getAppSettings((data) => {
         setSettings(data);
       });
+        getTeams((teams) => {
+            setTeams(teams);
+        });
     }, []);
     
     useEffect(() => {
@@ -395,7 +400,11 @@ export default function ZuweisungsSeite() {
                                 <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden p-4">
                                     <div className='card-header p-0'>
                                         <div className='flex flex-wrap justify-between mb-2'>
-                                            <h2 className='card-title'>{position.position}</h2>
+                                            <h2 className='card-title'
+                                                style={{
+                                                    color: teams.find(t => t.team === position.team)?.color || "#000000"
+                                                }}
+                                            >{position.position}</h2>
                                             <div>
                                                 <button className='btn btn-text'
                                                         onClick={() => handleEditPosition(position)}>
@@ -411,7 +420,12 @@ export default function ZuweisungsSeite() {
                                                 </button>
                                             </div>
                                         </div>
-                                        <div className="divider my-2"></div>
+                                        <div
+                                            className="w-full h-1 rounded-lg my-2"
+                                            style={{
+                                                backgroundColor: teams.find(t => t.team === position.team)?.color || "#000000"
+                                            }}
+                                        ></div>
                                         <div className="flex flex-wrap justify-between">
                                             <div className='flex gap-1'>
                                                 {position.funk && <FunkIcon/>}

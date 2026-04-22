@@ -96,12 +96,15 @@ export const HeartIconOutline = () => (
 
 interface TeamHeaderProps {
     teamHeader: string;
+    color?: string;
 }
 
-export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader }) => {
+export const TeamHeader: React.FC<TeamHeaderProps> = ({ teamHeader, color }) => {
 
     return (
-            <p title={`Team: ${teamHeader}`}>Team: {teamHeader}</p>
+        <p title={`Team: ${teamHeader}`}>Team: <span style={{
+            color: color || "#000000"
+        }}>{teamHeader}</span></p>
 
     )
 }

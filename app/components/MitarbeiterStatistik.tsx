@@ -77,7 +77,9 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
             if (mitarbeiter.elder) {
                 acc.mitarbeiterMitElder++;
             }
-            const teamName = mitarbeiter.team || 'Nicht zugewiesen';
+            const teamName = (mitarbeiter.team.trim() !== 'Nicht zugewiesen')
+                ? mitarbeiter.team
+                : 'Nicht zugewiesen';
             acc.mitarbeiterProTeam[teamName] = (acc.mitarbeiterProTeam[teamName] || 0) + 1;
             return acc;
         }, {
@@ -144,23 +146,11 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({ mitarbeiter
     const mitarbeiterBedarfProTeam = useMemo(() => {
         const bedarf: { [key: string]: number } = {};
         allTeams.forEach(team => {
-            const anzahlSchichtenInTeam = allFlattenedShifts.filter(s => s.team === team).length;
-            const mitarbeiterMitExtraschichtInTeam = mitarbeiterListe.filter(m => (m.team || 'Nicht zugewiesen') === team && m.extraschicht).length;
-            const totalMitarbeiterInTeam = mitarbeiterStats.mitarbeiterProTeam[team] || 0;
-            const mitarbeiterOhneExtraschichtInTeam = totalMitarbeiterInTeam - mitarbeiterMitExtraschichtInTeam;
-
-            const shiftsCoveredByExisting = (mitarbeiterMitExtraschichtInTeam * 3.8) + (mitarbeiterOhneExtraschichtInTeam * 3);
-            const netShiftsNeeded = anzahlSchichtenInTeam - shiftsCoveredByExisting;
-
-            let additionalMitarbeiterNeeded = 0;
-            if (netShiftsNeeded > 0) {
-                additionalMitarbeiterNeeded = Math.ceil(netShiftsNeeded / 3);
-            }
-
-            bedarf[team] = additionalMitarbeiterNeeded;
+            const offeneSchichtenInTeam = unassignedFlattenedShifts.filter(s => s.team === team).length;
+            bedarf[team] = Math.ceil(offeneSchichtenInTeam / 3.5); // 3 Schichten pro Mitarbeiter
         });
         return bedarf;
-    }, [allTeams, allFlattenedShifts, mitarbeiterListe, mitarbeiterStats.mitarbeiterProTeam]);
+    }, [allTeams, unassignedFlattenedShifts]);
 
     const totalMitarbeiterBedarf = useMemo(() => {
         return Object.values(mitarbeiterBedarfProTeam).reduce((summe, anzahl) => summe + anzahl, 0);
