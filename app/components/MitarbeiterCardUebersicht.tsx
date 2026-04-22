@@ -312,7 +312,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
             </div>
           </div>
           <div className="flex justify-between mb-2">
-            <span>Team: {mitarbeiter.team}</span>
+            <p>Team: {mitarbeiter.team}</p>
             <div className="flex gap-2 items-center">
               {mitarbeiter.raeumungsposition && <RaeumungspositionIcon />}
               {mitarbeiter.funk && <FunkIcon />}
