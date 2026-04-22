@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { Position, Mitarbeiter } from "@/app/lib/types";
+import {Position, Mitarbeiter, Teams} from "@/app/lib/types";
 import getMitarbeiter from '@/app/lib/getMitarbeiter';
 import { ElderIcon, FunkIcon, RaeumungspositionIcon, TeamHeader } from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
+import getTeams from "@/app/lib/getTeams";
 
 const ITEMS_PER_PAGE = 16;
 const weekdays = [ 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Montag', ];
@@ -19,7 +20,7 @@ interface PositionenGruppeProps {
     filterRaeumungsposition?: boolean;
     filterElder?: boolean;
     languageFilter?: string;
-    showActiveOnly?: boolean; // NEU
+    showActiveOnly?: boolean;
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -37,10 +38,15 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>(initialMitarbeiterListe);
     const [currentPage, setCurrentPage] = useState(1);
     const [currentTime, setCurrentTime] = useState(new Date());
+    const [teams, setTeams] = useState<Teams[]>([]);
 
     useEffect(() => {
         getMitarbeiter((mitarbeiter) => {
             setMitarbeiterListe(mitarbeiter);
+        });
+
+        getTeams((teams) => {
+            setTeams(teams);
         });
         return;
     }, []);
@@ -209,14 +215,19 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                                 <td>
                                     <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-2'>
                                         <div className='flex items-center gap-4'>
-                                            <p className="text-lg font-bold">{gruppe.positionName}</p>
-                                            <div className='text-lg font-bold'>
-                                                {gruppe.positionen[0]?.team && <TeamHeader teamHeader={gruppe.positionen[0].team} />}
+                                            <p className="text-2xl font-bold">{gruppe.positionName}</p>
+                                            <div className='text-2xl font-bold'>
+                                                {gruppe.positionen[0]?.team &&
+                                                    <TeamHeader
+                                                    teamHeader={gruppe.positionen[0].team}
+                                                    color={teams.find(t => t.team === gruppe.positionen[0]?.team)?.color || "#000000"}
+                                                    />}
                                             </div>
                                             {gruppe.positionen[0]?.funk && <FunkIcon />}
                                             {gruppe.positionen[0]?.raeumungsposition && <RaeumungspositionIcon />}
                                             {gruppe.positionen[0]?.elder && <ElderIcon />}
                                         </div>
+
                                         {type === 'all' && (
                                             <div className='badge badge-warning'>
                                                 {
