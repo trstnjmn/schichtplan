@@ -507,19 +507,17 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                         Wichtige Links:
                                       </p>
                                       <div className="flex flex-col gap-2">
-                                        {teams.map((team, teamIndex) =>
-                                          employeeTeam.links.map((link, linkIndex) => (
-                                            <a
-                                              key={`${teamIndex}-${linkIndex}`}
-                                              href={link.link}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="link link-primary"
-                                            >
-                                              {link.title}
-                                            </a>
-                                          )),
-                                        )}
+                                        {employeeTeam.links.map((link, linkIndex) => (
+                    <a
+                      key={linkIndex}
+                      href={link.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link link-primary"
+                    >
+                      {link.title}
+                    </a>
+                  ))}
                                       </div>
                                     </div>
                                   )}
