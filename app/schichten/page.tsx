@@ -400,11 +400,7 @@ export default function ZuweisungsSeite() {
                                 <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden p-4">
                                     <div className='card-header p-0'>
                                         <div className='flex flex-wrap justify-between mb-2'>
-                                            <h2 className='card-title'
-                                                style={{
-                                                    color: teams.find(t => t.team === position.team)?.color || "#000000"
-                                                }}
-                                            >{position.position}</h2>
+                                            <h2 className='card-title'>{position.position}</h2>
                                             <div>
                                                 <button className='btn btn-text'
                                                         onClick={() => handleEditPosition(position)}>
