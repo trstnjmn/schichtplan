@@ -500,29 +500,25 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                   )}
                               </div>
                               <div>
-                                {zuweisung.position?.team &&
-                                  teams.length > 0 && (
-                                    <div className="md:hidden flex flex-col mt-4">
-                                      <p className="font-semibold">
-                                        Wichtige Links:
-                                      </p>
-                                      <div className="flex flex-col gap-2">
-                                        {teams.map((team, teamIndex) =>
-                                          employeeTeam.links.map((link, linkIndex) => (
-                                            <a
-                                              key={`${teamIndex}-${linkIndex}`}
-                                              href={link.link}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="link link-primary"
-                                            >
-                                              {link.title}
-                                            </a>
-                                          )),
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
+                               {zuweisung.position?.team && employeeTeam && employeeTeam.links.length > 0 && (
+  <div className="flex flex-col mt-4">
+    <p className="font-semibold">Wichtige Links:</p>
+    <div className="flex flex-col gap-2">
+      {employeeTeam.links.map((link, linkIndex) => (
+        <a
+          key={linkIndex}
+          href={link.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link link-primary"
+        >
+          {link.title}
+        </a>
+      ))}
+    </div>
+  </div>
+)}
+                                 
                               </div>
                             </div>
                             {zuweisung.position?.details && (
