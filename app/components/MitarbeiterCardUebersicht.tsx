@@ -508,7 +508,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                       </p>
                                       <div className="flex flex-col gap-2">
                                         {teams.map((team, teamIndex) =>
-                                          team.links.map((link, linkIndex) => (
+                                          employeeTeam.links.map((link, linkIndex) => (
                                             <a
                                               key={`${teamIndex}-${linkIndex}`}
                                               href={link.link}
