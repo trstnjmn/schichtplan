@@ -104,8 +104,17 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handle
                                 {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
                                 {mitarbeiterItem.elder && <ElderIcon/>}
                             </div>
-                            <div>
+                            <div className="max-h-18 overflow-auto">
                                 <p><span className='font-bold mr-2'>Info:</span>{mitarbeiterItem.details || '-'} </p>
+                            </div>
+                            <div>
+                                <p><span className='font-bold mr-2'>Sprachen:</span>
+                                    {mitarbeiterItem.languages.map((language, index) => (
+                                        <span key={index} className='mr-2'>{language};</span>
+                                    )) || (
+                                        <span>-</span>
+                                    )}
+                                </p>
                             </div>
                             <p className='font-bold mt-2'>Verfügbare Zeiten:</p>
                             {normalizedSchichten
