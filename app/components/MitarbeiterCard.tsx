@@ -84,7 +84,7 @@ const MitarbeiterCard = memo(({ mitarbeiter, onEdit, onDelete, normalizedSchicht
                 {mitarbeiter.raeumungsposition && <RaeumungspositionIcon/>}
                 {mitarbeiter.elder && <ElderIcon/>}
             </div>
-            <div>
+            <div className="max-h-20 overflow-auto">
                 <p className='font-bold mt-2'>Details:</p>
                 <p><span className='font-bold mr-2'>Info:</span>{mitarbeiter.details || '-'} </p>
             </div>
