@@ -104,11 +104,15 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handle
                                 {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon/>}
                                 {mitarbeiterItem.elder && <ElderIcon/>}
                             </div>
+                            <div>
+                                <p className='font-bold mt-2'>Details:</p>
+                                <p>{mitarbeiterItem.details || 'Keine Details verfügbar.'}</p>
+                            </div>
                             <p className='font-bold mt-2'>Verfügbare Zeiten:</p>
                             {normalizedSchichten
                                 .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
                                 .map((dayWithTimeSlots) => (
-                                    <div key={dayWithTimeSlots.tag} className='flex flex-wrap bg-base-200 items-center p-2 rounded-lg '>
+                                    <div key={dayWithTimeSlots.tag} className='flex flex-wrap bg-base-200 items-center'>
                                         <span className='font-semibold mr-2'>{dayWithTimeSlots.tag}:</span>
                                         {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
                                             <span key={index}>
