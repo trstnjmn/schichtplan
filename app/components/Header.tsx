@@ -46,7 +46,7 @@ export default function Header(){
 
     const naviLinks = () => {
         return (
-            <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
+            <div className='navbar-center flex-row gap-4 hidden md:flex'>
                 <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
                 <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
                 {isAdmin && (

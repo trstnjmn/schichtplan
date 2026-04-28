@@ -3,10 +3,10 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
 import {Link, Teams} from "@/app/lib/types";
 
-export default function getTeams(callback: (teams: Teams[]) => void) {
+export default function getTeams(callback: (teams: Teams[]) => void): () => void {
     const teamCollection = collection(db, 'team');
 
-    onSnapshot(teamCollection, (snapshot) => {
+    const unsubscribe = onSnapshot(teamCollection, (snapshot) => {
         const fetchedTeams: Teams[] = snapshot.docs.map((doc) => ({
             teamId: doc.id,
             team: doc.data().team || '',
@@ -25,4 +25,6 @@ export default function getTeams(callback: (teams: Teams[]) => void) {
     }, (_err) => {
         console.error(_err);
     });
+
+    return unsubscribe;
 }

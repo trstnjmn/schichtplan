@@ -73,8 +73,8 @@ export default function ZuweisungsSeite() {
     }, []);
 
     useEffect(() => {
-        getMitarbeiter(setMitarbeiterListe);
-        getPositions(fetchedPositions => {
+        const unsubscribeMitarbeiter = getMitarbeiter(setMitarbeiterListe);
+        const unsubscribePositions = getPositions(fetchedPositions => {
             setPositionen(fetchedPositions);
             const initialAssignments: Record<string, Record<string, AssignmentDetails>> = {};
             fetchedPositions.forEach(p => {
@@ -91,7 +91,6 @@ export default function ZuweisungsSeite() {
                             }
                         });
                     }
-                    // Nur hinzufügen, wenn es tatsächlich Zuweisungen gibt, um unnötige Einträge zu vermeiden
                     if (Object.keys(positionAssignments).length > 0) {
                         initialAssignments[p.positionsId] = positionAssignments;
                     }
@@ -101,7 +100,10 @@ export default function ZuweisungsSeite() {
             setLoading(false);
         });
 
-        return;
+        return () => {
+            unsubscribeMitarbeiter();
+            unsubscribePositions();
+        };
     }, []);
 
     const filteredPositionen = useMemo(() => {
