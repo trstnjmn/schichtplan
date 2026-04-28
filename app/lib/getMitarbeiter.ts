@@ -37,11 +37,11 @@ const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
     };
 };
 
-export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) => void) {
+export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) => void): () => void {
     const mitarbeiterCollectionRef = collection(db, 'mitarbeiter');
     const mitarbeiterQuery = query(mitarbeiterCollectionRef, orderBy('name'));
 
-    onSnapshot(mitarbeiterQuery, (snapshot) => {
+    const unsubscribe = onSnapshot(mitarbeiterQuery, (snapshot) => {
         if (snapshot.empty) {
             callback([]);
             return;
@@ -58,5 +58,5 @@ export default function getMitarbeiter(callback: (mitarbeiter: Mitarbeiter[]) =>
         callback([]);
     });
 
-    return;
+    return unsubscribe;
 }

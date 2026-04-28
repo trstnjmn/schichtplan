@@ -66,11 +66,11 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
     return defaultPosition;
 };
 
-export default function getPositions(callback: (positionen: Position[]) => void) {
+export default function getPositions(callback: (positionen: Position[]) => void): () => void {
     const positionCollectionRef = collection(db, 'position');
     const positionQuery = query(positionCollectionRef);
 
-    onSnapshot(positionQuery, (snapshot) => {
+    const unsubscribe = onSnapshot(positionQuery, (snapshot) => {
         if (snapshot.empty) {
             callback([]);
             return;
@@ -87,4 +87,6 @@ export default function getPositions(callback: (positionen: Position[]) => void)
         console.error(_err);
         callback([]);
     });
+
+    return unsubscribe;
 }

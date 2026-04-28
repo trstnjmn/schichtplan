@@ -99,7 +99,7 @@ useEffect(() => {
   }, [favoriteMitarbeiterIds, dataLoaded]);
 
   useEffect(() => {
-    getMitarbeiter((mitarbeiter) => {
+    const unsubscribeMitarbeiter = getMitarbeiter((mitarbeiter) => {
       mitarbeiter.sort((a, b) => {
         if (a.name < b.name) return -1;
         if (a.name > b.name) return 1;
@@ -109,11 +109,11 @@ useEffect(() => {
       setDataLoaded(true);
     });
 
-    getPosition((positionen) => {
+    const unsubscribePositionen = getPosition((positionen) => {
       setPositionenListe(positionen);
     });
 
-    getTeams((teams) => {
+    const unsubscribeTeams = getTeams((teams) => {
       setTeams(teams);
     });
 
@@ -121,6 +121,12 @@ useEffect(() => {
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
     }
+
+    return () => {
+      unsubscribeMitarbeiter();
+      unsubscribePositionen();
+      unsubscribeTeams();
+    };
   }, []);
 
   useEffect(() => {

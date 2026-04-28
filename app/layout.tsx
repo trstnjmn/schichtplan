@@ -25,12 +25,6 @@ export default function RootLayout({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const CORRECT_PASSWORD = process.env.NEXT_PUBLIC_APP_PASSWORD;
-  
-  // Debug Log
-  useEffect(() => {
-    console.log('CORRECT_PASSWORD:', CORRECT_PASSWORD);
-    console.log('process.env:', Object.keys(process.env).filter(key => key.includes('APP')));
-  }, [CORRECT_PASSWORD]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {

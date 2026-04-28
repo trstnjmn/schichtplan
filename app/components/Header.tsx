@@ -11,6 +11,7 @@ import { usePathname } from 'next/navigation';
 export default function Header(){
     const [appName, setAppName] = useState('');
     const [isAdmin, setIsAdmin] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const pathname = usePathname()
 
@@ -21,15 +22,12 @@ export default function Header(){
     }, []);
 
     useEffect(() => {
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                setIsAdmin(true);
-            } else {
-                setIsAdmin(false);
-            }
-        });
-        return;
-    }, []);
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+        setIsAdmin(!!user);
+        setIsLoading(false);
+    });
+    return unsubscribe;
+}, []);
 
     const toggleDrawer = () => {
         setIsDrawerOpen(!isDrawerOpen);
@@ -45,8 +43,14 @@ export default function Header(){
     };
 
     const naviLinks = () => {
+        if (isLoading) return (
+            <div className='navbar-center hidden md:flex'>
+                <span className='loading loading-spinner loading-sm'></span>
+            </div>
+        );
+
         return (
-            <div className='navbar-center flex flex-row gap-4 hidden md:flex'>
+            <div className='navbar-center flex-row gap-4 hidden md:flex'>
                 <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
                 <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
                 {isAdmin && (

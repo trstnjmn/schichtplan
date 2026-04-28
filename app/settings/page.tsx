@@ -34,25 +34,25 @@ export default function Settings() {
 
 
     useEffect(() => {
-        getMitarbeiter((fetchedMitarbeiter) => {
+        const unsubscribe = getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiterListe(fetchedMitarbeiter);
             setLoadingMitarbeiter(false);
         });
-        return;
+        return () => unsubscribe();
     }, []);
 
     useEffect(() => {
-       getTeams((fetchedTeams) => {
+       const unsubscribe = getTeams((fetchedTeams) => {
             setTeamsListe(fetchedTeams);
         });
-        return;
+        return () => unsubscribe();
     }, []);
 
     useEffect(() => {
-        getPositions((fetchedPositions) => {
+        const unsubscribe = getPositions((fetchedPositions) => {
             setPositionenListe(fetchedPositions);
         });
-        return;
+        return () => unsubscribe();
     }, []);
 
     const handleDeleteAllMitarbeiter = async () => {
