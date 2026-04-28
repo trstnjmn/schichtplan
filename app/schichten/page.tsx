@@ -480,7 +480,7 @@ export default function ZuweisungsSeite() {
                                                         const availableMitarbeiter = getAvailableMitarbeiter(position, tag.tag, ts);
 
                                                         return (
-                                                            <div key={timeSlotIndex} className='mb-2'>
+                                                            <div key={timeSlotIndex} className='mb-4'>
                                                                 <p className="text-sm text-gray-500">{ts.von} - {ts.bis}</p>
                                                                 <select
                                                                     className="select select-bordered w-full"
@@ -506,6 +506,13 @@ export default function ZuweisungsSeite() {
                                                                         </option>
                                                                     )}
                                                                 </select>
+                                                                {selectValue !== 'none' && (
+                                                                    <div className='max-h-18 overflow-auto mt-1'>
+                                                                        <p>
+                                                                            <span className='font-bold mr-2'>Mitarbeiter Info:</span> {mitarbeiterListe.find(m => m.mitarbeiterId === selectValue)?.details || '-'}
+                                                                        </p>
+                                                                    </div>
+                                                                )}
                                                             </div>
                                                         );
                                                     })}
