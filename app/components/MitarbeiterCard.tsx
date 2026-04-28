@@ -84,9 +84,13 @@ const MitarbeiterCard = memo(({ mitarbeiter, onEdit, onDelete, normalizedSchicht
                 {mitarbeiter.raeumungsposition && <RaeumungspositionIcon/>}
                 {mitarbeiter.elder && <ElderIcon/>}
             </div>
+            <div>
+                <p className='font-bold mt-2'>Details:</p>
+                <p>{mitarbeiter.details || 'Keine Details verfügbar.'}</p>
+            </div>
             <p className='font-bold mt-2'>Verfügbare Zeiten:</p>
             {normalizedSchichten.map((dayWithTimeSlots) => (
-                <div key={dayWithTimeSlots.tag} className='flex flex-wrap items-center p-2 rounded-lg'>
+                <div key={dayWithTimeSlots.tag} className='flex flex-wrap items-center'>
                     <span className='font-semibold mr-1'>{dayWithTimeSlots.tag}: </span>
                     {dayWithTimeSlots.timeSlots.map((timeSlot, index) => (
                         <span key={`${dayWithTimeSlots.tag}-${timeSlot.von}-${timeSlot.bis}`}>
