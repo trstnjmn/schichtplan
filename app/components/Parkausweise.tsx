@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Position, PositionenTableProps } from "@/app/lib/types";
 import {TeamHeader} from "@/app/components/Icons";
-import {useRouter} from "next/navigation";
 import {auth} from "@/app/lib/firebase";
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/app/lib/firebase';
@@ -21,19 +20,20 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
     const [isAdmin, setIsAdmin] = useState(false);
     const [dayFilter, setDayFilter] = useState<string | null>(null);
 
-    const router = useRouter();
-
     useEffect(() => {
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                setIsAdmin(true);
-            } else {
-                setIsAdmin(false);
-            }
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            setIsAdmin(!!user);
         });
+        return () => unsubscribe();
+    }, []);
 
-        return;
-    }, [router]);
+    const getMinutesOfDay = (timeString: string): number => {
+        if (!timeString) return 9999; // Fallback für ungültige Daten
+        const [hours, minutes] = timeString.split(':').map(val => parseInt(val, 10));
+        return hours * 60 + minutes;
+    };
+
+    const LIMIT_MINUTES = 7 * 60 + 30; // 07:30 Uhr = 450 Minuten
 
     const gefiltertePositionenNachTeam = useMemo(() => {
         return positionenListe.filter(position =>
@@ -54,11 +54,13 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
 
     const earlyMorningShifts = useMemo(() => {
         const shifts: ShiftInstance[] = [];
+
         gefiltertePositionenNachTeam.forEach(position => {
             position.tags?.forEach(tag => {
                 tag.timeSlots.forEach((timeSlot, index) => {
-                    const [hours, minutes] = timeSlot.von.split(':').map(Number);
-                    const isEarlyMorning = hours < 7 || (hours === 7 && minutes <= 30);
+                    const startMinutes = getMinutesOfDay(timeSlot.von.trim());
+
+                    const isEarlyMorning = startMinutes <= LIMIT_MINUTES;
                     const dayFilterMatch = !dayFilter || tag.tag.toLowerCase() === dayFilter.toLowerCase();
 
                     if (isEarlyMorning && dayFilterMatch) {
@@ -73,27 +75,37 @@ const Parkausweise: React.FC<PositionenTableProps> = ({ positionenListe, mitarbe
             });
         });
 
-        shifts.sort((a, b) => {
+        return shifts.sort((a, b) => {
             const dayComparison = weekdaysOrder.indexOf(a.day) - weekdaysOrder.indexOf(b.day);
-            if (dayComparison !== 0) {
-                return dayComparison;
-            }
-            return a.timeSlot.von.localeCompare(b.timeSlot.von);
+            if (dayComparison !== 0) return dayComparison;
+            return getMinutesOfDay(a.timeSlot.von) - getMinutesOfDay(b.timeSlot.von);
         });
-
-        return shifts;
-    }, [gefiltertePositionenNachTeam, dayFilter]);
+    }, [gefiltertePositionenNachTeam, LIMIT_MINUTES, dayFilter]);
 
     const freitagFruehPositionenProTeam = useMemo(() => {
-        const counts: { [team: string]: number } = {};
+        const counts: { [team: string]: Set<string> } = {};
+
         earlyMorningShifts.forEach(shift => {
             if (shift.day.toLowerCase() === 'freitag') {
                 const teamName = shift.positionDetails.team;
-                counts[teamName] = (counts[teamName] || 0) + 1;
+                if (!counts[teamName]) {
+                    counts[teamName] = new Set();
+                }
+                // Wir speichern die ID im Set, damit jede Position nur 1x gezählt wird
+                if (shift.positionDetails.positionsId) {
+                    counts[teamName].add(shift.positionDetails.positionsId);
+                }
             }
         });
-        return counts;
+
+        // Wir wandeln das Set in die Anzahl um
+        const finalCounts: { [team: string]: number } = {};
+        for (const team in counts) {
+            finalCounts[team] = counts[team].size;
+        }
+        return finalCounts;
     }, [earlyMorningShifts]);
+
     const handleParkausweisAbgegebenToggle = useCallback(async (positionId: string, isChecked: boolean) => {
         try {
             const positionDocRef = doc(db, 'position', positionId);
