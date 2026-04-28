@@ -41,14 +41,18 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     const [teams, setTeams] = useState<Teams[]>([]);
 
     useEffect(() => {
-        getMitarbeiter((mitarbeiter) => {
+        const unsubscribeMitarbeiter = getMitarbeiter((mitarbeiter) => {
             setMitarbeiterListe(mitarbeiter);
         });
 
-        getTeams((teams) => {
+        const unsubscribeTeams = getTeams((teams) => {
             setTeams(teams);
         });
-        return;
+
+        return () => {
+            unsubscribeMitarbeiter();
+            unsubscribeTeams();
+        };
     }, []);
 
     useEffect(() => {

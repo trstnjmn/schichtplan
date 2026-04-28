@@ -64,16 +64,21 @@ useEffect(() => {
   }, []);
 
   useEffect(() => {
-    getMitarbeiter((mitarbeiter) => {
+    const unsubscribeMitarbeiter = getMitarbeiter((mitarbeiter) => {
       setMitarbeiterListe(mitarbeiter as Mitarbeiter[]);
     });
-    getPosition((positionen) => {
+    const unsubscribePositionen = getPosition((positionen) => {
       setPositionenListe(positionen);
     });
     const savedTeamFilter = sessionStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
     }
+
+    return () => {
+      unsubscribeMitarbeiter();
+      unsubscribePositionen();
+    };
   }, []);
 
   const handleOpenSchichten = () => {
@@ -142,7 +147,7 @@ useEffect(() => {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
             <button
               className={`btn ${openSchichten ? "" : "btn-outline"}`}
               onClick={handleOpenSchichten}
@@ -170,7 +175,7 @@ useEffect(() => {
               Statistik
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
             {!openStats && (
               <>
                 <SearchInput
