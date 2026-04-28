@@ -86,7 +86,7 @@ const MitarbeiterCard = memo(({ mitarbeiter, onEdit, onDelete, normalizedSchicht
             </div>
             <div>
                 <p className='font-bold mt-2'>Details:</p>
-                <p>{mitarbeiter.details || 'Keine Details verfügbar.'}</p>
+                <p><span className='font-bold mr-2'>Info:</span>{mitarbeiter.details || '-'} </p>
             </div>
             <p className='font-bold mt-2'>Verfügbare Zeiten:</p>
             {normalizedSchichten.map((dayWithTimeSlots) => (

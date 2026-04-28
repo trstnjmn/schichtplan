@@ -105,8 +105,7 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({ mitarbeiter, handle
                                 {mitarbeiterItem.elder && <ElderIcon/>}
                             </div>
                             <div>
-                                <p className='font-bold mt-2'>Details:</p>
-                                <p>{mitarbeiterItem.details || 'Keine Details verfügbar.'}</p>
+                                <p><span className='font-bold mr-2'>Info:</span>{mitarbeiterItem.details || '-'} </p>
                             </div>
                             <p className='font-bold mt-2'>Verfügbare Zeiten:</p>
                             {normalizedSchichten
