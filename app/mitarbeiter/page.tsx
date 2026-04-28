@@ -1,7 +1,7 @@
 // app/mitarbeiter/page.tsx
 'use client';
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { deleteDoc } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
 import { doc } from "firebase/firestore";
@@ -51,13 +51,15 @@ export default function MitarbeiterSeite() {
     }, [router]);
 
     useEffect(() => {
-        getMitarbeiter((fetchedMitarbeiter) => {
+        const unsubscribe = getMitarbeiter((fetchedMitarbeiter) => {
             setMitarbeiter(fetchedMitarbeiter);
         });
         const savedTeamFilter = sessionStorage.getItem('selectedTeam');
         if (savedTeamFilter) {
             setTeamFilterPositionen(savedTeamFilter);
         }
+
+        return () => unsubscribe();
     }, []);
 
     useEffect(() => {
@@ -65,14 +67,15 @@ export default function MitarbeiterSeite() {
     }, [searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, filterElder, teamFilterPositionen]);
 
 
-    const filteredMitarbeiter = mitarbeiter
+    const filteredMitarbeiter = useMemo(() => {
+        return mitarbeiter
         .filter(item => {
             const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
             const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-            const normalizeVerfuegbareSchichten = (data: DayWithTimeSlots[] | string | undefined): string => { // <-- KORRIGIERTER TYP
+            const normalizeVerfuegbareSchichten = (data: DayWithTimeSlots[] | string | undefined): string => {
                 if (Array.isArray(data)) {
-                    return data.map(schicht => `${schicht.tag} ${schicht.timeSlots.map((ts: TimeSlot) => `${ts.von}-${ts.bis}`).join(' ')}`).join(' '); // <-- KORRIGIERTER TYP
+                    return data.map(schicht => `${schicht.tag} ${schicht.timeSlots.map((ts: TimeSlot) => `${ts.von}-${ts.bis}`).join(' ')}`).join(' ');
                 }
                 if (typeof data === 'string') {
                     return data;
@@ -99,6 +102,7 @@ export default function MitarbeiterSeite() {
             const nameB = b.name ? b.name.toLowerCase() : '';
             return nameA.localeCompare(nameB);
         });
+    }, [mitarbeiter, searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, filterElder, teamFilterPositionen]);
 
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber);
