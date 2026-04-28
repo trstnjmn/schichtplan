@@ -14,6 +14,7 @@ import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
 import getAppSettings from "../lib/getAppSettings";
+import LanguageFilter from "@/app/components/LanguageFilter";
 
 const ITEMS_PER_PAGE = 24;
 
@@ -30,6 +31,7 @@ export default function MitarbeiterSeite() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMitarbeiter, setEditingMitarbeiter] = useState<Mitarbeiter | undefined>(undefined);
     const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>('');
+    const [languageFilter, setLanguageFilter] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
 
     const router = useRouter();
@@ -72,6 +74,7 @@ export default function MitarbeiterSeite() {
         .filter(item => {
             const normalizedName = item.name ? item.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
             const normalizedSearchTerm = searchTerm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const languages = Array.isArray(item.languages) ? item.languages : [];
 
             const normalizeVerfuegbareSchichten = (data: DayWithTimeSlots[] | string | undefined): string => {
                 if (Array.isArray(data)) {
@@ -89,6 +92,9 @@ export default function MitarbeiterSeite() {
 
             return (
                 (teamFilterPositionen ? item.team === teamFilterPositionen : true) &&
+                (languageFilter && languageFilter !== ""
+                    ? languages.some(l => l.toLowerCase() === languageFilter.toLowerCase())
+                    : true) &&
                 (filterExtraschicht ? item.extraschicht : true) &&
                 (filterFunk ? item.funk : true) &&
                 (filterRaeumungsposition ? item.raeumungsposition : true) &&
@@ -102,7 +108,7 @@ export default function MitarbeiterSeite() {
             const nameB = b.name ? b.name.toLowerCase() : '';
             return nameA.localeCompare(nameB);
         });
-    }, [mitarbeiter, searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, filterElder, teamFilterPositionen]);
+    }, [mitarbeiter, searchTerm, searchTermVerfuegbar, filterExtraschicht, filterFunk, filterRaeumungsposition, filterElder, teamFilterPositionen, languageFilter]);
 
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber);
@@ -180,6 +186,10 @@ export default function MitarbeiterSeite() {
                     filterValue={teamFilterPositionen}
                     onChange={setTeamFilterPositionen}
                     showUnassigned
+                />
+                <LanguageFilter
+                    filterValue={languageFilter}
+                    onChange={setLanguageFilter}
                 />
                 <label className='flex flex-row gap-1'>
                     <input
