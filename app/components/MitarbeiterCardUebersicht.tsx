@@ -475,52 +475,37 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                     </p>
                                   </div>
                                 )}
-                                {zuweisung.position?.team &&
-                                  teams.length > 0 && (
-                                    <div className="hidden md:flex flex-col mt-4">
-                                      <p className="font-semibold">
-                                        Wichtige Links:
-                                      </p>
-                                      <div className="flex flex-col gap-2">
-                                        {teams.map((team, teamIndex) =>
-                                          team.links.map((link, linkIndex) => (
-                                            <a
-                                              key={`${teamIndex}-${linkIndex}`}
-                                              href={link.link}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="link link-primary"
-                                            >
-                                              {link.title}
-                                            </a>
-                                          )),
-                                        )}
+
+                                <div>
+                                  {(() => {
+                                    const positionTeam = teams.find((t) => t.team === zuweisung.position?.team);
+
+                                    if (!positionTeam || !positionTeam.links || positionTeam.links.length === 0) return null;
+
+                                    return (
+                                      <div className="flex flex-col mt-4 md:mt-0">
+                                        <p className="font-semibold">Wichtige Links ({positionTeam.team}):</p>
+                                        <div className="flex flex-col gap-2">
+                                          {positionTeam.links.map((link, linkIndex) => (
+                                              <a
+                                                  key={linkIndex}
+                                                  href={link.link}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="link link-primary"
+                                              >
+                                                {link.title}
+                                              </a>
+                                          ))}
+                                        </div>
                                       </div>
-                                    </div>
-                                  )}
+                                    );
+                                  })()}
+                                </div>
                               </div>
                               <div>
-                               {zuweisung.position?.team && employeeTeam && employeeTeam.links.length > 0 && (
-  <div className="flex flex-col mt-4">
-    <p className="font-semibold">Wichtige Links:</p>
-    <div className="flex flex-col gap-2">
-      {employeeTeam.links.map((link, linkIndex) => (
-        <a
-          key={linkIndex}
-          href={link.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link link-primary"
-        >
-          {link.title}
-        </a>
-      ))}
-    </div>
-  </div>
-)}
-                                 
-                              </div>
                             </div>
+                          </div>
                             {zuweisung.position?.details && (
                               <div className="flex flex-col">
                                 <p className="font-semibold">Hinweis:</p>
