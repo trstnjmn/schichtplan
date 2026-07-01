@@ -72,4 +72,5 @@ export interface AppSettings {
     eldersActive: boolean;
     appName: string;
     languages: string[];
+    links: Link[];
 }

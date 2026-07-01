@@ -7,8 +7,10 @@ import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
 import getAppSettings from "@/app/lib/getAppSettings";
 import { usePathname } from 'next/navigation';
+import { Link as AppLink } from "@/app/lib/types";
 
 export default function Header(){
+    const [links, setLinks] = useState<AppLink[]>([]);
     const [appName, setAppName] = useState('');
     const [isAdmin, setIsAdmin] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -18,6 +20,7 @@ export default function Header(){
     React.useEffect(() => {
         getAppSettings((n) => {
             setAppName(n?.appName || '');
+            setLinks(n?.links || []);
         });
     }, []);
 
@@ -53,15 +56,27 @@ export default function Header(){
             <div className='navbar-center flex-row gap-4 hidden md:flex'>
                 <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
                 <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
-                {isAdmin && (
-                    <Link href='/schichten' className={getLinkClasses('/schichten')}>Positionen</Link>
+                {links.length > 0 && (
+                    <div tabIndex={0} className="flex flex-wrap gap-4">
+                        {links.map((l, i) => (
+                            <a key={i} href={l.link} target="_blank" rel="noopener noreferrer">
+                                {l.title}
+                            </a>
+                        ))}
+                    </div>
                 )}
-                {isAdmin && (
-                    <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
-                )}
-                {isAdmin && (
-                    <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
-                )}
+                <div className='flex flex-wrap gap-4 ml-8'>
+                    {isAdmin && (
+                        <Link href='/schichten' className={getLinkClasses('/schichten')}>Positionen</Link>
+                    )}
+                    {isAdmin && (
+                        <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}>Mitarbeiter</Link>
+                    )}
+                    {isAdmin && (
+                        <Link href='/settings' className={getLinkClasses('/settings')}>Einstellungen</Link>
+                    )}
+                </div>
+
             </div>
         )
     }
@@ -75,6 +90,7 @@ export default function Header(){
                     </Link>
                 </div>
                 {naviLinks()}
+
                 <div className='navbar-end items-center gap-4'>
                     <div className='hidden md:inline-block'>
                         {!isAdmin && (
@@ -129,27 +145,38 @@ export default function Header(){
                     >
                         Übersicht
                     </Link>
-                    {isAdmin && (
-                        <Link href='/schichten' className={getLinkClasses('/schichten')}
-                              onClick={closeDrawer}
-                        >
-                            Positionen
-                        </Link>
+                    {links.length > 0 && (
+                        <div tabIndex={0} className='flex flex-col gap-2'>
+                            {links.map((l, i) => (
+                                <a key={i} href={l.link} target="_blank" rel="noopener noreferrer">
+                                    {l.title}
+                                </a>
+                            ))}
+                        </div>
                     )}
-                    {isAdmin && (
-                        <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}
-                              onClick={closeDrawer}
-                        >
-                            Mitarbeiter
-                        </Link>
-                    )}
-                    {isAdmin && (
-                        <Link href='/settings' className={getLinkClasses('/settings')}
-                              onClick={closeDrawer}
-                        >
-                            Einstellungen
-                        </Link>
-                    )}
+                    <div className='flex flex-col gap-2 mt-8'>
+                        {isAdmin && (
+                            <Link href='/schichten' className={getLinkClasses('/schichten')}
+                                  onClick={closeDrawer}
+                            >
+                                Positionen
+                            </Link>
+                        )}
+                        {isAdmin && (
+                            <Link href='/mitarbeiter' className={getLinkClasses('/mitarbeiter')}
+                                  onClick={closeDrawer}
+                            >
+                                Mitarbeiter
+                            </Link>
+                        )}
+                        {isAdmin && (
+                            <Link href='/settings' className={getLinkClasses('/settings')}
+                                  onClick={closeDrawer}
+                            >
+                                Einstellungen
+                            </Link>
+                        )}
+                    </div>
                 </div>
                 <div className='drawer-footer p-4'>
                     {!isAdmin && (
