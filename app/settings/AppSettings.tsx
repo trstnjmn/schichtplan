@@ -5,7 +5,7 @@ import { db, auth } from '@/app/lib/firebase';
 import { doc, onSnapshot, updateDoc, setDoc } from "firebase/firestore";
 import { AppSettings as AppSettingsType } from '@/app/lib/types';
 import { useRouter } from "next/navigation";
-import {TrashIcon} from "@/app/components/Icons";
+import {TrashIcon, EditIcon} from "@/app/components/Icons";
 
 const settingsDocId = "app_settings";
 
@@ -13,6 +13,9 @@ export default function AppSettings() {
     const [settings, setSettings] = useState<AppSettingsType | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [newLanguage, setNewLanguage] = useState('');
+    const [newLinkTitle, setNewLinkTitle] = useState('');
+    const [newLinkUrl, setNewLinkUrl] = useState('');
+    const [editingLinkIndex, setEditingLinkIndex] = useState<number | null>(null);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
     const router = useRouter();
@@ -41,9 +44,10 @@ export default function AppSettings() {
                     eldersActive: data.eldersActive ?? false,
                     appName: data.appName ?? '',
                     languages: data.languages ?? [],
+                    links: data.links ?? [],
                 });
             } else {
-                const defaultSettings = { active: true, raeumungActive: false, eldersActive: false, appName: "Meine App", languages: [] };
+                const defaultSettings = { active: true, raeumungActive: false, eldersActive: false, appName: "Meine App", languages: [], links: [] };
                 setDoc(settingsDocRef, defaultSettings).catch(console.error);
                 setSettings(defaultSettings);
             }
@@ -74,6 +78,7 @@ export default function AppSettings() {
                     eldersActive: settings.eldersActive,
                     active: settings.active,
                     languages: settings.languages,
+                    links: settings.links,
                 });
                 setSaveStatus('saved');
             } catch (error) {
@@ -118,6 +123,47 @@ export default function AppSettings() {
                 languages: prevSettings.languages.filter(lang => lang !== langToRemove)
             };
         });
+    };
+
+    const handleAddOrUpdateLink = () => {
+        if (!newLinkTitle.trim() || !newLinkUrl.trim() || !settings) return;
+
+        setSettings(prev => {
+            if (!prev) return null;
+            if (editingLinkIndex !== null) {
+                const updatedLinks = [...prev.links];
+                updatedLinks[editingLinkIndex] = { title: newLinkTitle.trim(), link: newLinkUrl.trim() };
+                return { ...prev, links: updatedLinks };
+            }
+            return { ...prev, links: [...prev.links, { title: newLinkTitle.trim(), link: newLinkUrl.trim() }] };
+        });
+
+        setNewLinkTitle('');
+        setNewLinkUrl('');
+        setEditingLinkIndex(null);
+    };
+
+    const handleEditLink = (index: number) => {
+        if (!settings) return;
+        setNewLinkTitle(settings.links[index].title);
+        setNewLinkUrl(settings.links[index].link);
+        setEditingLinkIndex(index);
+    };
+
+    const handleCancelEditLink = () => {
+        setNewLinkTitle('');
+        setNewLinkUrl('');
+        setEditingLinkIndex(null);
+    };
+
+    const handleRemoveLink = (index: number) => {
+        setSettings(prev => prev ? {
+            ...prev,
+            links: prev.links.filter((_, i) => i !== index)
+        } : null);
+        if (editingLinkIndex === index) {
+            handleCancelEditLink();
+        }
     };
 
     if (isLoading) {
@@ -229,6 +275,73 @@ export default function AppSettings() {
                 ) : (
                     <span
                         className="text-sm text-gray-500 italic">Noch keine Sprachen hinzugefügt.</span>
+                )}
+            </div>
+            <div className="divider my-0"></div>
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-4 my-4 items-center'>
+                <input
+                    type='text'
+                    className='input'
+                    value={newLinkTitle}
+                    onChange={(e) => setNewLinkTitle(e.target.value)}
+                    placeholder='Titel'
+                />
+                <input
+                    type='url'
+                    className='input'
+                    value={newLinkUrl}
+                    onChange={(e) => setNewLinkUrl(e.target.value)}
+                    placeholder='https://...'
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddOrUpdateLink();
+                        }
+                    }}
+                />
+                <div className="flex gap-2">
+                    <button type='button' className='btn btn-primary' onClick={handleAddOrUpdateLink}>
+                        {editingLinkIndex !== null ? 'Link Speichern' : 'Link Hinzufügen'}
+                    </button>
+                    {editingLinkIndex !== null && (
+                        <button type='button' className='btn btn-ghost' onClick={handleCancelEditLink}>
+                            Abbrechen
+                        </button>
+                    )}
+                </div>
+            </div>
+            <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4'>
+                {settings.links.length > 0 ? (
+                    settings.links.map((l, index) => (
+                        <div key={index} className='card flex flex-row gap-2 items-center justify-between p-2'>
+                            <div className="flex flex-col overflow-hidden">
+                                <span className="truncate">{l.title}</span>
+                                <span className="text-xs text-gray-500 truncate">{l.link}</span>
+                            </div>
+                            <div className="flex gap-1">
+                                <button
+                                    type='button'
+                                    onClick={() => handleEditLink(index)}
+                                    className='btn btn-text'
+                                    aria-label='Link bearbeiten'
+                                    title='Link bearbeiten'
+                                >
+                                    <EditIcon/>
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => handleRemoveLink(index)}
+                                    className='btn btn-text text-error'
+                                    aria-label='Link löschen'
+                                    title='Link löschen'
+                                >
+                                    <TrashIcon/>
+                                </button>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <span className="text-sm text-gray-500 italic">Noch keine Links hinzugefügt.</span>
                 )}
             </div>
         </div>
