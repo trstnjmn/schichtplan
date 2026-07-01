@@ -7,9 +7,10 @@ import {useEffect, useState} from "react";
 import {auth} from "@/app/lib/firebase";
 import getAppSettings from "@/app/lib/getAppSettings";
 import { usePathname } from 'next/navigation';
-import { Link as AppLink } from "@/app/lib/types";
+import {Link as AppLink} from "@/app/lib/types";
 
 export default function Header(){
+    const [appActive, setAppActive] = useState(false);
     const [links, setLinks] = useState<AppLink[]>([]);
     const [appName, setAppName] = useState('');
     const [isAdmin, setIsAdmin] = useState(false);
@@ -19,6 +20,7 @@ export default function Header(){
 
     React.useEffect(() => {
         getAppSettings((n) => {
+            setAppActive(n?.active || false)
             setAppName(n?.appName || '');
             setLinks(n?.links || []);
         });
@@ -56,7 +58,7 @@ export default function Header(){
             <div className='navbar-center flex-row gap-4 hidden md:flex'>
                 <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
                 <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
-                {links.length > 0 && (
+                {(appActive || isAdmin) && links.length > 0 && (
                     <div tabIndex={0} className="flex flex-wrap gap-4">
                         {links.map((l, i) => (
                             <a key={i} href={l.link} target="_blank" rel="noopener noreferrer">
@@ -145,7 +147,7 @@ export default function Header(){
                     >
                         Übersicht
                     </Link>
-                    {links.length > 0 && (
+                    {(appActive || isAdmin) && isAdmin && links.length > 0 && (
                         <div tabIndex={0} className='flex flex-col gap-2'>
                             {links.map((l, i) => (
                                 <a key={i} href={l.link} target="_blank" rel="noopener noreferrer">
