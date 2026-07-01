@@ -58,7 +58,7 @@ export default function Header(){
             <div className='navbar-center flex-row gap-4 hidden md:flex'>
                 <Link href='/' className={getLinkClasses('/')}>Einsatzplan</Link>
                 <Link href='/uebersicht' className={getLinkClasses('/uebersicht')}>Übersicht</Link>
-                {appActive &&  links.length > 0 && (
+                {(appActive || isAdmin) && links.length > 0 && (
                     <div tabIndex={0} className="flex flex-wrap gap-4">
                         {links.map((l, i) => (
                             <a key={i} href={l.link} target="_blank" rel="noopener noreferrer">
@@ -147,7 +147,7 @@ export default function Header(){
                     >
                         Übersicht
                     </Link>
-                    {appActive &&  links.length > 0 && (
+                    {(appActive || isAdmin) && isAdmin && links.length > 0 && (
                         <div tabIndex={0} className='flex flex-col gap-2'>
                             {links.map((l, i) => (
                                 <a key={i} href={l.link} target="_blank" rel="noopener noreferrer">
