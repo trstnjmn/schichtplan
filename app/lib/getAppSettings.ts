@@ -17,6 +17,7 @@ export default function getAppSettings(callback: (settings: AppSettings | null) 
                 eldersActive: data.eldersActive ?? false, 
                 appName: data.appName || '',
                 languages: data.languages || [],
+                links: data.links ?? [],
             };
             
             callback(settingsData);
