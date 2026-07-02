@@ -70,7 +70,7 @@ export default function ZuweisungsSeite() {
   }, []);
 
   useEffect(() => {
-    const savedLanguageFilter = sessionStorage.getItem("selectedLanguage");
+    const savedLanguageFilter = localStorage.getItem("selectedLanguage");
     if (savedLanguageFilter) {
       setLanguageFilter(savedLanguageFilter);
     }

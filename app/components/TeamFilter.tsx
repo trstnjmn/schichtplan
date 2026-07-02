@@ -17,7 +17,7 @@ const TeamFilter: React.FC<TeamFilterProps> = ({
   const { teams } = useData();
 
   const handleChange = (value: string) => {
-    sessionStorage.setItem("selectedTeam", value);
+    localStorage.setItem("selectedTeam", value);
     onChange(value);
   };
 

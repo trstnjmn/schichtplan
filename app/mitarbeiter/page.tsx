@@ -46,14 +46,14 @@ export default function MitarbeiterSeite() {
   }, [mitarbeiterContext]);
 
   useEffect(() => {
-    const savedTeamFilter = sessionStorage.getItem("selectedTeam");
+    const savedTeamFilter = localStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
     }
   }, []);
 
   useEffect(() => {
-    const savedLanguageFilter = sessionStorage.getItem("selectedLanguage");
+    const savedLanguageFilter = localStorage.getItem("selectedLanguage");
     if (savedLanguageFilter) {
       setLanguageFilter(savedLanguageFilter);
     }
