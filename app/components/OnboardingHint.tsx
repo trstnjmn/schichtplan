@@ -6,10 +6,12 @@ const STORAGE_KEY = "onboardingDismissed";
 
 const hints = [
   "Du kannst deinen Namen über die Suche schnell finden.",
-  "Markiere Deine Mitarbeiter-Karte als Favorit (Herz) um deine Schichten besser im Blick zu haben",
+  "Markiere deine Karte als Favorit (Herz) – deine aktuelle und nächste Schicht werden farblich hervorgehoben.",
   "Klicke auf eine Schicht in deiner Karte, um mehr Details zu erfahren.",
   "Du kannst nach Teams und Sprachsektoren filtern.",
-  "Wenn du den Filter Offene Schichten Anzeigen aktivierst, siehst du welche Schichten noch nicht vergeben sind. Sage deinem Hauptordner bescheid wenn du eine offene Schicht übernehmen möchtest",
+  "Aktiviere „Offene Schichten anzeigen“, um zu sehen, welche Schichten noch nicht vergeben sind.",
+  "Wechsle zur Übersicht, um alle Schichten auf einen Blick zu sehen, Parkausweise einzusehen oder die Statistik zu erkunden.",
+  "In der Übersicht siehst du aktuelle Schichten farblich hervorgehoben – so erkennst du sofort, wer gerade im Dienst ist.",
 ];
 
 interface OnboardingHintProps {
@@ -37,8 +39,8 @@ export default function OnboardingHint({ isAdmin }: OnboardingHintProps) {
     <div id="onboarding-hint" className="alert alert-info shadow-lg mb-4">
       <div className="flex-1">
         <div className="flex flex-col gap-1">
-          <h3 className="font-bold">Willkommen im Schichtplan!</h3>
-          <ul className="list-disc list-inside text-md">
+          <h2 className="font-bold text-2xl">Willkommen im Schichtplan!</h2>
+          <ul className="list-disc list-inside text-xl">
             {hints.map((hint, i) => (
               <li key={i}>{hint}</li>
             ))}
