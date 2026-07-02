@@ -17,15 +17,7 @@ interface MitarbeiterCardProps {
   normalizedSchichten: DayWithTimeSlots[];
 }
 
-const weekdays = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-];
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 // Memoized helper function
 const normalizeVerfuegbareSchichten = (

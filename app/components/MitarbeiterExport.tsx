@@ -7,15 +7,7 @@ interface MitarbeiterExportProps {
   mitarbeiterListe: Mitarbeiter[];
 }
 
-const weekdays = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-];
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 const wrapAndEscapeForTsv = (value: string | undefined): string => {
   if (value === undefined || value === null) {

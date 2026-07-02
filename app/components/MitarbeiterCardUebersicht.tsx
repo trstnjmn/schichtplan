@@ -21,15 +21,7 @@ import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
 import { useTime } from "@/app/lib/useTime";
 
-const weekdays = [
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-  "Montag",
-];
+import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
 
 interface MitarbeiterCardUebersichtProps {
   mitarbeiter: Mitarbeiter;

@@ -25,15 +25,7 @@ import LanguageFilter from "@/app/components/LanguageFilter";
 import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
 import { useData } from "@/app/lib/DataProvider";
 
-const weekdays = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-];
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 const ITEMS_PER_PAGE = 8;
 
 interface AvailableMitarbeiterEntry {
