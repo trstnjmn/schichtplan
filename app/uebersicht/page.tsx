@@ -1,28 +1,19 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { AppSettings, Mitarbeiter, Position } from "@/app/lib/types";
-import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import getPosition from "@/app/lib/getPosition";
 import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
 import Parkausweise from "@/app/components/Parkausweise";
 import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable";
 import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
-import { useRouter } from "next/navigation";
 import { auth } from "@/app/lib/firebase";
 import LanguageFilter from "@/app/components/LanguageFilter";
-import getAppSettings from "@/app/lib/getAppSettings";
-
-const initialPositionen: Position[] = [];
+import { useData } from "@/app/lib/DataProvider";
 
 export default function Uebersicht() {
-  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
-  const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
-  const [positionenListe, setPositionenListe] =
-    useState<Position[]>(initialPositionen);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermPositionen, setSearchTermPositionen] = useState<string>("");
   const [openSchichten, setOpenSchichten] = useState(true);
@@ -36,49 +27,28 @@ export default function Uebersicht() {
   const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [languageFilter, setLanguageFilter] = useState("");
   const [showActiveOnly, setShowActiveOnly] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
-      }
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      setIsAdmin(!!user);
     });
+    return unsubscribe;
+  }, []);
 
-    return;
-  }, [router]);
-
-useEffect(() => {
-      getAppSettings((data) => {
-        setSettings(data);
-      });
-    }, []);
+  useEffect(() => {
+    if (dataLoaded) {
+      const savedTeamFilter = sessionStorage.getItem("selectedTeam");
+      if (savedTeamFilter) {
+        setTeamFilterPositionen(savedTeamFilter);
+      }
+    }
+  }, [dataLoaded]);
 
   useEffect(() => {
     const savedLanguageFilter = sessionStorage.getItem("selectedLanguage");
     if (savedLanguageFilter) {
       setLanguageFilter(savedLanguageFilter);
     }
-  }, []);
-
-  useEffect(() => {
-    const unsubscribeMitarbeiter = getMitarbeiter((mitarbeiter) => {
-      setMitarbeiterListe(mitarbeiter as Mitarbeiter[]);
-    });
-    const unsubscribePositionen = getPosition((positionen) => {
-      setPositionenListe(positionen);
-    });
-    const savedTeamFilter = sessionStorage.getItem("selectedTeam");
-    if (savedTeamFilter) {
-      setTeamFilterPositionen(savedTeamFilter);
-    }
-
-    return () => {
-      unsubscribeMitarbeiter();
-      unsubscribePositionen();
-    };
   }, []);
 
   const handleOpenSchichten = () => {
@@ -121,8 +91,14 @@ useEffect(() => {
     setShowUnassignedOnly(false);
   };
 
-  const filteredMitarbeiterListe = mitarbeiterListe.filter((mitarbeiter) =>
-    mitarbeiter.name.toLowerCase().includes(searchTermPositionen.toLowerCase()),
+  const filteredMitarbeiterListe = useMemo(
+    () =>
+      mitarbeiterListe.filter((mitarbeiter) =>
+        mitarbeiter.name
+          .toLowerCase()
+          .includes(searchTermPositionen.toLowerCase()),
+      ),
+    [mitarbeiterListe, searchTermPositionen],
   );
 
   const filteredRaeumungsPositionen = useMemo(() => {
@@ -225,16 +201,16 @@ useEffect(() => {
                     </label>
                     {settings?.raeumungActive && (
                       <label className="flex items-center gap-1">
-                      <input
-                        type="checkbox"
-                        className="checkbox checkbox-warning bg-base-100"
-                        checked={filterRaeumungspositionen}
-                        onChange={(e) =>
-                          setFilterRaeumungspositionen(e.target.checked)
-                        }
-                      />
-                      Räumungspositionen
-                    </label>
+                        <input
+                          type="checkbox"
+                          className="checkbox checkbox-warning bg-base-100"
+                          checked={filterRaeumungspositionen}
+                          onChange={(e) =>
+                            setFilterRaeumungspositionen(e.target.checked)
+                          }
+                        />
+                        Räumungspositionen
+                      </label>
                     )}
                     {isAdmin && settings?.eldersActive && (
                       <label className="flex items-center gap-1">

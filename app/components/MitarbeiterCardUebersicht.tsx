@@ -11,7 +11,7 @@ import {
   TimeSlot,
   AssignmentDetails,
   Teams,
-} from "@/app/lib/types"; // Import Teams
+} from "@/app/lib/types";
 import {
   ElderIcon,
   FunkIcon,
@@ -19,6 +19,7 @@ import {
 } from "@/app/components/Icons";
 import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
+import { useTime } from "@/app/lib/useTime";
 
 const weekdays = [
   "Dienstag",
@@ -47,16 +48,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
 }) => {
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  const [currentTime, setCurrentTime] = useState(new Date());
-
-  useEffect(() => {
-    const updateTime = () => {
-      setCurrentTime(new Date());
-    };
-
-    const intervalId = setInterval(updateTime, 60 * 1000);
-    return () => clearInterval(intervalId);
-  }, []);
+  const currentTime = useTime();
 
   const getDayName = (date: Date): string => {
     const dayIndex = date.getDay();
@@ -230,10 +222,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   const renderDetailsWithLineBreaks = (text: string | undefined) => {
     if (!text) return null;
     if (text.includes("<")) {
-      // If the text contains HTML tags, use RichTextContent
       return <RichTextContent content={text} />;
     }
-    // For plain text, preserve existing behavior
     return text.split("\n").map((line, index) => (
       <React.Fragment key={index}>
         {line}
@@ -478,34 +468,45 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
 
                                 <div>
                                   {(() => {
-                                    const positionTeam = teams.find((t) => t.team === zuweisung.position?.team);
+                                    const positionTeam = teams.find(
+                                      (t) =>
+                                        t.team === zuweisung.position?.team,
+                                    );
 
-                                    if (!positionTeam || !positionTeam.links || positionTeam.links.length === 0) return null;
+                                    if (
+                                      !positionTeam ||
+                                      !positionTeam.links ||
+                                      positionTeam.links.length === 0
+                                    )
+                                      return null;
 
                                     return (
                                       <div className="flex flex-col mt-4 md:mt-0">
-                                        <p className="font-semibold">Wichtige Links ({positionTeam.team}):</p>
+                                        <p className="font-semibold">
+                                          Wichtige Links ({positionTeam.team}):
+                                        </p>
                                         <div className="flex flex-col gap-2">
-                                          {positionTeam.links.map((link, linkIndex) => (
+                                          {positionTeam.links.map(
+                                            (link, linkIndex) => (
                                               <a
-                                                  key={linkIndex}
-                                                  href={link.link}
-                                                  target="_blank"
-                                                  rel="noopener noreferrer"
-                                                  className="link link-primary"
+                                                key={linkIndex}
+                                                href={link.link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="link link-primary"
                                               >
                                                 {link.title}
                                               </a>
-                                          ))}
+                                            ),
+                                          )}
                                         </div>
                                       </div>
                                     );
                                   })()}
                                 </div>
                               </div>
-                              <div>
+                              <div></div>
                             </div>
-                          </div>
                             {zuweisung.position?.details && (
                               <div className="flex flex-col">
                                 <p className="font-semibold">Hinweis:</p>
@@ -560,4 +561,4 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   );
 };
 
-export default MitarbeiterCardUebersicht;
+export default React.memo(MitarbeiterCardUebersicht);
