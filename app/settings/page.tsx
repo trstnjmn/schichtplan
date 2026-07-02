@@ -145,9 +145,9 @@ export default function Settings() {
   return (
     <div className="p-4 bg-base-200">
       <AppSettings />
-      <div className="divider px-4"></div>
+      <div className="divider my-4"></div>
       <TeamsList />
-      <div className="divider p-4"></div>
+      <div className="divider my-4"></div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 p-4">
         <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
           <ImportPositionsCSVToFirebase />
@@ -158,7 +158,7 @@ export default function Settings() {
 
         <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
           <div className="card-header p-0">
-            <h5 className="card-title">Alle Positionen löschen</h5>
+            <h2 className="card-title">Alle Positionen löschen</h2>
           </div>
           <div className="card-body p-0">
             <div className="divider my-0"></div>
@@ -191,7 +191,7 @@ export default function Settings() {
           </div>
         </div>
       </div>
-      <div className="divider p-4"></div>
+      <div className="divider my-4"></div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 p-4">
         <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
           <ImportCSVToFirebase />
@@ -201,7 +201,7 @@ export default function Settings() {
         </div>
         <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
           <div className="card-header p-0">
-            <h5 className="card-title">Alle Zuweisungen löschen</h5>
+            <h2 className="card-title">Alle Zuweisungen löschen</h2>
           </div>
           <div className="card-body p-0">
             <div className="divider my-0"></div>
@@ -235,7 +235,7 @@ export default function Settings() {
         </div>
         <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
           <div className="card-header p-0">
-            <h5 className="card-title">Alle Mitarbeiter löschen</h5>
+            <h2 className="card-title">Alle Mitarbeiter löschen</h2>
           </div>
           <div className="card-body p-0">
             <div className="divider my-0"></div>

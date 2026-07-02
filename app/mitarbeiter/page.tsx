@@ -46,14 +46,14 @@ export default function MitarbeiterSeite() {
   }, [mitarbeiterContext]);
 
   useEffect(() => {
-    const savedTeamFilter = sessionStorage.getItem("selectedTeam");
+    const savedTeamFilter = localStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
     }
   }, []);
 
   useEffect(() => {
-    const savedLanguageFilter = sessionStorage.getItem("selectedLanguage");
+    const savedLanguageFilter = localStorage.getItem("selectedLanguage");
     if (savedLanguageFilter) {
       setLanguageFilter(savedLanguageFilter);
     }
@@ -241,7 +241,7 @@ export default function MitarbeiterSeite() {
             className="checkbox checkbox-secondary bg-base-100"
             type="checkbox"
             checked={filterExtraschicht}
-            onChange={() => setFilterExtraschicht(!filterExtraschicht)}
+            onChange={(e) => setFilterExtraschicht(e.target.checked)}
           />
           Extraschicht
         </label>
@@ -251,7 +251,7 @@ export default function MitarbeiterSeite() {
             className="checkbox checkbox-success bg-base-100"
             type="checkbox"
             checked={filterFunk}
-            onChange={() => setFilterFunk(!filterFunk)}
+            onChange={(e) => setFilterFunk(e.target.checked)}
           />
           Funkpositionen
         </label>
@@ -262,9 +262,7 @@ export default function MitarbeiterSeite() {
               className="checkbox checkbox-warning bg-base-100"
               type="checkbox"
               checked={filterRaeumungsposition}
-              onChange={() =>
-                setFilterRaeumungsposition(!filterRaeumungsposition)
-              }
+              onChange={(e) => setFilterRaeumungsposition(e.target.checked)}
             />
             Räumungshelfer
           </label>
@@ -276,7 +274,7 @@ export default function MitarbeiterSeite() {
               className="checkbox checkbox-info bg-base-100"
               type="checkbox"
               checked={filterElder}
-              onChange={() => setFilterElder(!filterElder)}
+              onChange={(e) => setFilterElder(e.target.checked)}
             />
             Ältester
           </label>

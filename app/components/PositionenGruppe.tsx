@@ -13,15 +13,7 @@ import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
 
 const ITEMS_PER_PAGE = 16;
-const weekdays = [
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-  "Montag",
-];
+import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
 
 interface PositionenGruppeProps {
   mitarbeiterListe: Mitarbeiter[];
@@ -268,7 +260,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
       <div className="overflow-x-auto w-full">
         <table className="table-striped table">
           <thead>
-            <tr className="card-title"></tr>
+            <tr>
+              <th></th>
+            </tr>
           </thead>
           <tbody>
             {currentItems.length > 0 ? (

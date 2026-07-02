@@ -7,6 +7,7 @@ import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import OnboardingHint from "@/app/components/OnboardingHint";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
 
@@ -33,9 +34,10 @@ export default function Home() {
   ] = useState(false);
   const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
 
+  const [hintKey, setHintKey] = useState(0);
   const [languageFilter, setLanguageFilter] = useState<string>(() => {
     if (typeof window !== "undefined") {
-      const storedValue = sessionStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
+      const storedValue = localStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
       return storedValue || "";
     }
     return "";
@@ -43,7 +45,7 @@ export default function Home() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      sessionStorage.setItem(LANGUAGE_FILTER_STORAGE_KEY, languageFilter);
+      localStorage.setItem(LANGUAGE_FILTER_STORAGE_KEY, languageFilter);
     }
   }, [languageFilter]);
 
@@ -79,7 +81,7 @@ export default function Home() {
   }, [favoriteMitarbeiterIds, dataLoaded]);
 
   useEffect(() => {
-    const savedTeamFilter = sessionStorage.getItem("selectedTeam");
+    const savedTeamFilter = localStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
     }
@@ -184,7 +186,7 @@ export default function Home() {
   ) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <span className="loading loading-spinner loading-lg"></span>
+        <span className="loading loading-spinner loading-lg text-primary"></span>
         <p className="ml-2">Daten werden geladen...</p>
       </div>
     );
@@ -198,7 +200,7 @@ export default function Home() {
             <SearchInput
               searchTerm={searchTermMitarbeiter}
               setSearchTerm={setSearchTermMitarbeiter}
-              placeholder="Suchen ..."
+              placeholder="Suchen…"
             />
             <TeamFilter
               filterValue={teamFilterPositionen}
@@ -213,7 +215,7 @@ export default function Home() {
                 className="checkbox checkbox-error bg-base-100"
                 type="checkbox"
                 checked={openPositions}
-                onChange={() => setOpenPositions(!openPositions)}
+                onChange={(e) => setOpenPositions(e.target.checked)}
               />
               Offene Schichten Anzeigen
             </label>
@@ -253,6 +255,7 @@ export default function Home() {
               </label>
             )}
           </div>
+          <OnboardingHint key={hintKey} isAdmin={false} />
           {favoritedMitarbeiter.length > 0 && (
             <div className="mb-8">
               {favoritedMitarbeiter.map((mitarbeiter) => (
@@ -305,6 +308,25 @@ export default function Home() {
               />
             </div>
           )}
+          <div className="flex justify-center mt-2">
+            <button
+              className="btn btn-sm btn-ghost"
+              onClick={() => {
+                localStorage.removeItem("onboardingDismissed");
+                setHintKey((k) => k + 1);
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() =>
+                    document.getElementById("onboarding-hint")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    }),
+                  ),
+                );
+              }}
+            >
+              Hilfe anzeigen
+            </button>
+          </div>
         </div>
       ) : (
         <div className="flex justify-center items-center h-screen">
