@@ -7,6 +7,7 @@ import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import OnboardingHint from "@/app/components/OnboardingHint";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
 
@@ -33,6 +34,7 @@ export default function Home() {
   ] = useState(false);
   const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
 
+  const [hintKey, setHintKey] = useState(0);
   const [languageFilter, setLanguageFilter] = useState<string>(() => {
     if (typeof window !== "undefined") {
       const storedValue = sessionStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
@@ -253,6 +255,7 @@ export default function Home() {
               </label>
             )}
           </div>
+          <OnboardingHint key={hintKey} isAdmin={isAdmin} />
           {favoritedMitarbeiter.length > 0 && (
             <div className="mb-8">
               {favoritedMitarbeiter.map((mitarbeiter) => (
@@ -303,6 +306,29 @@ export default function Home() {
                 paginate={paginate}
                 currentPage={currentPage}
               />
+            </div>
+          )}
+          {!isAdmin && (
+            <div className="flex justify-center mt-2">
+              <button
+                className="btn btn-ghost btn-xs"
+                onClick={() => {
+                  localStorage.removeItem("onboardingDismissed");
+                  setHintKey((k) => k + 1);
+                  requestAnimationFrame(() =>
+                    requestAnimationFrame(() =>
+                      document
+                        .getElementById("onboarding-hint")
+                        ?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "center",
+                        }),
+                    ),
+                  );
+                }}
+              >
+                Hilfe anzeigen
+              </button>
             </div>
           )}
         </div>
