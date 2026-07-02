@@ -472,10 +472,11 @@ export default function ZuweisungsSeite() {
     setIsModalOpen(false);
   };
 
-  if (loading) {
+  if (loading && positionen.length === 0 && mitarbeiterListe.length === 0) {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg"></span>
+        <p className="ml-2">Daten werden geladen...</p>
       </div>
     );
   }
@@ -492,6 +493,7 @@ export default function ZuweisungsSeite() {
           assignments={assignments}
           setAssignmentsAction={setAssignments}
           handleOpenAlertModalAction={handleOpenAlertModal}
+          languageFilter={languageFilter}
         />
         <SearchInput
           searchTerm={filter}

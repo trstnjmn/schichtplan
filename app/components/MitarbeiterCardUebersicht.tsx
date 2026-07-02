@@ -536,7 +536,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
             <p>Keine Schichten zugewiesen.</p>
           )}
           <div>
-            {isFavorite && employeeTeam && employeeTeam.links && (
+            {isFavorite && employeeTeam && employeeTeam.links.length !== 0 && (
               <div className="flex flex-col">
                 <p className="font-semibold">Wichtige Links:</p>
                 <div className="flex flex-col gap-2">

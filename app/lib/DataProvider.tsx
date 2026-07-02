@@ -31,10 +31,32 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
 
-  const mitarbeiterLoaded = useRef(false);
-  const positionenLoaded = useRef(false);
+  const loadState = useRef({
+    mitarbeiter: false,
+    positionen: false,
+    teams: false,
+    settings: false,
+  });
+
+  const markLoaded = (source: keyof typeof loadState.current) => {
+    loadState.current = {
+      ...loadState.current,
+      [source]: true,
+    };
+
+    setDataLoaded(
+      (previous) => previous || Object.values(loadState.current).some(Boolean),
+    );
+  };
 
   useEffect(() => {
+    const fallbackTimer = window.setTimeout(() => {
+      setDataLoaded(
+        (previous) =>
+          previous || Object.values(loadState.current).some(Boolean),
+      );
+    }, 2500);
+
     const unsubMitarbeiter = getMitarbeiter((mitarbeiter) => {
       mitarbeiter.sort((a, b) => {
         if (a.name < b.name) return -1;
@@ -42,25 +64,26 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         return 0;
       });
       setMitarbeiterListe(mitarbeiter);
-      mitarbeiterLoaded.current = true;
-      if (positionenLoaded.current) setDataLoaded(true);
+      markLoaded("mitarbeiter");
     });
 
     const unsubPositionen = getPositions((positionen) => {
       setPositionenListe(positionen);
-      positionenLoaded.current = true;
-      if (mitarbeiterLoaded.current) setDataLoaded(true);
+      markLoaded("positionen");
     });
 
     const unsubTeams = getTeams((teams) => {
       setTeams(teams);
+      markLoaded("teams");
     });
 
     const unsubSettings = getAppSettings((data) => {
       setSettings(data);
+      markLoaded("settings");
     });
 
     return () => {
+      window.clearTimeout(fallbackTimer);
       unsubMitarbeiter();
       unsubPositionen();
       unsubTeams();
