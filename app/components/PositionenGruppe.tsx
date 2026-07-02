@@ -268,7 +268,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
       <div className="overflow-x-auto w-full">
         <table className="table-striped table">
           <thead>
-            <tr className="card-title"></tr>
+            <tr>
+              <th></th>
+            </tr>
           </thead>
           <tbody>
             {currentItems.length > 0 ? (

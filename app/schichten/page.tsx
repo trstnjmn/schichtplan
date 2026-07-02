@@ -475,7 +475,7 @@ export default function ZuweisungsSeite() {
   if (loading && positionen.length === 0 && mitarbeiterListe.length === 0) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <span className="loading loading-spinner loading-lg"></span>
+        <span className="loading loading-spinner loading-lg text-primary"></span>
         <p className="ml-2">Daten werden geladen...</p>
       </div>
     );
@@ -551,7 +551,7 @@ export default function ZuweisungsSeite() {
 
             return (
               <div key={position.positionsId} className="relative">
-                <div className="card bg-base-100 shadow-xl rounded-lg overflow-hidden p-4">
+                <div className="card bg-base-100 shadow-xl p-4">
                   <div className="card-header p-0">
                     <div className="flex flex-wrap justify-between mb-2">
                       <h2 className="card-title">{position.position}</h2>
@@ -628,7 +628,7 @@ export default function ZuweisungsSeite() {
                   </div>
 
                   <div className="card-body p-0">
-                    <div className="divider my-2"></div>
+                    <div className="divider my-0"></div>
                     {position.tags &&
                       position.tags
                         .sort(

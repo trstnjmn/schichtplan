@@ -127,7 +127,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
   return (
     <>
       <div className="card-header p-0">
-        <h5 className="card-title">Positionen exportieren</h5>
+        <h2 className="card-title">Positionen exportieren</h2>
       </div>
       <div className="card-body p-0">
         <div className="divider my-0"></div>
@@ -138,7 +138,7 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
       </div>
       <div className="card-action flex-col flex gap-2">
         <button
-          className="btn btn-neutral"
+          className="btn btn-primary"
           onClick={downloadPositionsTable}
           disabled={isDisabled}
         >
