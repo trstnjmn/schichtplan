@@ -4,15 +4,7 @@ import React, { useMemo } from "react";
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import { StatisticCard } from "@/app/components/StatisticCard";
 
-const weekdaysDisplayOrder = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-];
+import { WEEKDAYS_DISPLAY as weekdaysDisplayOrder } from "@/app/lib/weekdays";
 
 interface MitarbeiterStatistikProps {
   mitarbeiterListe: Mitarbeiter[];

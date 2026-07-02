@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { db } from "@/app/lib/firebase";
 import { addDoc, collection } from "firebase/firestore";
-import getTeams from "@/app/lib/getTeams";
-import { Teams, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
+import { useData } from "@/app/lib/DataProvider";
+import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { parse } from "papaparse";
 
 interface PositionCSVRow {
@@ -37,17 +37,11 @@ const timeSlotTypeMapping: {
 };
 
 const ImportPositionsCSVToFirebase = () => {
+  const { teams } = useData();
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
   const [uploadSuccess, setUploadSuccess] = useState<boolean>(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [teams, setTeams] = useState<Teams[]>([]);
-
-  useEffect(() => {
-    getTeams((fetchedTeams) => {
-      setTeams(fetchedTeams);
-    });
-  }, []);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {

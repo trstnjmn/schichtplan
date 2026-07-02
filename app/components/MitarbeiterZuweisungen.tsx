@@ -10,15 +10,7 @@ interface MitarbeiterZuweisungenProps {
   assignments: Record<string, Record<string, string>>;
 }
 
-const weekdays = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-];
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 export default function MitarbeiterZuweisungen({
   mitarbeiterListe,

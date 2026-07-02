@@ -13,15 +13,7 @@ import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
 
 const ITEMS_PER_PAGE = 16;
-const weekdays = [
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-  "Montag",
-];
+import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
 
 interface PositionenGruppeProps {
   mitarbeiterListe: Mitarbeiter[];

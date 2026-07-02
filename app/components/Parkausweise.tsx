@@ -7,15 +7,7 @@ import { auth } from "@/app/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 
-const weekdaysOrder = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-];
+import { WEEKDAYS_DISPLAY as weekdaysOrder } from "@/app/lib/weekdays";
 
 interface ShiftInstance {
   positionDetails: Position;

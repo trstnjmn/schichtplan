@@ -1,7 +1,7 @@
 "use client";
 
 // app/components/MitarbeiterListe.tsx
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   ExtraSchichtIcon,
   FunkIcon,
@@ -11,13 +11,8 @@ import {
   TrashIcon,
   TeamHeader,
 } from "@/app/components/Icons";
-import {
-  Mitarbeiter,
-  DayWithTimeSlots,
-  TimeSlot,
-  Teams,
-} from "@/app/lib/types";
-import getTeams from "@/app/lib/getTeams";
+import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
+import { useData } from "@/app/lib/DataProvider";
 
 interface MitarbeiterListeProps {
   mitarbeiter: Mitarbeiter[];
@@ -25,15 +20,7 @@ interface MitarbeiterListeProps {
   handleDelete: (mitarbeiterItem: Mitarbeiter) => Promise<void>;
 }
 
-const weekdays = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
-  "Freitag",
-  "Samstag",
-  "Sonntag",
-];
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 const normalizeVerfuegbareSchichten = (
   data: DayWithTimeSlots[] | string | undefined,
@@ -75,13 +62,7 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
   handleEdit,
   handleDelete,
 }) => {
-  const [teams, setTeams] = useState<Teams[]>([]);
-
-  useEffect(() => {
-    getTeams((teams) => {
-      setTeams(teams);
-    });
-  });
+  const { teams } = useData();
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
