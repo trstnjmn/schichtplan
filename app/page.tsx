@@ -1,29 +1,23 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { AppSettings, Mitarbeiter, Position, Teams } from "@/app/lib/types";
-import getMitarbeiter from "@/app/lib/getMitarbeiter";
-import getPosition from "@/app/lib/getPosition";
-import { auth } from "@/app/lib/firebase";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import TeamFilter from "@/app/components/TeamFilter";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
-import { useRouter } from "next/navigation";
-import getAppSettings from "@/app/lib/getAppSettings";
 import LanguageFilter from "@/app/components/LanguageFilter";
-import getTeams from "@/app/lib/getTeams";
+import { useData } from "@/app/lib/DataProvider";
+import { auth } from "@/app/lib/firebase";
 
 const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = "favoriteMitarbeiterIds";
 const LANGUAGE_FILTER_STORAGE_KEY = "selectedLanguage";
 
 export default function Home() {
-  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
+    useData();
   const [isAdmin, setIsAdmin] = useState(false);
-  const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
-  const [positionenListe, setPositionenListe] = useState<Position[]>([]);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
     useState<string>("");
@@ -32,16 +26,12 @@ export default function Home() {
   const [favoriteMitarbeiterIds, setFavoriteMitarbeiterIds] = useState<
     string[]
   >([]);
-  const [dataLoaded, setDataLoaded] = useState(false);
   const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
   const [
     filterRaeumungspositionMitarbeiter,
     setFilterRaeumungspositionMitarbeiter,
   ] = useState(false);
   const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
-  const [teams, setTeams] = useState<Teams[]>([]);
-
-  const router = useRouter();
 
   const [languageFilter, setLanguageFilter] = useState<string>(() => {
     if (typeof window !== "undefined") {
@@ -58,21 +48,11 @@ export default function Home() {
   }, [languageFilter]);
 
   useEffect(() => {
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
-      }
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      setIsAdmin(!!user);
     });
-    return;
-  }, [router]);
-
-useEffect(() => {
-  getAppSettings((data) => {
-    setSettings(data);
-  });
-}, []);
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -99,34 +79,10 @@ useEffect(() => {
   }, [favoriteMitarbeiterIds, dataLoaded]);
 
   useEffect(() => {
-    const unsubscribeMitarbeiter = getMitarbeiter((mitarbeiter) => {
-      mitarbeiter.sort((a, b) => {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      });
-      setMitarbeiterListe(mitarbeiter);
-      setDataLoaded(true);
-    });
-
-    const unsubscribePositionen = getPosition((positionen) => {
-      setPositionenListe(positionen);
-    });
-
-    const unsubscribeTeams = getTeams((teams) => {
-      setTeams(teams);
-    });
-
     const savedTeamFilter = sessionStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
     }
-
-    return () => {
-      unsubscribeMitarbeiter();
-      unsubscribePositionen();
-      unsubscribeTeams();
-    };
   }, []);
 
   useEffect(() => {
@@ -139,41 +95,66 @@ useEffect(() => {
     filterElderMitarbeiter,
   ]);
 
-  const gefiltertePositionen = positionenListe.filter(
-    (position) =>
-      !teamFilterPositionen || position.team === teamFilterPositionen,
+  const gefiltertePositionen = useMemo(
+    () =>
+      positionenListe.filter(
+        (position) =>
+          !teamFilterPositionen || position.team === teamFilterPositionen,
+      ),
+    [positionenListe, teamFilterPositionen],
   );
 
-  const filteredMitarbeiterBase = dataLoaded
-    ? mitarbeiterListe.filter(
+  const filteredMitarbeiterBase = useMemo(
+    () =>
+      dataLoaded
+        ? mitarbeiterListe.filter(
+            (mitarbeiter) =>
+              (!teamFilterPositionen ||
+                mitarbeiter.team === teamFilterPositionen) &&
+              (filterFunkMitarbeiter ? mitarbeiter.funk : true) &&
+              (filterRaeumungspositionMitarbeiter
+                ? mitarbeiter.raeumungsposition
+                : true) &&
+              (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
+              (!languageFilter ||
+                (mitarbeiter.languages &&
+                  mitarbeiter.languages.includes(languageFilter))) &&
+              (!searchTermMitarbeiter ||
+                mitarbeiter.name
+                  .toLowerCase()
+                  .includes(searchTermMitarbeiter.toLowerCase())),
+          )
+        : [],
+    [
+      mitarbeiterListe,
+      dataLoaded,
+      teamFilterPositionen,
+      filterFunkMitarbeiter,
+      filterRaeumungspositionMitarbeiter,
+      filterElderMitarbeiter,
+      languageFilter,
+      searchTermMitarbeiter,
+    ],
+  );
+
+  const favoritedMitarbeiter = useMemo(
+    () =>
+      filteredMitarbeiterBase.filter(
         (mitarbeiter) =>
-          (!teamFilterPositionen ||
-            mitarbeiter.team === teamFilterPositionen) &&
-          (filterFunkMitarbeiter ? mitarbeiter.funk : true) &&
-          (filterRaeumungspositionMitarbeiter
-            ? mitarbeiter.raeumungsposition
-            : true) &&
-          (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
-          (!languageFilter ||
-            (mitarbeiter.languages &&
-              mitarbeiter.languages.includes(languageFilter))) &&
-          (!searchTermMitarbeiter ||
-            mitarbeiter.name
-              .toLowerCase()
-              .includes(searchTermMitarbeiter.toLowerCase())),
-      )
-    : [];
-
-  const favoritedMitarbeiter = filteredMitarbeiterBase.filter(
-    (mitarbeiter) =>
-      mitarbeiter.mitarbeiterId &&
-      favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId),
+          mitarbeiter.mitarbeiterId &&
+          favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId),
+      ),
+    [filteredMitarbeiterBase, favoriteMitarbeiterIds],
   );
 
-  const nonFavoritedMitarbeiter = filteredMitarbeiterBase.filter(
-    (mitarbeiter) =>
-      mitarbeiter.mitarbeiterId &&
-      !favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId),
+  const nonFavoritedMitarbeiter = useMemo(
+    () =>
+      filteredMitarbeiterBase.filter(
+        (mitarbeiter) =>
+          mitarbeiter.mitarbeiterId &&
+          !favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId),
+      ),
+    [filteredMitarbeiterBase, favoriteMitarbeiterIds],
   );
 
   const indexOfLastMitarbeiter = currentPage * ITEMS_PER_PAGE;
@@ -249,7 +230,9 @@ useEffect(() => {
                   type="checkbox"
                   className="checkbox checkbox-warning bg-base-100"
                   checked={filterRaeumungspositionMitarbeiter}
-                  onChange={(e) => setFilterRaeumungspositionMitarbeiter(e.target.checked)}
+                  onChange={(e) =>
+                    setFilterRaeumungspositionMitarbeiter(e.target.checked)
+                  }
                 />
                 Räumungshelfer
               </label>
