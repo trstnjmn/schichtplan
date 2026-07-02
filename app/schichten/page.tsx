@@ -493,6 +493,7 @@ export default function ZuweisungsSeite() {
           assignments={assignments}
           setAssignmentsAction={setAssignments}
           handleOpenAlertModalAction={handleOpenAlertModal}
+          languageFilter={languageFilter}
         />
         <SearchInput
           searchTerm={filter}

@@ -49,6 +49,7 @@ interface RandomAssignmentButtonProps {
     React.SetStateAction<Record<string, Record<string, AssignmentDetails>>>
   >;
   handleOpenAlertModalAction: (message: string) => void;
+  languageFilter?: string;
 }
 
 export default function RandomAssignmentButton({
@@ -57,6 +58,7 @@ export default function RandomAssignmentButton({
   assignments,
   setAssignmentsAction,
   handleOpenAlertModalAction,
+  languageFilter = "",
 }: RandomAssignmentButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -130,9 +132,17 @@ export default function RandomAssignmentButton({
     });
 
     // Flatten all unassigned slots
+    const normalizedLanguageFilter = languageFilter.trim().toLowerCase();
+
     const allSlots: SlotInfo[] = [];
     positionen.forEach((pos) => {
       if (pos.raeumungsposition || !pos.positionsId || !pos.tags) return;
+      if (
+        normalizedLanguageFilter &&
+        pos.language?.trim().toLowerCase() !== normalizedLanguageFilter
+      ) {
+        return;
+      }
       pos.tags.forEach((tag) => {
         tag.timeSlots.forEach((ts, idx) => {
           const timeSlotKey = `${tag.tag}-${idx}`;
@@ -185,6 +195,16 @@ export default function RandomAssignmentButton({
       if (slot.team && m.team !== slot.team) return false;
       if (slot.funk && !m.funk) return false;
       if (slot.elder && !m.elder) return false;
+      if (
+        slot.language &&
+        !m.languages?.some(
+          (language) =>
+            language?.trim().toLowerCase() ===
+            slot.language.trim().toLowerCase(),
+        )
+      ) {
+        return false;
+      }
 
       // Availability
       const dayAvail = availabilityMap.get(mid)?.get(slot.day);
@@ -353,6 +373,7 @@ export default function RandomAssignmentButton({
     availabilityMap,
     handleOpenAlertModalAction,
     setAssignmentsAction,
+    languageFilter,
   ]);
 
   return (
