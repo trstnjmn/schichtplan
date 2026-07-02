@@ -119,6 +119,19 @@ export default function Uebersicht() {
     searchTermPositionen,
   ]);
 
+  if (
+    !dataLoaded &&
+    mitarbeiterListe.length === 0 &&
+    positionenListe.length === 0
+  ) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <span className="loading loading-spinner loading-lg"></span>
+        <p className="ml-2">Daten werden geladen...</p>
+      </div>
+    );
+  }
+
   return (
     <>
       {settings?.active || isAdmin ? (
