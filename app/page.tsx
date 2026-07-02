@@ -37,7 +37,7 @@ export default function Home() {
   const [hintKey, setHintKey] = useState(0);
   const [languageFilter, setLanguageFilter] = useState<string>(() => {
     if (typeof window !== "undefined") {
-      const storedValue = sessionStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
+      const storedValue = localStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
       return storedValue || "";
     }
     return "";
@@ -45,7 +45,7 @@ export default function Home() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      sessionStorage.setItem(LANGUAGE_FILTER_STORAGE_KEY, languageFilter);
+      localStorage.setItem(LANGUAGE_FILTER_STORAGE_KEY, languageFilter);
     }
   }, [languageFilter]);
 
@@ -81,7 +81,7 @@ export default function Home() {
   }, [favoriteMitarbeiterIds, dataLoaded]);
 
   useEffect(() => {
-    const savedTeamFilter = sessionStorage.getItem("selectedTeam");
+    const savedTeamFilter = localStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
     }
@@ -255,7 +255,7 @@ export default function Home() {
               </label>
             )}
           </div>
-          <OnboardingHint key={hintKey} isAdmin={isAdmin} />
+          <OnboardingHint key={hintKey} isAdmin={false} />
           {favoritedMitarbeiter.length > 0 && (
             <div className="mb-8">
               {favoritedMitarbeiter.map((mitarbeiter) => (
@@ -308,29 +308,25 @@ export default function Home() {
               />
             </div>
           )}
-          {!isAdmin && (
-            <div className="flex justify-center mt-2">
-              <button
-                className="btn btn-ghost btn-xs"
-                onClick={() => {
-                  localStorage.removeItem("onboardingDismissed");
-                  setHintKey((k) => k + 1);
+          <div className="flex justify-center mt-2">
+            <button
+              className="btn btn-ghost btn-xs"
+              onClick={() => {
+                localStorage.removeItem("onboardingDismissed");
+                setHintKey((k) => k + 1);
+                requestAnimationFrame(() =>
                   requestAnimationFrame(() =>
-                    requestAnimationFrame(() =>
-                      document
-                        .getElementById("onboarding-hint")
-                        ?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "center",
-                        }),
-                    ),
-                  );
-                }}
-              >
-                Hilfe anzeigen
-              </button>
-            </div>
-          )}
+                    document.getElementById("onboarding-hint")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    }),
+                  ),
+                );
+              }}
+            >
+              Hilfe anzeigen
+            </button>
+          </div>
         </div>
       ) : (
         <div className="flex justify-center items-center h-screen">

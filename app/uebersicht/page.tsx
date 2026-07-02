@@ -37,7 +37,7 @@ export default function Uebersicht() {
 
   useEffect(() => {
     if (dataLoaded) {
-      const savedTeamFilter = sessionStorage.getItem("selectedTeam");
+      const savedTeamFilter = localStorage.getItem("selectedTeam");
       if (savedTeamFilter) {
         setTeamFilterPositionen(savedTeamFilter);
       }
@@ -45,7 +45,7 @@ export default function Uebersicht() {
   }, [dataLoaded]);
 
   useEffect(() => {
-    const savedLanguageFilter = sessionStorage.getItem("selectedLanguage");
+    const savedLanguageFilter = localStorage.getItem("selectedLanguage");
     if (savedLanguageFilter) {
       setLanguageFilter(savedLanguageFilter);
     }
