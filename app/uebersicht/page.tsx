@@ -37,7 +37,7 @@ export default function Uebersicht() {
 
   useEffect(() => {
     if (dataLoaded) {
-      const savedTeamFilter = sessionStorage.getItem("selectedTeam");
+      const savedTeamFilter = localStorage.getItem("selectedTeam");
       if (savedTeamFilter) {
         setTeamFilterPositionen(savedTeamFilter);
       }
@@ -45,7 +45,7 @@ export default function Uebersicht() {
   }, [dataLoaded]);
 
   useEffect(() => {
-    const savedLanguageFilter = sessionStorage.getItem("selectedLanguage");
+    const savedLanguageFilter = localStorage.getItem("selectedLanguage");
     if (savedLanguageFilter) {
       setLanguageFilter(savedLanguageFilter);
     }
@@ -126,7 +126,7 @@ export default function Uebersicht() {
   ) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <span className="loading loading-spinner loading-lg"></span>
+        <span className="loading loading-spinner loading-lg text-primary"></span>
         <p className="ml-2">Daten werden geladen...</p>
       </div>
     );
