@@ -310,7 +310,7 @@ export default function Home() {
           )}
           <div className="flex justify-center mt-2">
             <button
-              className="btn btn-ghost btn-xs"
+              className="btn btn-sm btn-ghost"
               onClick={() => {
                 localStorage.removeItem("onboardingDismissed");
                 setHintKey((k) => k + 1);
