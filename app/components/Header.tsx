@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { useData } from "@/app/lib/DataProvider";
 
 export default function Header() {
-  const { settings, dataLoaded } = useData();
+  const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -41,7 +41,7 @@ export default function Header() {
   const appName = settings?.appName || "";
 
   const naviLinks = () => {
-    if (isLoading || !dataLoaded)
+    if (isLoading)
       return (
         <div className="navbar-center hidden md:flex">
           <span className="loading loading-spinner loading-sm"></span>
