@@ -284,15 +284,15 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   }, [collectedZuweisungen, currentTime, isCurrentTimeSlotActive]);
 
   return (
-    <div className="card w-full shadow-xl bg-base-100 p-4">
+    <div className="card bg-base-100 shadow-xl p-4">
       <div className="card-header p-0">
         <div className="card-title">
           <div className="flex justify-between mb-2">
-            <h2 className="card-title">{mitarbeiter.name}</h2>
+            <h2>{mitarbeiter.name}</h2>
             <div className="card-actions flex justify-end">
               <button
                 onClick={handleFavoriteClick}
-                className="btn btn-circle h-8 w-8"
+                className="btn btn-circle btn-sm"
                 aria-label={
                   isFavorite ? "Remove from favorites" : "Add to favorites"
                 }
@@ -343,7 +343,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
             </div>
           )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 md:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {collectedZuweisungen.length > 0 ? (
             <div
               className={`flex flex-col ${isFavorite ? "col-span-1" : "col-span-2"}`}

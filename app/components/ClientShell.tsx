@@ -50,12 +50,12 @@ export default function ClientShell({
     return (
       <div className="fixed inset-0 bg-base-200 flex items-center justify-center z-50">
         <div className="lg:w-1/5 md:w-1/3">
-          <div className="card w-full shadow-xl bg-base-100 p-4">
+          <div className="card bg-base-100 shadow-xl p-4">
             <div className="card-header p-0">
               <h2 className="card-title">Zugriff benötigt</h2>
             </div>
             <div className="card-body p-0">
-              <div className="divider my-2"></div>
+              <div className="divider my-0"></div>
               <p className="text-center mt-2">
                 Gib bitte das Passwort ein, welches du von deinem Hauptordner
                 bekommen hast.

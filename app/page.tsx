@@ -184,7 +184,7 @@ export default function Home() {
   ) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <span className="loading loading-spinner loading-lg"></span>
+        <span className="loading loading-spinner loading-lg text-primary"></span>
         <p className="ml-2">Daten werden geladen...</p>
       </div>
     );
@@ -198,7 +198,7 @@ export default function Home() {
             <SearchInput
               searchTerm={searchTermMitarbeiter}
               setSearchTerm={setSearchTermMitarbeiter}
-              placeholder="Suchen ..."
+              placeholder="Suchen…"
             />
             <TeamFilter
               filterValue={teamFilterPositionen}
@@ -213,7 +213,7 @@ export default function Home() {
                 className="checkbox checkbox-error bg-base-100"
                 type="checkbox"
                 checked={openPositions}
-                onChange={() => setOpenPositions(!openPositions)}
+                onChange={(e) => setOpenPositions(e.target.checked)}
               />
               Offene Schichten Anzeigen
             </label>
