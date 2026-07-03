@@ -17,6 +17,7 @@ import {
   FunkIcon,
   RaeumungspositionIcon,
   ElderIcon,
+  ChairIcon,
   EditIcon,
   TrashIcon,
   ClipboardIcon,
@@ -53,6 +54,8 @@ export default function ZuweisungsSeite() {
   const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
     useState(false);
   const [filterElderPositionen, setFilterElderPositionen] = useState(false);
+  const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
+    useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [languageFilter, setLanguageFilter] = useState<string>("");
 
@@ -129,6 +132,7 @@ export default function ZuweisungsSeite() {
           ? pos.raeumungsposition
           : true;
         const elderMatch = filterElderPositionen ? pos.elder : true;
+        const sitzplatzMatch = filterSitzplatzPositionen ? pos.sitzplatz : true;
         const languageMatch =
           !languageFilter || pos.language === languageFilter;
 
@@ -138,6 +142,7 @@ export default function ZuweisungsSeite() {
           funkMatch &&
           raeumungMatch &&
           elderMatch &&
+          sitzplatzMatch &&
           languageMatch
         );
       })
@@ -149,6 +154,7 @@ export default function ZuweisungsSeite() {
     filterFunkPositionen,
     filterRaeumungspositionen,
     filterElderPositionen,
+    filterSitzplatzPositionen,
     languageFilter,
   ]);
 
@@ -173,6 +179,7 @@ export default function ZuweisungsSeite() {
     filterFunkPositionen,
     filterRaeumungspositionen,
     filterElderPositionen,
+    filterSitzplatzPositionen,
     languageFilter,
   ]);
 
@@ -527,6 +534,15 @@ export default function ZuweisungsSeite() {
           />
           Ältestenpositionen
         </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-secondary bg-base-100"
+            checked={filterSitzplatzPositionen}
+            onChange={(e) => setFilterSitzplatzPositionen(e.target.checked)}
+          />
+          Sitzplätze
+        </label>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {currentPositions.length > 0 ? (
@@ -583,6 +599,7 @@ export default function ZuweisungsSeite() {
                           <RaeumungspositionIcon />
                         )}
                         {position.elder && <ElderIcon />}
+                        {position.sitzplatz && <ChairIcon />}
                       </div>
                       {unassignedCount > 0 && (
                         <div className="col-span-1">

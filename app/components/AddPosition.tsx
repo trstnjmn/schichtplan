@@ -37,6 +37,7 @@ const AddPosition = ({
   const [funk, setFunk] = useState(false);
   const [raeumungsposition, setRaeumungsposition] = useState(false);
   const [elder, setElder] = useState(false);
+  const [sitzplatz, setSitzplatz] = useState(false);
   const [details, setDetails] = useState("");
   const [team, setTeam] = useState("");
   const [mitarbeiter, setMitarbeiter] = useState("");
@@ -72,6 +73,7 @@ const AddPosition = ({
       setFunk(initialPosition.funk ?? false);
       setRaeumungsposition(initialPosition.raeumungsposition ?? false);
       setElder(initialPosition.elder ?? false);
+      setSitzplatz(initialPosition.sitzplatz ?? false);
       setDetails(initialPosition.details ?? "");
       setTeam(initialPosition.team ?? "");
       setMitarbeiter(initialPosition.mitarbeiter ?? "");
@@ -81,6 +83,7 @@ const AddPosition = ({
       setFunk(false);
       setRaeumungsposition(false);
       setElder(false);
+      setSitzplatz(false);
       setDetails("");
       setTeam("");
       setMitarbeiter("");
@@ -115,6 +118,7 @@ const AddPosition = ({
       funk,
       raeumungsposition,
       elder,
+      sitzplatz,
       details,
       team,
       mitarbeiter: mitarbeiter,
@@ -182,7 +186,6 @@ const AddPosition = ({
       setTags((prevTags) => [...prevTags, { tag: day, timeSlots: [] }]);
     }
   };
-
 
   if (!isOpen) return null;
 
@@ -310,6 +313,15 @@ const AddPosition = ({
                   onChange={(e) => setElder(e.target.checked)}
                 />
                 <label className="label-text">Nur Älteste</label>
+              </div>
+              <div className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-secondary bg-base-100"
+                  checked={sitzplatz}
+                  onChange={(e) => setSitzplatz(e.target.checked)}
+                />
+                <label className="label-text">Sitzplatz</label>
               </div>
             </div>
             <div>
