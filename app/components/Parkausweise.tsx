@@ -42,7 +42,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
   };
 
   const LIMIT_MINUTES = useMemo(() => {
-    const limit = settings?.parkausweisLimit || "07:30";
+    const limit = settings?.parkausweisLimit || "08:30";
     const [hours, minutes] = limit.split(":").map(Number);
     return hours * 60 + minutes;
   }, [settings?.parkausweisLimit]);
