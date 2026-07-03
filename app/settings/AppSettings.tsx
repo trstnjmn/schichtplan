@@ -49,7 +49,7 @@ export default function AppSettings() {
             appName: data.appName ?? "",
             languages: data.languages ?? [],
             links: data.links ?? [],
-            parkausweisLimit: data.parkausweisLimit ?? "07:30",
+            parkausweisLimit: data.parkausweisLimit ?? "08:30",
           });
         } else {
           const defaultSettings = {
@@ -59,7 +59,7 @@ export default function AppSettings() {
             appName: "Meine App",
             languages: [],
             links: [],
-            parkausweisLimit: "07:30",
+            parkausweisLimit: "08:30",
           };
           setDoc(settingsDocRef, defaultSettings).catch(console.error);
           setSettings(defaultSettings);
@@ -278,7 +278,7 @@ export default function AppSettings() {
             type="time"
             name="parkausweisLimit"
             className="input input-bordered w-full"
-            value={settings.parkausweisLimit || "07:30"}
+            value={settings.parkausweisLimit || "08:30"}
             onChange={handleInputChange}
           />
         </div>

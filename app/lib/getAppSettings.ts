@@ -22,7 +22,7 @@ export default function getAppSettings(
           appName: data.appName || "",
           languages: data.languages || [],
           links: data.links ?? [],
-          parkausweisLimit: data.parkausweisLimit || "07:30",
+          parkausweisLimit: data.parkausweisLimit || "08:30",
         };
 
         callback(settingsData);
