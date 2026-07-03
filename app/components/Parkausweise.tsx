@@ -39,7 +39,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
     return hours * 60 + minutes;
   };
 
-  const LIMIT_MINUTES = 7 * 60 + 30; // 07:30 Uhr = 450 Minuten
+  const LIMIT_MINUTES = 8 * 60 + 15; // 08:15 Uhr = 450 Minuten
 
   const gefiltertePositionenNachTeam = useMemo(() => {
     return positionenListe.filter(
