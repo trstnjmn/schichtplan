@@ -60,15 +60,26 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
         return "Nicht zugewiesen";
 
       const assignedMitarbeiterId = position.assignments[timeSlotKey];
-      if (
-        assignedMitarbeiterId &&
-        typeof assignedMitarbeiterId === "string" &&
-        assignedMitarbeiterId !== ""
-      ) {
-        const mitarbeiter = mitarbeiterListe.find(
-          (m) => m.mitarbeiterId === assignedMitarbeiterId,
-        );
-        return mitarbeiter ? mitarbeiter.name : "Unbekannter Mitarbeiter";
+      if (assignedMitarbeiterId) {
+        // Handle both string and AssignmentDetails object formats
+        let mitarbeiterId: string;
+        if (typeof assignedMitarbeiterId === "string") {
+          mitarbeiterId = assignedMitarbeiterId;
+        } else if (
+          typeof assignedMitarbeiterId === "object" &&
+          assignedMitarbeiterId !== null
+        ) {
+          mitarbeiterId = assignedMitarbeiterId.mitarbeiterId;
+        } else {
+          return "Nicht zugewiesen";
+        }
+
+        if (mitarbeiterId !== "") {
+          const mitarbeiter = mitarbeiterListe.find(
+            (m) => m.mitarbeiterId === mitarbeiterId,
+          );
+          return mitarbeiter ? mitarbeiter.name : "Unbekannter Mitarbeiter";
+        }
       }
       return "Nicht zugewiesen";
     },
