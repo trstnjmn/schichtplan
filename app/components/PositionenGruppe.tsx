@@ -7,6 +7,7 @@ import {
   FunkIcon,
   RaeumungspositionIcon,
   TeamHeader,
+  ChairIcon,
 } from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
 import { useData } from "@/app/lib/DataProvider";
@@ -24,6 +25,7 @@ interface PositionenGruppeProps {
   filterFunk?: boolean;
   filterRaeumungsposition?: boolean;
   filterElder?: boolean;
+  filterSitzplatz?: boolean;
   languageFilter?: string;
   showActiveOnly?: boolean;
 }
@@ -37,6 +39,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   filterFunk = false,
   filterRaeumungsposition = false,
   filterElder = false,
+  filterSitzplatz = false,
   languageFilter,
   showActiveOnly = false,
 }) => {
@@ -54,6 +57,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     filterFunk,
     filterRaeumungsposition,
     filterElder,
+    filterSitzplatz,
     languageFilter,
     showActiveOnly,
   ]);
@@ -99,6 +103,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
       const raeumungMatch =
         !filterRaeumungsposition || position.raeumungsposition;
       const elderMatch = !filterElder || position.elder;
+      const sitzplatzMatch = !filterSitzplatz || position.sitzplatz;
 
       const searchMatch =
         !searchTerm ||
@@ -116,6 +121,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         funkMatch &&
         raeumungMatch &&
         elderMatch &&
+        sitzplatzMatch &&
         searchMatch &&
         languageMatch
       );
@@ -150,6 +156,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     filterFunk,
     filterRaeumungsposition,
     filterElder,
+    filterSitzplatz,
     searchTerm,
     languageFilter,
   ]);
@@ -286,6 +293,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                           <RaeumungspositionIcon />
                         )}
                         {gruppe.positionen[0]?.elder && <ElderIcon />}
+                        {gruppe.positionen[0]?.sitzplatz && <ChairIcon />}
                       </div>
 
                       {type === "all" && (

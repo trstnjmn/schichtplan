@@ -6,6 +6,7 @@ import { TeamHeader } from "@/app/components/Icons";
 import { auth } from "@/app/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
+import { useData } from "@/app/lib/DataProvider";
 
 import { WEEKDAYS_DISPLAY as weekdaysOrder } from "@/app/lib/weekdays";
 
@@ -21,6 +22,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
   mitarbeiterListe,
   teamFilterPositionen,
 }) => {
+  const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [dayFilter, setDayFilter] = useState<string | null>(null);
 
@@ -39,7 +41,11 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
     return hours * 60 + minutes;
   };
 
-  const LIMIT_MINUTES = 8 * 60 + 15; // 08:15 Uhr = 450 Minuten
+  const LIMIT_MINUTES = useMemo(() => {
+    const limit = settings?.parkausweisLimit || "08:30";
+    const [hours, minutes] = limit.split(":").map(Number);
+    return hours * 60 + minutes;
+  }, [settings?.parkausweisLimit]);
 
   const gefiltertePositionenNachTeam = useMemo(() => {
     return positionenListe.filter(

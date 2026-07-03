@@ -5,6 +5,7 @@ import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
 import Parkausweise from "@/app/components/Parkausweise";
+import SitzplatzUebersicht from "@/app/components/SitzplatzUebersicht";
 import RaeumungsPositionenTable from "@/app/components/RaeumungsPositionenTable";
 import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
 import { auth } from "@/app/lib/firebase";
@@ -19,12 +20,15 @@ export default function Uebersicht() {
   const [openSchichten, setOpenSchichten] = useState(true);
   const [openParkausweis, setOpenParkausweis] = useState(false);
   const [openRaeumung, setOpenRaeumung] = useState(false);
+  const [openSitzplatz, setOpenSitzplatz] = useState(false);
   const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
   const [openStats, setOpenStats] = useState(false);
   const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
   const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
     useState(false);
   const [filterElderPositionen, setFilterElderPositionen] = useState(false);
+  const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
+    useState(false);
   const [languageFilter, setLanguageFilter] = useState("");
   const [showActiveOnly, setShowActiveOnly] = useState(false);
 
@@ -55,12 +59,14 @@ export default function Uebersicht() {
     setOpenSchichten(true);
     setOpenRaeumung(false);
     setOpenParkausweis(false);
+    setOpenSitzplatz(false);
     setOpenStats(false);
   };
   const handleOpenParkausweis = () => {
     setOpenSchichten(false);
     setOpenRaeumung(false);
     setOpenParkausweis(true);
+    setOpenSitzplatz(false);
     setOpenStats(false);
   };
 
@@ -68,6 +74,15 @@ export default function Uebersicht() {
     setOpenSchichten(false);
     setOpenRaeumung(true);
     setOpenParkausweis(false);
+    setOpenSitzplatz(false);
+    setOpenStats(false);
+  };
+
+  const handleOpenSitzplatz = () => {
+    setOpenSchichten(false);
+    setOpenRaeumung(false);
+    setOpenParkausweis(false);
+    setOpenSitzplatz(true);
     setOpenStats(false);
   };
 
@@ -75,6 +90,7 @@ export default function Uebersicht() {
     setOpenSchichten(false);
     setOpenRaeumung(false);
     setOpenParkausweis(false);
+    setOpenSitzplatz(false);
     setOpenStats(true);
   };
 
@@ -158,6 +174,12 @@ export default function Uebersicht() {
               </button>
             )}
             <button
+              className={`btn ${openSitzplatz ? "" : "btn-outline"}`}
+              onClick={handleOpenSitzplatz}
+            >
+              Sitzplätze
+            </button>
+            <button
               className={`btn ${openStats ? "" : "btn-outline"}`}
               onClick={handleOpenStats}
             >
@@ -238,6 +260,17 @@ export default function Uebersicht() {
                         Ältestenpositionen
                       </label>
                     )}
+                    <label className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-secondary bg-base-100"
+                        checked={filterSitzplatzPositionen}
+                        onChange={(e) =>
+                          setFilterSitzplatzPositionen(e.target.checked)
+                        }
+                      />
+                      Sitzplätze
+                    </label>
                   </>
                 )}
               </>
@@ -253,6 +286,7 @@ export default function Uebersicht() {
               filterFunk={filterFunkPositionen}
               filterRaeumungsposition={filterRaeumungspositionen}
               filterElder={filterElderPositionen}
+              filterSitzplatz={filterSitzplatzPositionen}
               languageFilter={languageFilter}
               showActiveOnly={showActiveOnly}
             />
@@ -270,6 +304,14 @@ export default function Uebersicht() {
             <RaeumungsPositionenTable
               positionenListe={filteredRaeumungsPositionen}
               mitarbeiterListe={mitarbeiterListe}
+            />
+          )}
+
+          {openSitzplatz && (
+            <SitzplatzUebersicht
+              positionenListe={positionenListe}
+              mitarbeiterListe={mitarbeiterListe}
+              teamFilterPositionen={teamFilterPositionen}
             />
           )}
 

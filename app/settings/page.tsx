@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import TeamsList from "@/app/settings/TeamsList";
 import AppSettings from "@/app/settings/AppSettings";
+import BackupRestore from "@/app/components/BackupRestore";
 import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
 import MitarbeiterExport from "@/app/components/MitarbeiterExport";
 import ImportPositionsCSVToFirebase from "@/app/components/ImportPositionsCSVToFirebase";
@@ -273,6 +274,8 @@ export default function Settings() {
           </div>
         </div>
       </div>
+      <div className="divider my-4"></div>
+      <BackupRestore />
     </div>
   );
 }
