@@ -11,6 +11,7 @@ import {
 } from "@/app/lib/types";
 
 const MAX_SHIFTS_PER_DAY = 2;
+const MAX_SHIFTS_IN_3_DAYS = 5;
 
 function getMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);
@@ -126,6 +127,20 @@ export default function RandomAssignmentButton({
       });
     });
 
+    // Per-day shift count for the 3-day window limit
+    const existingDayCount = new Map<string, Map<string, number>>();
+    positionen.forEach((pos) => {
+      if (!pos.assignments || !pos.positionsId) return;
+      Object.entries(pos.assignments).forEach(([timeSlotKey, details]) => {
+        const mid = details?.mitarbeiterId;
+        if (!mid) return;
+        const [day] = timeSlotKey.split("-");
+        if (!existingDayCount.has(mid)) existingDayCount.set(mid, new Map());
+        const dayMap = existingDayCount.get(mid)!;
+        dayMap.set(day, (dayMap.get(day) || 0) + 1);
+      });
+    });
+
     const mitarbeiterMap = new Map<string, Mitarbeiter>();
     mitarbeiterListe.forEach((m) => {
       if (m.mitarbeiterId) mitarbeiterMap.set(m.mitarbeiterId, m);
@@ -222,6 +237,16 @@ export default function RandomAssignmentButton({
       const newCount = dayAssignCount.get(mid)?.get(slot.day) || 0;
       if (existingCount + newCount >= MAX_SHIFTS_PER_DAY) return false;
 
+      // Max 5 total across all 3 days (existing + newly assigned + this slot)
+      let totalAllDays = 0;
+      if (existingDayCount.has(mid)) {
+        for (const c of existingDayCount.get(mid)!.values()) totalAllDays += c;
+      }
+      if (dayAssignCount.has(mid)) {
+        for (const c of dayAssignCount.get(mid)!.values()) totalAllDays += c;
+      }
+      if (totalAllDays + 1 > MAX_SHIFTS_IN_3_DAYS) return false;
+
       // Overlap with existing slots
       const existSlots = existingEmployeeSlots.get(mid)?.get(slot.day) || [];
       const hasExistingOverlap = existSlots.some((s) =>
@@ -269,11 +294,21 @@ export default function RandomAssignmentButton({
       const m = mitarbeiterMap.get(mid);
       if (m?.team === slot.team) score += 1;
 
-      // Prefer fewer shifts already that day
+      // Prefer fewer shifts per day
       const existingCount =
         existingEmployeeSlots.get(mid)?.get(slot.day)?.length || 0;
       const newCount = dayAssignCount.get(mid)?.get(slot.day) || 0;
       score -= existingCount + newCount;
+
+      // Prefer fewer shifts total across all 3 days
+      let totalShifts = 0;
+      if (existingDayCount.has(mid)) {
+        for (const c of existingDayCount.get(mid)!.values()) totalShifts += c;
+      }
+      if (dayAssignCount.has(mid)) {
+        for (const c of dayAssignCount.get(mid)!.values()) totalShifts += c;
+      }
+      score -= totalShifts;
 
       return score;
     };
@@ -282,8 +317,72 @@ export default function RandomAssignmentButton({
     const dayAssignCount = new Map<string, Map<string, number>>();
     const assignmentsMade: { posId: string; mid: string }[] = [];
 
-    // Process slots with fewest candidates first (constraint propagation)
-    const slotOrder = allSlots.map((slot) => {
+    // Split sitzplatz slots from regular slots
+    const sitzplatzSlots: SlotInfo[] = [];
+    const regularSlots: SlotInfo[] = [];
+    for (const slot of allSlots) {
+      const pos = positionen.find((p) => p.positionsId === slot.positionsId);
+      if (pos?.sitzplatz) {
+        sitzplatzSlots.push(slot);
+      } else {
+        regularSlots.push(slot);
+      }
+    }
+
+    // Group sitzplatz slots by position
+    const sitzplatzGroups = new Map<string, SlotInfo[]>();
+    for (const slot of sitzplatzSlots) {
+      if (!sitzplatzGroups.has(slot.positionsId)) {
+        sitzplatzGroups.set(slot.positionsId, []);
+      }
+      sitzplatzGroups.get(slot.positionsId)!.push(slot);
+    }
+
+    // Handle sitzplatz positions: assign ALL slots to the same best employee
+    for (const [, slots] of sitzplatzGroups) {
+      const candidates = mitarbeiterListe
+        .filter((m) => m.mitarbeiterId)
+        .filter((m) =>
+          slots.every((s) => canAssign(m.mitarbeiterId!, s, dayAssignCount)),
+        );
+
+      if (candidates.length === 0) continue;
+
+      const scored = candidates.map((m) => ({
+        mid: m.mitarbeiterId!,
+        score: slots.reduce(
+          (sum, s) => sum + scoreCandidate(m.mitarbeiterId!, s, dayAssignCount),
+          0,
+        ),
+      }));
+      scored.sort((a, b) => b.score - a.score);
+      const best = scored[0].mid;
+
+      for (const slot of slots) {
+        if (!workingAssignments[slot.positionsId]) {
+          workingAssignments[slot.positionsId] = {};
+        }
+        if (
+          workingAssignments[slot.positionsId]?.[slot.timeSlotKey]
+            ?.mitarbeiterId
+        )
+          continue;
+
+        workingAssignments[slot.positionsId][slot.timeSlotKey] = {
+          mitarbeiterId: best,
+          parkausweisAbgegeben: false,
+          parkausweisErhalten: false,
+        };
+        assignmentsMade.push({ posId: slot.positionsId, mid: best });
+
+        if (!dayAssignCount.has(best)) dayAssignCount.set(best, new Map());
+        const dmap = dayAssignCount.get(best)!;
+        dmap.set(slot.day, (dmap.get(slot.day) || 0) + 1);
+      }
+    }
+
+    // Process regular slots with fewest candidates first (constraint propagation)
+    const slotOrder = regularSlots.map((slot) => {
       const candidates = mitarbeiterListe
         .filter(
           (m) =>
@@ -296,6 +395,12 @@ export default function RandomAssignmentButton({
 
     for (const { slot, candidates } of slotOrder) {
       if (candidates.length === 0) continue;
+
+      // Safety check: skip if already assigned
+      if (
+        workingAssignments[slot.positionsId]?.[slot.timeSlotKey]?.mitarbeiterId
+      )
+        continue;
 
       // Re-filter: candidates may have been taken since we sorted
       const stillAvailable = candidates.filter((mid) =>
@@ -315,6 +420,11 @@ export default function RandomAssignmentButton({
       if (!workingAssignments[slot.positionsId]) {
         workingAssignments[slot.positionsId] = {};
       }
+      if (
+        workingAssignments[slot.positionsId]?.[slot.timeSlotKey]?.mitarbeiterId
+      )
+        continue;
+
       workingAssignments[slot.positionsId][slot.timeSlotKey] = {
         mitarbeiterId: best,
         parkausweisAbgegeben: false,
