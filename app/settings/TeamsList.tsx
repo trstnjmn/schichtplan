@@ -16,6 +16,7 @@ import { EditIcon, TrashIcon } from "@/app/components/Icons";
 
 export default function TeamsList() {
   const [teams, setTeams] = useState<TeamType[]>([]);
+  const [teamsLoading, setTeamsLoading] = useState(true);
   const [editingTeam, setEditingTeam] = useState<TeamType | undefined>(
     undefined,
   );
@@ -61,8 +62,10 @@ export default function TeamsList() {
           a.team.localeCompare(b.team),
         );
         setTeams(sortierteTeams);
+        setTeamsLoading(false);
       },
       (_err) => {
+        setTeamsLoading(false);
         console.error("Fehler beim Laden der Teams: " + _err.message);
       },
     );
@@ -127,7 +130,12 @@ export default function TeamsList() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        {teams.length > 0 ? (
+        {teamsLoading ? (
+          <div className="col-span-full flex justify-center items-center py-8">
+            <span className="loading loading-spinner loading-lg text-primary"></span>
+            <span className="ml-2">Teams werden geladen...</span>
+          </div>
+        ) : teams.length > 0 ? (
           teams.map((team) => (
             <div key={team.teamId} className="card bg-base-100 shadow-xl p-4">
               <div className="flex items-center justify-between gap-2 p-0">
