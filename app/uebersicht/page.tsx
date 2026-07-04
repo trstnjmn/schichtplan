@@ -135,11 +135,7 @@ export default function Uebersicht() {
     searchTermPositionen,
   ]);
 
-  if (
-    !dataLoaded &&
-    mitarbeiterListe.length === 0 &&
-    positionenListe.length === 0
-  ) {
+  if (!dataLoaded) {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>

@@ -44,18 +44,15 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       [source]: true,
     };
 
-    setDataLoaded(
-      (previous) => previous || Object.values(loadState.current).some(Boolean),
-    );
+    if (Object.values(loadState.current).every(Boolean)) {
+      setDataLoaded(true);
+    }
   };
 
   useEffect(() => {
     const fallbackTimer = window.setTimeout(() => {
-      setDataLoaded(
-        (previous) =>
-          previous || Object.values(loadState.current).some(Boolean),
-      );
-    }, 2500);
+      setDataLoaded(true);
+    }, 5000);
 
     const unsubMitarbeiter = getMitarbeiter((mitarbeiter) => {
       mitarbeiter.sort((a, b) => {

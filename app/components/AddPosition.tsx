@@ -46,6 +46,7 @@ const AddPosition = ({
   const [wegweiserUrl, setWegweiserUrl] = useState("");
   const [language, setLanguage] = useState("");
   const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const allDays = [
     "Dienstag",
@@ -111,6 +112,8 @@ const AddPosition = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     const positionsDataToSave = {
       position,
@@ -154,6 +157,8 @@ const AddPosition = ({
         "Fehler beim Hinzufügen/Aktualisieren der Position:",
         error,
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -362,8 +367,23 @@ const AddPosition = ({
                   Löschen
                 </button>
               )}
-              <button type="submit" className="btn btn-primary">
-                {initialPosition?.positionsId ? "Speichern" : "Hinzufügen"}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <span className="loading loading-spinner"></span>
+                    {initialPosition?.positionsId
+                      ? "Speichern..."
+                      : "Hinzufügen..."}
+                  </>
+                ) : initialPosition?.positionsId ? (
+                  "Speichern"
+                ) : (
+                  "Hinzufügen"
+                )}
               </button>
             </div>
           </form>
