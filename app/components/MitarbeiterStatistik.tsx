@@ -187,7 +187,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       const offeneSchichtenInTeam = unassignedFlattenedShifts.filter(
         (s) => s.team === team,
       ).length;
-      bedarf[team] = Math.ceil(offeneSchichtenInTeam / 3.5); // 3 Schichten pro Mitarbeiter
+      bedarf[team] = Math.ceil(offeneSchichtenInTeam / 3); // 3 Schichten pro Mitarbeiter
     });
     return bedarf;
   }, [allTeams, unassignedFlattenedShifts]);
