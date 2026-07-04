@@ -21,12 +21,17 @@ export default function Settings() {
   const [deleteMitarbeiterSuccess, setDeleteMitarbeiterSuccess] =
     useState(false);
 
+  const [keepSitzplatzAssignments, setKeepSitzplatzAssignments] =
+    useState(false);
   const [deletingAssignments, setDeletingAssignments] = useState(false);
   const [deleteAssignmentsError, setDeleteAssignmentsError] = useState<
     string | null
   >(null);
   const [deleteAssignmentsSuccess, setDeleteAssignmentsSuccess] =
     useState(false);
+  const [deleteAssignmentsMessage, setDeleteAssignmentsMessage] = useState<
+    string | null
+  >(null);
 
   const [deletingPositions, setDeletingPositions] = useState(false);
   const [deletePositionsError, setDeletePositionsError] = useState<
@@ -74,7 +79,9 @@ export default function Settings() {
 
   const handleDeleteAllAssignments = async () => {
     const confirmation = window.confirm(
-      "Bist du sicher, dass du ALLE Zuweisungen unwiderruflich löschen möchten?\n" +
+      (keepSitzplatzAssignments
+        ? "Bist du sicher, dass du ALLE Zuweisungen löschen möchtest?\nSitzplätze behalten ihre Zuweisungen.\n\n"
+        : "Bist du sicher, dass du ALLE Zuweisungen unwiderruflich löschen möchtest?\n") +
         "Dies entfernt nur die Zuweisungen, nicht die Positionen oder Mitarbeiter selbst.",
     );
 
@@ -84,20 +91,36 @@ export default function Settings() {
 
     setDeletingAssignments(true);
     setDeleteAssignmentsError(null);
+    setDeleteAssignmentsMessage(null);
     setDeleteAssignmentsSuccess(false);
 
     try {
       const positionsCollectionRef = collection(db, "position");
       const querySnapshot = await getDocs(positionsCollectionRef);
       const batch = writeBatch(db);
+      let skippedCount = 0;
 
       querySnapshot.docs.forEach((docSnapshot) => {
+        const data = docSnapshot.data();
+        if (keepSitzplatzAssignments && data.sitzplatz === true) {
+          skippedCount++;
+          return;
+        }
         const positionRef = doc(db, "position", docSnapshot.id);
         batch.update(positionRef, { assignments: {} });
       });
 
       await batch.commit();
-      setDeleteAssignmentsSuccess(true);
+
+      if (skippedCount > 0) {
+        setDeleteAssignmentsSuccess(true);
+        setDeleteAssignmentsMessage(
+          `${skippedCount} Sitzplatz-Zuweisung(en) wurden behalten.`,
+        );
+      } else {
+        setDeleteAssignmentsSuccess(true);
+        setDeleteAssignmentsMessage("Alle Zuweisungen erfolgreich gelöscht!");
+      }
     } catch (error) {
       console.error("Fehler beim Löschen aller Zuweisungen:", error);
       setDeleteAssignmentsError(
@@ -211,9 +234,21 @@ export default function Settings() {
               Mitarbeiter-Zuweisungen zu Positionen. Die Positionen und
               Mitarbeiter selbst bleiben erhalten.
             </p>
+            <div className="flex flex-row items-center gap-1">
+              <input
+                type="checkbox"
+                className="checkbox checkbox-primary bg-base-100"
+                checked={keepSitzplatzAssignments}
+                onChange={(e) => setKeepSitzplatzAssignments(e.target.checked)}
+              />
+              <span className="label-text">
+                Sitzplätze behalten ihre Zuweisungen
+              </span>
+            </div>
             {deleteAssignmentsSuccess && (
               <p className="text-green-500 mt-2">
-                Alle Zuweisungen erfolgreich gelöscht!
+                {deleteAssignmentsMessage ||
+                  "Alle Zuweisungen erfolgreich gelöscht!"}
               </p>
             )}
             {deleteAssignmentsError && (
