@@ -13,6 +13,7 @@ import {
   Teams,
 } from "@/app/lib/types";
 import {
+  ChairIcon,
   ElderIcon,
   FunkIcon,
   RaeumungspositionIcon,
@@ -368,6 +369,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                         {zuweisung.position?.raeumungsposition && (
                           <RaeumungspositionIcon />
                         )}
+                        {zuweisung.position?.sitzplatz && <ChairIcon />}
                         {zuweisung.position?.funk && <FunkIcon />}
                         {zuweisung.position?.elder && <ElderIcon />}
                       </span>
