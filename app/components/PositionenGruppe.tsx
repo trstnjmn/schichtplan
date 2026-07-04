@@ -288,6 +288,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                             />
                           )}
                         </div>
+                        {gruppe.positionen[0]?.language}
                         {gruppe.positionen[0]?.funk && <FunkIcon />}
                         {gruppe.positionen[0]?.raeumungsposition && (
                           <RaeumungspositionIcon />
