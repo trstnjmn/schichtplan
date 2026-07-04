@@ -1,7 +1,13 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
-import { doc, writeBatch, deleteDoc, updateDoc } from "firebase/firestore";
+import React, {
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
+import { doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import {
   Position,
@@ -182,150 +188,143 @@ export default function ZuweisungsSeite() {
     languageFilter,
   ]);
 
-  const availableMitarbeiterCache = useMemo(() => {
-    const cache = new Map<string, AvailableMitarbeiterEntry[]>();
+  const computeAvailableMitarbeiter = useCallback(
+    (
+      position: Position,
+      currentDay: string,
+      ts: TimeSlot,
+    ): AvailableMitarbeiterEntry[] => {
+      if (!position.tags || !position.positionsId) return [];
 
-    positionen.forEach((position) => {
-      if (!position.tags || !position.positionsId) return;
+      const filtered = mitarbeiterListe.filter((mitarbeiter) => {
+        const matchesCriteria =
+          (!position.team || mitarbeiter.team === position.team) &&
+          (!position.funk || mitarbeiter.funk) &&
+          (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
+          (!position.elder || mitarbeiter.elder);
 
-      position.tags.forEach((tag) => {
-        tag.timeSlots.forEach((ts) => {
-          const cacheKey = `${position.positionsId}-${tag.tag}-${ts.von}-${ts.bis}`;
+        if (!matchesCriteria) return false;
 
-          const filtered = mitarbeiterListe.filter((mitarbeiter) => {
-            const matchesCriteria =
-              (!position.team || mitarbeiter.team === position.team) &&
-              (!position.funk || mitarbeiter.funk) &&
-              (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
-              (!position.elder || mitarbeiter.elder);
-
-            const mitarbeiterAvailabilityForDay =
-              mitarbeiter.verfuegbareSchichten?.find(
-                (verfuegbarkeit) => verfuegbarkeit.tag === tag.tag,
-              );
-
-            const isTimeSlotAvailable =
-              mitarbeiterAvailabilityForDay?.timeSlots?.some(
-                (mitarbeiterTimeSlot) => {
-                  const positionStartMinutes =
-                    parseInt(ts.von.split(":")[0]) * 60 +
-                    parseInt(ts.von.split(":")[1]);
-                  const positionEndMinutes =
-                    parseInt(ts.bis.split(":")[0]) * 60 +
-                    parseInt(ts.bis.split(":")[1]);
-                  const mitarbeiterStartMinutes =
-                    parseInt(mitarbeiterTimeSlot.von.split(":")[0]) * 60 +
-                    parseInt(mitarbeiterTimeSlot.von.split(":")[1]);
-                  const mitarbeiterEndMinutes =
-                    parseInt(mitarbeiterTimeSlot.bis.split(":")[0]) * 60 +
-                    parseInt(mitarbeiterTimeSlot.bis.split(":")[1]);
-
-                  return (
-                    positionStartMinutes >= mitarbeiterStartMinutes &&
-                    positionEndMinutes <= mitarbeiterEndMinutes
-                  );
-                },
-              );
-
-            let isAssignedToOverlappingSlot = false;
-            const currentDay = tag.tag;
-            positionen.forEach((p) => {
-              if (
-                p.positionsId !== position.positionsId &&
-                p.positionsId &&
-                p.assignments
-              ) {
-                Object.entries(p.assignments).forEach(
-                  ([otherTimeSlotKey, assignedDetails]) => {
-                    const assignedMitarbeiterId =
-                      assignedDetails?.mitarbeiterId;
-                    if (
-                      assignedMitarbeiterId === mitarbeiter.mitarbeiterId &&
-                      otherTimeSlotKey.startsWith(currentDay)
-                    ) {
-                      const otherAssignedPosition = positionen.find(
-                        (p_) => p_.positionsId === p.positionsId,
-                      );
-                      const otherAssignedTimeSlot =
-                        otherAssignedPosition?.tags?.find(
-                          (t) => t.tag === currentDay,
-                        )?.timeSlots?.[
-                          parseInt(otherTimeSlotKey.split("-")[1])
-                        ];
-
-                      if (otherAssignedTimeSlot) {
-                        const posStartMin =
-                          parseInt(ts.von.split(":")[0]) * 60 +
-                          parseInt(ts.von.split(":")[1]);
-                        const posEndMin =
-                          parseInt(ts.bis.split(":")[0]) * 60 +
-                          parseInt(ts.bis.split(":")[1]);
-                        const otherStartMin =
-                          parseInt(otherAssignedTimeSlot.von.split(":")[0]) *
-                            60 +
-                          parseInt(otherAssignedTimeSlot.von.split(":")[1]);
-                        const otherEndMin =
-                          parseInt(otherAssignedTimeSlot.bis.split(":")[0]) *
-                            60 +
-                          parseInt(otherAssignedTimeSlot.bis.split(":")[1]);
-
-                        const overlaps =
-                          otherEndMin > posStartMin &&
-                          otherStartMin < posEndMin;
-                        if (overlaps) {
-                          isAssignedToOverlappingSlot = true;
-                        }
-                      }
-                    }
-                  },
-                );
-              }
-            });
-
-            return (
-              matchesCriteria &&
-              isTimeSlotAvailable &&
-              !isAssignedToOverlappingSlot
-            );
-          });
-
-          cache.set(
-            cacheKey,
-            filtered.map((mitarbeiter) => {
-              const languageMismatch =
-                position.language &&
-                !mitarbeiter.languages?.includes(position.language);
-              let assignedShiftsCount = 0;
-              const currentDay = tag.tag;
-              positionen.forEach((pos_) => {
-                if (pos_.assignments && pos_.positionsId) {
-                  Object.entries(pos_.assignments).forEach(
-                    ([timeSlotKey_, assignedDetails_]) => {
-                      const assignedMitarbeiterId_ =
-                        assignedDetails_?.mitarbeiterId;
-                      if (
-                        assignedMitarbeiterId_ === mitarbeiter.mitarbeiterId &&
-                        timeSlotKey_.startsWith(currentDay)
-                      ) {
-                        assignedShiftsCount++;
-                      }
-                    },
-                  );
-                }
-              });
-              return {
-                mitarbeiter,
-                languageMismatch: !!languageMismatch,
-                assignedShiftsCount,
-              };
-            }),
+        const mitarbeiterAvailabilityForDay =
+          mitarbeiter.verfuegbareSchichten?.find(
+            (verfuegbarkeit) => verfuegbarkeit.tag === currentDay,
           );
-        });
-      });
-    });
 
-    return cache;
-  }, [mitarbeiterListe, positionen]);
+        const isTimeSlotAvailable =
+          mitarbeiterAvailabilityForDay?.timeSlots?.some(
+            (mitarbeiterTimeSlot) => {
+              const positionStartMinutes =
+                parseInt(ts.von.split(":")[0]) * 60 +
+                parseInt(ts.von.split(":")[1]);
+              const positionEndMinutes =
+                parseInt(ts.bis.split(":")[0]) * 60 +
+                parseInt(ts.bis.split(":")[1]);
+              const mitarbeiterStartMinutes =
+                parseInt(mitarbeiterTimeSlot.von.split(":")[0]) * 60 +
+                parseInt(mitarbeiterTimeSlot.von.split(":")[1]);
+              const mitarbeiterEndMinutes =
+                parseInt(mitarbeiterTimeSlot.bis.split(":")[0]) * 60 +
+                parseInt(mitarbeiterTimeSlot.bis.split(":")[1]);
+
+              return (
+                positionStartMinutes >= mitarbeiterStartMinutes &&
+                positionEndMinutes <= mitarbeiterEndMinutes
+              );
+            },
+          );
+
+        if (!isTimeSlotAvailable) return false;
+
+        let hasOverlap = false;
+        const currentAssignments = assignmentsRef.current;
+        positionen.forEach((p) => {
+          if (
+            p.positionsId !== position.positionsId &&
+            p.positionsId &&
+            p.assignments
+          ) {
+            const positionAssignments =
+              currentAssignments[p.positionsId] || p.assignments;
+            Object.entries(positionAssignments).forEach(
+              ([otherTimeSlotKey, assignedDetails]) => {
+                const assignedMitarbeiterId = assignedDetails?.mitarbeiterId;
+                if (
+                  assignedMitarbeiterId === mitarbeiter.mitarbeiterId &&
+                  otherTimeSlotKey.startsWith(currentDay)
+                ) {
+                  const otherAssignedPosition = positionen.find(
+                    (p_) => p_.positionsId === p.positionsId,
+                  );
+                  const otherAssignedTimeSlot =
+                    otherAssignedPosition?.tags?.find(
+                      (t) => t.tag === currentDay,
+                    )?.timeSlots?.[parseInt(otherTimeSlotKey.split("-")[1])];
+
+                  if (otherAssignedTimeSlot) {
+                    const posStartMin =
+                      parseInt(ts.von.split(":")[0]) * 60 +
+                      parseInt(ts.von.split(":")[1]);
+                    const posEndMin =
+                      parseInt(ts.bis.split(":")[0]) * 60 +
+                      parseInt(ts.bis.split(":")[1]);
+                    const otherStartMin =
+                      parseInt(otherAssignedTimeSlot.von.split(":")[0]) * 60 +
+                      parseInt(otherAssignedTimeSlot.von.split(":")[1]);
+                    const otherEndMin =
+                      parseInt(otherAssignedTimeSlot.bis.split(":")[0]) * 60 +
+                      parseInt(otherAssignedTimeSlot.bis.split(":")[1]);
+
+                    if (
+                      otherEndMin > posStartMin &&
+                      otherStartMin < posEndMin
+                    ) {
+                      hasOverlap = true;
+                    }
+                  }
+                }
+              },
+            );
+          }
+        });
+
+        return !hasOverlap;
+      });
+
+      return filtered.map((mitarbeiter) => {
+        const languageMismatch =
+          position.language &&
+          !mitarbeiter.languages?.includes(position.language);
+        let assignedShiftsCount = 0;
+        const currentAssignments = assignmentsRef.current;
+        positionen.forEach((pos_) => {
+          if (pos_.assignments && pos_.positionsId) {
+            const posAssignments =
+              currentAssignments[pos_.positionsId] || pos_.assignments;
+            Object.entries(posAssignments).forEach(
+              ([timeSlotKey_, assignedDetails_]) => {
+                const assignedMitarbeiterId_ = assignedDetails_?.mitarbeiterId;
+                if (
+                  assignedMitarbeiterId_ === mitarbeiter.mitarbeiterId &&
+                  timeSlotKey_.startsWith(currentDay)
+                ) {
+                  assignedShiftsCount++;
+                }
+              },
+            );
+          }
+        });
+        return {
+          mitarbeiter,
+          languageMismatch: !!languageMismatch,
+          assignedShiftsCount,
+        };
+      });
+    },
+    [mitarbeiterListe, positionen],
+  );
+
+  const assignmentsRef = useRef(assignments);
+  assignmentsRef.current = assignments;
 
   const getAvailableMitarbeiter = useCallback(
     (
@@ -334,10 +333,13 @@ export default function ZuweisungsSeite() {
       positionTimeSlot: TimeSlot,
     ): AvailableMitarbeiterEntry[] => {
       if (!position.positionsId) return [];
-      const cacheKey = `${position.positionsId}-${currentDay}-${positionTimeSlot.von}-${positionTimeSlot.bis}`;
-      return availableMitarbeiterCache.get(cacheKey) || [];
+      return computeAvailableMitarbeiter(
+        position,
+        currentDay,
+        positionTimeSlot,
+      );
     },
-    [availableMitarbeiterCache],
+    [computeAvailableMitarbeiter],
   );
 
   const handleAssignmentChange = async (
@@ -346,10 +348,8 @@ export default function ZuweisungsSeite() {
     mitarbeiterId: string,
   ) => {
     try {
-      const batch = writeBatch(db);
-      const positionDocRef = doc(db, "position", positionsId);
-
-      const existingDetails = assignments[positionsId]?.[timeSlotKey];
+      const existingDetails =
+        assignmentsRef.current[positionsId]?.[timeSlotKey];
 
       let newAssignmentDetails: AssignmentDetails;
       if (mitarbeiterId === "none" || mitarbeiterId === "") {
@@ -362,8 +362,9 @@ export default function ZuweisungsSeite() {
         };
       }
 
+      const currentForPosition = assignmentsRef.current[positionsId] || {};
       const newAssignmentsForPosition = {
-        ...(assignments[positionsId] || {}),
+        ...currentForPosition,
         [timeSlotKey]: newAssignmentDetails,
       };
 
@@ -371,13 +372,17 @@ export default function ZuweisungsSeite() {
         delete newAssignmentsForPosition[timeSlotKey];
       }
 
-      batch.update(positionDocRef, { assignments: newAssignmentsForPosition });
-      await batch.commit();
-
+      // Optimistisches Update - UI sofort aktualisieren
       setAssignments((prev) => ({
         ...prev,
         [positionsId]: newAssignmentsForPosition,
       }));
+
+      // Firestore Write im Hintergrund
+      const positionDocRef = doc(db, "position", positionsId);
+      await updateDoc(positionDocRef, {
+        assignments: newAssignmentsForPosition,
+      });
     } catch (error) {
       console.error("Fehler beim Speichern der Zuweisung:", error);
       handleOpenAlertModal("Fehler beim Speichern der Zuweisung.");
