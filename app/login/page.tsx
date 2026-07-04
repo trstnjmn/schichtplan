@@ -15,19 +15,22 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [loginError, setLoginError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    auth.onAuthStateChanged((user) => {
-      if (!user) {
-        router.push("/login");
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      if (user) {
+        router.push("/");
       }
     });
-
-    return;
+    return unsubscribe;
   }, [router]);
 
   const handleSignIn = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setLoginError("");
     try {
       const persistence = rememberMe
         ? browserLocalPersistence
@@ -40,6 +43,8 @@ export default function Login() {
       setLoginError(
         "Fehler bei der Anmeldung. Bitte überprüfe deine Zugangsdaten.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -117,8 +122,16 @@ export default function Login() {
                   name="submitButton"
                   className="btn btn-primary"
                   onClick={handleSignIn}
+                  disabled={isSubmitting}
                 >
-                  Anmelden
+                  {isSubmitting ? (
+                    <>
+                      <span className="loading loading-spinner"></span>
+                      Wird angemeldet...
+                    </>
+                  ) : (
+                    "Anmelden"
+                  )}
                 </button>
               </div>
             </form>

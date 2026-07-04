@@ -34,6 +34,7 @@ const AddTeam = ({
   const [newLinkTitle, setNewLinkTitle] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
   const [color, setColor] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (initialData) {
@@ -71,6 +72,8 @@ const AddTeam = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     if (!teamName.trim()) {
       console.error("Teamname darf nicht leer sein.");
@@ -133,6 +136,8 @@ const AddTeam = ({
       }
     } catch (error) {
       console.error("Fehler beim Speichern des Teams:", error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -263,8 +268,19 @@ const AddTeam = ({
               >
                 Abbrechen
               </button>
-              <button type="submit" className="btn btn-primary">
-                Speichern
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <span className="loading loading-spinner"></span>
+                    Speichern...
+                  </>
+                ) : (
+                  "Speichern"
+                )}
               </button>
             </div>
           </form>

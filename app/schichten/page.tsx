@@ -40,12 +40,12 @@ export default function ZuweisungsSeite() {
     mitarbeiterListe,
     positionenListe: positionenFromContext,
     teams,
+    dataLoaded,
   } = useData();
   const [positionen, setPositionen] = useState<Position[]>([]);
   const [assignments, setAssignments] = useState<
     Record<string, Record<string, AssignmentDetails>>
   >({});
-  const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [positionToEdit, setPositionToEdit] = useState<Position | null>(null);
   const [filter, setFilter] = useState<string>("");
@@ -114,7 +114,6 @@ export default function ZuweisungsSeite() {
         return prev;
       return initialAssignments;
     });
-    setLoading(false);
   }, [positionenFromContext]);
 
   const filteredPositionen = useMemo(() => {
@@ -471,7 +470,7 @@ export default function ZuweisungsSeite() {
     setIsModalOpen(false);
   };
 
-  if (loading && positionen.length === 0 && mitarbeiterListe.length === 0) {
+  if (!dataLoaded) {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>

@@ -24,6 +24,7 @@ const AddEditMitarbeiterModal = ({
   onMitarbeiterUpdated,
 }: AddEditMitarbeiterModalProps) => {
   const { teams, settings } = useData();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [name, setName] = useState("");
   const [extraschicht, setExtraschicht] = useState(false);
   const [funk, setFunk] = useState(false);
@@ -89,6 +90,8 @@ const AddEditMitarbeiterModal = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     const mitarbeiterData: Mitarbeiter = {
       name,
@@ -128,6 +131,8 @@ const AddEditMitarbeiterModal = ({
         "Fehler beim Hinzufügen / Aktualisieren des Mitarbeiters:",
         error,
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -304,8 +309,21 @@ const AddEditMitarbeiterModal = ({
               <button type="button" className="btn" onClick={onClose}>
                 Abbrechen
               </button>
-              <button type="submit" className="btn btn-primary">
-                {initialData ? "Speichern" : "Hinzufügen"}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <span className="loading loading-spinner"></span>
+                    {initialData ? "Speichern..." : "Hinzufügen..."}
+                  </>
+                ) : initialData ? (
+                  "Speichern"
+                ) : (
+                  "Hinzufügen"
+                )}
               </button>
             </div>
           </form>
