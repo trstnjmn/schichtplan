@@ -320,7 +320,9 @@ export default function Settings() {
         </div>
       </div>
       <div className="divider my-4"></div>
-      <BackupRestore />
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 mb-4 p-4">
+        <BackupRestore />
+      </div>
     </div>
   );
 }
