@@ -9,7 +9,6 @@ import {
   ElderIcon,
   EditIcon,
   TrashIcon,
-  TeamHeader,
 } from "@/app/components/Icons";
 import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
@@ -77,9 +76,9 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
           >
             <div className="card-header flex items-center justify-between gap-2 p-0">
               <h2 className="card-title">{mitarbeiterItem.name}</h2>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2">
                 <button
-                  className="btn btn-text"
+                  className="btn btn-text p-0"
                   aria-label="Mitarbeiter bearbeiten"
                   title="Mitarbeiter bearbeiten"
                   onClick={() => handleEdit(mitarbeiterItem)}
@@ -87,7 +86,7 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
                   <EditIcon />
                 </button>
                 <button
-                  className="btn btn-text text-error"
+                  className="btn btn-text text-error p-0"
                   aria-label="Mitarbeiter Löschen"
                   title="Löschen"
                   onClick={() => handleDelete(mitarbeiterItem)}
@@ -98,40 +97,43 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
             </div>
             <div className="card-body p-0 font-base">
               <div
-                className="w-full h-1 rounded-lg mb-4"
+                className="w-full h-1 rounded-lg mb-2"
                 style={{
                   backgroundColor:
                     teams.find((t) => t.team === mitarbeiterItem.team)?.color ||
                     "#000000",
                 }}
               ></div>
-              <div className="flex flex-row items-center gap-2">
-                <div className="flex flex-row">
-                  <span className="font-bold mr-2">Team:</span>
-                  <TeamHeader teamHeader={mitarbeiterItem.team} />
+              <div className="flex flex-col gap-1">
+                <div className="flex flex-row justify-between gap-2">
+                  <div className="flex flex-row">
+                    <span className="font-bold mr-2">Team: </span>{" "}
+                    {mitarbeiterItem.team}
+                  </div>
+                  <div className="flex flex-row gap-1">
+                    {mitarbeiterItem.extraschicht && <ExtraSchichtIcon />}
+                    {mitarbeiterItem.funk && <FunkIcon />}
+                    {mitarbeiterItem.raeumungsposition && (
+                      <RaeumungspositionIcon />
+                    )}
+                    {mitarbeiterItem.elder && <ElderIcon />}
+                  </div>
                 </div>
-                {mitarbeiterItem.extraschicht && <ExtraSchichtIcon />}
-                {mitarbeiterItem.funk && <FunkIcon />}
-                {mitarbeiterItem.raeumungsposition && <RaeumungspositionIcon />}
-                {mitarbeiterItem.elder && <ElderIcon />}
-              </div>
-              <div className="max-h-18 overflow-auto">
-                <p>
-                  <span className="font-bold mr-2">Info:</span>
-                  {mitarbeiterItem.details || "-"}{" "}
-                </p>
-              </div>
-              <div>
-                <p>
+                <div>
                   <span className="font-bold mr-2">Sprachen:</span>
                   {mitarbeiterItem.languages.map((language, index) => (
                     <span key={index} className="mr-2">
-                      {language};
+                      {language}
                     </span>
                   )) || <span>-</span>}
-                </p>
+                </div>
+                <div>
+                  <span className="font-bold mr-2">Info:</span>
+                  {mitarbeiterItem.details || "-"}{" "}
+                </div>
               </div>
-              <p className="font-bold mt-2">Verfügbare Zeiten:</p>
+
+              <p className="font-bold">Verfügbare Zeiten:</p>
               {normalizedSchichten
                 .sort(
                   (a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag),
