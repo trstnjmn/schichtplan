@@ -6,7 +6,6 @@ import {
   ElderIcon,
   FunkIcon,
   RaeumungspositionIcon,
-  TeamHeader,
   ChairIcon,
 } from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
@@ -277,18 +276,16 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                 <tr key={gruppe.positionName}>
                   <td>
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                      <div className="flex items-center gap-4 mt-6">
-                        <p className="text-2xl font-bold">
-                          {gruppe.positionName}
+                      <div className="flex items-center gap-2 mt-4">
+                        <h2 className="text-2xl">
+                          <span className="font-bold">
+                            {gruppe.positionName}
+                          </span>
+                        </h2>
+                        <p className="text-xl ml-2">
+                          {gruppe.positionen[0]?.team} /{" "}
+                          {gruppe.positionen[0]?.language}
                         </p>
-                        <div className="text-2xl font-bold">
-                          {gruppe.positionen[0]?.team && (
-                            <TeamHeader
-                              teamHeader={gruppe.positionen[0].team}
-                            />
-                          )}
-                        </div>
-                        {gruppe.positionen[0]?.language}
                         {gruppe.positionen[0]?.funk && <FunkIcon />}
                         {gruppe.positionen[0]?.raeumungsposition && (
                           <RaeumungspositionIcon />
@@ -297,21 +294,27 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                         {gruppe.positionen[0]?.sitzplatz && <ChairIcon />}
                       </div>
 
-                      {type === "all" && (
-                        <div className="badge badge-warning">
-                          {
-                            gruppe.positionen.filter((p) => {
-                              const assignmentDetails =
-                                p.assignments?.[p.timeSlotKey];
-                              return (
-                                !assignmentDetails ||
-                                !assignmentDetails.mitarbeiterId
-                              );
-                            }).length
-                          }{" "}
-                          offen
-                        </div>
-                      )}
+                      {type === "all" &&
+                        (() => {
+                          const offeneAnzahl = gruppe.positionen.filter((p) => {
+                            const assignmentDetails =
+                              p.assignments?.[p.timeSlotKey];
+                            return (
+                              !assignmentDetails ||
+                              !assignmentDetails.mitarbeiterId
+                            );
+                          }).length;
+
+                          return offeneAnzahl === 0 ? (
+                            <div className="badge badge-success">
+                              Alle zugewiesen
+                            </div>
+                          ) : (
+                            <div className="badge badge-error">
+                              {offeneAnzahl} Schichten offen
+                            </div>
+                          );
+                        })()}
                     </div>
                     <div
                       className="w-full h-1 rounded-lg mb-4"
