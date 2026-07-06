@@ -463,11 +463,135 @@ export default function ZuweisungsSeite() {
   };
 
   const handlePositionUpdated = (updatedPosition: Position) => {
-    setPositionen((prev) =>
-      prev.map((p) =>
+    setPositionen((prev) => {
+      const oldPosition = prev.find(
+        (p) => p.positionsId === updatedPosition.positionsId,
+      );
+      if (oldPosition) {
+        const propsChanged =
+          oldPosition.team !== updatedPosition.team ||
+          oldPosition.funk !== updatedPosition.funk ||
+          oldPosition.raeumungsposition !== updatedPosition.raeumungsposition ||
+          oldPosition.elder !== updatedPosition.elder ||
+          JSON.stringify(oldPosition.tags) !==
+            JSON.stringify(updatedPosition.tags);
+
+        if (propsChanged && updatedPosition.positionsId) {
+          const currentAssignments =
+            assignmentsRef.current[updatedPosition.positionsId];
+          if (currentAssignments) {
+            const updatedAssignments: Record<string, AssignmentDetails> = {};
+            const removedEntries: string[] = [];
+
+            Object.entries(currentAssignments).forEach(
+              ([timeSlotKey, details]) => {
+                if (!details?.mitarbeiterId) return;
+                const mitarbeiter = mitarbeiterListe.find(
+                  (m) => m.mitarbeiterId === details.mitarbeiterId,
+                );
+                if (!mitarbeiter) {
+                  removedEntries.push(details.mitarbeiterId);
+                  return;
+                }
+
+                const matchesCriteria =
+                  (!updatedPosition.team ||
+                    mitarbeiter.team === updatedPosition.team) &&
+                  (!updatedPosition.funk || mitarbeiter.funk) &&
+                  (!updatedPosition.raeumungsposition ||
+                    mitarbeiter.raeumungsposition) &&
+                  (!updatedPosition.elder || mitarbeiter.elder);
+
+                if (!matchesCriteria) {
+                  removedEntries.push(mitarbeiter.name);
+                  return;
+                }
+
+                const [day] = timeSlotKey.split("-");
+                const tag = updatedPosition.tags?.find((t) => t.tag === day);
+                const tsIndex = parseInt(timeSlotKey.split("-")[1]);
+                const ts = tag?.timeSlots?.[tsIndex];
+                if (ts) {
+                  let hasOverlap = false;
+                  prev.forEach((p) => {
+                    if (
+                      p.positionsId !== updatedPosition.positionsId &&
+                      p.positionsId
+                    ) {
+                      const otherAssignments =
+                        assignmentsRef.current[p.positionsId] || {};
+                      Object.entries(otherAssignments).forEach(
+                        ([otherKey, otherDetails]) => {
+                          if (
+                            otherDetails?.mitarbeiterId ===
+                              mitarbeiter.mitarbeiterId &&
+                            otherKey.startsWith(day)
+                          ) {
+                            const otherTag = p.tags?.find((t) => t.tag === day);
+                            const otherTsIndex = parseInt(
+                              otherKey.split("-")[1],
+                            );
+                            const otherTs = otherTag?.timeSlots?.[otherTsIndex];
+                            if (otherTs) {
+                              const posStart =
+                                parseInt(ts.von.split(":")[0]) * 60 +
+                                parseInt(ts.von.split(":")[1]);
+                              const posEnd =
+                                parseInt(ts.bis.split(":")[0]) * 60 +
+                                parseInt(ts.bis.split(":")[1]);
+                              const otherStart =
+                                parseInt(otherTs.von.split(":")[0]) * 60 +
+                                parseInt(otherTs.von.split(":")[1]);
+                              const otherEnd =
+                                parseInt(otherTs.bis.split(":")[0]) * 60 +
+                                parseInt(otherTs.bis.split(":")[1]);
+                              if (otherEnd > posStart && otherStart < posEnd) {
+                                hasOverlap = true;
+                              }
+                            }
+                          }
+                        },
+                      );
+                    }
+                  });
+
+                  if (hasOverlap) {
+                    removedEntries.push(mitarbeiter.name);
+                    return;
+                  }
+                }
+
+                updatedAssignments[timeSlotKey] = details;
+              },
+            );
+
+            if (removedEntries.length > 0) {
+              const uniqueRemoved = [...new Set(removedEntries)];
+              const positionDocRef = doc(
+                db,
+                "position",
+                updatedPosition.positionsId,
+              );
+              updateDoc(positionDocRef, {
+                assignments: updatedAssignments,
+              }).catch(console.error);
+
+              setAssignments((prev) => ({
+                ...prev,
+                [updatedPosition.positionsId!]: updatedAssignments,
+              }));
+
+              handleOpenAlertModal(
+                `Die Position wurde geändert. Folgende Zuweisungen wurden entfernt, da sie nicht mehr gültig sind:\n- ${uniqueRemoved.join("\n- ")}`,
+              );
+            }
+          }
+        }
+      }
+      return prev.map((p) =>
         p.positionsId === updatedPosition.positionsId ? updatedPosition : p,
-      ),
-    );
+      );
+    });
     setIsModalOpen(false);
   };
 
