@@ -192,12 +192,14 @@ export default function Home() {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-            <SearchInput
-              searchTerm={searchTermMitarbeiter}
-              setSearchTerm={setSearchTermMitarbeiter}
-              placeholder="Suchen…"
-            />
+          <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+            <div className="col-span-2 xl:col-span-1">
+              <SearchInput
+                searchTerm={searchTermMitarbeiter}
+                setSearchTerm={setSearchTermMitarbeiter}
+                placeholder="Suchen…"
+              />
+            </div>
             <TeamFilter
               filterValue={teamFilterPositionen}
               onChange={setTeamFilterPositionen}
@@ -206,14 +208,14 @@ export default function Home() {
               filterValue={languageFilter}
               onChange={setLanguageFilter}
             />
-            <label className="flex items-center gap-1">
+            <label className="flex items-center gap-1 col-span-2 xl:col-span-1">
               <input
                 className="checkbox checkbox-error bg-base-100"
                 type="checkbox"
                 checked={openPositions}
                 onChange={(e) => setOpenPositions(e.target.checked)}
               />
-              Offene Schichten Anzeigen
+              Offene Schichten
             </label>
             {isAdmin && (
               <label className="flex items-center gap-1">
