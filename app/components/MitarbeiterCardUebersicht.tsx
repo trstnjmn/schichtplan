@@ -279,34 +279,29 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   return (
     <div className="card bg-base-100 shadow-xl p-4">
       <div className="card-header p-0">
-        <div className="card-title">
-          <div className="flex justify-between mb-2">
-            <h2>{mitarbeiter.name}</h2>
-            <div className="card-actions flex justify-end">
-              <button
-                onClick={handleFavoriteClick}
-                className="btn btn-circle btn-sm"
-                aria-label={
-                  isFavorite ? "Remove from favorites" : "Add to favorites"
-                }
-              >
-                {isFavorite ? <HeartIcon /> : <HeartIconOutline />}
-              </button>
-            </div>
+        <div className="flex justify-between mb-2">
+          <div className="flex flex-col">
+            <h2 className="card-title">{mitarbeiter.name}</h2>
+            <p>
+              Team: {mitarbeiter.team} / {mitarbeiter.languages}
+            </p>
           </div>
-          <div className="flex justify-between mb-2">
-            <p>Team: {mitarbeiter.team}</p>
-            <div className="flex gap-2 items-center">
-              {mitarbeiter.raeumungsposition && <RaeumungspositionIcon />}
-              {mitarbeiter.funk && <FunkIcon />}
-              {mitarbeiter.elder && <ElderIcon />}
-            </div>
+          <div className="card-actions flex justify-end align-items-center">
+            <button
+              onClick={handleFavoriteClick}
+              className="btn btn-circle btn-md"
+              aria-label={
+                isFavorite ? "Remove from favorites" : "Add to favorites"
+              }
+            >
+              {isFavorite ? <HeartIcon /> : <HeartIconOutline />}
+            </button>
           </div>
-          <div
-            className="w-full h-1 rounded-lg mb-4"
-            style={{ backgroundColor: employeeTeam?.color || "#000000" }}
-          ></div>
         </div>
+        <div
+          className="w-full h-1 rounded-lg mb-4"
+          style={{ backgroundColor: employeeTeam?.color || "#000000" }}
+        ></div>
       </div>
       <div className="card-body p-0">
         {isFavorite && currentActiveShift && (
@@ -336,10 +331,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
             </div>
           )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2">
           {collectedZuweisungen.length > 0 ? (
             <div
-              className={`flex flex-col ${isFavorite ? "col-span-1" : "col-span-2"}`}
+              className={`flex flex-col gap-2 ${isFavorite ? "col-span-1" : "col-span-2"}`}
             >
               {collectedZuweisungen.map((zuweisung, index) => {
                 const isActive = isCurrentTimeSlotActive(
@@ -350,7 +345,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 return (
                   <div key={index}>
                     <div
-                      className={`flex flex-wrap bg-base-200 items-center p-2 mb-2 rounded-lg ${isActive ? "bg-green-200" : "hover:bg-base-300/10"} ${isFavorite ? " " : "justify-between"}`}
+                      className={`flex flex-wrap justify-between bg-base-200 items-center p-2 rounded-lg ${isActive ? "bg-green-200" : "hover:bg-base-300/10"}`}
                       style={{
                         cursor: zuweisung.position?.details
                           ? "pointer"
@@ -358,26 +353,28 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                       }}
                       onClick={() => openModal(index)}
                     >
-                      <span className="font-bold ml-2">
-                        {zuweisung.position?.position}
-                      </span>
-                      <span className="ml-2">
-                        {zuweisung.tag} {zuweisung.timeSlot.von} -{" "}
-                        {zuweisung.timeSlot.bis}
-                      </span>
-                      <span className="flex flex-row gap-1 ml-2">
+                      <div className="flex gap-2">
+                        <span className="font-bold ml-2">
+                          {zuweisung.position?.position}
+                        </span>
+                        <span className="ml-2">
+                          {zuweisung.tag} {zuweisung.timeSlot.von} -{" "}
+                          {zuweisung.timeSlot.bis}
+                        </span>
+                      </div>
+                      {isFavorite && (
+                        <span className="ml-2">
+                          {zuweisung.position?.wegweiser}
+                        </span>
+                      )}
+                      <div className="flex flex-row gap-1 ml-2">
                         {zuweisung.position?.raeumungsposition && (
                           <RaeumungspositionIcon />
                         )}
                         {zuweisung.position?.sitzplatz && <ChairIcon />}
                         {zuweisung.position?.funk && <FunkIcon />}
                         {zuweisung.position?.elder && <ElderIcon />}
-                      </span>
-                      {isFavorite && (
-                        <span className="ml-2">
-                          {zuweisung.position?.wegweiser}
-                        </span>
-                      )}
+                      </div>
                     </div>
                     {openModalIndex === index && (
                       <div
@@ -391,11 +388,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                         >
                           <div className="modal-header">
                             <h1 className="modal-title">
-                              <span>{zuweisung.position?.position}</span>
-                              <span className="ml-4 font-light text-base">
-                                {zuweisung.tag} {zuweisung.timeSlot.von} -{" "}
-                                {zuweisung.timeSlot.bis} Uhr
-                              </span>
+                              {zuweisung.position?.position}
                             </h1>
                             <button
                               type="button"
@@ -410,18 +403,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                           <div className="modal-body flex flex-col gap-2">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               <div className="flex flex-col justify-start gap-2">
-                                {zuweisung.position?.position && (
-                                  <p>
-                                    <span className="font-bold">
-                                      Position:{" "}
-                                    </span>
-                                    {zuweisung.position.position}
-                                  </p>
-                                )}
                                 {zuweisung.timeSlot.von && (
                                   <p>
                                     <span className="font-bold">Zeit: </span>
-                                    {zuweisung.timeSlot.von} -{" "}
+                                    {zuweisung.tag}: {zuweisung.timeSlot.von} -{" "}
                                     {zuweisung.timeSlot.bis} Uhr
                                   </p>
                                 )}
@@ -505,7 +490,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                               <div className="flex flex-col">
                                 <p className="font-semibold">Hinweis:</p>
                                 <RichTextContent
-                                  content={zuweisung.position?.details || ""}
+                                  content={zuweisung.position?.details}
                                 />
                               </div>
                             )}
