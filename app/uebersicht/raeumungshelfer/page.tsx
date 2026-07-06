@@ -41,11 +41,14 @@ export default function RaeumungshelferPage() {
 
   return (
     <div className="p-4 bg-base-200">
-      <div className="mb-4">
-        <TeamFilter
-          filterValue={teamFilterPositionen}
-          onChange={setTeamFilterPositionen}
-        />
+      <h2 className="text-2xl font-bold mb-2">Übersicht Räumungshelfer</h2>
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4">
+        <div className="col-span-2 xl:col-span-1">
+          <TeamFilter
+            filterValue={teamFilterPositionen}
+            onChange={setTeamFilterPositionen}
+          />
+        </div>
       </div>
       <RaeumungsPositionenTable
         positionenListe={filteredRaeumungsPositionen}

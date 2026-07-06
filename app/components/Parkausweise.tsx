@@ -308,161 +308,89 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
           )}
         </div>
       )}
-      <div className="card bg-base-100 shadow-xl p-4 mt-4">
-        <div className="overflow-x-auto w-full">
-          <table className="table-striped table">
-            <thead>
-              <tr>
-                <th>Position</th>
-                <th className="hidden md:table-cell">Zeit</th>
-                <th className="hidden md:table-cell">Ordner</th>
-                <th className="hidden md:table-cell">Team</th>
-                {isAdmin && <th className="hidden md:table-cell">Abgegeben</th>}
-                {isAdmin && <th className="hidden md:table-cell">Erhalten</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {earlyMorningShifts.map((shift) => {
-                const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(
-                  shift.positionDetails,
-                  shift.timeSlotKey,
-                );
+      <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
+        {earlyMorningShifts.map((shift) => {
+          const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(
+            shift.positionDetails,
+            shift.timeSlotKey,
+          );
 
-                return (
-                  <tr
-                    key={shift.positionDetails.positionsId + shift.timeSlotKey}
-                  >
-                    <td>
-                      {shift.positionDetails.position}
-                      <div className="md:hidden md:mb-1 flex flex-row gap-2 mt-2">
-                        <span className="badge badge-outline">
-                          {shift.day} {shift.timeSlot.von}-{shift.timeSlot.bis}
-                        </span>
-                        {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
-                          <span className="badge badge-outline badge-success">
-                            {zugewiesenerMitarbeiterName}
-                          </span>
-                        ) : (
-                          <span className="badge badge-outline badge-error">
-                            Nicht zugewiesen
-                          </span>
-                        )}
-                        <TeamHeader teamHeader={shift.positionDetails.team} />
-                        <label className="md:hidden flex items-center gap-1">
-                          <input
-                            type="checkbox"
-                            className="checkbox checkbox-primary"
-                            checked={
-                              shift.positionDetails.parkausweisAbgegeben ||
-                              false
-                            }
-                            onChange={(e) =>
-                              shift.positionDetails.positionsId &&
-                              handleParkausweisAbgegebenToggle(
-                                shift.positionDetails.positionsId,
-                                e.target.checked,
-                              )
-                            }
-                            disabled={!isAdmin}
-                          />
-                          <span className="text-sm">Abgegeben</span>
-                        </label>
-                        <label className="md:hidden flex items-center gap-1">
-                          <input
-                            type="checkbox"
-                            className="checkbox checkbox-secondary"
-                            checked={
-                              shift.positionDetails.parkausweisErhalten || false
-                            }
-                            onChange={(e) =>
-                              shift.positionDetails.positionsId &&
-                              handleParkausweisErhaltenToggle(
-                                shift.positionDetails.positionsId,
-                                e.target.checked,
-                              )
-                            }
-                            disabled={!isAdmin}
-                          />
-                          <span className="text-sm">Erhalten</span>
-                        </label>
-                      </div>
-                    </td>
-                    <td className="hidden md:table-cell">
-                      {shift.day}: {shift.timeSlot.von} - {shift.timeSlot.bis}
-                    </td>
-                    {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
-                      <td className="hidden md:table-cell">
-                        <span className="badge badge-outline badge-success">
-                          {zugewiesenerMitarbeiterName}
-                        </span>
-                      </td>
-                    ) : (
-                      <td className="hidden md:table-cell">
-                        <span className="badge badge-outline badge-error">
-                          Nicht zugewiesen
-                        </span>
-                      </td>
-                    )}
-                    <td className="hidden md:table-cell">
-                      <TeamHeader teamHeader={shift.positionDetails.team} />
-                    </td>
-                    {isAdmin && (
-                      <td className="hidden md:table-cell">
-                        <label className="flex items-center justify-center">
-                          <input
-                            type="checkbox"
-                            className="checkbox checkbox-primary"
-                            checked={
-                              shift.positionDetails.parkausweisAbgegeben ||
-                              false
-                            }
-                            onChange={(e) =>
-                              shift.positionDetails.positionsId &&
-                              handleParkausweisAbgegebenToggle(
-                                shift.positionDetails.positionsId,
-                                e.target.checked,
-                              )
-                            }
-                            disabled={!isAdmin} // Nur Admins können den Status ändern
-                          />
-                        </label>
-                      </td>
-                    )}
-                    {isAdmin && (
-                      <td className="hidden md:table-cell">
-                        <label className="flex items-center justify-center">
-                          <input
-                            type="checkbox"
-                            className="checkbox checkbox-secondary"
-                            checked={
-                              shift.positionDetails.parkausweisErhalten || false
-                            }
-                            onChange={(e) =>
-                              shift.positionDetails.positionsId &&
-                              handleParkausweisErhaltenToggle(
-                                shift.positionDetails.positionsId,
-                                e.target.checked,
-                              )
-                            }
-                            disabled={!isAdmin}
-                          />
-                        </label>
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-              {earlyMorningShifts.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="text-center">
-                    Keine Früh-Positionen für das ausgewählte Team oder den
-                    ausgewählten Tag vorhanden.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+          return (
+            <div
+              key={shift.positionDetails.positionsId + shift.timeSlotKey}
+              className="card bg-base-100 shadow-xl"
+            >
+              <div className="card-body">
+                <h3 className="card-title text-base">
+                  {shift.positionDetails.position}{" "}
+                  <span className="text-md font-normal ml-2">
+                    {shift.positionDetails.team} /{" "}
+                    {shift.positionDetails.language}
+                  </span>
+                </h3>
+                <div className="flex flex-wrap gap-2 items-center">
+                  <span className="font-bold">{shift.day}:</span>{" "}
+                  {shift.timeSlot.von}-{shift.timeSlot.bis}
+                </div>
+                <div className="flex flex-wrap gap-2 items-center">
+                  {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
+                    <span className="badge badge-outline badge-success">
+                      {zugewiesenerMitarbeiterName}
+                    </span>
+                  ) : (
+                    <span className="badge badge-outline badge-error">
+                      Nicht zugewiesen
+                    </span>
+                  )}
+                </div>
+                {isAdmin && (
+                  <div className="flex gap-4 mt-2">
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-primary checkbox-sm"
+                        checked={
+                          shift.positionDetails.parkausweisAbgegeben || false
+                        }
+                        onChange={(e) =>
+                          shift.positionDetails.positionsId &&
+                          handleParkausweisAbgegebenToggle(
+                            shift.positionDetails.positionsId,
+                            e.target.checked,
+                          )
+                        }
+                      />
+                      <span className="text-sm">Abgegeben</span>
+                    </label>
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-secondary checkbox-sm"
+                        checked={
+                          shift.positionDetails.parkausweisErhalten || false
+                        }
+                        onChange={(e) =>
+                          shift.positionDetails.positionsId &&
+                          handleParkausweisErhaltenToggle(
+                            shift.positionDetails.positionsId,
+                            e.target.checked,
+                          )
+                        }
+                      />
+                      <span className="text-sm">Erhalten</span>
+                    </label>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {earlyMorningShifts.length === 0 && (
+          <div className="col-span-full text-center py-8">
+            Keine Früh-Positionen für das ausgewählte Team oder den ausgewählten
+            Tag vorhanden.
+          </div>
+        )}
       </div>
     </>
   );
