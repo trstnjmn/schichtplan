@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import SitzplatzUebersicht from "@/app/components/SitzplatzUebersicht";
+import React, { useEffect, useState, useMemo } from "react";
 import TeamFilter from "@/app/components/TeamFilter";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
@@ -18,6 +17,54 @@ export default function SitzplaetzePage() {
     return unsubscribe;
   }, []);
 
+  const mitarbeiterMap = useMemo(() => {
+    const map = new Map<string, string>();
+    mitarbeiterListe.forEach((m) => {
+      if (m.mitarbeiterId) {
+        map.set(m.mitarbeiterId, m.name);
+      }
+    });
+    return map;
+  }, [mitarbeiterListe]);
+
+  const sitzplatzPositions = useMemo(() => {
+    return positionenListe
+      .filter(
+        (position) =>
+          position.sitzplatz &&
+          (!teamFilterPositionen || position.team === teamFilterPositionen),
+      )
+      .sort((a, b) => {
+        if (a.team !== b.team) return a.team.localeCompare(b.team);
+        return a.position.localeCompare(b.position);
+      });
+  }, [positionenListe, teamFilterPositionen]);
+
+  const exportRows = useMemo(() => {
+    const rows: { position: string; mitarbeiter: string }[] = [];
+    sitzplatzPositions.forEach((position) => {
+      const namenSet = new Set<string>();
+      if (position.assignments) {
+        Object.values(position.assignments).forEach((details) => {
+          if (
+            details &&
+            typeof details === "object" &&
+            "mitarbeiterId" in details
+          ) {
+            const name = mitarbeiterMap.get(
+              (details as { mitarbeiterId: string }).mitarbeiterId,
+            );
+            if (name) namenSet.add(name);
+          }
+        });
+      }
+      namenSet.forEach((name) => {
+        rows.push({ position: position.position, mitarbeiter: name });
+      });
+    });
+    return rows;
+  }, [sitzplatzPositions, mitarbeiterMap]);
+
   if (!dataLoaded) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -27,22 +74,92 @@ export default function SitzplaetzePage() {
     );
   }
 
+  if (!isAdmin) {
+    return null;
+  }
+
   return (
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">Übersicht Sitzplätze</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-2">
-            <TeamFilter
-              filterValue={teamFilterPositionen}
-              onChange={setTeamFilterPositionen}
-            />
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4">
+            <div className="col-span-2 md:col-span-1">
+              <TeamFilter
+                filterValue={teamFilterPositionen}
+                onChange={setTeamFilterPositionen}
+              />
+            </div>
+            {isAdmin && exportRows.length > 0 && (
+              <div>
+                <button className="btn btn-primary w-full col-span-2 md:col-span-1">
+                  Als Tabelle herunterladen
+                </button>
+              </div>
+            )}
           </div>
-          <SitzplatzUebersicht
-            positionenListe={positionenListe}
-            mitarbeiterListe={mitarbeiterListe}
-            teamFilterPositionen={teamFilterPositionen}
-          />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
+            {sitzplatzPositions.length === 0 ? (
+              <div className="text-center py-8">
+                Keine Positionen mit Sitzplatz gefunden.
+              </div>
+            ) : (
+              sitzplatzPositions.map((position) => {
+                const zugewieseneNamen = new Set<string>();
+                if (position.assignments) {
+                  Object.values(position.assignments).forEach((details) => {
+                    if (
+                      details &&
+                      typeof details === "object" &&
+                      "mitarbeiterId" in details
+                    ) {
+                      const name = mitarbeiterMap.get(
+                        (details as { mitarbeiterId: string }).mitarbeiterId,
+                      );
+                      if (name) zugewieseneNamen.add(name);
+                    }
+                  });
+                }
+
+                return (
+                  <div
+                    key={position.positionsId || position.position}
+                    className="card bg-base-100 shadow-md p-4"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <div>
+                        <h3 className="font-bold text-lg">
+                          {position.position}{" "}
+                          <span className="font-normal ml-2">
+                            {position.team} / {position.language}
+                          </span>
+                        </h3>
+                      </div>
+                      <div>
+                        {zugewieseneNamen.size > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {Array.from(zugewieseneNamen).map((name) => (
+                              <span
+                                key={name}
+                                className="badge badge-outline badge-success"
+                              >
+                                {name}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="badge badge-outline badge-error">
+                            Nicht zugewiesen
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
         </div>
       ) : (
         <div className="flex justify-center items-center h-screen">

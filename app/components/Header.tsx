@@ -113,15 +113,17 @@ export default function Header() {
                   </Link>
                 </li>
               )}
-              <li>
-                <Link
-                  href="/uebersicht/sitzplaetze"
-                  className={getLinkClasses("/uebersicht/sitzplaetze")}
-                  onClick={() => setIsUebersichtOpen(false)}
-                >
-                  Sitzplätze
-                </Link>
-              </li>
+              {isAdmin && (
+                <li>
+                  <Link
+                    href="/uebersicht/sitzplaetze"
+                    className={getLinkClasses("/uebersicht/sitzplaetze")}
+                    onClick={() => setIsUebersichtOpen(false)}
+                  >
+                    Sitzplätze
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   href="/uebersicht/statistik"
@@ -267,13 +269,15 @@ export default function Header() {
               Räumungshelfer
             </Link>
           )}
-          <Link
-            href="/uebersicht/sitzplaetze"
-            className={getLinkClasses("/uebersicht/sitzplaetze") + " ml-2"}
-            onClick={closeDrawer}
-          >
-            Sitzplätze
-          </Link>
+          {isAdmin && (
+            <Link
+              href="/uebersicht/sitzplaetze"
+              className={getLinkClasses("/uebersicht/sitzplaetze") + " ml-2"}
+              onClick={closeDrawer}
+            >
+              Sitzplätze
+            </Link>
+          )}
           <Link
             href="/uebersicht/statistik"
             className={getLinkClasses("/uebersicht/statistik") + " ml-2"}
