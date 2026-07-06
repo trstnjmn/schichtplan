@@ -102,9 +102,6 @@ const SitzplatzUebersicht: React.FC<SitzplatzUebersichtProps> = ({
   return (
     <div className="card bg-base-100 shadow-xl p-4 mt-4">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold">
-          Sitzplatz-Übersicht ({sitzplatzPositions.length} Positionen)
-        </h2>
         {isAdmin && exportRows.length > 0 && (
           <button className="btn btn-primary" onClick={downloadTable}>
             Als Tabelle herunterladen
