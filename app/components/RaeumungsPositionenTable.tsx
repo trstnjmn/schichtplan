@@ -3,7 +3,6 @@
 
 import React, { useCallback, useMemo } from "react";
 import { Position, PositionenTableProps } from "@/app/lib/types";
-import { TeamHeader } from "@/app/components/Icons";
 
 import { WEEKDAYS_DATE_MAPPING as weekdaysOrder } from "@/app/lib/weekdays";
 
@@ -136,70 +135,58 @@ const RaeumungsPositionenTable: React.FC<PositionenTableProps> = ({
 
   return (
     <>
-      <div className="flex flex-wrap gap-4 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4">
         <button
-          className="btn btn-primary"
+          className="btn btn-primary w-full col-span-2 md:col-span-1"
           onClick={() => downloadTable("tsv")}
         >
           Als Tabelle herunterladen
         </button>
       </div>
-      <div className="card rounded-lg my-4">
-        <div className="overflow-x-auto w-full rounded-lg">
-          <table className="table-striped table">
-            <thead>
-              <tr>
-                <th>Position</th>
-                <th>Räumungshelfer</th>
-                <th>Team</th>
-              </tr>
-            </thead>
-            <tbody>
-              {raeumungsSchichten.map((shift) => {
-                const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(
-                  shift.positionDetails,
-                  shift.timeSlotKey,
-                );
+      <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
+        {raeumungsSchichten.map((shift) => {
+          const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(
+            shift.positionDetails,
+            shift.timeSlotKey,
+          );
 
-                return (
-                  <tr
-                    key={shift.positionDetails.positionsId + shift.timeSlotKey}
-                  >
-                    <td>
-                      <span className="font-bold">
-                        {shift.positionDetails.position}
-                      </span>{" "}
-                      {shift.day} {shift.timeSlot.von} - {shift.timeSlot.bis}
-                    </td>
-                    {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
-                      <td>
-                        <span className="badge badge-outline badge-success">
-                          {zugewiesenerMitarbeiterName}
-                        </span>
-                      </td>
-                    ) : (
-                      <td>
-                        <span className="badge badge-outline badge-error">
-                          Nicht zugewiesen
-                        </span>
-                      </td>
-                    )}
-                    <td>
-                      <TeamHeader teamHeader={shift.positionDetails.team} />
-                    </td>
-                  </tr>
-                );
-              })}
-              {raeumungsSchichten.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="text-center">
-                    Keine Räumungspositionen vorhanden
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+          return (
+            <div
+              key={shift.positionDetails.positionsId + shift.timeSlotKey}
+              className="card bg-base-100 shadow-xl"
+            >
+              <div className="card-body">
+                <h3 className="card-title text-base">
+                  {shift.positionDetails.position}
+                  <span className="font-normal ml-2">
+                    {shift.positionDetails.team} /{" "}
+                    {shift.positionDetails.language}
+                  </span>
+                </h3>
+                <div>
+                  <span className="font-bold">{shift.day}</span>{" "}
+                  {shift.timeSlot.von} - {shift.timeSlot.bis}
+                </div>
+                <div className="flex flex-wrap gap-2 items-center">
+                  {zugewiesenerMitarbeiterName !== "Nicht zugewiesen" ? (
+                    <span className="badge badge-outline badge-success">
+                      {zugewiesenerMitarbeiterName}
+                    </span>
+                  ) : (
+                    <span className="badge badge-outline badge-error">
+                      Nicht zugewiesen
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {raeumungsSchichten.length === 0 && (
+          <div className="col-span-full text-center py-8">
+            Keine Räumungspositionen vorhanden
+          </div>
+        )}
       </div>
     </>
   );
