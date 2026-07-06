@@ -107,11 +107,13 @@ export default function MitarbeiterSeite() {
               ? !item.team || item.team === ""
               : item.team === teamFilterPositionen
             : true) &&
-          (languageFilter && languageFilter !== ""
-            ? languages.some(
-                (l) => l.toLowerCase() === languageFilter.toLowerCase(),
-              )
-            : true) &&
+          (languageFilter === "Keine Sprache"
+            ? languages.length === 0
+            : languageFilter && languageFilter !== ""
+              ? languages.some(
+                  (l) => l.toLowerCase() === languageFilter.toLowerCase(),
+                )
+              : true) &&
           (filterExtraschicht ? item.extraschicht : true) &&
           (filterFunk ? item.funk : true) &&
           (filterRaeumungsposition ? item.raeumungsposition : true) &&
@@ -265,6 +267,7 @@ export default function MitarbeiterSeite() {
         <LanguageFilter
           filterValue={languageFilter}
           onChange={setLanguageFilter}
+          showUnassigned
         />
         <label className="flex flex-row gap-1 items-center">
           <input
