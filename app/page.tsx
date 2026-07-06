@@ -192,7 +192,7 @@ export default function Home() {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
-          <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 mb-4">
             <div className="col-span-2 xl:col-span-1">
               <SearchInput
                 searchTerm={searchTermMitarbeiter}
@@ -253,7 +253,12 @@ export default function Home() {
               </label>
             )}
           </div>
-          <OnboardingHint key={hintKey} isAdmin={false} />
+          <OnboardingHint
+            key={hintKey}
+            isAdmin={false}
+            raeumungActive={settings?.raeumungActive}
+            eldersActive={settings?.eldersActive}
+          />
           {favoritedMitarbeiter.length > 0 && (
             <div className="mb-8">
               {favoritedMitarbeiter.map((mitarbeiter) => (
