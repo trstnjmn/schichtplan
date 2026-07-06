@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { deleteDoc } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
-import { doc } from "firebase/firestore";
+import { doc, collection, getDocs, writeBatch } from "firebase/firestore";
 import { DayWithTimeSlots, Mitarbeiter, TimeSlot } from "@/app/lib/types";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
@@ -198,6 +198,43 @@ export default function MitarbeiterSeite() {
           await deleteDoc(
             doc(db, "mitarbeiter", mitarbeiterToDelete.mitarbeiterId),
           );
+
+          const mitarbeiterId = mitarbeiterToDelete.mitarbeiterId;
+          const positionsRef = collection(db, "position");
+          const querySnapshot = await getDocs(positionsRef);
+          const batch = writeBatch(db);
+
+          querySnapshot.docs.forEach((docSnapshot) => {
+            const data = docSnapshot.data();
+            if (data.assignments) {
+              const updatedAssignments = { ...data.assignments };
+              let hasChanges = false;
+
+              Object.entries(updatedAssignments).forEach(([key, value]) => {
+                if (
+                  value &&
+                  typeof value === "object" &&
+                  "mitarbeiterId" in value
+                ) {
+                  if (value.mitarbeiterId === mitarbeiterId) {
+                    delete updatedAssignments[key];
+                    hasChanges = true;
+                  }
+                } else if (value === mitarbeiterId) {
+                  delete updatedAssignments[key];
+                  hasChanges = true;
+                }
+              });
+
+              if (hasChanges) {
+                const positionRef = doc(db, "position", docSnapshot.id);
+                batch.update(positionRef, { assignments: updatedAssignments });
+              }
+            }
+          });
+
+          await batch.commit();
+
           setMitarbeiter((prevMitarbeiter) =>
             prevMitarbeiter.filter(
               (m) => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId,
