@@ -317,7 +317,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                         })()}
                     </div>
                     <div
-                      className="w-full h-1 rounded-lg mb-4"
+                      className="w-full h-1 rounded-lg my-2"
                       style={{
                         backgroundColor:
                           teams.find(
