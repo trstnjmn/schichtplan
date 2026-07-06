@@ -6,11 +6,13 @@ import { useData } from "@/app/lib/DataProvider";
 interface LanguageFilterProps {
   filterValue: string;
   onChange: (value: string) => void;
+  showUnassigned?: boolean;
 }
 
 const LanguageFilter: React.FC<LanguageFilterProps> = ({
   filterValue,
   onChange,
+  showUnassigned = false,
 }) => {
   const { settings } = useData();
   const availableLanguages = settings?.languages || [];
@@ -39,6 +41,7 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({
             Keine Sprachen in den App-Einstellungen definiert
           </option>
         )}
+        {showUnassigned && <option value="Keine Sprache">Keine Sprache</option>}
       </select>
     </div>
   );
