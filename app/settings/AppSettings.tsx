@@ -13,6 +13,9 @@ export default function AppSettings() {
   const [settings, setSettings] = useState<AppSettingsType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [newLanguage, setNewLanguage] = useState("");
+  const [editingLanguageIndex, setEditingLanguageIndex] = useState<
+    number | null
+  >(null);
   const [newLinkTitle, setNewLinkTitle] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
   const [editingLinkIndex, setEditingLinkIndex] = useState<number | null>(null);
@@ -118,21 +121,34 @@ export default function AppSettings() {
     });
   };
 
-  const handleAddLanguage = () => {
-    if (
-      newLanguage.trim() &&
-      settings &&
-      !settings.languages.includes(newLanguage.trim())
-    ) {
-      setSettings((prevSettings) => {
-        if (!prevSettings) return null;
-        return {
-          ...prevSettings,
-          languages: [...prevSettings.languages, newLanguage.trim()],
-        };
-      });
-      setNewLanguage("");
-    }
+  const handleAddOrUpdateLanguage = () => {
+    if (!newLanguage.trim() || !settings) return;
+
+    setSettings((prev) => {
+      if (!prev) return null;
+      let updatedLanguages: string[];
+      if (editingLanguageIndex !== null) {
+        updatedLanguages = [...prev.languages];
+        updatedLanguages[editingLanguageIndex] = newLanguage.trim();
+      } else {
+        if (prev.languages.includes(newLanguage.trim())) return prev;
+        updatedLanguages = [...prev.languages, newLanguage.trim()];
+      }
+      return { ...prev, languages: updatedLanguages };
+    });
+    setNewLanguage("");
+    setEditingLanguageIndex(null);
+  };
+
+  const handleEditLanguage = (index: number) => {
+    if (!settings) return;
+    setNewLanguage(settings.languages[index]);
+    setEditingLanguageIndex(index);
+  };
+
+  const handleCancelEditLanguage = () => {
+    setNewLanguage("");
+    setEditingLanguageIndex(null);
   };
 
   const handleRemoveLanguage = (langToRemove: string) => {
@@ -227,190 +243,231 @@ export default function AppSettings() {
   };
 
   return (
-    <div className="p-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 items-center">
-        <div className="">
-          <input
-            type="text"
-            id="appName"
-            name="appName"
-            className="input input-bordered w-full"
-            value={settings.appName}
-            onChange={handleInputChange}
-            placeholder="Name der App"
-          />
-        </div>
-        <div className="flex flex-row items-center gap-1">
-          <input
-            type="checkbox"
-            name="active"
-            className="checkbox checkbox-primary bg-base-100"
-            checked={settings.active}
-            onChange={handleInputChange}
-          />
-          <label className="label-text">App aktivieren</label>
-        </div>
-        <div className="flex flex-row items-center gap-1">
-          <input
-            type="checkbox"
-            name="raeumungActive"
-            className="checkbox checkbox-primary bg-base-100"
-            checked={settings.raeumungActive}
-            onChange={handleInputChange}
-          />
-          <label className="label-text">Räumungshelfer aktivieren</label>
-        </div>
-        <div className="flex flex-row items-center gap-1">
-          <input
-            type="checkbox"
-            name="eldersActive"
-            className="checkbox checkbox-primary bg-base-100"
-            checked={settings.eldersActive}
-            onChange={handleInputChange}
-          />
-          <label className="label-text">Ältestenpositionen aktivieren</label>
-        </div>
-        <div className="flex flex-row items-center gap-1">
-          <label className="label-text whitespace-nowrap">
-            Parkausweis-Limit:
-          </label>
-          <input
-            type="time"
-            name="parkausweisLimit"
-            className="input input-bordered w-full"
-            value={settings.parkausweisLimit || "08:30"}
-            onChange={handleInputChange}
-          />
-        </div>
-        <div className="text-sm">{getStatusMessage()}</div>
-      </div>
-      <div className="divider my-0"></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 my-4 items-center">
-        <input
-          type="text"
-          className="input"
-          value={newLanguage}
-          onChange={(e) => setNewLanguage(e.target.value)}
-          placeholder="Neue Sprache hinzufügen"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              handleAddLanguage();
-            }
-          }}
-        />
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleAddLanguage}
-        >
-          Neue Sprache Hinzufügen
-        </button>
-      </div>
+    <div className="p-4 space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        {settings.languages.length > 0 ? (
-          settings.languages.map((lang, index) => (
-            <div
-              key={index}
-              className="card flex flex-row gap-2 items-center justify-between p-2"
-            >
-              <p>{lang}</p>
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Allgemeine Einstellungen</h2>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <label className="label-text w-32">App-Name:</label>
+            <input
+              type="text"
+              id="appName"
+              name="appName"
+              className="input input-bordered w-full max-w-xs"
+              value={settings.appName}
+              onChange={handleInputChange}
+              placeholder="Name der App"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <label className="label-text">Parkausweis-Limit:</label>
+            <input
+              type="time"
+              name="parkausweisLimit"
+              className="input input-bordered w-full max-w-[140px]"
+              value={settings.parkausweisLimit || "08:30"}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="flex items-center gap-2 mb-2">
+            <input
+              type="checkbox"
+              name="active"
+              className="checkbox checkbox-primary bg-base-100"
+              checked={settings.active}
+              onChange={handleInputChange}
+            />
+            <label className="label-text">
+              App aktivieren (für alle Benutzer sichtbar)
+            </label>
+          </div>
+          <div className="mt-2 text-sm">{getStatusMessage()}</div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Module</h2>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="raeumungActive"
+                className="checkbox checkbox-primary bg-base-100"
+                checked={settings.raeumungActive}
+                onChange={handleInputChange}
+              />
+              <label className="label-text">Räumungshelfer aktivieren</label>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="eldersActive"
+                className="checkbox checkbox-primary bg-base-100"
+                checked={settings.eldersActive}
+                onChange={handleInputChange}
+              />
+              <label className="label-text">
+                Ältestenpositionen aktivieren
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Sprachen</h2>
+          <div className="flex flex-wrap gap-2 mb-4 items-center">
+            <input
+              type="text"
+              className="input input-bordered"
+              value={newLanguage}
+              onChange={(e) => setNewLanguage(e.target.value)}
+              placeholder={
+                editingLanguageIndex !== null
+                  ? "Sprache bearbeiten"
+                  : "Neue Sprache hinzufügen"
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddOrUpdateLanguage();
+                }
+              }}
+            />
+            <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => handleRemoveLanguage(lang)}
-                className="btn btn-text text-error"
-                aria-label="Sprache löschen"
-                title="Sprache löschen"
+                className="btn btn-primary"
+                onClick={handleAddOrUpdateLanguage}
               >
-                <TrashIcon />
+                {editingLanguageIndex !== null ? "Speichern" : "Hinzufügen"}
               </button>
+              {editingLanguageIndex !== null && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={handleCancelEditLanguage}
+                >
+                  Abbrechen
+                </button>
+              )}
             </div>
-          ))
-        ) : (
-          <span className="text-sm text-gray-500 italic">
-            Noch keine Sprachen hinzugefügt.
-          </span>
-        )}
-      </div>
-      <div className="divider my-0"></div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-4 items-center">
-        <input
-          type="text"
-          className="input"
-          value={newLinkTitle}
-          onChange={(e) => setNewLinkTitle(e.target.value)}
-          placeholder="Titel"
-        />
-        <input
-          type="url"
-          className="input"
-          value={newLinkUrl}
-          onChange={(e) => setNewLinkUrl(e.target.value)}
-          placeholder="https://..."
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              handleAddOrUpdateLink();
-            }
-          }}
-        />
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleAddOrUpdateLink}
-          >
-            {editingLinkIndex !== null ? "Link Speichern" : "Link Hinzufügen"}
-          </button>
-          {editingLinkIndex !== null && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={handleCancelEditLink}
-            >
-              Abbrechen
-            </button>
-          )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {settings.languages.length > 0 ? (
+              settings.languages.map((lang, index) => (
+                <div
+                  key={index}
+                  className="badge badge-lg badge-outline gap-2 p-4"
+                >
+                  <span>{lang}</span>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleEditLanguage(index)}
+                      className="btn btn-text btn-xs p-0"
+                      aria-label="Sprache bearbeiten"
+                      title="Sprache bearbeiten"
+                    >
+                      <EditIcon />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveLanguage(lang)}
+                      className="btn btn-text text-error btn-xs p-0"
+                      aria-label="Sprache löschen"
+                      title="Sprache löschen"
+                    >
+                      <TrashIcon />
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <span className="text-sm text-gray-500 italic">
+                Noch keine Sprachen hinzugefügt.
+              </span>
+            )}
+          </div>
         </div>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        {settings.links.length > 0 ? (
-          settings.links.map((l, index) => (
-            <div
-              key={index}
-              className="card flex flex-row gap-2 items-center justify-between p-2"
-            >
-              <div className="flex flex-col overflow-hidden">
-                <span className="truncate">{l.title}</span>
-                <span className="text-xs text-gray-500 truncate">{l.link}</span>
-              </div>
-              <div className="flex gap-1">
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Links</h2>
+          <div className="flex flex-wrap gap-2 mb-4 items-center">
+            <input
+              type="text"
+              className="input input-bordered"
+              value={newLinkTitle}
+              onChange={(e) => setNewLinkTitle(e.target.value)}
+              placeholder="Titel"
+            />
+            <input
+              type="url"
+              className="input input-bordered"
+              value={newLinkUrl}
+              onChange={(e) => setNewLinkUrl(e.target.value)}
+              placeholder="https://..."
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddOrUpdateLink();
+                }
+              }}
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleAddOrUpdateLink}
+              >
+                {editingLinkIndex !== null ? "Speichern" : "Hinzufügen"}
+              </button>
+              {editingLinkIndex !== null && (
                 <button
                   type="button"
-                  onClick={() => handleEditLink(index)}
-                  className="btn btn-text"
-                  aria-label="Link bearbeiten"
-                  title="Link bearbeiten"
+                  className="btn btn-ghost"
+                  onClick={handleCancelEditLink}
                 >
-                  <EditIcon />
+                  Abbrechen
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveLink(index)}
-                  className="btn btn-text text-error"
-                  aria-label="Link löschen"
-                  title="Link löschen"
-                >
-                  <TrashIcon />
-                </button>
-              </div>
+              )}
             </div>
-          ))
-        ) : (
-          <span className="text-sm text-gray-500 italic">
-            Noch keine Links hinzugefügt.
-          </span>
-        )}
+          </div>
+          <div className="flex flex-col gap-2">
+            {settings.links.length > 0 ? (
+              settings.links.map((l, index) => (
+                <div
+                  key={index}
+                  className="badge badge-lg badge-outline gap-2 p-4"
+                >
+                  {l.title}
+                  <div className="flex gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleEditLink(index)}
+                      className="btn btn-text btn-sm p-0"
+                      aria-label="Link bearbeiten"
+                      title="Link bearbeiten"
+                    >
+                      <EditIcon />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveLink(index)}
+                      className="btn btn-text text-error btn-sm p-0"
+                      aria-label="Link löschen"
+                      title="Link löschen"
+                    >
+                      <TrashIcon />
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <span className="text-sm text-gray-500 italic">
+                Noch keine Links hinzugefügt.
+              </span>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

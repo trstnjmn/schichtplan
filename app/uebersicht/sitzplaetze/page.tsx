@@ -74,6 +74,10 @@ export default function SitzplaetzePage() {
     );
   }
 
+  if (!isAdmin) {
+    return null;
+  }
+
   return (
     <>
       {settings?.active || isAdmin ? (

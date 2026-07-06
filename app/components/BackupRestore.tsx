@@ -153,18 +153,26 @@ const BackupRestore: React.FC = () => {
   };
 
   return (
-    <div className="card bg-base-100 shadow-xl p-4">
-      <div className="card-header p-0">
-        <h2 className="card-title">Backup &amp; Wiederherstellung</h2>
-      </div>
-      <div className="divider my-2"></div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-2">
+    <>
+      <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+        <div className="card-header p-0">
+          <h2 className="card-title">Backup erstellen</h2>
+        </div>
+        <div className="card-body p-0">
+          <div className="divider my-0"></div>
           <p>
             Erstelle ein vollständiges Backup aller Daten (Mitarbeiter,
             Positionen, Teams, Einstellungen).
           </p>
+          {backupStatus && (
+            <p
+              className={`mt-2 text-sm ${backupStatus.startsWith("Fehler") ? "text-error" : "text-success"}`}
+            >
+              {backupStatus}
+            </p>
+          )}
+        </div>
+        <div className="card-action flex-col flex gap-2">
           <button
             className="btn btn-primary"
             onClick={handleBackup}
@@ -179,26 +187,36 @@ const BackupRestore: React.FC = () => {
               "Backup erstellen"
             )}
           </button>
-          {backupStatus && (
-            <p
-              className={`text-sm ${backupStatus.startsWith("Fehler") ? "text-error" : "text-success"}`}
-            >
-              {backupStatus}
-            </p>
-          )}
         </div>
+      </div>
 
-        <div className="flex flex-col gap-2">
+      <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+        <div className="card-header p-0">
+          <h2 className="card-title">Wiederherstellung</h2>
+        </div>
+        <div className="card-body p-0">
+          <div className="divider my-0"></div>
           <p>
             Stelle ein früheres Backup wieder her. Alle aktuellen Daten werden
             überschrieben.
           </p>
-          <input
-            type="file"
-            accept=".json"
-            className="file-input file-input-bordered w-full"
-            onChange={handleFileChange}
-          />
+          {restoreStatus && (
+            <p
+              className={`mt-2 text-sm ${restoreStatus.startsWith("Fehler") ? "text-error" : restoreStatus.startsWith("Bitte") ? "text-info" : "text-success"}`}
+            >
+              {restoreStatus}
+            </p>
+          )}
+        </div>
+        <div className="card-action flex-col flex gap-2">
+          <div>
+            <input
+              type="file"
+              accept=".json"
+              className="input w-full"
+              onChange={handleFileChange}
+            />
+          </div>
           <button
             className="btn btn-warning"
             onClick={handleRestore}
@@ -217,16 +235,9 @@ const BackupRestore: React.FC = () => {
               "Wiederherstellen"
             )}
           </button>
-          {restoreStatus && (
-            <p
-              className={`text-sm ${restoreStatus.startsWith("Fehler") ? "text-error" : restoreStatus.startsWith("Bitte") ? "text-info" : "text-success"}`}
-            >
-              {restoreStatus}
-            </p>
-          )}
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
