@@ -486,23 +486,33 @@ export default function ZuweisungsSeite() {
 
   return (
     <div className="p-4 bg-base-200">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
-        <button className="btn btn-primary" onClick={handleOpenModal}>
+      <h2 className="text-2xl font-bold mb-2">
+        Positionen erstellen und Schichten zuweisen
+      </h2>
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-2">
+        <button
+          className="btn btn-primary col-span-2 xl:col-span-1"
+          onClick={handleOpenModal}
+        >
           Neue Position hinzufügen
         </button>
-        <RandomAssignmentButton
-          positionen={positionen}
-          mitarbeiterListe={mitarbeiterListe}
-          assignments={assignments}
-          setAssignmentsAction={setAssignments}
-          handleOpenAlertModalAction={handleOpenAlertModal}
-          languageFilter={languageFilter}
-        />
-        <SearchInput
-          searchTerm={filter}
-          setSearchTerm={setFilter}
-          placeholder="Position suchen ..."
-        />
+        <div className="col-span-2 xl:col-span-1">
+          <RandomAssignmentButton
+            positionen={positionen}
+            mitarbeiterListe={mitarbeiterListe}
+            assignments={assignments}
+            setAssignmentsAction={setAssignments}
+            handleOpenAlertModalAction={handleOpenAlertModal}
+            languageFilter={languageFilter}
+          />
+        </div>
+        <div className="col-span-2 xl:col-span-1">
+          <SearchInput
+            searchTerm={filter}
+            setSearchTerm={setFilter}
+            placeholder="Position suchen ..."
+          />
+        </div>
         <TeamFilter
           filterValue={teamFilterPositionen}
           onChange={setTeamFilterPositionen}
@@ -511,6 +521,8 @@ export default function ZuweisungsSeite() {
           filterValue={languageFilter}
           onChange={setLanguageFilter}
         />
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-2">
         <label className="flex items-center gap-1">
           <input
             type="checkbox"
@@ -518,7 +530,7 @@ export default function ZuweisungsSeite() {
             checked={filterFunkPositionen}
             onChange={(e) => setFilterFunkPositionen(e.target.checked)}
           />
-          Funkpositionen
+          Funk
         </label>
         <label className="flex items-center gap-1">
           <input
@@ -527,7 +539,7 @@ export default function ZuweisungsSeite() {
             checked={filterRaeumungspositionen}
             onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
           />
-          Räumungspositionen
+          Räumung
         </label>
         <label className="flex items-center gap-1">
           <input
@@ -536,7 +548,7 @@ export default function ZuweisungsSeite() {
             checked={filterElderPositionen}
             onChange={(e) => setFilterElderPositionen(e.target.checked)}
           />
-          Ältestenpositionen
+          Älteste
         </label>
         <label className="flex items-center gap-1">
           <input
@@ -567,37 +579,45 @@ export default function ZuweisungsSeite() {
                   <div className="card-header p-0">
                     <div className="flex flex-wrap justify-between mb-2">
                       <h2 className="card-title">{position.position}</h2>
-                      <div>
+                      {unassignedCount > 0 && (
+                        <div
+                          className="badge badge-lg badge-error"
+                          title={`${unassignedCount} offene Schichten`}
+                        >
+                          {unassignedCount} offene Schichten
+                        </div>
+                      )}
+                      <div className="flex flex-row gap-2">
                         <button
-                          className="btn btn-text"
+                          className="btn btn-text p-0"
                           onClick={() => handleEditPosition(position)}
                         >
                           <EditIcon />
                         </button>
                         <button
-                          className="btn btn-text"
+                          className="btn btn-text p-0"
                           onClick={() => handleCopyPosition(position)}
                         >
                           <ClipboardIcon />
                         </button>
                         <button
-                          className="btn btn-text btn-error"
+                          className="btn btn-text btn-error p-0"
                           onClick={() => handleDeletePosition(position)}
                         >
                           <TrashIcon />
                         </button>
                       </div>
                     </div>
-                    <div
-                      className="w-full h-1 rounded-lg my-2"
-                      style={{
-                        backgroundColor:
-                          teams.find((t) => t.team === position.team)?.color ||
-                          "#000000",
-                      }}
-                    ></div>
                     <div className="flex flex-wrap justify-between">
-                      <div className="flex gap-1">
+                      <div className="col-span-1">
+                        {position.team && (
+                          <p className="">
+                            <span className="font-bold">Team: </span>
+                            {position.team} / {position?.language}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-row gap-2">
                         {position.funk && <FunkIcon />}
                         {position.raeumungsposition && (
                           <RaeumungspositionIcon />
@@ -605,43 +625,20 @@ export default function ZuweisungsSeite() {
                         {position.elder && <ElderIcon />}
                         {position.sitzplatz && <ChairIcon />}
                       </div>
-                      {unassignedCount > 0 && (
-                        <div className="col-span-1">
-                          <div
-                            className="badge badge-lg badge-warning"
-                            title={`${unassignedCount} offene Schichten`}
-                          >
-                            {unassignedCount} offen
-                          </div>
-                        </div>
-                      )}
                     </div>
-                    <div>
-                      <div className="col-span-1">
-                        {position.team && (
-                          <p className="">
-                            <span className="font-bold">Team: </span>
-                            {position.team}
-                          </p>
-                        )}
-                        {position.language && (
-                          <p className="">
-                            <span className="font-bold">Sprache: </span>
-                            {position.language}
-                          </p>
-                        )}
-                        {position.wegweiser && (
-                          <p>
-                            <span className="font-bold">Wegweiser: </span>
-                            {position.wegweiser}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                    <div></div>
                   </div>
 
+                  <div
+                    className="w-full h-1 rounded-lg my-2"
+                    style={{
+                      backgroundColor:
+                        teams.find((t) => t.team === position.team)?.color ||
+                        "#000000",
+                    }}
+                  ></div>
+
                   <div className="card-body p-0">
-                    <div className="divider my-0"></div>
                     {position.tags &&
                       position.tags
                         .sort(
@@ -665,7 +662,7 @@ export default function ZuweisungsSeite() {
                                 getAvailableMitarbeiter(position, tag.tag, ts);
 
                               return (
-                                <div key={timeSlotIndex} className="mb-4">
+                                <div key={timeSlotIndex} className="mb-2">
                                   <p className="text-sm text-gray-500">
                                     {ts.von} - {ts.bis}
                                   </p>
@@ -712,19 +709,24 @@ export default function ZuweisungsSeite() {
                                         </option>
                                       )}
                                   </select>
-                                  {selectValue !== "none" && (
-                                    <div className="max-h-18 overflow-auto mt-1">
-                                      <p>
-                                        <span className="font-bold mr-2">
-                                          Mitarbeiter Info:
-                                        </span>{" "}
-                                        {mitarbeiterListe.find(
-                                          (m) =>
-                                            m.mitarbeiterId === selectValue,
-                                        )?.details || "-"}
-                                      </p>
-                                    </div>
-                                  )}
+                                  {selectValue !== "none" &&
+                                    mitarbeiterListe.find(
+                                      (m) => m.mitarbeiterId === selectValue,
+                                    )?.details && (
+                                      <div className="max-h-18 overflow-auto mt-1">
+                                        <p>
+                                          <span className="font-bold mr-2">
+                                            Mitarbeiter Info:
+                                          </span>{" "}
+                                          {
+                                            mitarbeiterListe.find(
+                                              (m) =>
+                                                m.mitarbeiterId === selectValue,
+                                            )?.details
+                                          }
+                                        </p>
+                                      </div>
+                                    )}
                                 </div>
                               );
                             })}
