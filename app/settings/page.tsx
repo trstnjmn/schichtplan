@@ -66,6 +66,16 @@ export default function Settings() {
       });
 
       await batch.commit();
+
+      const positionsRef = collection(db, "position");
+      const positionsSnapshot = await getDocs(positionsRef);
+      const assignmentsBatch = writeBatch(db);
+      positionsSnapshot.docs.forEach((docSnapshot) => {
+        const positionRef = doc(db, "position", docSnapshot.id);
+        assignmentsBatch.update(positionRef, { assignments: {} });
+      });
+      await assignmentsBatch.commit();
+
       setDeleteMitarbeiterSuccess(true);
     } catch (error) {
       console.error("Fehler beim Löschen aller Mitarbeiter:", error);
