@@ -274,9 +274,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             {currentItems.length > 0 ? (
               currentItems.map((gruppe) => (
                 <tr key={gruppe.positionName}>
-                  <td>
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
-                      <div className="flex items-center gap-2 mt-4">
+                  <td className="pl-0 pr-0">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                      <div className="flex items-center gap-2">
                         <h2 className="text-2xl">
                           <span className="font-bold">
                             {gruppe.positionName}
