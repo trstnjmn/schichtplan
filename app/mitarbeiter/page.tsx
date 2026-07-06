@@ -16,12 +16,7 @@ import { useData } from "@/app/lib/DataProvider";
 const ITEMS_PER_PAGE = 24;
 
 export default function MitarbeiterSeite() {
-  const {
-    mitarbeiterListe: mitarbeiterContext,
-    settings,
-    dataLoaded,
-  } = useData();
-  const [mitarbeiter, setMitarbeiter] = useState<Mitarbeiter[]>([]);
+  const { mitarbeiterListe: mitarbeiter, settings, dataLoaded } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState("");
   const [filterExtraschicht, setFilterExtraschicht] = useState(false);
@@ -44,10 +39,6 @@ export default function MitarbeiterSeite() {
     });
     return unsubscribe;
   }, []);
-
-  useEffect(() => {
-    setMitarbeiter(mitarbeiterContext);
-  }, [mitarbeiterContext]);
 
   useEffect(() => {
     const savedTeamFilter = localStorage.getItem("selectedTeam");
@@ -111,7 +102,11 @@ export default function MitarbeiterSeite() {
           .replace(/[\u0300-\u036f]/g, "");
 
         return (
-          (teamFilterPositionen ? item.team === teamFilterPositionen : true) &&
+          (teamFilterPositionen
+            ? teamFilterPositionen === "Nicht zugewiesen"
+              ? !item.team || item.team === ""
+              : item.team === teamFilterPositionen
+            : true) &&
           (languageFilter && languageFilter !== ""
             ? languages.some(
                 (l) => l.toLowerCase() === languageFilter.toLowerCase(),
@@ -173,19 +168,12 @@ export default function MitarbeiterSeite() {
     setIsModalOpen(true);
   };
 
-  const handleMitarbeiterAdded = (newMitarbeiter: Mitarbeiter) => {
-    setMitarbeiter((prevMitarbeiter) => [...prevMitarbeiter, newMitarbeiter]);
+  const handleMitarbeiterAdded = () => {
     setCurrentPage(1);
   };
 
-  const handleMitarbeiterUpdated = (updatedMitarbeiter: Mitarbeiter) => {
-    setMitarbeiter((prevMitarbeiter) =>
-      prevMitarbeiter.map((m) =>
-        m.mitarbeiterId === updatedMitarbeiter.mitarbeiterId
-          ? updatedMitarbeiter
-          : m,
-      ),
-    );
+  const handleMitarbeiterUpdated = () => {
+    // Wird automatisch über den Firestore-Listener aktualisiert
   };
 
   const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
@@ -234,15 +222,6 @@ export default function MitarbeiterSeite() {
           });
 
           await batch.commit();
-
-          setMitarbeiter((prevMitarbeiter) =>
-            prevMitarbeiter.filter(
-              (m) => m.mitarbeiterId !== mitarbeiterToDelete.mitarbeiterId,
-            ),
-          );
-          if (currentMitarbeiter.length === 1 && currentPage > 1) {
-            setCurrentPage(currentPage - 1);
-          }
         } catch (error) {
           console.error("Fehler beim Löschen des Mitarbeiters:", error);
         }
