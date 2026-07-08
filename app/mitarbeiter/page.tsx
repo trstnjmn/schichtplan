@@ -244,8 +244,8 @@ export default function MitarbeiterSeite() {
   return (
     <div className="p-4 bg-base-200">
       <h2 className="text-2xl font-bold mb-2">Mitarbeiter</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-4 mb-4">
-        <button className="btn btn-primary" onClick={openModal}>
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-8 gap-4 mb-4">
+        <button className="btn btn-primary col-span-2" onClick={openModal}>
           Neuen Mitarbeiter hinzufügen
         </button>
         <SearchInput
