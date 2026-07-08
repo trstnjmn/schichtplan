@@ -58,7 +58,9 @@ const AddEditMitarbeiterModal = ({
     setExtraschicht(false);
     setFunk(false);
     setRaeumungsposition(false);
-    setVerfuegbareSchichten([]);
+    setVerfuegbareSchichten(
+      weekdays.map((day) => ({ tag: day, timeSlots: [] })),
+    );
     setDetails("");
     setTeam("");
     setElder(false);

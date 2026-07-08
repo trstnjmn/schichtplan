@@ -48,15 +48,7 @@ const AddPosition = ({
   const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const allDays = [
-    "Dienstag",
-    "Mittwoch",
-    "Donnerstag",
-    "Freitag",
-    "Samstag",
-    "Sonntag",
-    "Montag",
-  ];
+  const allDays = ["Freitag", "Samstag", "Sonntag"];
 
   useEffect(() => {
     if (initialPosition) {
@@ -80,7 +72,7 @@ const AddPosition = ({
       setMitarbeiter(initialPosition.mitarbeiter ?? "");
     } else {
       setPosition("");
-      setTags([]);
+      setTags(allDays.map((day) => ({ tag: day, timeSlots: [] })));
       setFunk(false);
       setRaeumungsposition(false);
       setElder(false);

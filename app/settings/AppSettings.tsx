@@ -243,7 +243,7 @@ export default function AppSettings() {
   };
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
           <h2 className="card-title text-lg mb-4">Allgemeine Einstellungen</h2>
