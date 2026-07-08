@@ -72,7 +72,7 @@ const AddPosition = ({
       setMitarbeiter(initialPosition.mitarbeiter ?? "");
     } else {
       setPosition("");
-      setTags([]);
+      setTags(allDays.map((day) => ({ tag: day, timeSlots: [] })));
       setFunk(false);
       setRaeumungsposition(false);
       setElder(false);
