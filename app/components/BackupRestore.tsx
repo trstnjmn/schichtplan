@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   collection,
   getDocs,
@@ -29,6 +29,16 @@ const BackupRestore: React.FC = () => {
   const [isRestoring, setIsRestoring] = useState(false);
 
   const appName = settings?.appName || "Schichtplan";
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isRestoring || backupStatus === "Erstelle Backup...") {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isRestoring, backupStatus]);
 
   const handleBackup = async () => {
     setBackupStatus("Erstelle Backup...");

@@ -84,8 +84,8 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({
       );
 
       const rowData = [
-        wrapAndEscapeForTsv(mitarbeiter.name.split(" ")[0] || ""),
-        wrapAndEscapeForTsv(mitarbeiter.name.split(" ")[1] || ""),
+        wrapAndEscapeForTsv(mitarbeiter.name),
+        "",
         wrapAndEscapeForTsv(teamNameForExport),
         mitarbeiter.extraschicht ? "ja" : "nein",
         mitarbeiter.funk ? "ja" : "nein",

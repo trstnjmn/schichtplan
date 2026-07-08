@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { db } from "@/app/lib/firebase";
 import { addDoc, collection } from "firebase/firestore";
 import { useData } from "@/app/lib/DataProvider";
@@ -50,6 +50,16 @@ const ImportPositionsCSVToFirebase = () => {
       setUploadError(null);
     }
   };
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (uploading) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [uploading]);
 
   const handleImport = async () => {
     if (!csvFile) {
@@ -271,7 +281,14 @@ const ImportPositionsCSVToFirebase = () => {
           disabled={uploading || !csvFile || teams.length === 0}
         >
           <span className="icon-[tabler--upload] size-4 shrink-0"></span>
-          {uploading ? "Importiere..." : "Importieren"}
+          {uploading ? (
+            <>
+              <span className="loading loading-spinner loading-sm"></span>
+              Importiere...
+            </>
+          ) : (
+            "Importieren"
+          )}
         </button>
       </div>
     </>
