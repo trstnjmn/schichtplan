@@ -182,7 +182,7 @@ export default function Settings() {
       <div className="divider my-4"></div>
       <TeamsList />
       <div className="divider my-4"></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 p-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
           <ImportPositionsCSVToFirebase />
         </div>
@@ -226,7 +226,7 @@ export default function Settings() {
         </div>
       </div>
       <div className="divider my-4"></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4 p-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
         <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
           <ImportCSVToFirebase />
         </div>
@@ -320,7 +320,7 @@ export default function Settings() {
         </div>
       </div>
       <div className="divider my-4"></div>
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 mb-4 p-4">
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 mb-4">
         <BackupRestore />
       </div>
     </div>

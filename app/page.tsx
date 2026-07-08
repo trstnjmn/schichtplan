@@ -208,7 +208,7 @@ export default function Home() {
               filterValue={languageFilter}
               onChange={setLanguageFilter}
             />
-            <label className="flex items-center gap-1 col-span-2 xl:col-span-1">
+            <label className="flex items-center gap-1 col-span-1">
               <input
                 className="checkbox checkbox-error bg-base-100"
                 type="checkbox"
@@ -218,7 +218,7 @@ export default function Home() {
               Offene Schichten
             </label>
             {isAdmin && (
-              <label className="flex items-center gap-1">
+              <label className="flex items-center gap-1 col-span-1">
                 <input
                   type="checkbox"
                   className="checkbox checkbox-success bg-base-100"
