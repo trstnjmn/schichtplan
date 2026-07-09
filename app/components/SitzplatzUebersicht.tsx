@@ -39,7 +39,10 @@ const SitzplatzUebersicht: React.FC<SitzplatzUebersichtProps> = ({
       .filter(
         (position) =>
           position.sitzplatz &&
-          (!teamFilterPositionen || position.team === teamFilterPositionen),
+          (!teamFilterPositionen ||
+            (teamFilterPositionen === "Nicht zugewiesen"
+              ? !position.team
+              : position.team === teamFilterPositionen)),
       )
       .sort((a, b) => {
         if (a.team !== b.team) return a.team.localeCompare(b.team);

@@ -2,7 +2,15 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { db, auth } from "@/app/lib/firebase";
-import { doc, onSnapshot, updateDoc, setDoc } from "firebase/firestore";
+import {
+  doc,
+  onSnapshot,
+  updateDoc,
+  setDoc,
+  collection,
+  getDocs,
+  writeBatch,
+} from "firebase/firestore";
 import { AppSettings as AppSettingsType } from "@/app/lib/types";
 import { useRouter } from "next/navigation";
 import { TrashIcon, EditIcon } from "@/app/components/Icons";
@@ -121,8 +129,42 @@ export default function AppSettings() {
     });
   };
 
+  const cascadeLanguageUpdate = async (oldLang: string, newLang?: string) => {
+    if (!db) return;
+    try {
+      const batch = writeBatch(db);
+
+      const mitarbeiterSnap = await getDocs(collection(db, "mitarbeiter"));
+      mitarbeiterSnap.docs.forEach((doc) => {
+        const langs: string[] = doc.data().languages || [];
+        if (langs.includes(oldLang)) {
+          const updated = newLang
+            ? langs.map((l) => (l === oldLang ? newLang : l))
+            : langs.filter((l) => l !== oldLang);
+          batch.update(doc.ref, { languages: updated });
+        }
+      });
+
+      const positionSnap = await getDocs(collection(db, "position"));
+      positionSnap.docs.forEach((doc) => {
+        if (doc.data().language === oldLang) {
+          batch.update(doc.ref, { language: newLang || "" });
+        }
+      });
+
+      await batch.commit();
+    } catch (error) {
+      console.error("Fehler beim Aktualisieren der Sprach-Referenzen:", error);
+    }
+  };
+
   const handleAddOrUpdateLanguage = () => {
     if (!newLanguage.trim() || !settings) return;
+
+    const oldLang =
+      editingLanguageIndex !== null
+        ? settings.languages[editingLanguageIndex]
+        : null;
 
     setSettings((prev) => {
       if (!prev) return null;
@@ -136,6 +178,11 @@ export default function AppSettings() {
       }
       return { ...prev, languages: updatedLanguages };
     });
+
+    if (oldLang && oldLang !== newLanguage.trim()) {
+      cascadeLanguageUpdate(oldLang, newLanguage.trim());
+    }
+
     setNewLanguage("");
     setEditingLanguageIndex(null);
   };
@@ -161,6 +208,7 @@ export default function AppSettings() {
         ),
       };
     });
+    cascadeLanguageUpdate(langToRemove);
   };
 
   const handleAddOrUpdateLink = () => {

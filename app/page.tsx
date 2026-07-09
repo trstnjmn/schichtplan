@@ -101,7 +101,10 @@ export default function Home() {
     () =>
       positionenListe.filter(
         (position) =>
-          !teamFilterPositionen || position.team === teamFilterPositionen,
+          !teamFilterPositionen ||
+          (teamFilterPositionen === "Nicht zugewiesen"
+            ? !position.team
+            : position.team === teamFilterPositionen),
       ),
     [positionenListe, teamFilterPositionen],
   );
@@ -119,8 +122,10 @@ export default function Home() {
                 : true) &&
               (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
               (!languageFilter ||
-                (mitarbeiter.languages &&
-                  mitarbeiter.languages.includes(languageFilter))) &&
+                (languageFilter === "Keine Sprache"
+                  ? !mitarbeiter.languages || mitarbeiter.languages.length === 0
+                  : mitarbeiter.languages &&
+                    mitarbeiter.languages.includes(languageFilter))) &&
               (!searchTermMitarbeiter ||
                 mitarbeiter.name
                   .toLowerCase()
@@ -203,10 +208,12 @@ export default function Home() {
             <TeamFilter
               filterValue={teamFilterPositionen}
               onChange={setTeamFilterPositionen}
+              showUnassigned
             />
             <LanguageFilter
               filterValue={languageFilter}
               onChange={setLanguageFilter}
+              showUnassigned
             />
             <label className="flex items-center gap-1 col-span-1">
               <input

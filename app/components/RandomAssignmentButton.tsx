@@ -154,8 +154,12 @@ export default function RandomAssignmentButton({
       if (pos.raeumungsposition || !pos.positionsId || !pos.tags) return;
       if (
         normalizedLanguageFilter &&
+        normalizedLanguageFilter !== "keine sprache" &&
         pos.language?.trim().toLowerCase() !== normalizedLanguageFilter
       ) {
+        return;
+      }
+      if (normalizedLanguageFilter === "keine sprache" && pos.language) {
         return;
       }
       pos.tags.forEach((tag) => {
