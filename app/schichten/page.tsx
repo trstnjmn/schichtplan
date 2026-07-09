@@ -131,7 +131,9 @@ export default function ZuweisungsSeite() {
         const teamMatch =
           !teamFilterPositionen ||
           teamFilterPositionen === "all" ||
-          (pos.team && pos.team === teamFilterPositionen);
+          (teamFilterPositionen === "Nicht zugewiesen"
+            ? !pos.team
+            : pos.team === teamFilterPositionen);
         const funkMatch = filterFunkPositionen ? pos.funk : true;
         const raeumungMatch = filterRaeumungspositionen
           ? pos.raeumungsposition
@@ -139,7 +141,10 @@ export default function ZuweisungsSeite() {
         const elderMatch = filterElderPositionen ? pos.elder : true;
         const sitzplatzMatch = filterSitzplatzPositionen ? pos.sitzplatz : true;
         const languageMatch =
-          !languageFilter || pos.language === languageFilter;
+          !languageFilter ||
+          (languageFilter === "Keine Sprache"
+            ? !pos.language
+            : pos.language === languageFilter);
 
         return (
           textMatch &&
@@ -348,6 +353,68 @@ export default function ZuweisungsSeite() {
     mitarbeiterId: string,
   ) => {
     try {
+      if (mitarbeiterId && mitarbeiterId !== "none" && mitarbeiterId !== "") {
+        const position = positionen.find((p) => p.positionsId === positionsId);
+        const mitarbeiter = mitarbeiterListe.find(
+          (m) => m.mitarbeiterId === mitarbeiterId,
+        );
+
+        if (!position || !mitarbeiter) {
+          handleOpenAlertModal("Position oder Mitarbeiter nicht gefunden.");
+          return;
+        }
+
+        const [day] = timeSlotKey.split("-");
+        const tsIndex = parseInt(timeSlotKey.split("-")[1]);
+        const ts = position.tags?.find((t) => t.tag === day)?.timeSlots?.[
+          tsIndex
+        ];
+
+        if (!ts) {
+          handleOpenAlertModal(
+            "Der Zeitslot existiert nicht mehr in dieser Position.",
+          );
+          return;
+        }
+
+        const matchesCriteria =
+          (!position.team || mitarbeiter.team === position.team) &&
+          (!position.funk || mitarbeiter.funk) &&
+          (!position.raeumungsposition || mitarbeiter.raeumungsposition) &&
+          (!position.elder || mitarbeiter.elder);
+
+        if (!matchesCriteria) {
+          handleOpenAlertModal(
+            `"${mitarbeiter.name}" erfüllt nicht mehr die Kriterien für diese Position.`,
+          );
+          return;
+        }
+
+        const mitarbeiterDay = mitarbeiter.verfuegbareSchichten?.find(
+          (v) => v.tag === day,
+        );
+        const slotStart =
+          parseInt(ts.von.split(":")[0]) * 60 + parseInt(ts.von.split(":")[1]);
+        const slotEnd =
+          parseInt(ts.bis.split(":")[0]) * 60 + parseInt(ts.bis.split(":")[1]);
+        const fits = mitarbeiterDay?.timeSlots?.some((avTs) => {
+          const avStart =
+            parseInt(avTs.von.split(":")[0]) * 60 +
+            parseInt(avTs.von.split(":")[1]);
+          const avEnd =
+            parseInt(avTs.bis.split(":")[0]) * 60 +
+            parseInt(avTs.bis.split(":")[1]);
+          return slotStart >= avStart && slotEnd <= avEnd;
+        });
+
+        if (!fits) {
+          handleOpenAlertModal(
+            `"${mitarbeiter.name}" hat keine Verfügbarkeit für ${day} ${ts.von}-${ts.bis}.`,
+          );
+          return;
+        }
+      }
+
       const existingDetails =
         assignmentsRef.current[positionsId]?.[timeSlotKey];
 
@@ -512,6 +579,32 @@ export default function ZuweisungsSeite() {
                 const tsIndex = parseInt(timeSlotKey.split("-")[1]);
                 const ts = tag?.timeSlots?.[tsIndex];
                 if (ts) {
+                  const mitarbeiterDay = mitarbeiter.verfuegbareSchichten?.find(
+                    (d) => d.tag === day,
+                  );
+                  const slotStart =
+                    parseInt(ts.von.split(":")[0]) * 60 +
+                    parseInt(ts.von.split(":")[1]);
+                  const slotEnd =
+                    parseInt(ts.bis.split(":")[0]) * 60 +
+                    parseInt(ts.bis.split(":")[1]);
+                  const fitsInAvailability = mitarbeiterDay?.timeSlots?.some(
+                    (avTs) => {
+                      const avStart =
+                        parseInt(avTs.von.split(":")[0]) * 60 +
+                        parseInt(avTs.von.split(":")[1]);
+                      const avEnd =
+                        parseInt(avTs.bis.split(":")[0]) * 60 +
+                        parseInt(avTs.bis.split(":")[1]);
+                      return slotStart >= avStart && slotEnd <= avEnd;
+                    },
+                  );
+                  if (!fitsInAvailability) {
+                    removedEntries.push(mitarbeiter.name);
+                    return;
+                  }
+                }
+                if (ts) {
                   let hasOverlap = false;
                   prev.forEach((p) => {
                     if (
@@ -640,10 +733,12 @@ export default function ZuweisungsSeite() {
         <TeamFilter
           filterValue={teamFilterPositionen}
           onChange={setTeamFilterPositionen}
+          showUnassigned
         />
         <LanguageFilter
           filterValue={languageFilter}
           onChange={setLanguageFilter}
+          showUnassigned
         />
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-2">

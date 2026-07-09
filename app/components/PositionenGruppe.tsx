@@ -97,7 +97,10 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   const flattenedPositions = useMemo(() => {
     const gefiltertePositionen = positionenListe.filter((position) => {
       const teamMatch =
-        !teamFilterPositionen || position.team === teamFilterPositionen;
+        !teamFilterPositionen ||
+        (teamFilterPositionen === "Nicht zugewiesen"
+          ? !position.team
+          : position.team === teamFilterPositionen);
       const funkMatch = !filterFunk || position.funk;
       const raeumungMatch =
         !filterRaeumungsposition || position.raeumungsposition;
@@ -112,8 +115,10 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
           position.details.toLowerCase().includes(searchTerm.toLowerCase()));
       const languageMatch =
         !languageFilter ||
-        (position.language &&
-          position.language.toLowerCase() === languageFilter.toLowerCase());
+        (languageFilter === "Keine Sprache"
+          ? !position.language
+          : position.language &&
+            position.language.toLowerCase() === languageFilter.toLowerCase());
 
       return (
         teamMatch &&

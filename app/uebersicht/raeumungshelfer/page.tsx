@@ -22,7 +22,10 @@ export default function RaeumungshelferPage() {
     return positionenListe.filter(
       (position) =>
         position.raeumungsposition &&
-        (!teamFilterPositionen || position.team === teamFilterPositionen),
+        (!teamFilterPositionen ||
+          (teamFilterPositionen === "Nicht zugewiesen"
+            ? !position.team
+            : position.team === teamFilterPositionen)),
     );
   }, [positionenListe, teamFilterPositionen]);
 
@@ -47,6 +50,7 @@ export default function RaeumungshelferPage() {
           <TeamFilter
             filterValue={teamFilterPositionen}
             onChange={setTeamFilterPositionen}
+            showUnassigned
           />
         </div>
       </div>
