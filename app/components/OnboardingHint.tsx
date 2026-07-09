@@ -41,7 +41,7 @@ export default function OnboardingHint({
   // 2. Dynamisches Array erstellen
   const hints = [
     "Du kannst deinen Namen über die Suche schnell finden.",
-    "Du kannst nach Teams und Sprachsektoren filtern.",
+    "Du kannst nach Teams und Sprachsektoren filtern. Die gesetzten Filter bleiben gespeichert.",
     "Markiere deine Karte als Favorit (Herz).",
     "Deine aktuelle und nächste Schicht werden farblich in der favorisierten Karte hervorgehoben.",
     "Klicke auf eine Schicht in deiner Karte, um mehr Details zu erfahren.",
