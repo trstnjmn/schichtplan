@@ -2,10 +2,20 @@
 
 import React, { useState, useEffect } from "react";
 import { db } from "@/app/lib/firebase";
-import { doc, addDoc, updateDoc, collection } from "firebase/firestore";
+import {
+  doc,
+  addDoc,
+  updateDoc,
+  collection,
+  getDocs,
+} from "firebase/firestore";
 import { useData } from "@/app/lib/DataProvider";
 import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
-import { Mitarbeiter, DayWithTimeSlots } from "@/app/lib/types";
+import {
+  Mitarbeiter,
+  DayWithTimeSlots,
+  AssignmentDetails,
+} from "@/app/lib/types";
 import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
 
 interface AddEditMitarbeiterModalProps {
@@ -90,6 +100,11 @@ const AddEditMitarbeiterModal = ({
     }
   };
 
+  const toMinutes = (time: string) => {
+    const [h, m] = time.split(":").map(Number);
+    return h * 60 + m;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -116,6 +131,93 @@ const AddEditMitarbeiterModal = ({
         );
 
         await updateDoc(mitarbeiterDocRef, mitarbeiterData);
+
+        const removedEntries: string[] = [];
+        const positionsSnap = await getDocs(collection(db, "position"));
+
+        for (const posDoc of positionsSnap.docs) {
+          const posData = posDoc.data();
+          const posAssignments = posData.assignments as
+            | Record<string, AssignmentDetails>
+            | undefined;
+          if (!posAssignments) continue;
+
+          const updatedAssignments: Record<string, AssignmentDetails> = {};
+          let hasChanges = false;
+
+          for (const [timeSlotKey, details] of Object.entries(posAssignments)) {
+            if (details?.mitarbeiterId !== initialData.mitarbeiterId) {
+              updatedAssignments[timeSlotKey] = details;
+              continue;
+            }
+
+            const matchesCriteria =
+              (!posData.team || team === posData.team) &&
+              (!posData.funk || funk) &&
+              (!posData.raeumungsposition || raeumungsposition) &&
+              (!posData.elder || elder);
+
+            if (!matchesCriteria) {
+              removedEntries.push(
+                `${posData.position || "Position"} (${timeSlotKey})`,
+              );
+              hasChanges = true;
+              continue;
+            }
+
+            const [day] = timeSlotKey.split("-");
+            const availableDay = verfuegbareSchichten.find(
+              (d) => d.tag === day,
+            );
+
+            if (!availableDay) {
+              removedEntries.push(`${posData.position || "Position"} (${day})`);
+              hasChanges = true;
+              continue;
+            }
+
+            const tsIndex = parseInt(timeSlotKey.split("-")[1]);
+            const posTags = (posData.tags || []) as DayWithTimeSlots[];
+            const posDay = posTags.find((t) => t.tag === day);
+            const assignedTs = posDay?.timeSlots?.[tsIndex];
+
+            if (!assignedTs) {
+              removedEntries.push(`${posData.position || "Position"} (${day})`);
+              hasChanges = true;
+              continue;
+            }
+
+            const slotStart = toMinutes(assignedTs.von);
+            const slotEnd = toMinutes(assignedTs.bis);
+            const fits = availableDay.timeSlots.some((avTs) => {
+              const avStart = toMinutes(avTs.von);
+              const avEnd = toMinutes(avTs.bis);
+              return slotStart >= avStart && slotEnd <= avEnd;
+            });
+
+            if (!fits) {
+              removedEntries.push(
+                `${posData.position || "Position"} (${day} ${assignedTs.von}-${assignedTs.bis})`,
+              );
+              hasChanges = true;
+              continue;
+            }
+
+            updatedAssignments[timeSlotKey] = details;
+          }
+
+          if (hasChanges) {
+            const posDocRef = doc(db, "position", posDoc.id);
+            await updateDoc(posDocRef, { assignments: updatedAssignments });
+          }
+        }
+
+        if (removedEntries.length > 0) {
+          window.alert(
+            `Die Verfügbarkeit wurde geändert. Folgende Zuweisungen wurden entfernt, da sie nicht mehr gültig sind:\n- ${removedEntries.join("\n- ")}`,
+          );
+        }
+
         onMitarbeiterUpdated({
           mitarbeiterId: initialData.mitarbeiterId,
           ...mitarbeiterData,

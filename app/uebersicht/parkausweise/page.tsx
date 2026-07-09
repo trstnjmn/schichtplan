@@ -36,6 +36,7 @@ export default function ParkausweisePage() {
             <TeamFilter
               filterValue={teamFilterPositionen}
               onChange={setTeamFilterPositionen}
+              showUnassigned
             />
           </div>
           <Parkausweise

@@ -95,10 +95,12 @@ export default function SchichtenPage() {
             <TeamFilter
               filterValue={teamFilterPositionen}
               onChange={setTeamFilterPositionen}
+              showUnassigned
             />
             <LanguageFilter
               filterValue={languageFilter}
               onChange={setLanguageFilter}
+              showUnassigned
             />
             <label className="flex flex-row gap-1 items-center">
               <input

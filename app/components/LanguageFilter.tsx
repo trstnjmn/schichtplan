@@ -25,7 +25,7 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({
     <div className="flex items-center">
       <select
         id="languageFilter"
-        className="select select-bordered"
+        className={`select select-bordered ${filterValue ? "border-blue-500 border-2" : ""}`}
         value={filterValue}
         onChange={(e) => handleChange(e.target.value)}
       >

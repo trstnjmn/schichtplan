@@ -50,7 +50,10 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
   const gefiltertePositionenNachTeam = useMemo(() => {
     return positionenListe.filter(
       (position) =>
-        !teamFilterPositionen || position.team === teamFilterPositionen,
+        !teamFilterPositionen ||
+        (teamFilterPositionen === "Nicht zugewiesen"
+          ? !position.team
+          : position.team === teamFilterPositionen),
     );
   }, [positionenListe, teamFilterPositionen]);
 
