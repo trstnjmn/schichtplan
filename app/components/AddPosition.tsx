@@ -48,7 +48,15 @@ const AddPosition = ({
   const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const allDays = ["Freitag", "Samstag", "Sonntag"];
+  const allDays = [
+    "Dienstag",
+    "Mittwoch",
+    "Donnerstag",
+    "Freitag",
+    "Samstag",
+    "Sonntag",
+    "Montag",
+  ];
 
   useEffect(() => {
     if (initialPosition) {
