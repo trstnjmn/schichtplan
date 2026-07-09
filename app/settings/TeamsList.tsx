@@ -6,10 +6,12 @@ import { db, auth } from "@/app/lib/firebase";
 import { useRouter } from "next/navigation";
 import {
   doc,
-  deleteDoc,
   collection,
   onSnapshot,
   query,
+  writeBatch,
+  where,
+  getDocs,
 } from "firebase/firestore";
 import AddTeam from "@/app/components/AddTeam";
 import { EditIcon, TrashIcon } from "@/app/components/Icons";
@@ -101,9 +103,32 @@ export default function TeamsList() {
         )
       ) {
         try {
-          const teamsCollectionRef = collection(db, "team");
-          const teamDocRef = doc(teamsCollectionRef, teamToDelete.teamId);
-          await deleteDoc(teamDocRef);
+          const batch = writeBatch(db);
+
+          const teamDocRef = doc(db, "team", teamToDelete.teamId);
+          batch.delete(teamDocRef);
+
+          const mitarbeiterSnap = await getDocs(
+            query(
+              collection(db, "mitarbeiter"),
+              where("team", "==", teamToDelete.team),
+            ),
+          );
+          mitarbeiterSnap.docs.forEach((doc) => {
+            batch.update(doc.ref, { team: "" });
+          });
+
+          const positionSnap = await getDocs(
+            query(
+              collection(db, "position"),
+              where("team", "==", teamToDelete.team),
+            ),
+          );
+          positionSnap.docs.forEach((doc) => {
+            batch.update(doc.ref, { team: "" });
+          });
+
+          await batch.commit();
         } catch (error) {
           console.error("Fehler beim Löschen des Teams:", error);
         }

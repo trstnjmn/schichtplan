@@ -32,7 +32,10 @@ export default function SitzplaetzePage() {
       .filter(
         (position) =>
           position.sitzplatz &&
-          (!teamFilterPositionen || position.team === teamFilterPositionen),
+          (!teamFilterPositionen ||
+            (teamFilterPositionen === "Nicht zugewiesen"
+              ? !position.team
+              : position.team === teamFilterPositionen)),
       )
       .sort((a, b) => {
         if (a.team !== b.team) return a.team.localeCompare(b.team);
@@ -88,6 +91,7 @@ export default function SitzplaetzePage() {
               <TeamFilter
                 filterValue={teamFilterPositionen}
                 onChange={setTeamFilterPositionen}
+                showUnassigned
               />
             </div>
             {isAdmin && exportRows.length > 0 && (
