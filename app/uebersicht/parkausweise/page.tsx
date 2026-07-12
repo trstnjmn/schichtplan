@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Parkausweise from "@/app/components/Parkausweise";
 import TeamFilter from "@/app/components/TeamFilter";
+import LanguageFilter from "@/app/components/LanguageFilter";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -10,6 +11,7 @@ export default function ParkausweisePage() {
   const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
+  const [languageFilter, setLanguageFilter] = useState<string>("");
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -38,11 +40,16 @@ export default function ParkausweisePage() {
               onChange={setTeamFilterPositionen}
               showUnassigned
             />
+            <LanguageFilter
+              filterValue={languageFilter}
+              onChange={setLanguageFilter}
+            />
           </div>
           <Parkausweise
             positionenListe={positionenListe}
             mitarbeiterListe={mitarbeiterListe}
             teamFilterPositionen={teamFilterPositionen}
+            languageFilter={languageFilter}
           />
         </div>
       ) : (
