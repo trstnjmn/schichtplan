@@ -62,6 +62,7 @@ export default function ZuweisungsSeite() {
   const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
+  const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [languageFilter, setLanguageFilter] = useState<string>("");
 
@@ -122,6 +123,20 @@ export default function ZuweisungsSeite() {
     });
   }, [positionenFromContext]);
 
+  const mitarbeiterSchichtenProTag = useMemo(() => {
+    const schichten: { [key: string]: number } = {};
+    Object.values(assignments).forEach((timeSlots) => {
+      Object.entries(timeSlots).forEach(([timeSlotKey, details]) => {
+        if (details?.mitarbeiterId) {
+          const tag = timeSlotKey.split("-")[0];
+          const key = `${details.mitarbeiterId}-${tag}`;
+          schichten[key] = (schichten[key] || 0) + 1;
+        }
+      });
+    });
+    return schichten;
+  }, [assignments]);
+
   const filteredPositionen = useMemo(() => {
     const searchTerm = filter.toLowerCase();
     return positionen
@@ -146,6 +161,19 @@ export default function ZuweisungsSeite() {
             ? !pos.language
             : pos.language === languageFilter);
 
+        let offeneSchichtenMatch = true;
+        if (filterOffeneSchichten && pos.positionsId) {
+          const totalTimeSlots =
+            pos.tags?.reduce(
+              (sum, tag) => sum + (tag.timeSlots?.length || 0),
+              0,
+            ) || 0;
+          const assignedCount = Object.values(
+            assignments[pos.positionsId] || {},
+          ).filter((d) => d?.mitarbeiterId).length;
+          offeneSchichtenMatch = assignedCount < totalTimeSlots;
+        }
+
         return (
           textMatch &&
           teamMatch &&
@@ -153,7 +181,8 @@ export default function ZuweisungsSeite() {
           raeumungMatch &&
           elderMatch &&
           sitzplatzMatch &&
-          languageMatch
+          languageMatch &&
+          offeneSchichtenMatch
         );
       })
       .sort((a, b) => (a.position || "").localeCompare(b.position || ""));
@@ -166,6 +195,8 @@ export default function ZuweisungsSeite() {
     filterElderPositionen,
     filterSitzplatzPositionen,
     languageFilter,
+    filterOffeneSchichten,
+    assignments,
   ]);
 
   const totalPositions = filteredPositionen.length;
@@ -778,6 +809,15 @@ export default function ZuweisungsSeite() {
           />
           Sitzplätze
         </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-error bg-base-100"
+            checked={filterOffeneSchichten}
+            onChange={(e) => setFilterOffeneSchichten(e.target.checked)}
+          />
+          Offene Schichten
+        </label>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {currentPositions.length > 0 ? (
@@ -880,13 +920,19 @@ export default function ZuweisungsSeite() {
                               const availableMitarbeiter =
                                 getAvailableMitarbeiter(position, tag.tag, ts);
 
+                              const hatDoppelschicht =
+                                selectValue !== "none" &&
+                                (mitarbeiterSchichtenProTag[
+                                  `${selectValue}-${tag.tag}`
+                                ] || 0) > 1;
+
                               return (
                                 <div key={timeSlotIndex} className="mb-2">
                                   <p className="text-sm text-gray-500">
                                     {ts.von} - {ts.bis}
                                   </p>
                                   <select
-                                    className="select select-bordered w-full"
+                                    className={`select select-bordered w-full ${hatDoppelschicht ? "border-warning border-2 bg-warning/10" : ""}`}
                                     value={selectValue}
                                     onChange={(e) =>
                                       handleAssignmentChange(

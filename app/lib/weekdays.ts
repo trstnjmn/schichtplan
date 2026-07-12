@@ -1,19 +1,17 @@
 export const WEEKDAYS_DISPLAY: readonly string[] = [
-  "Montag",
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
   "Freitag",
   "Samstag",
   "Sonntag",
 ];
 
 export const WEEKDAYS_DATE_MAPPING: readonly string[] = [
-  "Dienstag",
-  "Mittwoch",
-  "Donnerstag",
   "Freitag",
   "Samstag",
   "Sonntag",
-  "Montag",
 ];
+
+export const GET_DAY_TO_INDEX: { [key: number]: number } = {
+  0: 2, // Sonntag
+  5: 0, // Freitag
+  6: 1, // Samstag
+};

@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import { StatisticCard } from "@/app/components/StatisticCard";
+import TeamFilter from "@/app/components/TeamFilter";
+import LanguageFilter from "@/app/components/LanguageFilter";
 
 import { WEEKDAYS_DISPLAY as weekdaysDisplayOrder } from "@/app/lib/weekdays";
 
@@ -29,10 +31,29 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   mitarbeiterListe,
   positionenListe,
 }) => {
-  // Alle abgeflachten Schichten mit Zuweisungsstatus
+  const [teamFilter, setTeamFilter] = useState<string>("");
+  const [sprachFilter, setSprachFilter] = useState<string>("");
+
+  const filteredPositionen = useMemo(() => {
+    return positionenListe.filter((pos) => {
+      if (teamFilter && pos.team !== teamFilter) return false;
+      if (sprachFilter && pos.language !== sprachFilter) return false;
+      return true;
+    });
+  }, [positionenListe, teamFilter, sprachFilter]);
+
+  const filteredMitarbeiter = useMemo(() => {
+    return mitarbeiterListe.filter((m) => {
+      if (teamFilter && m.team !== teamFilter) return false;
+      if (sprachFilter && !(m.languages || []).includes(sprachFilter))
+        return false;
+      return true;
+    });
+  }, [mitarbeiterListe, teamFilter, sprachFilter]);
+
   const allFlattenedShifts = useMemo(() => {
     const shifts: FlattenedShift[] = [];
-    positionenListe.forEach((pos) => {
+    filteredPositionen.forEach((pos) => {
       pos.tags?.forEach((tag) => {
         tag.timeSlots.forEach((timeSlot, index) => {
           const timeSlotKey = `${tag.tag}-${index}`;
@@ -59,9 +80,8 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       });
     });
     return shifts;
-  }, [positionenListe]);
+  }, [filteredPositionen]);
 
-  // Abgeleitete Listen für zugewiesene und unzugewiesene Schichten
   const assignedFlattenedShifts = useMemo(
     () => allFlattenedShifts.filter((shift) => shift.isAssigned),
     [allFlattenedShifts],
@@ -71,9 +91,8 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     [allFlattenedShifts],
   );
 
-  // Mitarbeiter-Statistiken
   const mitarbeiterStats = useMemo(() => {
-    return mitarbeiterListe.reduce(
+    return filteredMitarbeiter.reduce(
       (acc, mitarbeiter) => {
         acc.totalMitarbeiter++;
         if (mitarbeiter.extraschicht) {
@@ -105,11 +124,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         mitarbeiterProTeam: {} as { [key: string]: number },
       },
     );
-  }, [mitarbeiterListe]);
+  }, [filteredMitarbeiter]);
 
-  // Positions-Statistiken
   const positionStats = useMemo(() => {
-    return positionenListe.reduce(
+    return filteredPositionen.reduce(
       (acc, position) => {
         acc.totalPositionen++;
 
@@ -146,7 +164,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         positionenProTeam: {} as { [key: string]: number },
       },
     );
-  }, [positionenListe]);
+  }, [filteredPositionen]);
 
   const anzahlEindeutigerFunkPositionen = Object.values(
     positionStats.positionenNachName,
@@ -158,7 +176,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     positionStats.positionenNachName,
   ).filter((p) => p.hasElder).length;
 
-  // Unzugewiesene Schichten pro Team
   const unzugewieseneSchichtenProTeam = useMemo(() => {
     return unassignedFlattenedShifts.reduce(
       (acc, shift) => {
@@ -170,8 +187,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     );
   }, [unassignedFlattenedShifts]);
 
-  // Alle Teams sammeln
-  const allTeams = useMemo(
+  const allFilterTeams = useMemo(
     () =>
       new Set([
         ...Object.keys(mitarbeiterStats.mitarbeiterProTeam),
@@ -180,17 +196,16 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     [mitarbeiterStats.mitarbeiterProTeam, positionStats.positionenProTeam],
   );
 
-  // Mitarbeiterbedarf pro Team
   const mitarbeiterBedarfProTeam = useMemo(() => {
     const bedarf: { [key: string]: number } = {};
-    allTeams.forEach((team) => {
+    allFilterTeams.forEach((team) => {
       const offeneSchichtenInTeam = unassignedFlattenedShifts.filter(
         (s) => s.team === team,
       ).length;
-      bedarf[team] = Math.ceil(offeneSchichtenInTeam / 3); // 3 Schichten pro Mitarbeiter
+      bedarf[team] = Math.ceil(offeneSchichtenInTeam / 3);
     });
     return bedarf;
-  }, [allTeams, unassignedFlattenedShifts]);
+  }, [allFilterTeams, unassignedFlattenedShifts]);
 
   const totalMitarbeiterBedarf = useMemo(() => {
     return Object.values(mitarbeiterBedarfProTeam).reduce(
@@ -199,7 +214,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     );
   }, [mitarbeiterBedarfProTeam]);
 
-  // NEUE STATISTIK: Durchschnittliche Schichten pro zugewiesenem Ordner
   const uniqueAssignedMitarbeiterIds = useMemo(() => {
     const ids = new Set<string>();
     assignedFlattenedShifts.forEach((shift) => {
@@ -215,7 +229,38 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     return assignedFlattenedShifts.length / uniqueAssignedMitarbeiterIds.size;
   }, [assignedFlattenedShifts.length, uniqueAssignedMitarbeiterIds.size]);
 
-  // NEUE STATISTIK: Schichten pro Wochentag
+  const mitarbeiterMitMehrerenSchichtenProTag = useMemo(() => {
+    const schichtenProTag: {
+      [mitarbeiterId: string]: { [tag: string]: number };
+    } = {};
+    assignedFlattenedShifts.forEach((shift) => {
+      if (!shift.assignedMitarbeiterId) return;
+      if (!schichtenProTag[shift.assignedMitarbeiterId]) {
+        schichtenProTag[shift.assignedMitarbeiterId] = {};
+      }
+      schichtenProTag[shift.assignedMitarbeiterId][shift.day] =
+        (schichtenProTag[shift.assignedMitarbeiterId][shift.day] || 0) + 1;
+    });
+
+    const result: { name: string; tage: { tag: string; anzahl: number }[] }[] =
+      [];
+    Object.entries(schichtenProTag).forEach(([mitarbeiterId, tage]) => {
+      const doppelteTage = Object.entries(tage)
+        .filter(([, anzahl]) => anzahl > 1)
+        .map(([tag, anzahl]) => ({ tag, anzahl }));
+      if (doppelteTage.length > 0) {
+        const mitarbeiter = filteredMitarbeiter.find(
+          (m) => m.mitarbeiterId === mitarbeiterId,
+        );
+        result.push({
+          name: mitarbeiter?.name || mitarbeiterId,
+          tage: doppelteTage,
+        });
+      }
+    });
+    return result;
+  }, [assignedFlattenedShifts, filteredMitarbeiter]);
+
   const shiftsPerWeekday = useMemo(() => {
     const total: { [key: string]: number } = {};
     const assigned: { [key: string]: number } = {};
@@ -241,6 +286,15 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
 
   return (
     <>
+      <div className="flex flex-wrap gap-2 mb-4">
+        <TeamFilter
+          filterValue={teamFilter}
+          onChange={setTeamFilter}
+          showUnassigned
+        />
+        <LanguageFilter filterValue={sprachFilter} onChange={setSprachFilter} />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Bedarf und Team-Statistiken */}
         <StatisticCard
@@ -350,43 +404,107 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         />
       </div>
 
-      <div className="card bg-base-100 shadow-xl p-4 mt-4">
-        <div className="card-header p-0">
-          <h2 className="card-title">Schichten pro Wochentag</h2>
-        </div>
-        <div className="card-body p-0">
-          <div className="divider my-0"></div>
-          <div className="overflow-x-auto w-full">
-            <table className="table-striped table w-full">
-              <thead>
-                <tr>
-                  <th>Wochentag</th>
-                  <th>Gesamt</th>
-                  <th>Zugewiesen</th>
-                  <th>Offen</th>
-                </tr>
-              </thead>
-              <tbody>
-                {weekdaysDisplayOrder.map((day) => (
-                  <tr key={day}>
-                    <td>
-                      <strong>{day}</strong>
-                    </td>
-                    <td>{shiftsPerWeekday.total[day]}</td>
-                    <td>{shiftsPerWeekday.assigned[day]}</td>
-                    <td
-                      className={
-                        shiftsPerWeekday.unassigned[day] > 0
-                          ? "text-red-500 font-bold"
-                          : ""
-                      }
-                    >
-                      {shiftsPerWeekday.unassigned[day]}
-                    </td>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <details className="card bg-base-100 shadow-xl p-4 group">
+          <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
+            <h2 className="card-title flex justify-center">
+              Doppelschichten
+              {mitarbeiterMitMehrerenSchichtenProTag.length > 0 && (
+                <span className="badge badge-warning ml-2">
+                  {Math.round(mitarbeiterMitMehrerenSchichtenProTag.length / 3)}
+                </span>
+              )}
+            </h2>
+            <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+              ›
+            </span>
+          </summary>
+          <div className="card-body p-0">
+            <div className="divider my-0"></div>
+            {mitarbeiterMitMehrerenSchichtenProTag.length === 0 ? (
+              <p className="text-green-500 stat-value mt-2">
+                Keine Mitarbeiter mit Doppelschichten
+              </p>
+            ) : (
+              <div className="overflow-x-auto w-full">
+                <table className="table-striped table w-full">
+                  <thead>
+                    <tr>
+                      <th>Mitarbeiter</th>
+                      <th>Tag</th>
+                      <th>Schichten</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {mitarbeiterMitMehrerenSchichtenProTag.map((eintrag, idx) =>
+                      eintrag.tage.map((tagInfo, tidx) => (
+                        <tr
+                          key={`${idx}-${tidx}`}
+                          className={tagInfo.anzahl > 2 ? "bg-error/10" : ""}
+                        >
+                          {tidx === 0 && (
+                            <td rowSpan={eintrag.tage.length}>
+                              <strong>{eintrag.name}</strong>
+                            </td>
+                          )}
+                          <td>{tagInfo.tag}</td>
+                          <td
+                            className={
+                              tagInfo.anzahl > 2
+                                ? "text-error font-bold"
+                                : "text-warning font-bold"
+                            }
+                          >
+                            {tagInfo.anzahl}
+                          </td>
+                        </tr>
+                      )),
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </details>
+
+        <div className="card bg-base-100 shadow-xl p-4">
+          <div className="card-header p-0">
+            <h2 className="card-title">Schichten pro Wochentag</h2>
+          </div>
+          <div className="card-body p-0">
+            <div className="divider my-0"></div>
+            <div className="overflow-x-auto w-full">
+              <table className="table-striped table w-full">
+                <thead>
+                  <tr>
+                    <th>Wochentag</th>
+                    <th>Gesamt</th>
+                    <th>Zugewiesen</th>
+                    <th>Offen</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {weekdaysDisplayOrder.map((day) => (
+                    <tr key={day}>
+                      <td>
+                        <strong>{day}</strong>
+                      </td>
+                      <td>{shiftsPerWeekday.total[day]}</td>
+                      <td>{shiftsPerWeekday.assigned[day]}</td>
+                      <td
+                        className={
+                          shiftsPerWeekday.unassigned[day] > 0
+                            ? "text-red-500 font-bold"
+                            : ""
+                        }
+                      >
+                        {shiftsPerWeekday.unassigned[day]}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
