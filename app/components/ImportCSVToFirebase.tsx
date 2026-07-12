@@ -16,10 +16,6 @@ interface MitarbeiterCSVRow {
   raeumungsposition?: string;
   elder?: string;
   languages?: string;
-  Montag_Slots?: string;
-  Dienstag_Slots?: string;
-  Mittwoch_Slots?: string;
-  Donnerstag_Slots?: string;
   Freitag_Slots?: string;
   Samstag_Slots?: string;
   Sonntag_Slots?: string;
@@ -134,10 +130,6 @@ const ImportCSVToFirebase = () => {
           const verfuegbareSchichten: DayWithTimeSlots[] = [];
 
           const daySlotColumns = {
-            Montag_Slots: "Montag",
-            Dienstag_Slots: "Dienstag",
-            Mittwoch_Slots: "Mittwoch",
-            Donnerstag_Slots: "Donnerstag",
             Freitag_Slots: "Freitag",
             Samstag_Slots: "Samstag",
             Sonntag_Slots: "Sonntag",
