@@ -343,7 +343,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                           position,
                           currentTime,
                         );
-                        const cardClassName = `card border p-2  shadow-sm bg-base-100 min-w-[160px] ${isActive ? "bg-green-200 text-black" : ""}`;
+                        const cardClassName = `card border p-2 shadow-sm bg-base-100 min-w-[160px] ${isActive ? "bg-green-200 text-black" : ""} ${!zugewiesenAnName ? "border-error border-2 bg-error/10" : ""}`;
                         return (
                           <div
                             key={position.positionsId + position.timeSlotKey}
