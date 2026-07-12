@@ -286,7 +286,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
           <div className="flex flex-col">
             <h2 className="card-title">{mitarbeiter.name}</h2>
             <p>
-              Team: {mitarbeiter.team} / {mitarbeiter.languages}
+              Team: {mitarbeiter.team} / {mitarbeiter.languages.join("; ")}
             </p>
           </div>
           <div className="card-actions flex justify-end align-items-center">
