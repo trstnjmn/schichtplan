@@ -48,7 +48,7 @@ export default function ClientShell({
 
   if (!isAuthenticated) {
     return (
-      <div className="fixed inset-0 bg-base-200 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-base-200 flex items-center justify-center z-50 p-4">
         <div className="lg:w-1/5 md:w-1/3">
           <div className="card bg-base-100 shadow-xl p-4">
             <div className="card-header p-0">
