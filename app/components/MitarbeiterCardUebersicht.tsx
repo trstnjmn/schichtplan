@@ -22,7 +22,10 @@ import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
 import { useTime } from "@/app/lib/useTime";
 
-import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
+import {
+  WEEKDAYS_DATE_MAPPING as weekdays,
+  GET_DAY_TO_INDEX,
+} from "@/app/lib/weekdays";
 
 interface MitarbeiterCardUebersichtProps {
   mitarbeiter: Mitarbeiter;
@@ -45,8 +48,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
 
   const getDayName = (date: Date): string => {
     const dayIndex = date.getDay();
-    const newIndex = (dayIndex + 5) % 7;
-    return weekdays[newIndex];
+    const mappedIndex = GET_DAY_TO_INDEX[dayIndex];
+    return mappedIndex !== undefined ? weekdays[mappedIndex] : "";
   };
 
   const employeeTeam = teams.find((t) => t.team === mitarbeiter.team);
@@ -305,7 +308,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
       </div>
       <div className="card-body p-0">
         {isFavorite && currentActiveShift && (
-          <div className="alert alert-success text-xl mb-4" role="alert">
+          <div className="bg-green-200 text-black items-center p-2 rounded-lg text-xl mb-2">
             Deine aktuelle Schicht{" "}
             <span className="font-bold">
               {currentActiveShift.position.position}
@@ -322,7 +325,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
           foundNextShift &&
           minutesUntilNextShift !== null &&
           minutesUntilNextShift <= 60 && (
-            <div className="alert alert-soft alert-primary mb-4" role="alert">
+            <div
+              className="bg-blue-200 text-black items-center p-2 rounded-lg text-xl mb-2"
+              role="alert"
+            >
               Deine nächste Schicht{" "}
               <span className="font-bold">{nextPositionName}</span> beginnt in{" "}
               <span className="font-bold">
@@ -345,7 +351,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 return (
                   <div key={index}>
                     <div
-                      className={`flex flex-wrap justify-between bg-base-200 items-center p-2 rounded-lg ${isActive ? "bg-green-200" : "hover:bg-base-300/10"}`}
+                      className={`flex flex-wrap justify-between bg-base-200 items-center p-2 rounded-lg ${isActive ? "bg-green-200 text-black" : "hover:bg-base-300/10"}`}
                       style={{
                         cursor: zuweisung.position?.details
                           ? "pointer"

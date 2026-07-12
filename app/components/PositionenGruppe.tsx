@@ -13,7 +13,10 @@ import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
 
 const ITEMS_PER_PAGE = 16;
-import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
+import {
+  WEEKDAYS_DATE_MAPPING as weekdays,
+  GET_DAY_TO_INDEX,
+} from "@/app/lib/weekdays";
 
 interface PositionenGruppeProps {
   mitarbeiterListe: Mitarbeiter[];
@@ -63,8 +66,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
   const getDayName = useCallback((date: Date): string => {
     const dayIndex = date.getDay();
-    const adjustedIndex = (dayIndex + 5) % 7;
-    return weekdays[adjustedIndex];
+    const mappedIndex = GET_DAY_TO_INDEX[dayIndex];
+    return mappedIndex !== undefined ? weekdays[mappedIndex] : "";
   }, []);
 
   const assignedPositionsMap = useMemo(() => {
@@ -340,7 +343,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                           position,
                           currentTime,
                         );
-                        const cardClassName = `card border p-2  shadow-sm bg-base-100 min-w-[160px] ${isActive ? "bg-green-200" : ""}`;
+                        const cardClassName = `card border p-2  shadow-sm bg-base-100 min-w-[160px] ${isActive ? "bg-green-200 text-black" : ""}`;
                         return (
                           <div
                             key={position.positionsId + position.timeSlotKey}

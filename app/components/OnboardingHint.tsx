@@ -10,7 +10,6 @@ import {
 
 const STORAGE_KEY = "onboardingDismissed";
 
-// 1. Typen korrigiert (boolean statt festgeschriebenem 'false')
 interface OnboardingHintProps {
   isAdmin: boolean;
   raeumungActive?: boolean;
@@ -38,12 +37,27 @@ export default function OnboardingHint({
 
   if (!visible || isAdmin) return null;
 
-  // 2. Dynamisches Array erstellen
   const hints = [
     "Du kannst deinen Namen über die Suche schnell finden.",
     "Du kannst nach Teams und Sprachsektoren filtern. Die gesetzten Filter bleiben gespeichert.",
     "Markiere deine Karte als Favorit (Herz).",
     "Deine aktuelle und nächste Schicht werden farblich in der favorisierten Karte hervorgehoben.",
+    <>
+      <span
+        className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1"
+        role="alert"
+      >
+        Deine aktuelle Schicht wir grün hervorgehoben
+      </span>
+    </>,
+    <>
+      <span
+        className="bg-blue-200 rounded-lg text-black items-center p-2 py-0 px-1"
+        role="alert"
+      >
+        60 Minuten vor deiner Schicht wird wird sie blau hervorgehoben
+      </span>
+    </>,
     "Klicke auf eine Schicht in deiner Karte, um mehr Details zu erfahren.",
     <>
       Das Icon: <FunkIcon /> bedeutet, dass dies eine Schicht mit Funkgerät ist.
@@ -52,7 +66,6 @@ export default function OnboardingHint({
       Das Icon: <ChairIcon /> bedeutet, dass dies eine reservierte feste
       Sitzposition ist.
     </>,
-    // 3. Bedingungen sauber prüfen und Elemente nur hinzufügen, wenn aktiv
     ...(raeumungActive
       ? [
           <>
@@ -73,6 +86,11 @@ export default function OnboardingHint({
     "Möchtest du eine Offene Schicht übernehmen, dann spreche deine Hauptordner an",
     "Wechsle zur Übersicht / Schichten, um alle Schichten auf einen Blick zu sehen.",
     "In der Übersicht / Schichten siehst du aktuelle Schichten farblich hervorgehoben – so erkennst du sofort, wer gerade im Dienst ist.",
+    <>
+      <span className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1">
+        Aktuelle schichten sind grün hervorgehoben
+      </span>
+    </>,
   ];
 
   return (
