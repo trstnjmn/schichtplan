@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import TeamFilter from "@/app/components/TeamFilter";
+import LanguageFilter from "@/app/components/LanguageFilter";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -9,6 +10,7 @@ export default function SitzplaetzePage() {
   const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
+  const [languageFilter, setLanguageFilter] = useState<string>("");
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -35,13 +37,17 @@ export default function SitzplaetzePage() {
           (!teamFilterPositionen ||
             (teamFilterPositionen === "Nicht zugewiesen"
               ? !position.team
-              : position.team === teamFilterPositionen)),
+              : position.team === teamFilterPositionen)) &&
+          (!languageFilter ||
+            (languageFilter === "Keine Sprache"
+              ? !position.language
+              : position.language === languageFilter)),
       )
       .sort((a, b) => {
         if (a.team !== b.team) return a.team.localeCompare(b.team);
         return a.position.localeCompare(b.position);
       });
-  }, [positionenListe, teamFilterPositionen]);
+  }, [positionenListe, teamFilterPositionen, languageFilter]);
 
   const exportRows = useMemo(() => {
     const rows: { position: string; mitarbeiter: string }[] = [];
@@ -92,6 +98,12 @@ export default function SitzplaetzePage() {
                 filterValue={teamFilterPositionen}
                 onChange={setTeamFilterPositionen}
                 showUnassigned
+              />
+            </div>
+            <div className="col-span-2 md:col-span-1">
+              <LanguageFilter
+                filterValue={languageFilter}
+                onChange={setLanguageFilter}
               />
             </div>
             {isAdmin && exportRows.length > 0 && (

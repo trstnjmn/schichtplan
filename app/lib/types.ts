@@ -65,6 +65,7 @@ export interface PositionenTableProps {
   positionenListe: Position[];
   mitarbeiterListe: Mitarbeiter[];
   teamFilterPositionen?: string;
+  languageFilter?: string;
 }
 
 export interface AppSettings {

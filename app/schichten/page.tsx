@@ -62,6 +62,7 @@ export default function ZuweisungsSeite() {
   const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
+  const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [languageFilter, setLanguageFilter] = useState<string>("");
 
@@ -160,6 +161,19 @@ export default function ZuweisungsSeite() {
             ? !pos.language
             : pos.language === languageFilter);
 
+        let offeneSchichtenMatch = true;
+        if (filterOffeneSchichten && pos.positionsId) {
+          const totalTimeSlots =
+            pos.tags?.reduce(
+              (sum, tag) => sum + (tag.timeSlots?.length || 0),
+              0,
+            ) || 0;
+          const assignedCount = Object.values(
+            assignments[pos.positionsId] || {},
+          ).filter((d) => d?.mitarbeiterId).length;
+          offeneSchichtenMatch = assignedCount < totalTimeSlots;
+        }
+
         return (
           textMatch &&
           teamMatch &&
@@ -167,7 +181,8 @@ export default function ZuweisungsSeite() {
           raeumungMatch &&
           elderMatch &&
           sitzplatzMatch &&
-          languageMatch
+          languageMatch &&
+          offeneSchichtenMatch
         );
       })
       .sort((a, b) => (a.position || "").localeCompare(b.position || ""));
@@ -180,6 +195,8 @@ export default function ZuweisungsSeite() {
     filterElderPositionen,
     filterSitzplatzPositionen,
     languageFilter,
+    filterOffeneSchichten,
+    assignments,
   ]);
 
   const totalPositions = filteredPositionen.length;
@@ -791,6 +808,15 @@ export default function ZuweisungsSeite() {
             onChange={(e) => setFilterSitzplatzPositionen(e.target.checked)}
           />
           Sitzplätze
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-error bg-base-100"
+            checked={filterOffeneSchichten}
+            onChange={(e) => setFilterOffeneSchichten(e.target.checked)}
+          />
+          Offene Schichten
         </label>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

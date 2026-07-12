@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { Position, PositionenTableProps } from "@/app/lib/types";
-import { TeamHeader } from "@/app/components/Icons";
 import { auth } from "@/app/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
@@ -21,6 +20,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
   positionenListe,
   mitarbeiterListe,
   teamFilterPositionen,
+  languageFilter,
 }) => {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -50,12 +50,16 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
   const gefiltertePositionenNachTeam = useMemo(() => {
     return positionenListe.filter(
       (position) =>
-        !teamFilterPositionen ||
-        (teamFilterPositionen === "Nicht zugewiesen"
-          ? !position.team
-          : position.team === teamFilterPositionen),
+        (!teamFilterPositionen ||
+          (teamFilterPositionen === "Nicht zugewiesen"
+            ? !position.team
+            : position.team === teamFilterPositionen)) &&
+        (!languageFilter ||
+          (languageFilter === "Keine Sprache"
+            ? !position.language
+            : position.language === languageFilter)),
     );
-  }, [positionenListe, teamFilterPositionen]);
+  }, [positionenListe, teamFilterPositionen, languageFilter]);
 
   const getAssignedMitarbeiterName = useCallback(
     (position: Position, timeSlotKey: string): string => {
@@ -290,7 +294,8 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
                     ([team, anzahl]) => (
                       <tr key={team}>
                         <td>
-                          <TeamHeader teamHeader={team} />
+                          <span className="font-bold">Team: </span>
+                          {team}
                         </td>
                         <td>{anzahl}</td>
                       </tr>
