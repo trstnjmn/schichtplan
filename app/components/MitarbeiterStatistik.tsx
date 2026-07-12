@@ -231,23 +231,42 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
 
   const mitarbeiterMitMehrerenSchichtenProTag = useMemo(() => {
     const schichtenProTag: {
-      [mitarbeiterId: string]: { [tag: string]: number };
+      [mitarbeiterId: string]: {
+        [tag: string]: { anzahl: number; positionen: Set<string> };
+      };
     } = {};
     assignedFlattenedShifts.forEach((shift) => {
       if (!shift.assignedMitarbeiterId) return;
       if (!schichtenProTag[shift.assignedMitarbeiterId]) {
         schichtenProTag[shift.assignedMitarbeiterId] = {};
       }
-      schichtenProTag[shift.assignedMitarbeiterId][shift.day] =
-        (schichtenProTag[shift.assignedMitarbeiterId][shift.day] || 0) + 1;
+      const tag = shift.day;
+      if (!schichtenProTag[shift.assignedMitarbeiterId][tag]) {
+        schichtenProTag[shift.assignedMitarbeiterId][tag] = {
+          anzahl: 0,
+          positionen: new Set(),
+        };
+      }
+      schichtenProTag[shift.assignedMitarbeiterId][tag].anzahl++;
+      if (shift.positionName) {
+        schichtenProTag[shift.assignedMitarbeiterId][tag].positionen.add(
+          shift.positionName,
+        );
+      }
     });
 
-    const result: { name: string; tage: { tag: string; anzahl: number }[] }[] =
-      [];
+    const result: {
+      name: string;
+      tage: { tag: string; anzahl: number; positionen: string[] }[];
+    }[] = [];
     Object.entries(schichtenProTag).forEach(([mitarbeiterId, tage]) => {
       const doppelteTage = Object.entries(tage)
-        .filter(([, anzahl]) => anzahl > 1)
-        .map(([tag, anzahl]) => ({ tag, anzahl }));
+        .filter(([, info]) => info.anzahl > 1)
+        .map(([tag, info]) => ({
+          tag,
+          anzahl: info.anzahl,
+          positionen: Array.from(info.positionen),
+        }));
       if (doppelteTage.length > 0) {
         const mitarbeiter = filteredMitarbeiter.find(
           (m) => m.mitarbeiterId === mitarbeiterId,
@@ -258,7 +277,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         });
       }
     });
-    return result;
+    return result.sort((a, b) => a.name.localeCompare(b.name));
   }, [assignedFlattenedShifts, filteredMitarbeiter]);
 
   const shiftsPerWeekday = useMemo(() => {
@@ -433,6 +452,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
                       <th>Mitarbeiter</th>
                       <th>Tag</th>
                       <th>Schichten</th>
+                      <th>Position</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -457,6 +477,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
                           >
                             {tagInfo.anzahl}
                           </td>
+                          <td>{tagInfo.positionen.join(", ")}</td>
                         </tr>
                       )),
                     )}
