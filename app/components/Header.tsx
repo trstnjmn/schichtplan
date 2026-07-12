@@ -285,7 +285,7 @@ export default function Header() {
           >
             Statistik
           </Link>
-          {(appActive || isAdmin) && isAdmin && links.length > 0 && (
+          {(appActive || isAdmin) && links.length > 0 && (
             <div tabIndex={0} className="flex flex-col gap-2">
               {links.map((l, i) => (
                 <a
