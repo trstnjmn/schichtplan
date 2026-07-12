@@ -55,7 +55,8 @@ export default function OnboardingHint({
         className="bg-blue-200 rounded-lg text-black items-center p-2 py-0 px-1"
         role="alert"
       >
-        60 Minuten vor deiner Schicht wird wird sie blau hervorgehoben
+        60 Minuten vor deiner Schicht wird die deine nächste Schicht blau
+        hervorgehoben
       </span>
     </>,
     "Klicke auf eine Schicht in deiner Karte, um mehr Details zu erfahren.",
@@ -85,11 +86,12 @@ export default function OnboardingHint({
     "Aktiviere „Offene Schichten“, um zu sehen, welche Schichten noch nicht vergeben sind.",
     "Möchtest du eine Offene Schicht übernehmen, dann spreche deine Hauptordner an",
     "Wechsle zur Übersicht / Schichten, um alle Schichten auf einen Blick zu sehen.",
-    "In der Übersicht / Schichten siehst du aktuelle Schichten farblich hervorgehoben – so erkennst du sofort, wer gerade im Dienst ist.",
     <>
-      <span className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1">
-        Aktuelle schichten sind grün hervorgehoben
-      </span>
+      In der Übersicht / Schichten siehst du
+      <span className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1 ml-1">
+        aktuelle Schichten farblich hervorgehoben
+      </span>{" "}
+      – so erkennst du sofort, wer gerade im Dienst ist.
     </>,
   ];
 

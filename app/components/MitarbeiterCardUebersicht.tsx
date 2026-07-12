@@ -351,7 +351,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 return (
                   <div key={index}>
                     <div
-                      className={`flex flex-wrap justify-between bg-base-200 items-center p-2 rounded-lg ${isActive ? "bg-green-200 text-black" : "hover:bg-base-300/10"}`}
+                      className={`flex flex-col gap-1 justify-between bg-base-200 p-2 rounded-lg ${isActive ? "bg-green-200 text-black hover:bg-green-300" : "hover:bg-base-300/10"}`}
                       style={{
                         cursor: zuweisung.position?.details
                           ? "pointer"
@@ -359,28 +359,32 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                       }}
                       onClick={() => openModal(index)}
                     >
-                      <div className="flex gap-2">
-                        <span className="font-bold ml-2">
-                          {zuweisung.position?.position}
-                        </span>
-                        <span className="ml-2">
-                          {zuweisung.tag} {zuweisung.timeSlot.von} -{" "}
-                          {zuweisung.timeSlot.bis}
-                        </span>
+                      <div className="flex flex-row">
+                        <div className="flex gap-4">
+                          <span className="font-bold">
+                            {zuweisung.position?.position}
+                          </span>
+                          <span>
+                            <span className="font-bold">{zuweisung.tag}: </span>{" "}
+                            {zuweisung.timeSlot.von} - {zuweisung.timeSlot.bis}
+                          </span>
+                        </div>
+                        <div className="flex flex-row gap-1 ml-auto">
+                          {zuweisung.position?.raeumungsposition && (
+                            <RaeumungspositionIcon />
+                          )}
+                          {zuweisung.position?.sitzplatz && <ChairIcon />}
+                          {zuweisung.position?.funk && <FunkIcon />}
+                          {zuweisung.position?.elder && <ElderIcon />}
+                        </div>
                       </div>
+
                       {isFavorite && (
-                        <span className="ml-2">
+                        <div>
+                          <span className="font-bold">Wo: </span>
                           {zuweisung.position?.wegweiser}
-                        </span>
+                        </div>
                       )}
-                      <div className="flex flex-row gap-1 ml-2">
-                        {zuweisung.position?.raeumungsposition && (
-                          <RaeumungspositionIcon />
-                        )}
-                        {zuweisung.position?.sitzplatz && <ChairIcon />}
-                        {zuweisung.position?.funk && <FunkIcon />}
-                        {zuweisung.position?.elder && <ElderIcon />}
-                      </div>
                     </div>
                     {openModalIndex === index && (
                       <div

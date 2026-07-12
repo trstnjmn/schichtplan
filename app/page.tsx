@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import TeamFilter from "@/app/components/TeamFilter";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
@@ -26,7 +32,20 @@ export default function Home() {
   const [currentPage, setCurrentPage] = useState(1);
   const [favoriteMitarbeiterIds, setFavoriteMitarbeiterIds] = useState<
     string[]
-  >([]);
+  >(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return [];
+        }
+      }
+    }
+    return [];
+  });
+  const favoritesInitialized = useRef(true);
   const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
   const [
     filterRaeumungspositionMitarbeiter,
@@ -57,28 +76,13 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY);
-      if (storedFavorites) {
-        try {
-          const parsedFavorites: string[] = JSON.parse(storedFavorites);
-          setFavoriteMitarbeiterIds(parsedFavorites);
-        } catch (e) {
-          console.error("Failed to parse favorites from local storage", e);
-          setFavoriteMitarbeiterIds([]);
-        }
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && dataLoaded) {
+    if (typeof window !== "undefined" && favoritesInitialized.current) {
       localStorage.setItem(
         FAVORITES_STORAGE_KEY,
         JSON.stringify(favoriteMitarbeiterIds),
       );
     }
-  }, [favoriteMitarbeiterIds, dataLoaded]);
+  }, [favoriteMitarbeiterIds]);
 
   useEffect(() => {
     const savedTeamFilter = localStorage.getItem("selectedTeam");
