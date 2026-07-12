@@ -122,6 +122,20 @@ export default function ZuweisungsSeite() {
     });
   }, [positionenFromContext]);
 
+  const mitarbeiterSchichtenProTag = useMemo(() => {
+    const schichten: { [key: string]: number } = {};
+    Object.values(assignments).forEach((timeSlots) => {
+      Object.entries(timeSlots).forEach(([timeSlotKey, details]) => {
+        if (details?.mitarbeiterId) {
+          const tag = timeSlotKey.split("-")[0];
+          const key = `${details.mitarbeiterId}-${tag}`;
+          schichten[key] = (schichten[key] || 0) + 1;
+        }
+      });
+    });
+    return schichten;
+  }, [assignments]);
+
   const filteredPositionen = useMemo(() => {
     const searchTerm = filter.toLowerCase();
     return positionen
@@ -880,13 +894,19 @@ export default function ZuweisungsSeite() {
                               const availableMitarbeiter =
                                 getAvailableMitarbeiter(position, tag.tag, ts);
 
+                              const hatDoppelschicht =
+                                selectValue !== "none" &&
+                                (mitarbeiterSchichtenProTag[
+                                  `${selectValue}-${tag.tag}`
+                                ] || 0) > 1;
+
                               return (
                                 <div key={timeSlotIndex} className="mb-2">
                                   <p className="text-sm text-gray-500">
                                     {ts.von} - {ts.bis}
                                   </p>
                                   <select
-                                    className="select select-bordered w-full"
+                                    className={`select select-bordered w-full ${hatDoppelschicht ? "border-warning border-2 bg-warning/10" : ""}`}
                                     value={selectValue}
                                     onChange={(e) =>
                                       handleAssignmentChange(
