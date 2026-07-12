@@ -16,10 +16,6 @@ interface PositionCSVRow {
   Language?: string;
   Details?: string;
   Wegweiser?: string;
-  Montag_Slots?: string;
-  Dienstag_Slots?: string;
-  Mittwoch_Slots?: string;
-  Donnerstag_Slots?: string;
   Freitag_Slots?: string;
   Samstag_Slots?: string;
   Sonntag_Slots?: string;
@@ -133,10 +129,6 @@ const ImportPositionsCSVToFirebase = () => {
           const positionTags: DayWithTimeSlots[] = [];
 
           const daySlotColumns = {
-            Montag_Slots: "Montag",
-            Dienstag_Slots: "Dienstag",
-            Mittwoch_Slots: "Mittwoch",
-            Donnerstag_Slots: "Donnerstag",
             Freitag_Slots: "Freitag",
             Samstag_Slots: "Samstag",
             Sonntag_Slots: "Sonntag",
