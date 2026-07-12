@@ -926,13 +926,15 @@ export default function ZuweisungsSeite() {
                                   `${selectValue}-${tag.tag}`
                                 ] || 0) > 1;
 
+                              const istOffen = selectValue === "none";
+
                               return (
                                 <div key={timeSlotIndex} className="mb-2">
                                   <p className="text-sm text-gray-500">
                                     {ts.von} - {ts.bis}
                                   </p>
                                   <select
-                                    className={`select select-bordered w-full ${hatDoppelschicht ? "border-warning border-2 bg-warning/10" : ""}`}
+                                    className={`select select-bordered w-full ${hatDoppelschicht ? "border-warning border-2 bg-warning/10" : ""} ${istOffen ? "border-error border-2 bg-error/10" : ""}`}
                                     value={selectValue}
                                     onChange={(e) =>
                                       handleAssignmentChange(
