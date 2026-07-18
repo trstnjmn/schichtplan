@@ -115,6 +115,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     let closestShiftTimeInMinutes: number | null = null;
     let foundNextShift = false;
     let nextPositionName: string | null = null;
+    let nextTimeSlotKey: string | null = null;
 
     collectedZuweisungen.forEach((zuweisung) => {
       const dayIndex = weekdays.indexOf(zuweisung.tag);
@@ -146,6 +147,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
           ) {
             closestShiftTimeInMinutes = minutesUntilShift;
             nextPositionName = zuweisung.position.position;
+            nextTimeSlotKey = zuweisung.timeSlotKey;
             foundNextShift = true;
           }
         }
@@ -169,6 +171,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         ) {
           closestShiftTimeInMinutes = minutesUntilShift;
           nextPositionName = zuweisung.position.position;
+          nextTimeSlotKey = zuweisung.timeSlotKey;
           foundNextShift = true;
         }
       }
@@ -177,6 +180,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
       minutes: closestShiftTimeInMinutes,
       found: foundNextShift,
       positionName: nextPositionName,
+      timeSlotKey: nextTimeSlotKey,
     };
   }, [collectedZuweisungen]);
 
@@ -272,6 +276,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   const minutesUntilNextShift = nextShiftData.minutes;
   const foundNextShift = nextShiftData.found;
   const nextPositionName = nextShiftData.positionName;
+  const nextShiftTimeSlotKey = nextShiftData.timeSlotKey;
 
   const currentActiveShift = useMemo(() => {
     return collectedZuweisungen.find((zuweisung) =>
@@ -347,16 +352,18 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                   zuweisung,
                   currentTime,
                 );
+                const isNext =
+                  isFavorite &&
+                  !isActive &&
+                  foundNextShift &&
+                  minutesUntilNextShift !== null &&
+                  minutesUntilNextShift <= 60 &&
+                  zuweisung.timeSlotKey === nextShiftTimeSlotKey;
 
                 return (
                   <div key={index}>
                     <div
-                      className={`flex flex-col gap-1 justify-between bg-base-200 p-2 rounded-lg ${isActive ? "bg-green-200 text-black hover:bg-green-300" : "hover:bg-base-300/10"}`}
-                      style={{
-                        cursor: zuweisung.position?.details
-                          ? "pointer"
-                          : "default",
-                      }}
+                      className={`flex flex-col gap-1 justify-between bg-base-200 p-2 rounded-lg pointer ${isActive ? "bg-green-200 text-black hover:bg-green-300" : isNext ? "bg-blue-200 text-black hover:bg-blue-300" : "hover:bg-base-300/10"}`}
                       onClick={() => openModal(index)}
                     >
                       <div className="flex flex-row">
@@ -496,14 +503,15 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                               </div>
                               <div></div>
                             </div>
-                            {zuweisung.position?.details && (
-                              <div className="flex flex-col">
-                                <p className="font-semibold">Hinweis:</p>
-                                <RichTextContent
-                                  content={zuweisung.position?.details}
-                                />
-                              </div>
-                            )}
+                            {zuweisung.position?.details &&
+                              zuweisung.position?.details !== "<p></p>" && (
+                                <div className="flex flex-col">
+                                  <p className="font-semibold">Hinweis:</p>
+                                  <RichTextContent
+                                    content={zuweisung.position?.details}
+                                  />
+                                </div>
+                              )}
                           </div>
                           <div className="p-4 flex justify-end gap-2 shrink-0">
                             <button
