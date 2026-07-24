@@ -54,9 +54,11 @@ export default function MitarbeiterTooltip({
     }
   });
 
-  assignedShifts.sort(
-    (a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag),
-  );
+  assignedShifts.sort((a, b) => {
+    const dayDiff = weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag);
+    if (dayDiff !== 0) return dayDiff;
+    return a.von.localeCompare(b.von);
+  });
 
   return (
     <div className="p-3 min-w-[260px] max-w-[600px] shadow-2xl">
@@ -109,7 +111,7 @@ export default function MitarbeiterTooltip({
         </div>
       )}
       {mitarbeiter.details && (
-        <div className="mt-1 text-gray-500 mt-2 border-t border-base-300 pt-2">
+        <div className="text-gray-500 mt-2 border-t border-base-300 pt-2">
           <span className="font-bold mr-1">Info:</span>
           {mitarbeiter.details}
         </div>
