@@ -30,6 +30,7 @@ import {
 } from "@/app/components/Icons";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
+import MitarbeiterSelect from "@/app/components/MitarbeiterSelect";
 import { useData } from "@/app/lib/DataProvider";
 
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
@@ -885,7 +886,6 @@ export default function ZuweisungsSeite() {
                         {position.sitzplatz && <ChairIcon />}
                       </div>
                     </div>
-                    <div></div>
                   </div>
 
                   <div
@@ -933,67 +933,22 @@ export default function ZuweisungsSeite() {
                                   <p className="text-sm text-gray-500">
                                     {ts.von} - {ts.bis}
                                   </p>
-                                  <select
-                                    className={`select select-bordered w-full ${hatDoppelschicht ? "border-warning border-2 bg-warning/10" : ""} ${istOffen ? "border-error border-2 bg-error/10" : ""}`}
-                                    value={selectValue}
-                                    onChange={(e) =>
+                                  <MitarbeiterSelect
+                                    mitarbeiter={availableMitarbeiter}
+                                    mitarbeiterListe={mitarbeiterListe}
+                                    selectedValue={selectValue}
+                                    onChange={(value) =>
                                       handleAssignmentChange(
                                         position.positionsId as string,
                                         timeSlotKey,
-                                        e.target.value,
+                                        value,
                                       )
                                     }
-                                  >
-                                    <option value="none">
-                                      Keine Zuweisung
-                                    </option>
-                                    {availableMitarbeiter.map((item) => (
-                                      <option
-                                        key={item.mitarbeiter.mitarbeiterId}
-                                        value={item.mitarbeiter.mitarbeiterId}
-                                      >
-                                        {item.mitarbeiter.name}
-                                        {item.assignedShiftsCount > 0 &&
-                                          ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? "en" : ""})`}
-                                        {item.languageMismatch && " ⚠️ Sprache"}
-                                      </option>
-                                    ))}
-                                    {selectValue !== "none" &&
-                                      !availableMitarbeiter.find(
-                                        (m) =>
-                                          m.mitarbeiter.mitarbeiterId ===
-                                          selectValue,
-                                      ) && (
-                                        <option value={selectValue} disabled>
-                                          (Aktuell:{" "}
-                                          {
-                                            mitarbeiterListe.find(
-                                              (m) =>
-                                                m.mitarbeiterId === selectValue,
-                                            )?.name
-                                          }
-                                          )
-                                        </option>
-                                      )}
-                                  </select>
-                                  {selectValue !== "none" &&
-                                    mitarbeiterListe.find(
-                                      (m) => m.mitarbeiterId === selectValue,
-                                    )?.details && (
-                                      <div className="max-h-18 overflow-auto mt-1">
-                                        <p>
-                                          <span className="font-bold mr-2">
-                                            Mitarbeiter Info:
-                                          </span>{" "}
-                                          {
-                                            mitarbeiterListe.find(
-                                              (m) =>
-                                                m.mitarbeiterId === selectValue,
-                                            )?.details
-                                          }
-                                        </p>
-                                      </div>
-                                    )}
+                                    positions={positionen}
+                                    assignments={assignments}
+                                    hatDoppelschicht={hatDoppelschicht}
+                                    istOffen={istOffen}
+                                  />
                                 </div>
                               );
                             })}

@@ -15,7 +15,9 @@ import {
 import {
   ChairIcon,
   ElderIcon,
+  ExtraSchichtIcon,
   FunkIcon,
+  InfoIcon,
   RaeumungspositionIcon,
 } from "@/app/components/Icons";
 import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
@@ -33,6 +35,7 @@ interface MitarbeiterCardUebersichtProps {
   isFavorite: boolean;
   onToggleFavorite: (mitarbeiterId: string) => void;
   teams: Teams[];
+  isAdmin?: boolean;
 }
 
 const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
@@ -41,8 +44,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   isFavorite,
   onToggleFavorite,
   teams,
+  isAdmin = false,
 }) => {
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
+  const [showEmployeeModal, setShowEmployeeModal] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const currentTime = useTime();
 
@@ -53,6 +58,12 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   };
 
   const employeeTeam = teams.find((t) => t.team === mitarbeiter.team);
+
+  const normalizedSchichten = useMemo(() => {
+    const raw = mitarbeiter.verfuegbareSchichten;
+    if (Array.isArray(raw)) return raw;
+    return [];
+  }, [mitarbeiter.verfuegbareSchichten]);
 
   const collectedZuweisungen = useMemo(() => {
     const zuweisungen: {
@@ -195,7 +206,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        closeModal();
+        setOpenModalIndex(null);
+        setShowEmployeeModal(false);
       }
     };
 
@@ -204,11 +216,12 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
         modalRef.current &&
         !modalRef.current.contains(event.target as Node)
       ) {
-        closeModal();
+        setOpenModalIndex(null);
+        setShowEmployeeModal(false);
       }
     };
 
-    if (openModalIndex !== null) {
+    if (openModalIndex !== null || showEmployeeModal) {
       document.addEventListener("keydown", handleEscape);
       document.addEventListener("mousedown", handleClickOutside);
     }
@@ -217,7 +230,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
       document.removeEventListener("keydown", handleEscape);
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [openModalIndex]);
+  }, [openModalIndex, showEmployeeModal]);
 
   const renderDetailsWithLineBreaks = (text: string | undefined) => {
     if (!text) return null;
@@ -289,7 +302,17 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
       <div className="card-header p-0">
         <div className="flex justify-between mb-2">
           <div className="flex flex-col">
-            <h2 className="card-title">{mitarbeiter.name}</h2>
+            <div className="flex items-center gap-1">
+              <h2 className="card-title">{mitarbeiter.name}</h2>
+              <button
+                className="btn btn-text p-2"
+                aria-label="Mitarbeiter-Details anzeigen"
+                title="Mitarbeiter-Details anzeigen"
+                onClick={() => setShowEmployeeModal(true)}
+              >
+                <InfoIcon />
+              </button>
+            </div>
             <p>
               Team: {mitarbeiter.team} / {mitarbeiter.languages.join("; ")}
             </p>
@@ -365,6 +388,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                     <div
                       className={`flex flex-col gap-1 justify-between bg-base-200 p-2 rounded-lg pointer ${isActive ? "bg-green-200 text-black hover:bg-green-300" : isNext ? "bg-blue-200 text-black hover:bg-blue-300" : "hover:bg-base-300/10"}`}
                       onClick={() => openModal(index)}
+                      title="Klicke um mehr anzuzeigen"
                     >
                       <div className="flex flex-row">
                         <div className="flex gap-4">
@@ -554,6 +578,145 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
           </div>
         </div>
       </div>
+
+      {showEmployeeModal && (
+        <div
+          className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+          onClick={() => setShowEmployeeModal(false)}
+        >
+          <div
+            className="modal-content max-w-lg w-full"
+            onClick={(e) => e.stopPropagation()}
+            ref={modalRef}
+          >
+            <div className="modal-header">
+              <h1 className="modal-title">{mitarbeiter.name}</h1>
+              <button
+                type="button"
+                className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+                aria-label="Schließen"
+                onClick={() => setShowEmployeeModal(false)}
+              >
+                <span className="icon-[tabler--x] size-4"></span>
+              </button>
+            </div>
+            <div className="modal-body flex flex-col gap-1">
+              <div
+                className="w-full h-1 rounded-lg"
+                style={{ backgroundColor: employeeTeam?.color || "#000000" }}
+              ></div>
+              <p className="flex items-center gap-1">
+                <span className="font-bold">Team:</span>
+                {mitarbeiter.team || "-"}
+              </p>
+              <p className="flex items-center gap-1">
+                <span className="font-bold">Sprache: </span>
+                {mitarbeiter.languages?.length > 0
+                  ? mitarbeiter.languages.join(", ")
+                  : "-"}
+              </p>
+              {mitarbeiter.funk && (
+                <p className="flex items-center gap-1">
+                  <span className="font-bold mr-1">Funk:</span>
+                  <FunkIcon />
+                </p>
+              )}
+              {mitarbeiter.raeumungsposition && (
+                <p className="flex items-center gap-1">
+                  <span className="font-bold mr-1">Räumung:</span>
+                  <RaeumungspositionIcon />
+                </p>
+              )}
+              {mitarbeiter.elder && isAdmin && (
+                <p className="flex items-center gap-1">
+                  <span className="font-bold mr-1">Ältester:</span>
+                  <ElderIcon />
+                </p>
+              )}
+              {mitarbeiter.extraschicht && isAdmin && (
+                <p className="flex items-center gap-1">
+                  <span className="font-bold mr-1">Extraschicht:</span>
+                  <ExtraSchichtIcon />
+                </p>
+              )}
+
+              {mitarbeiter.details && isAdmin && (
+                <div>
+                  <span className="font-bold">Details: </span>
+                  <p className="mt-1">{mitarbeiter.details}</p>
+                </div>
+              )}
+
+              <div
+                className="w-full h-1 rounded-lg my-1"
+                style={{ backgroundColor: employeeTeam?.color || "#000000" }}
+              ></div>
+
+              <div>
+                <p className="font-bold text-lg">Verfügbare Zeiten:</p>
+                <div className="flex flex-col gap-1 mt-1">
+                  {normalizedSchichten.length > 0 ? (
+                    normalizedSchichten.map((day) => (
+                      <div
+                        key={day.tag}
+                        className="flex flex-wrap items-center"
+                      >
+                        <span className="font-semibold mr-1">{day.tag}:</span>
+                        {day.timeSlots.map((ts, i) => (
+                          <span key={`${day.tag}-${i}`}>
+                            {ts.von} - {ts.bis}
+                            {i < day.timeSlots.length - 1 && ", "}
+                          </span>
+                        ))}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm opacity-60">
+                      Keine Zeiten hinterlegt.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {collectedZuweisungen.length > 0 && (
+                <>
+                  <div
+                    className="w-full h-1 rounded-lg my-1"
+                    style={{
+                      backgroundColor: employeeTeam?.color || "#000000",
+                    }}
+                  ></div>
+                  <div>
+                    <p className="font-bold text-lg">Zugewiesene Schichten:</p>
+                    <div className="flex flex-col gap-1 mt-1">
+                      {collectedZuweisungen.map((z, i) => (
+                        <div key={i} className="flex items-center gap-1">
+                          <span className="font-semibold">{z.tag}</span>
+                          <span>
+                            {z.timeSlot.von} - {z.timeSlot.bis}
+                          </span>
+                          <span className="opacity-80">
+                            ({z.position.position})
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="p-4 flex justify-end gap-2 shrink-0">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setShowEmployeeModal(false)}
+              >
+                Schließen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
