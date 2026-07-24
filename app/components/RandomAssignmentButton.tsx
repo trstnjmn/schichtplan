@@ -11,7 +11,8 @@ import {
 } from "@/app/lib/types";
 
 const MAX_SHIFTS_PER_DAY = 2;
-const MAX_SHIFTS_IN_3_DAYS = 5;
+const MAX_SHIFTS_IN_3_DAYS = 4;
+const MIN_BREAK_MINUTES = 15;
 
 function getMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);
@@ -27,6 +28,21 @@ function overlaps(
   return (
     getMinutes(bis2) > getMinutes(von1) && getMinutes(von2) < getMinutes(bis1)
   );
+}
+
+function hasMinBreak(
+  von1: string,
+  bis1: string,
+  von2: string,
+  bis2: string,
+): boolean {
+  const end1 = getMinutes(bis1);
+  const start2 = getMinutes(von2);
+  const end2 = getMinutes(bis2);
+  const start1 = getMinutes(von1);
+  if (end1 <= start2) return start2 - end1 >= MIN_BREAK_MINUTES;
+  if (end2 <= start1) return start1 - end2 >= MIN_BREAK_MINUTES;
+  return false;
 }
 
 interface SlotInfo {
@@ -241,7 +257,7 @@ export default function RandomAssignmentButton({
       const newCount = dayAssignCount.get(mid)?.get(slot.day) || 0;
       if (existingCount + newCount >= MAX_SHIFTS_PER_DAY) return false;
 
-      // Max 5 total across all 3 days (existing + newly assigned + this slot)
+      // Max 4 total across all 3 days (existing + newly assigned + this slot)
       let totalAllDays = 0;
       if (existingDayCount.has(mid)) {
         for (const c of existingDayCount.get(mid)!.values()) totalAllDays += c;
@@ -251,14 +267,16 @@ export default function RandomAssignmentButton({
       }
       if (totalAllDays + 1 > MAX_SHIFTS_IN_3_DAYS) return false;
 
-      // Overlap with existing slots
+      // Min 15 min break with existing slots
       const existSlots = existingEmployeeSlots.get(mid)?.get(slot.day) || [];
-      const hasExistingOverlap = existSlots.some((s) =>
-        overlaps(slot.von, slot.bis, s.von, s.bis),
+      const hasExistingOverlap = existSlots.some(
+        (s) =>
+          overlaps(slot.von, slot.bis, s.von, s.bis) ||
+          !hasMinBreak(slot.von, slot.bis, s.von, s.bis),
       );
       if (hasExistingOverlap) return false;
 
-      // Overlap with newly assigned slots this round
+      // Min 15 min break with newly assigned slots this round
       for (const [posId, slots] of Object.entries(workingAssignments)) {
         for (const [tsKey, details] of Object.entries(slots)) {
           if (details?.mitarbeiterId !== mid) continue;
@@ -268,7 +286,12 @@ export default function RandomAssignmentButton({
           const ts = pos?.tags?.find((t) => t.tag === slot.day)?.timeSlots?.[
             idx
           ];
-          if (ts && overlaps(slot.von, slot.bis, ts.von, ts.bis)) return false;
+          if (
+            ts &&
+            (overlaps(slot.von, slot.bis, ts.von, ts.bis) ||
+              !hasMinBreak(slot.von, slot.bis, ts.von, ts.bis))
+          )
+            return false;
         }
       }
 
