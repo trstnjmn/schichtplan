@@ -280,6 +280,7 @@ export default function Home() {
                   isFavorite={true}
                   onToggleFavorite={handleToggleFavorite}
                   teams={teams}
+                  isAdmin={isAdmin}
                 />
               ))}
             </div>
@@ -303,6 +304,7 @@ export default function Home() {
                 isFavorite={false}
                 onToggleFavorite={handleToggleFavorite}
                 teams={teams}
+                isAdmin={isAdmin}
               />
             ))}
             {currentNonFavoritedMitarbeiter.length === 0 &&
