@@ -388,6 +388,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                     <div
                       className={`flex flex-col gap-1 justify-between bg-base-200 p-2 rounded-lg pointer ${isActive ? "bg-green-200 text-black hover:bg-green-300" : isNext ? "bg-blue-200 text-black hover:bg-blue-300" : "hover:bg-base-300/10"}`}
                       onClick={() => openModal(index)}
+                      title="Klicke um mehr anzuzeigen"
                     >
                       <div className="flex flex-row">
                         <div className="flex gap-4">
@@ -609,7 +610,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 {mitarbeiter.team || "-"}
               </p>
               <p className="flex items-center gap-1">
-                <span className="font-bold">Sprachen: </span>
+                <span className="font-bold">Sprache: </span>
                 {mitarbeiter.languages?.length > 0
                   ? mitarbeiter.languages.join(", ")
                   : "-"}
