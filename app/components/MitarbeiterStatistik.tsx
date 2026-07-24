@@ -430,7 +430,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
               Doppelschichten
               {mitarbeiterMitMehrerenSchichtenProTag.length > 0 && (
                 <span className="badge badge-warning ml-2">
-                  {Math.round(mitarbeiterMitMehrerenSchichtenProTag.length / 3)}
+                  {mitarbeiterMitMehrerenSchichtenProTag.length}
                 </span>
               )}
             </h2>
