@@ -257,6 +257,22 @@ export default function RandomAssignmentButton({
       const newCount = dayAssignCount.get(mid)?.get(slot.day) || 0;
       if (existingCount + newCount >= MAX_SHIFTS_PER_DAY) return false;
 
+      // If any day has 2 shifts, all other days max 1
+      const allDays = ["Freitag", "Samstag", "Sonntag"];
+      const dayCountsFinal = allDays.map((d) => {
+        if (d === slot.day) return existingCount + newCount + 1;
+        const exist = existingEmployeeSlots.get(mid)?.get(d)?.length || 0;
+        const nuew = dayAssignCount.get(mid)?.get(d) || 0;
+        return exist + nuew;
+      });
+      if (dayCountsFinal.some((c) => c >= 2)) {
+        const slotDayIdx = allDays.indexOf(slot.day);
+        const otherDaysMaxOne = dayCountsFinal.every(
+          (c, i) => i === slotDayIdx || c <= 1,
+        );
+        if (!otherDaysMaxOne) return false;
+      }
+
       // Max 4 total across all 3 days (existing + newly assigned + this slot)
       let totalAllDays = 0;
       if (existingDayCount.has(mid)) {
