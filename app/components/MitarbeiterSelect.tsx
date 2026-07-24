@@ -102,7 +102,7 @@ export default function MitarbeiterSelect({
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-base-100 border border-base-300 rounded-lg shadow-lg max-h-140 overflow-y-auto">
+        <div className="absolute z-50 w-full mt-1 bg-base-100 border border-base-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
           <div
             className="px-3 py-1 hover:bg-base-200 cursor-pointer"
             onClick={() => {
