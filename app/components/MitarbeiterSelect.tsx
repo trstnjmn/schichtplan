@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { Position, Mitarbeiter, AssignmentDetails } from "@/app/lib/types";
 import MitarbeiterTooltip from "./MitarbeiterTooltip";
-import { ExtraSchichtIcon, LanguagesIcon } from "@/app/components/Icons";
+import { LanguagesIcon } from "@/app/components/Icons";
 
 interface AvailableEntry {
   mitarbeiter: Mitarbeiter;
@@ -172,12 +172,13 @@ export default function MitarbeiterSelect({
                   <LanguagesIcon />
                 </span>
               )}
-              {item.assignedShiftsCount !== 1 && (
-                <span className="text-warning">
-                  <ExtraSchichtIcon />
+              {item.mitarbeiter.name}
+              {item.assignedShiftsCount > 0 && (
+                <span className="text-xs">
+                  ({item.assignedShiftsCount} Schicht
+                  {item.assignedShiftsCount !== 1 ? "en" : ""} Heute)
                 </span>
               )}
-              {item.mitarbeiter.name}
             </div>
           ))}
           {selectedValue !== "none" && !isInAvailableList && (
