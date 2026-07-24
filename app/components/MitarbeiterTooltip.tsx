@@ -59,38 +59,59 @@ export default function MitarbeiterTooltip({
   );
 
   return (
-    <div className="p-3 text-sm min-w-[220px] max-w-[300px]">
-      <div className="font-bold text-base mb-1">{mitarbeiter.name}</div>
-      {mitarbeiter.team && (
-        <div>
-          <span className="font-bold mr-1">Team:</span>
-          {mitarbeiter.team}
+    <div className="p-3 min-w-[260px] max-w-[600px] shadow-2xl">
+      <div className="text-base mb-1 flex items-center">
+        <h2 className="text-lg font-bold">{mitarbeiter.name}</h2>
+        <div className="flex gap-1 ml-auto">
+          {mitarbeiter.funk && <FunkIcon />}
+          {mitarbeiter.raeumungsposition && <RaeumungspositionIcon />}
+          {mitarbeiter.elder && <ElderIcon />}
+          {mitarbeiter.extraschicht && <ExtraSchichtIcon />}
         </div>
-      )}
-      {mitarbeiter.languages && mitarbeiter.languages.length > 0 && (
-        <div>
-          <span className="font-bold mr-1">Sprachen:</span>
-          {mitarbeiter.languages.join(", ")}
-        </div>
-      )}
-      <div className="flex gap-1 mt-1 flex-wrap">
-        {mitarbeiter.funk && <FunkIcon />}
-        {mitarbeiter.raeumungsposition && <RaeumungspositionIcon />}
-        {mitarbeiter.elder && <ElderIcon />}
-        {mitarbeiter.extraschicht && <ExtraSchichtIcon />}
       </div>
-      {mitarbeiter.details && (
-        <div className="mt-1 text-gray-500">{mitarbeiter.details}</div>
+      {mitarbeiter.team && (
+        <div className="mt-2">
+          <span className="font-bold mr-1">Team:</span>
+          {mitarbeiter?.team} / {mitarbeiter?.languages}
+        </div>
       )}
+      {mitarbeiter.verfuegbareSchichten &&
+        mitarbeiter.verfuegbareSchichten.length > 0 && (
+          <div className="mt-2 border-t border-base-300 pt-2">
+            <div className="font-bold text-lg mb-1">Verfügbare Zeiten:</div>
+            {[...mitarbeiter.verfuegbareSchichten]
+              .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
+              .map(
+                (v) =>
+                  v.timeSlots &&
+                  v.timeSlots.length > 0 && (
+                    <div key={v.tag}>
+                      <span className="font-bold mr-1">{v.tag}:</span>
+                      {v.timeSlots
+                        .map((ts) => `${ts.von}-${ts.bis}`)
+                        .join(", ")}
+                    </div>
+                  ),
+              )}
+          </div>
+        )}
       {assignedShifts.length > 0 && (
         <div className="mt-2 border-t border-base-300 pt-2">
-          <div className="font-bold  mb-1">Zugewiesene Schichten:</div>
+          <h3 className="font-bold text-lg mb-1">
+            Zugewiesene Schichten ({assignedShifts.length}):
+          </h3>
           {assignedShifts.map((shift, i) => (
             <div key={i}>
               <span className="font-bold mr-1">{shift.tag}:</span>
               {shift.von}-{shift.bis} ({shift.position})
             </div>
           ))}
+        </div>
+      )}
+      {mitarbeiter.details && (
+        <div className="mt-1 text-gray-500 mt-2 border-t border-base-300 pt-2">
+          <span className="font-bold mr-1">Info:</span>
+          {mitarbeiter.details}
         </div>
       )}
       {assignedShifts.length === 0 && (
