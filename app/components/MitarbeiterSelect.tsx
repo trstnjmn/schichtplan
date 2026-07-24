@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useLayoutEffect,
+} from "react";
 import { Position, Mitarbeiter, AssignmentDetails } from "@/app/lib/types";
 import MitarbeiterTooltip from "./MitarbeiterTooltip";
+import { ExtraSchichtIcon, LanguagesIcon } from "@/app/components/Icons";
 
 interface AvailableEntry {
   mitarbeiter: Mitarbeiter;
@@ -35,6 +42,29 @@ export default function MitarbeiterSelect({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (tooltipRef.current && hoveredId) {
+      const el = tooltipRef.current;
+      const rect = el.getBoundingClientRect();
+      let { x, y } = tooltipPos;
+
+      if (rect.right > window.innerWidth) {
+        x = window.innerWidth - rect.width - 8;
+      }
+      if (rect.bottom > window.innerHeight) {
+        y = window.innerHeight - rect.height - 8;
+      }
+      if (x < 0) x = 8;
+      if (y < 0) y = 8;
+
+      if (x !== tooltipPos.x || y !== tooltipPos.y) {
+        setTooltipPos({ x, y });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hoveredId]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -55,11 +85,11 @@ export default function MitarbeiterSelect({
       let x = rect.right + 8;
       let y = rect.top;
 
-      if (x + 300 > window.innerWidth) {
-        x = rect.left - 308;
+      if (x + 320 > window.innerWidth) {
+        x = rect.left - 328;
       }
-      if (y + 200 > window.innerHeight) {
-        y = window.innerHeight - 210;
+      if (y + 350 > window.innerHeight) {
+        y = Math.max(8, window.innerHeight - 358);
       }
 
       setTooltipPos({ x, y });
@@ -85,6 +115,10 @@ export default function MitarbeiterSelect({
     (m) => m.mitarbeiter.mitarbeiterId === selectedValue,
   );
 
+  const selectedEntry = mitarbeiter.find(
+    (m) => m.mitarbeiter.mitarbeiterId === selectedValue,
+  );
+
   return (
     <div className="relative w-full" ref={containerRef}>
       <button
@@ -98,6 +132,11 @@ export default function MitarbeiterSelect({
         }}
         onMouseLeave={handleMouseLeave}
       >
+        {selectedEntry?.languageMismatch && (
+          <span className="text-warning mr-1">
+            <LanguagesIcon />
+          </span>
+        )}
         {selectedName}
       </button>
 
@@ -115,7 +154,10 @@ export default function MitarbeiterSelect({
           {mitarbeiter.map((item) => (
             <div
               key={item.mitarbeiter.mitarbeiterId}
-              className={`px-3 py-1 hover:bg-base-200 cursor-pointer ${selectedValue === item.mitarbeiter.mitarbeiterId ? "bg-primary/10 font-bold" : ""}`}
+              className={`px-3 py-1 hover:bg-base-200 cursor-pointer flex items-center gap-1 
+              ${selectedValue === item.mitarbeiter.mitarbeiterId ? "bg-primary/10 font-bold" : ""} 
+              ${item.languageMismatch ? "opacity-70" : ""}
+              `}
               onClick={() => {
                 onChange(item.mitarbeiter.mitarbeiterId || "");
                 setIsOpen(false);
@@ -125,10 +167,17 @@ export default function MitarbeiterSelect({
               }
               onMouseLeave={handleMouseLeave}
             >
+              {item.languageMismatch && (
+                <span className="text-warning">
+                  <LanguagesIcon />
+                </span>
+              )}
+              {item.assignedShiftsCount !== 1 && (
+                <span className="text-warning">
+                  <ExtraSchichtIcon />
+                </span>
+              )}
               {item.mitarbeiter.name}
-              {item.assignedShiftsCount > 0 &&
-                ` (${item.assignedShiftsCount} Schicht${item.assignedShiftsCount !== 1 ? "en" : ""})`}
-              {item.languageMismatch && " ⚠️ Sprache"}
             </div>
           ))}
           {selectedValue !== "none" && !isInAvailableList && (
@@ -145,6 +194,7 @@ export default function MitarbeiterSelect({
 
       {hoveredMitarbeiter && (
         <div
+          ref={tooltipRef}
           className="fixed z-[100] bg-base-100 border border-base-300 rounded-lg shadow-xl pointer-events-none"
           style={{ left: tooltipPos.x, top: tooltipPos.y }}
         >
