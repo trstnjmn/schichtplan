@@ -558,7 +558,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
           )}
           <div>
             {isFavorite && employeeTeam && employeeTeam.links.length !== 0 && (
-              <div className="flex flex-col">
+              <div className="flex flex-col ml-2">
                 <p className="font-semibold">Wichtige Links:</p>
                 <div className="flex flex-col gap-2">
                   {employeeTeam.links.map((link, linkIndex) => (

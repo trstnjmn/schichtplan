@@ -133,13 +133,17 @@ export default function MitarbeiterSelect({
       <button
         type="button"
         className={`select select-bordered w-full text-left flex items-center ${hatDoppelschicht ? "border-warning border-2 bg-warning/10" : ""} ${istOffen ? "border-error border-2 bg-error/10" : ""}`}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          setIsOpen(!isOpen);
+          handleMouseLeave();
+        }}
         onMouseEnter={(e) => {
           if (selectedMitarbeiter?.mitarbeiterId) {
             handleMouseEnter(e, selectedMitarbeiter.mitarbeiterId);
           }
         }}
         onMouseLeave={handleMouseLeave}
+        onBlur={handleMouseLeave}
       >
         {selectedEntry?.languageMismatch && (
           <span className="text-warning mr-1">
@@ -170,7 +174,6 @@ export default function MitarbeiterSelect({
               onClick={() => {
                 onChange(item.mitarbeiter.mitarbeiterId || "");
                 setIsOpen(false);
-                handleMouseLeave();
               }}
               onMouseEnter={(e) =>
                 handleMouseEnter(e, item.mitarbeiter.mitarbeiterId || "")
