@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useCallback,
   useLayoutEffect,
+  useMemo,
 } from "react";
 import { Position, Mitarbeiter, AssignmentDetails } from "@/app/lib/types";
 import MitarbeiterTooltip from "./MitarbeiterTooltip";
@@ -119,6 +120,14 @@ export default function MitarbeiterSelect({
     (m) => m.mitarbeiter.mitarbeiterId === selectedValue,
   );
 
+  const sortedMitarbeiter = useMemo(
+    () =>
+      [...mitarbeiter].sort(
+        (a, b) => a.assignedShiftsCount - b.assignedShiftsCount,
+      ),
+    [mitarbeiter],
+  );
+
   return (
     <div className="relative w-full" ref={containerRef}>
       <button
@@ -151,7 +160,7 @@ export default function MitarbeiterSelect({
           >
             Keine Zuweisung
           </div>
-          {mitarbeiter.map((item) => (
+          {sortedMitarbeiter.map((item) => (
             <div
               key={item.mitarbeiter.mitarbeiterId}
               className={`px-3 py-1 hover:bg-base-200 cursor-pointer flex items-center gap-1 
@@ -161,6 +170,7 @@ export default function MitarbeiterSelect({
               onClick={() => {
                 onChange(item.mitarbeiter.mitarbeiterId || "");
                 setIsOpen(false);
+                handleMouseLeave();
               }}
               onMouseEnter={(e) =>
                 handleMouseEnter(e, item.mitarbeiter.mitarbeiterId || "")
