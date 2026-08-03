@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Parkausweise from "@/app/components/Parkausweise";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -12,12 +13,12 @@ export default function ParkausweisePage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
+    return auth.onAuthStateChanged((user) => {
       setIsAdmin(!!user);
     });
-    return unsubscribe;
   }, []);
 
   if (!dataLoaded) {
@@ -44,12 +45,14 @@ export default function ParkausweisePage() {
               filterValue={languageFilter}
               onChange={setLanguageFilter}
             />
+            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
           </div>
           <Parkausweise
             positionenListe={positionenListe}
             mitarbeiterListe={mitarbeiterListe}
             teamFilterPositionen={teamFilterPositionen}
             languageFilter={languageFilter}
+            viewMode={viewMode}
           />
         </div>
       ) : (

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -11,6 +12,7 @@ export default function SitzplaetzePage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -106,6 +108,9 @@ export default function SitzplaetzePage() {
                 onChange={setLanguageFilter}
               />
             </div>
+            <div className="col-span-2 md:col-span-1 flex items-end">
+              <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+            </div>
             {isAdmin && exportRows.length > 0 && (
               <div>
                 <button className="btn btn-primary w-full col-span-2 md:col-span-1">
@@ -115,67 +120,138 @@ export default function SitzplaetzePage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
-            {sitzplatzPositions.length === 0 ? (
-              <div className="text-center py-8">
-                Keine Positionen mit Sitzplatz gefunden.
-              </div>
-            ) : (
-              sitzplatzPositions.map((position) => {
-                const zugewieseneNamen = new Set<string>();
-                if (position.assignments) {
-                  Object.values(position.assignments).forEach((details) => {
-                    if (
-                      details &&
-                      typeof details === "object" &&
-                      "mitarbeiterId" in details
-                    ) {
-                      const name = mitarbeiterMap.get(
-                        (details as { mitarbeiterId: string }).mitarbeiterId,
-                      );
-                      if (name) zugewieseneNamen.add(name);
-                    }
-                  });
-                }
+          {viewMode === "grid" ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
+              {sitzplatzPositions.length === 0 ? (
+                <div className="text-center py-8">
+                  Keine Positionen mit Sitzplatz gefunden.
+                </div>
+              ) : (
+                sitzplatzPositions.map((position) => {
+                  const zugewieseneNamen = new Set<string>();
+                  if (position.assignments) {
+                    Object.values(position.assignments).forEach((details) => {
+                      if (
+                        details &&
+                        typeof details === "object" &&
+                        "mitarbeiterId" in details
+                      ) {
+                        const name = mitarbeiterMap.get(
+                          (details as { mitarbeiterId: string }).mitarbeiterId,
+                        );
+                        if (name) zugewieseneNamen.add(name);
+                      }
+                    });
+                  }
 
-                return (
-                  <div
-                    key={position.positionsId || position.position}
-                    className="card bg-base-100 shadow-md p-4"
-                  >
-                    <div className="flex flex-col gap-1">
-                      <div>
-                        <h3 className="font-bold text-lg">
-                          {position.position}{" "}
-                          <span className="font-normal ml-2">
-                            {position.team} / {position.language}
-                          </span>
-                        </h3>
-                      </div>
-                      <div>
-                        {zugewieseneNamen.size > 0 ? (
-                          <div className="flex flex-wrap gap-2">
-                            {Array.from(zugewieseneNamen).map((name) => (
-                              <span
-                                key={name}
-                                className="badge badge-outline badge-success"
-                              >
-                                {name}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="badge badge-outline badge-error">
-                            Nicht zugewiesen
-                          </span>
-                        )}
+                  return (
+                    <div
+                      key={position.positionsId || position.position}
+                      className="card bg-base-100 shadow-md p-4"
+                    >
+                      <div className="flex flex-col gap-1">
+                        <div>
+                          <h3 className="font-bold text-lg">
+                            {position.position}{" "}
+                            <span className="font-normal ml-2">
+                              {position.team} / {position.language}
+                            </span>
+                          </h3>
+                        </div>
+                        <div>
+                          {zugewieseneNamen.size > 0 ? (
+                            <div className="flex flex-wrap gap-2">
+                              {Array.from(zugewieseneNamen).map((name) => (
+                                <span
+                                  key={name}
+                                  className="badge badge-outline badge-success"
+                                >
+                                  {name}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="badge badge-outline badge-error">
+                              Nicht zugewiesen
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            <div className="overflow-x-auto mt-4">
+              <table className="table table-striped table-zebra">
+                <thead>
+                  <tr>
+                    <th>Position</th>
+                    <th>Team</th>
+                    <th>Sprachsektor</th>
+                    <th>Zugewiesene Ordner</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sitzplatzPositions.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-8">
+                        Keine Positionen mit Sitzplatz gefunden.
+                      </td>
+                    </tr>
+                  ) : (
+                    sitzplatzPositions.map((position) => {
+                      const zugewieseneNamen = new Set<string>();
+                      if (position.assignments) {
+                        Object.values(position.assignments).forEach(
+                          (details) => {
+                            if (
+                              details &&
+                              typeof details === "object" &&
+                              "mitarbeiterId" in details
+                            ) {
+                              const name = mitarbeiterMap.get(
+                                (details as { mitarbeiterId: string })
+                                  .mitarbeiterId,
+                              );
+                              if (name) zugewieseneNamen.add(name);
+                            }
+                          },
+                        );
+                      }
+
+                      return (
+                        <tr key={position.positionsId || position.position}>
+                          <td className="font-bold">{position.position}</td>
+                          <td>{position.team}</td>
+                          <td>{position.language}</td>
+                          <td>
+                            {zugewieseneNamen.size > 0 ? (
+                              <div className="flex flex-wrap gap-2">
+                                {Array.from(zugewieseneNamen).map((name) => (
+                                  <span
+                                    key={name}
+                                    className="badge badge-outline badge-success"
+                                  >
+                                    {name}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="badge badge-outline badge-error">
+                                Nicht zugewiesen
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : (
         <div className="flex justify-center items-center h-screen">
