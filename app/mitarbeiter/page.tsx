@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { deleteDoc } from "@firebase/firestore";
 import { auth, db } from "@/app/lib/firebase";
-import { doc, collection, getDocs, writeBatch } from "firebase/firestore";
-import { DayWithTimeSlots, Mitarbeiter, TimeSlot } from "@/app/lib/types";
+import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import { Mitarbeiter } from "@/app/lib/types";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import TeamFilter from "@/app/components/TeamFilter";
 import SearchInput from "@/app/components/SearchInput";
@@ -18,7 +18,6 @@ const ITEMS_PER_PAGE = 24;
 export default function MitarbeiterSeite() {
   const { mitarbeiterListe: mitarbeiter, settings, dataLoaded } = useData();
   const [searchTerm, setSearchTerm] = useState("");
-  const [searchTermVerfuegbar, setSearchTermVerfuegbar] = useState("");
   const [filterExtraschicht, setFilterExtraschicht] = useState(false);
   const [filterFunk, setFilterFunk] = useState(false);
   const [filterRaeumungsposition, setFilterRaeumungsposition] = useState(false);
@@ -32,12 +31,11 @@ export default function MitarbeiterSeite() {
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
+    return auth.onAuthStateChanged((user) => {
       if (!user) {
         window.location.href = "/login";
       }
     });
-    return unsubscribe;
   }, []);
 
   useEffect(() => {
@@ -58,7 +56,6 @@ export default function MitarbeiterSeite() {
     setCurrentPage(1);
   }, [
     searchTerm,
-    searchTermVerfuegbar,
     filterExtraschicht,
     filterFunk,
     filterRaeumungsposition,
@@ -76,30 +73,6 @@ export default function MitarbeiterSeite() {
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "");
         const languages = Array.isArray(item.languages) ? item.languages : [];
-
-        const normalizeVerfuegbareSchichten = (
-          data: DayWithTimeSlots[] | string | undefined,
-        ): string => {
-          if (Array.isArray(data)) {
-            return data
-              .map(
-                (schicht) =>
-                  `${schicht.tag} ${schicht.timeSlots.map((ts: TimeSlot) => `${ts.von}-${ts.bis}`).join(" ")}`,
-              )
-              .join(" ");
-          }
-          if (typeof data === "string") {
-            return data;
-          }
-          return "";
-        };
-        const normalizedVerfuegbareSchichtenString =
-          normalizeVerfuegbareSchichten(item.verfuegbareSchichten)
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "");
-        const normalizedSearchTermVerfuegbar = searchTermVerfuegbar
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "");
 
         return (
           (teamFilterPositionen
@@ -120,10 +93,7 @@ export default function MitarbeiterSeite() {
           (filterElder ? item.elder : true) &&
           normalizedName
             .toLowerCase()
-            .includes(normalizedSearchTerm.toLowerCase()) &&
-          normalizedVerfuegbareSchichtenString
-            .toLowerCase()
-            .includes(normalizedSearchTermVerfuegbar.toLowerCase())
+            .includes(normalizedSearchTerm.toLowerCase())
         );
       })
       .sort((a, b) => {
@@ -134,7 +104,6 @@ export default function MitarbeiterSeite() {
   }, [
     mitarbeiter,
     searchTerm,
-    searchTermVerfuegbar,
     filterExtraschicht,
     filterFunk,
     filterRaeumungsposition,
@@ -248,17 +217,13 @@ export default function MitarbeiterSeite() {
         <button className="btn btn-primary col-span-2" onClick={openModal}>
           Neuen Mitarbeiter hinzufügen
         </button>
-        <SearchInput
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          placeholder="Ordner suchen ..."
-        />
-        <SearchInput
-          searchTerm={searchTermVerfuegbar}
-          setSearchTerm={setSearchTermVerfuegbar}
-          placeholder="Schichten suchen ..."
-        />
-
+        <div className="col-span-2">
+          <SearchInput
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            placeholder="Ordner suchen ..."
+          />
+        </div>
         <TeamFilter
           filterValue={teamFilterPositionen}
           onChange={setTeamFilterPositionen}
