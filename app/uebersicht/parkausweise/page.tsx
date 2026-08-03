@@ -14,10 +14,9 @@ export default function ParkausweisePage() {
   const [languageFilter, setLanguageFilter] = useState<string>("");
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
+    return auth.onAuthStateChanged((user) => {
       setIsAdmin(!!user);
     });
-    return unsubscribe;
   }, []);
 
   if (!dataLoaded) {

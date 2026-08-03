@@ -72,10 +72,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
         let mitarbeiterId: string;
         if (typeof assignedMitarbeiterId === "string") {
           mitarbeiterId = assignedMitarbeiterId;
-        } else if (
-          typeof assignedMitarbeiterId === "object" &&
-          assignedMitarbeiterId !== null
-        ) {
+        } else if (typeof assignedMitarbeiterId === "object") {
           mitarbeiterId = assignedMitarbeiterId.mitarbeiterId;
         } else {
           return "Nicht zugewiesen";
@@ -204,6 +201,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
       "Bis",
       "Ordner",
       "Team",
+      "Sprachsektor",
       "Parkschein abgegeben",
       "Parkschein erhalten",
     ];
@@ -222,6 +220,7 @@ const Parkausweise: React.FC<PositionenTableProps> = ({
         shift.timeSlot.bis,
         zugewiesenerMitarbeiterName,
         shift.positionDetails.team,
+        shift.positionDetails.language,
         shift.positionDetails.parkausweisAbgegeben ? "Ja" : "Nein",
         shift.positionDetails.parkausweisErhalten ? "Ja" : "Nein",
       ];
