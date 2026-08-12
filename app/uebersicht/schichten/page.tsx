@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
@@ -58,16 +58,6 @@ export default function SchichtenPage() {
     setShowActiveOnly(event.target.checked);
     setShowUnassignedOnly(false);
   };
-
-  const filteredMitarbeiterListe = useMemo(
-    () =>
-      mitarbeiterListe.filter((mitarbeiter) =>
-        mitarbeiter.name
-          .toLowerCase()
-          .includes(searchTermPositionen.toLowerCase()),
-      ),
-    [mitarbeiterListe, searchTermPositionen],
-  );
 
   if (!dataLoaded) {
     return (
@@ -165,7 +155,7 @@ export default function SchichtenPage() {
           </div>
           <PositionenGruppe
             type={showUnassignedOnly ? "unassigned" : "all"}
-            mitarbeiterListe={filteredMitarbeiterListe}
+            mitarbeiterListe={mitarbeiterListe}
             positionenListe={positionenListe}
             teamFilterPositionen={teamFilterPositionen}
             searchTerm={searchTermPositionen}
