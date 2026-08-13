@@ -71,6 +71,12 @@ export default function Header() {
         <Link href="/" className={getLinkClasses("/")}>
           Einsatzplan
         </Link>
+        <Link
+          href="/meine-schichten"
+          className={getLinkClasses("/meine-schichten")}
+        >
+          Meine Schichten
+        </Link>
         <div className="dropdown" ref={dropdownRef}>
           <button
             tabIndex={0}
@@ -240,6 +246,13 @@ export default function Header() {
         <div className="p-4 flex flex-col gap-2">
           <Link href="/" className={getLinkClasses("/")} onClick={closeDrawer}>
             Einsatzplan
+          </Link>
+          <Link
+            href="/meine-schichten"
+            className={getLinkClasses("/meine-schichten")}
+            onClick={closeDrawer}
+          >
+            Meine Schichten
           </Link>
           <div className="text-sm font-semibold text-gray-500 mt-2 mb-1">
             Übersicht

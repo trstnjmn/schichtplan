@@ -96,6 +96,22 @@ export default function Home() {
   }, [favoriteMitarbeiterIds]);
 
   useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== FAVORITES_STORAGE_KEY || !event.newValue) return;
+      try {
+        const parsed = JSON.parse(event.newValue);
+        if (Array.isArray(parsed)) {
+          setFavoriteMitarbeiterIds(parsed);
+        }
+      } catch {
+        // Ignore parsing errors
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  useEffect(() => {
     const savedTeamFilter = localStorage.getItem("selectedTeam");
     if (savedTeamFilter) {
       setTeamFilterPositionen(savedTeamFilter);
