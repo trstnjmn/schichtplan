@@ -11,6 +11,8 @@ import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
+import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useData } from "@/app/lib/DataProvider";
 
 const ITEMS_PER_PAGE = 24;
@@ -29,6 +31,17 @@ export default function MitarbeiterSeite() {
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+
+  const handleClearFilters = () => {
+    setSearchTerm("");
+    setFilterExtraschicht(false);
+    setFilterFunk(false);
+    setFilterRaeumungsposition(false);
+    setFilterElder(false);
+    setTeamFilterPositionen("");
+    setLanguageFilter("");
+  };
 
   useEffect(() => {
     return auth.onAuthStateChanged((user) => {
@@ -213,75 +226,88 @@ export default function MitarbeiterSeite() {
   return (
     <div className="p-4 bg-base-200">
       <h2 className="text-2xl font-bold mb-2">Mitarbeiter</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-8 gap-4 mb-4">
-        <button className="btn btn-primary col-span-2" onClick={openModal}>
-          Neuen Mitarbeiter hinzufügen
-        </button>
-        <div className="col-span-2">
-          <SearchInput
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            placeholder="Ordner suchen ..."
+      <div className="flex flex-wrap items-start gap-2 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-9 gap-4 flex-1">
+          <div className="col-span-2 flex flex-row gap-2">
+            <ClearFilterButton onClick={handleClearFilters} />
+            <div className="w-full">
+              <button className="btn btn-primary w-full" onClick={openModal}>
+                Mitarbeiter hinzufügen
+              </button>
+            </div>
+          </div>
+
+          <div className="md:col-span-1 col-span-1">
+            <SearchInput
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              placeholder="Ordner suchen ..."
+            />
+          </div>
+          <TeamFilter
+            filterValue={teamFilterPositionen}
+            onChange={setTeamFilterPositionen}
+            showUnassigned
           />
+          <LanguageFilter
+            filterValue={languageFilter}
+            onChange={setLanguageFilter}
+            showUnassigned
+          />
+
+          <label className="flex flex-row gap-1 items-center">
+            <input
+              className="checkbox checkbox-secondary bg-base-100"
+              type="checkbox"
+              checked={filterExtraschicht}
+              onChange={(e) => setFilterExtraschicht(e.target.checked)}
+            />
+            Extraschicht
+          </label>
+
+          <label className="flex flex-row gap-1 items-center">
+            <input
+              className="checkbox checkbox-success bg-base-100"
+              type="checkbox"
+              checked={filterFunk}
+              onChange={(e) => setFilterFunk(e.target.checked)}
+            />
+            Funkpositionen
+          </label>
+
+          {settings?.raeumungActive && (
+            <label className="flex flex-row gap-1">
+              <input
+                className="checkbox checkbox-warning bg-base-100"
+                type="checkbox"
+                checked={filterRaeumungsposition}
+                onChange={(e) => setFilterRaeumungsposition(e.target.checked)}
+              />
+              Räumungshelfer
+            </label>
+          )}
+
+          {settings?.eldersActive && (
+            <label className="flex flex-row gap-1">
+              <input
+                className="checkbox checkbox-info bg-base-100"
+                type="checkbox"
+                checked={filterElder}
+                onChange={(e) => setFilterElder(e.target.checked)}
+              />
+              Ältester
+            </label>
+          )}
+          <div className="col-span-2 flex items-center">
+            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+          </div>
         </div>
-        <TeamFilter
-          filterValue={teamFilterPositionen}
-          onChange={setTeamFilterPositionen}
-          showUnassigned
-        />
-        <LanguageFilter
-          filterValue={languageFilter}
-          onChange={setLanguageFilter}
-          showUnassigned
-        />
-        <label className="flex flex-row gap-1 items-center">
-          <input
-            className="checkbox checkbox-secondary bg-base-100"
-            type="checkbox"
-            checked={filterExtraschicht}
-            onChange={(e) => setFilterExtraschicht(e.target.checked)}
-          />
-          Extraschicht
-        </label>
-
-        <label className="flex flex-row gap-1 items-center">
-          <input
-            className="checkbox checkbox-success bg-base-100"
-            type="checkbox"
-            checked={filterFunk}
-            onChange={(e) => setFilterFunk(e.target.checked)}
-          />
-          Funkpositionen
-        </label>
-
-        {settings?.raeumungActive && (
-          <label className="flex flex-row gap-1">
-            <input
-              className="checkbox checkbox-warning bg-base-100"
-              type="checkbox"
-              checked={filterRaeumungsposition}
-              onChange={(e) => setFilterRaeumungsposition(e.target.checked)}
-            />
-            Räumungshelfer
-          </label>
-        )}
-
-        {settings?.eldersActive && (
-          <label className="flex flex-row gap-1">
-            <input
-              className="checkbox checkbox-info bg-base-100"
-              type="checkbox"
-              checked={filterElder}
-              onChange={(e) => setFilterElder(e.target.checked)}
-            />
-            Ältester
-          </label>
-        )}
       </div>
       <MitarbeiterListe
         mitarbeiter={currentMitarbeiter}
         handleEdit={handleEdit}
         handleDelete={handleDelete}
+        viewMode={viewMode}
       />
 
       {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
