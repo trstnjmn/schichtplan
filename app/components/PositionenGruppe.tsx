@@ -30,6 +30,9 @@ interface PositionenGruppeProps {
   filterSitzplatz?: boolean;
   languageFilter?: string;
   showActiveOnly?: boolean;
+  viewMode?: "grid" | "list";
+  dayFilter?: string;
+  timeFilter?: string;
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -44,6 +47,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   filterSitzplatz = false,
   languageFilter,
   showActiveOnly = false,
+  viewMode = "grid",
+  dayFilter = "",
+  timeFilter = "",
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const currentTime = useTime();
@@ -62,6 +68,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     filterSitzplatz,
     languageFilter,
     showActiveOnly,
+    viewMode,
+    dayFilter,
+    timeFilter,
   ]);
 
   const getDayName = useCallback((date: Date): string => {
@@ -156,7 +165,23 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         });
       }
     });
-    return flatPositions;
+
+    const dayFiltered = !dayFilter
+      ? flatPositions
+      : flatPositions.filter(
+          (p) => p.tag.toLowerCase() === dayFilter.toLowerCase(),
+        );
+
+    return dayFiltered.filter((p) => {
+      if (!timeFilter) return true;
+      const [filterHours, filterMinutes] = timeFilter.split(":").map(Number);
+      const filterTotal = filterHours * 60 + filterMinutes;
+      const [vonHours, vonMinutes] = (p.von || "").split(":").map(Number);
+      const [bisHours, bisMinutes] = (p.bis || "").split(":").map(Number);
+      const vonTotal = vonHours * 60 + vonMinutes;
+      const bisTotal = bisHours * 60 + bisMinutes;
+      return filterTotal >= vonTotal && filterTotal < bisTotal;
+    });
   }, [
     positionenListe,
     teamFilterPositionen,
@@ -166,6 +191,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     filterSitzplatz,
     searchTerm,
     languageFilter,
+    dayFilter,
+    timeFilter,
   ]);
 
   const isCurrentTimeSlotActive = useCallback(
@@ -264,6 +291,23 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     indexOfLastItem,
   );
 
+  const sortierteFlatPositionen = useMemo(() => {
+    return [...positionenToShow].sort((a, b) => {
+      const nameA = a.position || "";
+      const nameB = b.position || "";
+      if (nameA !== nameB) return nameA.localeCompare(nameB);
+      const dayA = weekdays.indexOf(a.tag);
+      const dayB = weekdays.indexOf(b.tag);
+      if (dayA !== dayB) return dayA - dayB;
+      return (a.von || "").localeCompare(b.von || "");
+    });
+  }, [positionenToShow]);
+
+  const currentFlatItems = sortierteFlatPositionen.slice(
+    indexOfFirstItem,
+    indexOfLastItem,
+  );
+
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -271,117 +315,182 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
   return (
     <>
-      <div className="overflow-x-auto w-full">
-        <table className="table-striped table">
-          <thead>
-            <tr>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {currentItems.length > 0 ? (
-              currentItems.map((gruppe) => (
-                <tr key={gruppe.positionName}>
-                  <td className="pl-0 pr-0">
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-2xl">
-                          <span className="font-bold">
-                            {gruppe.positionName}
-                          </span>
-                        </h2>
-                        <p className="text-xl ml-2">
-                          {gruppe.positionen[0]?.team} /{" "}
-                          {gruppe.positionen[0]?.language}
-                        </p>
-                        {gruppe.positionen[0]?.funk && <FunkIcon />}
-                        {gruppe.positionen[0]?.raeumungsposition && (
-                          <RaeumungspositionIcon />
-                        )}
-                        {gruppe.positionen[0]?.elder && <ElderIcon />}
-                        {gruppe.positionen[0]?.sitzplatz && <ChairIcon />}
-                      </div>
+      {viewMode === "grid" ? (
+        <div className="overflow-x-auto w-full">
+          <table className="table-striped table">
+            <thead>
+              <tr>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {currentItems.length > 0 ? (
+                currentItems.map((gruppe) => (
+                  <tr key={gruppe.positionName}>
+                    <td className="pl-0 pr-0">
+                      <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-2xl">
+                            <span className="font-bold">
+                              {gruppe.positionName}
+                            </span>
+                          </h2>
+                          <p className="text-xl ml-2">
+                            {gruppe.positionen[0]?.team} /{" "}
+                            {gruppe.positionen[0]?.language}
+                          </p>
+                          {gruppe.positionen[0]?.funk && <FunkIcon />}
+                          {gruppe.positionen[0]?.raeumungsposition && (
+                            <RaeumungspositionIcon />
+                          )}
+                          {gruppe.positionen[0]?.elder && <ElderIcon />}
+                          {gruppe.positionen[0]?.sitzplatz && <ChairIcon />}
+                        </div>
 
-                      {type === "all" &&
-                        (() => {
-                          const offeneAnzahl = gruppe.positionen.filter((p) => {
-                            const assignmentDetails =
-                              p.assignments?.[p.timeSlotKey];
-                            return (
-                              !assignmentDetails ||
-                              !assignmentDetails.mitarbeiterId
+                        {type === "all" &&
+                          (() => {
+                            const offeneAnzahl = gruppe.positionen.filter(
+                              (p) => {
+                                const assignmentDetails =
+                                  p.assignments?.[p.timeSlotKey];
+                                return (
+                                  !assignmentDetails ||
+                                  !assignmentDetails.mitarbeiterId
+                                );
+                              },
+                            ).length;
+
+                            return offeneAnzahl === 0 ? (
+                              <div className="badge badge-success">
+                                Alle zugewiesen
+                              </div>
+                            ) : (
+                              <div className="badge badge-error">
+                                {offeneAnzahl} Schichten offen
+                              </div>
                             );
-                          }).length;
-
-                          return offeneAnzahl === 0 ? (
-                            <div className="badge badge-success">
-                              Alle zugewiesen
-                            </div>
-                          ) : (
-                            <div className="badge badge-error">
-                              {offeneAnzahl} Schichten offen
+                          })()}
+                      </div>
+                      <div
+                        className="w-full h-1 rounded-lg my-2"
+                        style={{
+                          backgroundColor:
+                            teams.find(
+                              (t) => t.team === gruppe.positionen[0]?.team,
+                            )?.color || "#000000",
+                        }}
+                      ></div>
+                      <div className="flex flex-wrap gap-4">
+                        {gruppe.positionen.map((position) => {
+                          const zugewiesenAnName =
+                            assignedPositionsMap[
+                              `${position.positionsId}-${position.timeSlotKey}`
+                            ];
+                          const isActive = isCurrentTimeSlotActive(
+                            position,
+                            currentTime,
+                          );
+                          const cardClassName = `card border p-2 shadow-sm bg-base-100 min-w-[160px] ${isActive ? "bg-green-200 text-black" : ""} ${!zugewiesenAnName ? "border-error border-2 bg-error/10" : ""}`;
+                          return (
+                            <div
+                              key={position.positionsId + position.timeSlotKey}
+                              className={cardClassName}
+                            >
+                              <p className="font-semibold">{position.tag}</p>
+                              <p>
+                                {position.von} - {position.bis}
+                              </p>
+                              <p>
+                                {zugewiesenAnName || (
+                                  <span className="badge badge-outline badge-error">
+                                    Nicht zugewiesen
+                                  </span>
+                                )}
+                              </p>
                             </div>
                           );
-                        })()}
-                    </div>
-                    <div
-                      className="w-full h-1 rounded-lg my-2"
-                      style={{
-                        backgroundColor:
-                          teams.find(
-                            (t) => t.team === gruppe.positionen[0]?.team,
-                          )?.color || "#000000",
-                      }}
-                    ></div>
-                    <div className="flex flex-wrap gap-4">
-                      {gruppe.positionen.map((position) => {
-                        const zugewiesenAnName =
-                          assignedPositionsMap[
-                            `${position.positionsId}-${position.timeSlotKey}`
-                          ];
-                        const isActive = isCurrentTimeSlotActive(
-                          position,
-                          currentTime,
-                        );
-                        const cardClassName = `card border p-2 shadow-sm bg-base-100 min-w-[160px] ${isActive ? "bg-green-200 text-black" : ""} ${!zugewiesenAnName ? "border-error border-2 bg-error/10" : ""}`;
-                        return (
-                          <div
-                            key={position.positionsId + position.timeSlotKey}
-                            className={cardClassName}
-                          >
-                            <p className="font-semibold">{position.tag}</p>
-                            <p>
-                              {position.von} - {position.bis}
-                            </p>
-                            <p>
-                              {zugewiesenAnName || (
-                                <span className="badge badge-outline badge-error">
-                                  Nicht zugewiesen
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                        );
-                      })}
-                    </div>
+                        })}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={1} className="text-center py-4">
+                    Keine Positionen gefunden, die den Filtern entsprechen.
                   </td>
                 </tr>
-              ))
-            ) : (
+              )}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="overflow-x-auto w-full">
+          <table className="table-striped table">
+            <thead>
               <tr>
-                <td colSpan={1} className="text-center py-4">
-                  Keine Positionen gefunden, die den Filtern entsprechen.
-                </td>
+                <th>Position</th>
+                <th>Tag</th>
+                <th>Zeit</th>
+                <th>Team</th>
+                <th>Sprache</th>
+                <th>Zugewiesen</th>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-      {sortiertePositionenGruppen.length > ITEMS_PER_PAGE && (
+            </thead>
+            <tbody>
+              {currentFlatItems.length > 0 ? (
+                currentFlatItems.map((position) => {
+                  const zugewiesenAnName =
+                    assignedPositionsMap[
+                      `${position.positionsId}-${position.timeSlotKey}`
+                    ];
+                  const isActive = isCurrentTimeSlotActive(
+                    position,
+                    currentTime,
+                  );
+                  return (
+                    <tr
+                      key={position.positionsId + position.timeSlotKey}
+                      className={isActive ? "bg-green-200 text-black" : ""}
+                    >
+                      <td className="font-bold">{position.position}</td>
+                      <td>{position.tag}</td>
+                      <td>
+                        {position.von} - {position.bis}
+                      </td>
+                      <td>{position.team}</td>
+                      <td>{position.language}</td>
+                      <td>
+                        {zugewiesenAnName || (
+                          <span className="badge badge-outline badge-error">
+                            Nicht zugewiesen
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={6} className="text-center py-4">
+                    Keine Positionen gefunden, die den Filtern entsprechen.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {(sortiertePositionenGruppen.length > ITEMS_PER_PAGE ||
+        sortierteFlatPositionen.length > ITEMS_PER_PAGE) && (
         <div className="mt-4 flex justify-center">
           <Pagination
             itemsPerPage={ITEMS_PER_PAGE}
-            totalItems={sortiertePositionenGruppen.length}
+            totalItems={
+              viewMode === "grid"
+                ? sortiertePositionenGruppen.length
+                : sortierteFlatPositionen.length
+            }
             paginate={paginate}
             currentPage={currentPage}
           />

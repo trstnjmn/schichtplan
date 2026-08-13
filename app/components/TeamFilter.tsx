@@ -22,7 +22,7 @@ const TeamFilter: React.FC<TeamFilterProps> = ({
   };
 
   return (
-    <div className="flex items-center">
+    <div className="flex items-center w-full">
       <select
         id="teamFilter"
         className={`select select-bordered ${filterValue ? "border-primary border-2 text-primary font-semibold" : ""}`}
