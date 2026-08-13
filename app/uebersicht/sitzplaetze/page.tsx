@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
+import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -13,6 +14,11 @@ export default function SitzplaetzePage() {
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+
+  const handleClearFilters = () => {
+    setTeamFilterPositionen("");
+    setLanguageFilter("");
+  };
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -94,30 +100,33 @@ export default function SitzplaetzePage() {
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">Übersicht Sitzplätze</h2>
-          <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4">
-            <div className="col-span-2 md:col-span-1">
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-            </div>
-            <div className="col-span-2 md:col-span-1">
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-              />
-            </div>
-            <div className="col-span-2 md:col-span-1 flex items-end">
-              <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-            </div>
-            {isAdmin && exportRows.length > 0 && (
-              <div>
-                <button className="btn btn-primary w-full col-span-2 md:col-span-1">
-                  Als Tabelle herunterladen
-                </button>
+          <div className="flex flex-wrap items-start gap-2 mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-4 flex-1">
+              <div className="col-span-2 md:col-span-1 flex flex-row gap-2">
+                <ClearFilterButton onClick={handleClearFilters} />
+                <TeamFilter
+                  filterValue={teamFilterPositionen}
+                  onChange={setTeamFilterPositionen}
+                  showUnassigned
+                />
               </div>
-            )}
+              <div className="col-span-2 md:col-span-1">
+                <LanguageFilter
+                  filterValue={languageFilter}
+                  onChange={setLanguageFilter}
+                />
+              </div>
+              <div className="col-span-2 md:col-span-1 flex items-end">
+                <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+              </div>
+              {isAdmin && exportRows.length > 0 && (
+                <div>
+                  <button className="btn btn-primary w-full col-span-2 md:col-span-1">
+                    Als Tabelle herunterladen
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {viewMode === "grid" ? (

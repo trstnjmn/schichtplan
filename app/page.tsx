@@ -14,6 +14,7 @@ import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import OnboardingHint from "@/app/components/OnboardingHint";
+import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
 
@@ -61,6 +62,16 @@ export default function Home() {
     }
     return "";
   });
+
+  const handleClearFilters = () => {
+    setSearchTermMitarbeiter("");
+    setTeamFilterPositionen("");
+    setLanguageFilter("");
+    setFilterFunkMitarbeiter(false);
+    setFilterRaeumungspositionMitarbeiter(false);
+    setFilterElderMitarbeiter(false);
+    setOpenPositions(false);
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -201,68 +212,73 @@ export default function Home() {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
-          <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 mb-4">
-            <div className="col-span-2 xl:col-span-1">
-              <SearchInput
-                searchTerm={searchTermMitarbeiter}
-                setSearchTerm={setSearchTermMitarbeiter}
-                placeholder="Suchen…"
+          <div className="flex flex-wrap items-start gap-2 mb-4">
+            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
+              <div className="col-span-2 flex flex-row gap-2">
+                <ClearFilterButton onClick={handleClearFilters} />
+                <SearchInput
+                  searchTerm={searchTermMitarbeiter}
+                  setSearchTerm={setSearchTermMitarbeiter}
+                  placeholder="Suchen…"
+                />
+              </div>
+              <TeamFilter
+                filterValue={teamFilterPositionen}
+                onChange={setTeamFilterPositionen}
+                showUnassigned
               />
-            </div>
-            <TeamFilter
-              filterValue={teamFilterPositionen}
-              onChange={setTeamFilterPositionen}
-              showUnassigned
-            />
-            <LanguageFilter
-              filterValue={languageFilter}
-              onChange={setLanguageFilter}
-              showUnassigned
-            />
-            <label className="flex items-center gap-1 col-span-1">
-              <input
-                className="checkbox checkbox-error bg-base-100"
-                type="checkbox"
-                checked={openPositions}
-                onChange={(e) => setOpenPositions(e.target.checked)}
+              <LanguageFilter
+                filterValue={languageFilter}
+                onChange={setLanguageFilter}
+                showUnassigned
               />
-              Offene Schichten
-            </label>
-            {isAdmin && (
               <label className="flex items-center gap-1 col-span-1">
                 <input
+                  className="checkbox checkbox-error bg-base-100"
                   type="checkbox"
-                  className="checkbox checkbox-success bg-base-100"
-                  checked={filterFunkMitarbeiter}
-                  onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
+                  checked={openPositions}
+                  onChange={(e) => setOpenPositions(e.target.checked)}
                 />
-                Funkpositionen
+                Offene Schichten
               </label>
-            )}
-            {isAdmin && settings?.raeumungActive && (
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-warning bg-base-100"
-                  checked={filterRaeumungspositionMitarbeiter}
-                  onChange={(e) =>
-                    setFilterRaeumungspositionMitarbeiter(e.target.checked)
-                  }
-                />
-                Räumungshelfer
-              </label>
-            )}
-            {isAdmin && settings?.eldersActive && (
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-info bg-base-100"
-                  checked={filterElderMitarbeiter}
-                  onChange={(e) => setFilterElderMitarbeiter(e.target.checked)}
-                />
-                Älteste
-              </label>
-            )}
+              {isAdmin && (
+                <label className="flex items-center gap-1 col-span-1">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-success bg-base-100"
+                    checked={filterFunkMitarbeiter}
+                    onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
+                  />
+                  Funkpositionen
+                </label>
+              )}
+              {isAdmin && settings?.raeumungActive && (
+                <label className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-warning bg-base-100"
+                    checked={filterRaeumungspositionMitarbeiter}
+                    onChange={(e) =>
+                      setFilterRaeumungspositionMitarbeiter(e.target.checked)
+                    }
+                  />
+                  Räumungshelfer
+                </label>
+              )}
+              {isAdmin && settings?.eldersActive && (
+                <label className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-info bg-base-100"
+                    checked={filterElderMitarbeiter}
+                    onChange={(e) =>
+                      setFilterElderMitarbeiter(e.target.checked)
+                    }
+                  />
+                  Älteste
+                </label>
+              )}
+            </div>
           </div>
           <OnboardingHint
             key={hintKey}
