@@ -176,16 +176,24 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     positionStats.positionenNachName,
   ).filter((p) => p.hasElder).length;
 
-  const unzugewieseneSchichtenProTeam = useMemo(() => {
-    return unassignedFlattenedShifts.reduce(
-      (acc, shift) => {
-        const teamName = shift.team || "Nicht zugewiesen";
-        acc[teamName] = (acc[teamName] || 0) + 1;
-        return acc;
-      },
-      {} as { [key: string]: number },
-    );
-  }, [unassignedFlattenedShifts]);
+  const schichtenProTeam = useMemo(() => {
+    const result: { [team: string]: { total: number; offen: number } } = {};
+    allFlattenedShifts.forEach((shift) => {
+      const teamName = shift.team || "Nicht zugewiesen";
+      if (!result[teamName]) {
+        result[teamName] = { total: 0, offen: 0 };
+      }
+      result[teamName].total++;
+    });
+    unassignedFlattenedShifts.forEach((shift) => {
+      const teamName = shift.team || "Nicht zugewiesen";
+      if (!result[teamName]) {
+        result[teamName] = { total: 0, offen: 0 };
+      }
+      result[teamName].offen++;
+    });
+    return result;
+  }, [allFlattenedShifts, unassignedFlattenedShifts]);
 
   const allFilterTeams = useMemo(
     () =>
@@ -338,24 +346,25 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
             ))}
         />
         <StatisticCard
-          title={`Offene Schichten: ${unassignedFlattenedShifts.length}`}
-          value={Object.entries(unzugewieseneSchichtenProTeam)
+          title={`Anzahl Positionen: ${positionStats.totalPositionen}`}
+          value={Object.entries(positionStats.positionenProTeam)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
-              <div key={team} className="stat-value text-red-500">
+              <div key={team} className="stat-value">
                 <strong>{team || "Nicht zugewiesen"}:</strong> {anzahl}
               </div>
             ))}
         />
         <StatisticCard
-          title={`Anzahl Schichten: ${allFlattenedShifts.length}`}
-          value={Object.entries(positionStats.positionenProTeam)
+          title={`Schichten: ${allFlattenedShifts.length} (${unassignedFlattenedShifts.length} offen)`}
+          value={Object.entries(schichtenProTeam)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
-            .map(([team, anzahl]) => (
+            .map(([team, { total, offen }]) => (
               <div key={team} className="stat-value">
-                <p>
-                  <strong>{team || "Nicht zugewiesen"}:</strong> {anzahl}
-                </p>
+                <strong>{team}:</strong> {total}{" "}
+                <span className={offen > 0 ? "text-red-500" : ""}>
+                  ({offen} offen)
+                </span>
               </div>
             ))}
         />
