@@ -5,6 +5,7 @@ import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import { StatisticCard } from "@/app/components/StatisticCard";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import ClearFilterButton from "@/app/components/ClearFilterButton";
 
 import { WEEKDAYS_DISPLAY as weekdaysDisplayOrder } from "@/app/lib/weekdays";
 
@@ -313,12 +314,21 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 mb-4">
-        <TeamFilter
-          filterValue={teamFilter}
-          onChange={setTeamFilter}
-          showUnassigned
-        />
+      <div className="flex flex-wrap gap-2 mb-4 items-center">
+        <div className="col-span-2 md:col-span-1 flex flex-row gap-2">
+          <ClearFilterButton
+            onClick={() => {
+              setTeamFilter("");
+              setSprachFilter("");
+            }}
+          />
+          <TeamFilter
+            filterValue={teamFilter}
+            onChange={setTeamFilter}
+            showUnassigned
+          />
+        </div>
+
         <LanguageFilter filterValue={sprachFilter} onChange={setSprachFilter} />
       </div>
 

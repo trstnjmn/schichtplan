@@ -18,6 +18,8 @@ interface ShiftInstance {
 
 interface ParkausweiseProps extends PositionenTableProps {
   viewMode: "grid" | "list";
+  dayFilter: string | null;
+  onDayFilterChange: (value: string | null) => void;
 }
 
 const Parkausweise: React.FC<ParkausweiseProps> = ({
@@ -26,10 +28,11 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   teamFilterPositionen,
   languageFilter,
   viewMode,
+  dayFilter,
+  onDayFilterChange,
 }) => {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
-  const [dayFilter, setDayFilter] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -251,25 +254,25 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-4">
         <button
           className={`btn ${dayFilter === null ? "btn-primary" : "btn-outline"}`}
-          onClick={() => setDayFilter(null)}
+          onClick={() => onDayFilterChange(null)}
         >
           Alle Tage
         </button>
         <button
           className={`btn ${dayFilter === "Freitag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => setDayFilter("Freitag")}
+          onClick={() => onDayFilterChange("Freitag")}
         >
           Freitag
         </button>
         <button
           className={`btn ${dayFilter === "Samstag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => setDayFilter("Samstag")}
+          onClick={() => onDayFilterChange("Samstag")}
         >
           Samstag
         </button>
         <button
           className={`btn ${dayFilter === "Sonntag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => setDayFilter("Sonntag")}
+          onClick={() => onDayFilterChange("Sonntag")}
         >
           Sonntag
         </button>

@@ -31,6 +31,7 @@ import {
 import LanguageFilter from "@/app/components/LanguageFilter";
 import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
 import MitarbeiterSelect from "@/app/components/MitarbeiterSelect";
+import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useData } from "@/app/lib/DataProvider";
 
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
@@ -66,6 +67,17 @@ export default function ZuweisungsSeite() {
   const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [languageFilter, setLanguageFilter] = useState<string>("");
+
+  const handleClearFilters = () => {
+    setFilter("");
+    setTeamFilterPositionen("");
+    setFilterFunkPositionen(false);
+    setFilterRaeumungspositionen(false);
+    setFilterElderPositionen(false);
+    setFilterSitzplatzPositionen(false);
+    setFilterOffeneSchichten(false);
+    setLanguageFilter("");
+  };
 
   const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -738,87 +750,93 @@ export default function ZuweisungsSeite() {
       <h2 className="text-2xl font-bold mb-2">
         Positionen erstellen und Schichten zuweisen
       </h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-2">
-        <button
-          className="btn btn-primary col-span-2 xl:col-span-1"
-          onClick={handleOpenModal}
-        >
-          Neue Position hinzufügen
-        </button>
-        <div className="col-span-2 xl:col-span-1">
-          <RandomAssignmentButton
-            positionen={positionen}
-            mitarbeiterListe={mitarbeiterListe}
-            assignments={assignments}
-            setAssignmentsAction={setAssignments}
-            handleOpenAlertModalAction={handleOpenAlertModal}
-            languageFilter={languageFilter}
+      <div className="flex flex-wrap items-start gap-2 mb-2">
+        <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-6 gap-4 flex-1">
+          <div className="col-span-2 md:col-span-1 flex flex-row gap-2">
+            <ClearFilterButton onClick={handleClearFilters} />
+            <div className="w-full">
+              <button
+                className="btn btn-primary w-full"
+                onClick={handleOpenModal}
+              >
+                Neue Position hinzufügen
+              </button>
+            </div>
+          </div>
+
+          <div className="col-span-2 xl:col-span-1">
+            <RandomAssignmentButton
+              positionen={positionen}
+              mitarbeiterListe={mitarbeiterListe}
+              assignments={assignments}
+              setAssignmentsAction={setAssignments}
+              handleOpenAlertModalAction={handleOpenAlertModal}
+              languageFilter={languageFilter}
+            />
+          </div>
+          <div className="col-span-2 xl:col-span-1">
+            <SearchInput
+              searchTerm={filter}
+              setSearchTerm={setFilter}
+              placeholder="Position suchen ..."
+            />
+          </div>
+          <TeamFilter
+            filterValue={teamFilterPositionen}
+            onChange={setTeamFilterPositionen}
+            showUnassigned
           />
+          <LanguageFilter
+            filterValue={languageFilter}
+            onChange={setLanguageFilter}
+            showUnassigned
+          />
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-success bg-base-100"
+              checked={filterFunkPositionen}
+              onChange={(e) => setFilterFunkPositionen(e.target.checked)}
+            />
+            Funk
+          </label>
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-warning bg-base-100"
+              checked={filterRaeumungspositionen}
+              onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
+            />
+            Räumung
+          </label>
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-primary bg-base-100"
+              checked={filterElderPositionen}
+              onChange={(e) => setFilterElderPositionen(e.target.checked)}
+            />
+            Älteste
+          </label>
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-secondary bg-base-100"
+              checked={filterSitzplatzPositionen}
+              onChange={(e) => setFilterSitzplatzPositionen(e.target.checked)}
+            />
+            Sitzplätze
+          </label>
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-error bg-base-100"
+              checked={filterOffeneSchichten}
+              onChange={(e) => setFilterOffeneSchichten(e.target.checked)}
+            />
+            Offene Schichten
+          </label>
         </div>
-        <div className="col-span-2 xl:col-span-1">
-          <SearchInput
-            searchTerm={filter}
-            setSearchTerm={setFilter}
-            placeholder="Position suchen ..."
-          />
-        </div>
-        <TeamFilter
-          filterValue={teamFilterPositionen}
-          onChange={setTeamFilterPositionen}
-          showUnassigned
-        />
-        <LanguageFilter
-          filterValue={languageFilter}
-          onChange={setLanguageFilter}
-          showUnassigned
-        />
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-2">
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-success bg-base-100"
-            checked={filterFunkPositionen}
-            onChange={(e) => setFilterFunkPositionen(e.target.checked)}
-          />
-          Funk
-        </label>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-warning bg-base-100"
-            checked={filterRaeumungspositionen}
-            onChange={(e) => setFilterRaeumungspositionen(e.target.checked)}
-          />
-          Räumung
-        </label>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-primary bg-base-100"
-            checked={filterElderPositionen}
-            onChange={(e) => setFilterElderPositionen(e.target.checked)}
-          />
-          Älteste
-        </label>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-secondary bg-base-100"
-            checked={filterSitzplatzPositionen}
-            onChange={(e) => setFilterSitzplatzPositionen(e.target.checked)}
-          />
-          Sitzplätze
-        </label>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-error bg-base-100"
-            checked={filterOffeneSchichten}
-            onChange={(e) => setFilterOffeneSchichten(e.target.checked)}
-          />
-          Offene Schichten
-        </label>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {currentPositions.length > 0 ? (

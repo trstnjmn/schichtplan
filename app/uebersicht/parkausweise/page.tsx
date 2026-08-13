@@ -5,6 +5,7 @@ import Parkausweise from "@/app/components/Parkausweise";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
+import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -14,6 +15,13 @@ export default function ParkausweisePage() {
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [dayFilter, setDayFilter] = useState<string | null>(null);
+
+  const handleClearFilters = () => {
+    setTeamFilterPositionen("");
+    setLanguageFilter("");
+    setDayFilter(null);
+  };
 
   useEffect(() => {
     return auth.onAuthStateChanged((user) => {
@@ -35,17 +43,23 @@ export default function ParkausweisePage() {
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">Übersicht Parkausweise</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-2">
-            <TeamFilter
-              filterValue={teamFilterPositionen}
-              onChange={setTeamFilterPositionen}
-              showUnassigned
-            />
-            <LanguageFilter
-              filterValue={languageFilter}
-              onChange={setLanguageFilter}
-            />
-            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+          <div className="flex flex-wrap items-start gap-2 mb-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 flex-1">
+              <div className="col-span-2 md:col-span-1 flex flex-row gap-2">
+                <ClearFilterButton onClick={handleClearFilters} />
+                <TeamFilter
+                  filterValue={teamFilterPositionen}
+                  onChange={setTeamFilterPositionen}
+                  showUnassigned
+                />
+              </div>
+
+              <LanguageFilter
+                filterValue={languageFilter}
+                onChange={setLanguageFilter}
+              />
+              <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+            </div>
           </div>
           <Parkausweise
             positionenListe={positionenListe}
@@ -53,6 +67,8 @@ export default function ParkausweisePage() {
             teamFilterPositionen={teamFilterPositionen}
             languageFilter={languageFilter}
             viewMode={viewMode}
+            dayFilter={dayFilter}
+            onDayFilterChange={setDayFilter}
           />
         </div>
       ) : (
