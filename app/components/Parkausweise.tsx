@@ -159,12 +159,12 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
       try {
         if (!position.positionsId) return;
         const positionDocRef = doc(db, "position", position.positionsId);
-        const existingDetails = position.assignments?.[timeSlotKey] || {};
+        const existingDetails = position.assignments?.[timeSlotKey];
         await updateDoc(positionDocRef, {
           [`assignments.${timeSlotKey}`]: {
-            mitarbeiterId: existingDetails.mitarbeiterId || "",
+            mitarbeiterId: existingDetails?.mitarbeiterId || "",
             parkausweisAbgegeben: isChecked,
-            parkausweisErhalten: existingDetails.parkausweisErhalten || false,
+            parkausweisErhalten: existingDetails?.parkausweisErhalten || false,
           },
         });
       } catch (error) {
@@ -185,11 +185,12 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
       try {
         if (!position.positionsId) return;
         const positionDocRef = doc(db, "position", position.positionsId);
-        const existingDetails = position.assignments?.[timeSlotKey] || {};
+        const existingDetails = position.assignments?.[timeSlotKey];
         await updateDoc(positionDocRef, {
           [`assignments.${timeSlotKey}`]: {
-            mitarbeiterId: existingDetails.mitarbeiterId || "",
-            parkausweisAbgegeben: existingDetails.parkausweisAbgegeben || false,
+            mitarbeiterId: existingDetails?.mitarbeiterId || "",
+            parkausweisAbgegeben:
+              existingDetails?.parkausweisAbgegeben || false,
             parkausweisErhalten: isChecked,
           },
         });
