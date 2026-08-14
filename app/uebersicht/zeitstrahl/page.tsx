@@ -31,6 +31,12 @@ interface ShiftItem {
   mitarbeiterName: string | null;
 }
 
+interface TooltipState {
+  item: ShiftItem;
+  x: number;
+  y: number;
+}
+
 const parseTime = (t: string): number => {
   if (!t) return 0;
   const [h, m] = t.split(":").map(Number);
@@ -75,6 +81,7 @@ export default function ZeitstrahlPage() {
     useState(false);
   const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
   const [dayFilter, setDayFilter] = useState<string>("");
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
   useEffect(() => {
     const savedDayFilter = localStorage.getItem("zeitstrahlDayFilter");
@@ -93,6 +100,20 @@ export default function ZeitstrahlPage() {
     });
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (!tooltip) return;
+    const handleClick = () => setTooltip(null);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTooltip(null);
+    };
+    document.addEventListener("click", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [tooltip]);
 
   const handleClearFilters = () => {
     setTeamFilterPositionen("");
@@ -288,14 +309,8 @@ export default function ZeitstrahlPage() {
     return now >= item.vonMin && now < item.bisMin;
   };
 
-  const renderBar = (item: ShiftItem) => {
-    const left = ((item.vonMin - range.startMin) / totalMin) * 100;
-    const width = Math.max(((item.bisMin - item.vonMin) / totalMin) * 100, 1.5);
-    const teamColor = teamColorMap[item.team] || "#000000";
-    const unassigned = !item.mitarbeiterName;
-    const active = isItemActive(item, currentTime);
-
-    const tooltip = [
+  const getTooltipText = (item: ShiftItem): string => {
+    return [
       item.positionName,
       `${item.von} - ${item.bis}`,
       `Team: ${item.team || "-"}`,
@@ -308,12 +323,46 @@ export default function ZeitstrahlPage() {
     ]
       .filter((line) => !!line)
       .join("\n");
+  };
+
+  const handleBlockClick = (
+    e: React.MouseEvent<HTMLDivElement>,
+    item: ShiftItem,
+  ) => {
+    e.stopPropagation();
+    if (
+      tooltip &&
+      tooltip.item.positionsId === item.positionsId &&
+      tooltip.item.timeSlotKey === item.timeSlotKey
+    ) {
+      setTooltip(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const tooltipWidth = 240;
+    const centerX = rect.left + rect.width / 2;
+    const clampedX = Math.max(
+      tooltipWidth / 2 + 8,
+      Math.min(centerX, window.innerWidth - tooltipWidth / 2 - 8),
+    );
+    setTooltip({ item, x: clampedX, y: rect.top - 8 });
+  };
+
+  const renderBar = (item: ShiftItem) => {
+    const left = ((item.vonMin - range.startMin) / totalMin) * 100;
+    const width = Math.max(((item.bisMin - item.vonMin) / totalMin) * 100, 1.5);
+    const teamColor = teamColorMap[item.team] || "#000000";
+    const unassigned = !item.mitarbeiterName;
+    const active = isItemActive(item, currentTime);
+
+    const tooltipText = getTooltipText(item);
 
     return (
       <div
         key={`${item.positionsId}-${item.timeSlotKey}`}
-        className="absolute top-0.5 bottom-0.5"
+        className="absolute top-0.5 bottom-0.5 cursor-pointer"
         style={{ left: `${left}%`, width: `${width}%` }}
+        onClick={(e) => handleBlockClick(e, item)}
       >
         <div
           className={`h-full mx-1 rounded-md border px-1.5 flex flex-col justify-center overflow-hidden ${
@@ -327,7 +376,7 @@ export default function ZeitstrahlPage() {
             borderLeft: `3px solid ${unassigned ? "#ef4444" : teamColor}`,
             boxShadow: active ? "0 0 0 2px #22c55e" : undefined,
           }}
-          title={tooltip}
+          title={tooltipText}
         >
           <span
             className={`text-md font-semibold truncate leading-tight ${
@@ -603,6 +652,21 @@ export default function ZeitstrahlPage() {
             <div className="text-center text-2xl p-8">
               <span>Der Schichtplan wurde noch nicht freigegeben</span>
             </div>
+          </div>
+        </div>
+      )}
+
+      {tooltip && (
+        <div
+          className="fixed z-50 pointer-events-none"
+          style={{
+            left: tooltip.x,
+            top: tooltip.y,
+            transform: "translate(-50%, -100%)",
+          }}
+        >
+          <div className="bg-base-content text-base-100 text-xs rounded-lg shadow-lg px-3 py-2 max-w-[240px] whitespace-pre-line text-left">
+            {getTooltipText(tooltip.item)}
           </div>
         </div>
       )}
