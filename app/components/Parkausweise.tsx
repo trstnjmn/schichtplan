@@ -155,11 +155,17 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   }, [earlyMorningShifts]);
 
   const handleParkausweisAbgegebenToggle = useCallback(
-    async (positionId: string, isChecked: boolean) => {
+    async (position: Position, timeSlotKey: string, isChecked: boolean) => {
       try {
-        const positionDocRef = doc(db, "position", positionId);
+        if (!position.positionsId) return;
+        const positionDocRef = doc(db, "position", position.positionsId);
+        const existingDetails = position.assignments?.[timeSlotKey] || {};
         await updateDoc(positionDocRef, {
-          parkausweisAbgegeben: isChecked,
+          [`assignments.${timeSlotKey}`]: {
+            mitarbeiterId: existingDetails.mitarbeiterId || "",
+            parkausweisAbgegeben: isChecked,
+            parkausweisErhalten: existingDetails.parkausweisErhalten || false,
+          },
         });
       } catch (error) {
         console.error(
@@ -175,11 +181,17 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   );
 
   const handleParkausweisErhaltenToggle = useCallback(
-    async (positionId: string, isChecked: boolean) => {
+    async (position: Position, timeSlotKey: string, isChecked: boolean) => {
       try {
-        const positionDocRef = doc(db, "position", positionId);
+        if (!position.positionsId) return;
+        const positionDocRef = doc(db, "position", position.positionsId);
+        const existingDetails = position.assignments?.[timeSlotKey] || {};
         await updateDoc(positionDocRef, {
-          parkausweisErhalten: isChecked,
+          [`assignments.${timeSlotKey}`]: {
+            mitarbeiterId: existingDetails.mitarbeiterId || "",
+            parkausweisAbgegeben: existingDetails.parkausweisAbgegeben || false,
+            parkausweisErhalten: isChecked,
+          },
         });
       } catch (error) {
         console.error(
@@ -229,8 +241,14 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
         zugewiesenerMitarbeiterName,
         shift.positionDetails.team,
         shift.positionDetails.language,
-        shift.positionDetails.parkausweisAbgegeben ? "Ja" : "Nein",
-        shift.positionDetails.parkausweisErhalten ? "Ja" : "Nein",
+        shift.positionDetails.assignments?.[shift.timeSlotKey]
+          ?.parkausweisAbgegeben
+          ? "Ja"
+          : "Nein",
+        shift.positionDetails.assignments?.[shift.timeSlotKey]
+          ?.parkausweisErhalten
+          ? "Ja"
+          : "Nein",
       ];
       dataRows.push(rowData.join(delimiter));
     });
@@ -366,12 +384,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-primary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisAbgegeben || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisAbgegeben || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisAbgegebenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
@@ -383,12 +404,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-secondary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisErhalten || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisErhalten || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisErhaltenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
@@ -460,12 +484,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-primary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisAbgegeben || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisAbgegeben || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisAbgegebenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
@@ -478,12 +505,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-secondary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisErhalten || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisErhalten || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisErhaltenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
