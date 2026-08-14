@@ -64,7 +64,9 @@ export default function ZeitstrahlPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
-  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [searchTermPosition, setSearchTermPosition] = useState<string>("");
+  const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
+    useState<string>("");
   const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
   const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
     useState(false);
@@ -95,7 +97,8 @@ export default function ZeitstrahlPage() {
   const handleClearFilters = () => {
     setTeamFilterPositionen("");
     setLanguageFilter("");
-    setSearchTerm("");
+    setSearchTermPosition("");
+    setSearchTermMitarbeiter("");
     setFilterFunkPositionen(false);
     setFilterRaeumungspositionen(false);
     setFilterElderPositionen(false);
@@ -163,9 +166,16 @@ export default function ZeitstrahlPage() {
 
   const filteredItems = useMemo(() => {
     return allItems.filter((item) => {
-      const textMatch =
-        !searchTerm ||
-        item.positionName.toLowerCase().includes(searchTerm.toLowerCase());
+      const positionTextMatch =
+        !searchTermPosition ||
+        item.positionName
+          .toLowerCase()
+          .includes(searchTermPosition.toLowerCase());
+      const mitarbeiterTextMatch =
+        !searchTermMitarbeiter ||
+        (item.mitarbeiterName ?? "")
+          .toLowerCase()
+          .includes(searchTermMitarbeiter.toLowerCase());
       const teamMatch =
         !teamFilterPositionen ||
         (teamFilterPositionen === "Nicht zugewiesen"
@@ -184,7 +194,8 @@ export default function ZeitstrahlPage() {
           : item.language === languageFilter);
       const offeneMatch = filterOffeneSchichten ? !item.mitarbeiterName : true;
       return (
-        textMatch &&
+        positionTextMatch &&
+        mitarbeiterTextMatch &&
         teamMatch &&
         funkMatch &&
         raeumungMatch &&
@@ -196,7 +207,8 @@ export default function ZeitstrahlPage() {
     });
   }, [
     allItems,
-    searchTerm,
+    searchTermPosition,
+    searchTermMitarbeiter,
     teamFilterPositionen,
     filterFunkPositionen,
     filterRaeumungspositionen,
@@ -318,13 +330,13 @@ export default function ZeitstrahlPage() {
           title={tooltip}
         >
           <span
-            className={`text-sm font-semibold truncate leading-tight ${
+            className={`text-md font-semibold truncate leading-tight ${
               unassigned ? "text-error" : ""
             }`}
           >
             {unassigned ? "Offen" : item.mitarbeiterName}
           </span>
-          <span className="text-xs opacity-70 truncate leading-tight">
+          <span className="text-sm opacity-70 truncate leading-tight">
             {item.von} - {item.bis}
           </span>
         </div>
@@ -351,9 +363,14 @@ export default function ZeitstrahlPage() {
               <div className="col-span-2 flex flex-row gap-2">
                 <ClearFilterButton onClick={handleClearFilters} />
                 <SearchInput
-                  searchTerm={searchTerm}
-                  setSearchTerm={setSearchTerm}
+                  searchTerm={searchTermPosition}
+                  setSearchTerm={setSearchTermPosition}
                   placeholder="Position suchen ..."
+                />
+                <SearchInput
+                  searchTerm={searchTermMitarbeiter}
+                  setSearchTerm={setSearchTermMitarbeiter}
+                  placeholder="Ordner suchen ..."
                 />
               </div>
               <TeamFilter
@@ -469,10 +486,10 @@ export default function ZeitstrahlPage() {
                       {items.length === 1 ? "Schicht" : "Schichten"}
                     </span>
                   </div>
-                  <div className="hidden md:block overflow-x-auto">
-                    <div className="min-w-[44rem]">
+                  <div className="overflow-x-auto">
+                    <div className="min-w-[72rem]">
                       <div className="flex items-stretch">
-                        <div className="w-32 shrink-0"></div>
+                        <div className="w-40 shrink-0"></div>
                         <div className="relative flex-1 h-7 border-b border-base-300">
                           {hourTicks.map((tick) => (
                             <div
@@ -494,6 +511,9 @@ export default function ZeitstrahlPage() {
                         const hasActive = group.items.some((item) =>
                           isItemActive(item, currentTime),
                         );
+                        const firstItem = group.items[0];
+                        const groupTeam = firstItem?.team || "";
+                        const groupLanguage = firstItem?.language || "";
                         return (
                           <div
                             key={group.positionName}
@@ -501,13 +521,42 @@ export default function ZeitstrahlPage() {
                               hasActive ? "bg-success/10 rounded-lg" : ""
                             }`}
                           >
-                            <div className="w-32 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
+                            <div className="w-40 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
                               <span
-                                className="text-xs font-bold leading-tight truncate"
+                                className="text-md font-bold leading-tight truncate"
                                 title={group.positionName}
                               >
                                 {group.positionName}
                               </span>
+                              {(groupTeam || groupLanguage) && (
+                                <span
+                                  className="text-sm leading-tight truncate opacity-70"
+                                  title={[
+                                    groupTeam && `Team: ${groupTeam}`,
+                                    groupLanguage &&
+                                      `Sprache: ${groupLanguage}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join("\n")}
+                                >
+                                  {groupTeam && (
+                                    <>
+                                      <span
+                                        className="inline-block w-2 h-2 rounded-full mr-1 align-middle"
+                                        style={{
+                                          backgroundColor:
+                                            teamColorMap[groupTeam],
+                                        }}
+                                      ></span>
+                                      {groupTeam}
+                                    </>
+                                  )}
+                                  {groupTeam && groupLanguage && (
+                                    <span className="mx-1">·</span>
+                                  )}
+                                  {groupLanguage}
+                                </span>
+                              )}
                             </div>
                             <div className="relative flex-1 h-12">
                               {hourTicks.map((tick) => (
@@ -534,41 +583,6 @@ export default function ZeitstrahlPage() {
                         );
                       })}
                     </div>
-                  </div>
-                  <div className="md:hidden divide-y divide-base-200">
-                    {groups.map((group) => (
-                      <div key={group.positionName} className="py-2">
-                        <div
-                          className="font-bold text-sm"
-                          title={group.positionName}
-                        >
-                          {group.positionName}
-                        </div>
-                        {group.items.map((item) => {
-                          const active = isItemActive(item, currentTime);
-                          const unassigned = !item.mitarbeiterName;
-                          return (
-                            <div
-                              key={item.timeSlotKey}
-                              className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pl-3 mt-0.5 text-sm ${
-                                active ? "text-success" : ""
-                              }`}
-                            >
-                              <span className="text-base-content/70 whitespace-nowrap">
-                                {item.von} - {item.bis}
-                              </span>
-                              <span
-                                className={`font-semibold break-words ${
-                                  unassigned ? "text-error" : ""
-                                }`}
-                              >
-                                {unassigned ? "Offen" : item.mitarbeiterName}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ))}
                   </div>
                 </div>
               );
