@@ -98,6 +98,15 @@ export default function Header() {
               </li>
               <li>
                 <Link
+                  href="/uebersicht/zeitstrahl"
+                  className={getLinkClasses("/uebersicht/zeitstrahl")}
+                  onClick={() => setIsUebersichtOpen(false)}
+                >
+                  Zeitstrahl
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/uebersicht/parkausweise"
                   className={getLinkClasses("/uebersicht/parkausweise")}
                   onClick={() => setIsUebersichtOpen(false)}
@@ -260,6 +269,13 @@ export default function Header() {
             onClick={closeDrawer}
           >
             Schichten
+          </Link>
+          <Link
+            href="/uebersicht/zeitstrahl"
+            className={getLinkClasses("/uebersicht/zeitstrahl") + " ml-2"}
+            onClick={closeDrawer}
+          >
+            Zeitstrahl
           </Link>
           <Link
             href="/uebersicht/parkausweise"

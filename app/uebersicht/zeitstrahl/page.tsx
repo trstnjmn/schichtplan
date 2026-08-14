@@ -1,0 +1,597 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { useData } from "@/app/lib/DataProvider";
+import { auth } from "@/app/lib/firebase";
+import {
+  WEEKDAYS_DATE_MAPPING as weekdays,
+  GET_DAY_TO_INDEX,
+} from "@/app/lib/weekdays";
+import { useTime } from "@/app/lib/useTime";
+import TeamFilter from "@/app/components/TeamFilter";
+import LanguageFilter from "@/app/components/LanguageFilter";
+import SearchInput from "@/app/components/SearchInput";
+import ClearFilterButton from "@/app/components/ClearFilterButton";
+
+interface ShiftItem {
+  positionsId: string;
+  positionName: string;
+  team: string;
+  language: string;
+  funk: boolean;
+  raeumungsposition: boolean;
+  elder: boolean;
+  sitzplatz: boolean;
+  day: string;
+  timeSlotKey: string;
+  von: string;
+  bis: string;
+  vonMin: number;
+  bisMin: number;
+  mitarbeiterName: string | null;
+}
+
+const parseTime = (t: string): number => {
+  if (!t) return 0;
+  const [h, m] = t.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+const formatTime = (minutes: number): string => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+};
+
+const hexToRgba = (hex: string, alpha: number): string => {
+  let h = (hex || "").replace("#", "");
+  if (h.length === 3)
+    h = h
+      .split("")
+      .map((c) => c + c)
+      .join("");
+  if (h.length !== 6) return `rgba(0, 0, 0, ${alpha})`;
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+export default function ZeitstrahlPage() {
+  const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
+    useData();
+  const currentTime = useTime();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
+  const [languageFilter, setLanguageFilter] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
+  const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
+    useState(false);
+  const [filterElderPositionen, setFilterElderPositionen] = useState(false);
+  const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
+    useState(false);
+  const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
+  const [dayFilter, setDayFilter] = useState<string>("");
+
+  useEffect(() => {
+    const savedDayFilter = localStorage.getItem("zeitstrahlDayFilter");
+    if (savedDayFilter) {
+      setDayFilter(savedDayFilter);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("zeitstrahlDayFilter", dayFilter);
+  }, [dayFilter]);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      setIsAdmin(!!user);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleClearFilters = () => {
+    setTeamFilterPositionen("");
+    setLanguageFilter("");
+    setSearchTerm("");
+    setFilterFunkPositionen(false);
+    setFilterRaeumungspositionen(false);
+    setFilterElderPositionen(false);
+    setFilterSitzplatzPositionen(false);
+    setFilterOffeneSchichten(false);
+    setDayFilter("");
+  };
+
+  const teamColorMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    teams.forEach((t) => {
+      map[t.team] = t.color || "#000000";
+    });
+    return map;
+  }, [teams]);
+
+  const mitarbeiterNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    mitarbeiterListe.forEach((m) => {
+      if (m.mitarbeiterId) map[m.mitarbeiterId] = m.name;
+    });
+    return map;
+  }, [mitarbeiterListe]);
+
+  const allItems = useMemo<ShiftItem[]>(() => {
+    const items: ShiftItem[] = [];
+    positionenListe.forEach((pos) => {
+      const positionsId = pos.positionsId;
+      if (!pos.tags || !positionsId) return;
+      pos.tags.forEach((tag) => {
+        if (!tag?.timeSlots) return;
+        tag.timeSlots.forEach((ts, index) => {
+          const timeSlotKey = `${tag.tag}-${index}`;
+          const assignment = pos.assignments?.[timeSlotKey];
+          const mitarbeiterId =
+            assignment &&
+            typeof assignment === "object" &&
+            "mitarbeiterId" in assignment
+              ? assignment.mitarbeiterId
+              : "";
+          items.push({
+            positionsId,
+            positionName: pos.position,
+            team: pos.team || "",
+            language: pos.language || "",
+            funk: !!pos.funk,
+            raeumungsposition: !!pos.raeumungsposition,
+            elder: !!pos.elder,
+            sitzplatz: !!pos.sitzplatz,
+            day: tag.tag,
+            timeSlotKey,
+            von: ts.von,
+            bis: ts.bis,
+            vonMin: parseTime(ts.von),
+            bisMin: parseTime(ts.bis),
+            mitarbeiterName: mitarbeiterId
+              ? mitarbeiterNameMap[mitarbeiterId] || null
+              : null,
+          });
+        });
+      });
+    });
+    return items;
+  }, [positionenListe, mitarbeiterNameMap]);
+
+  const filteredItems = useMemo(() => {
+    return allItems.filter((item) => {
+      const textMatch =
+        !searchTerm ||
+        item.positionName.toLowerCase().includes(searchTerm.toLowerCase());
+      const teamMatch =
+        !teamFilterPositionen ||
+        (teamFilterPositionen === "Nicht zugewiesen"
+          ? !item.team
+          : item.team === teamFilterPositionen);
+      const funkMatch = filterFunkPositionen ? item.funk : true;
+      const raeumungMatch = filterRaeumungspositionen
+        ? item.raeumungsposition
+        : true;
+      const elderMatch = filterElderPositionen ? item.elder : true;
+      const sitzplatzMatch = filterSitzplatzPositionen ? item.sitzplatz : true;
+      const languageMatch =
+        !languageFilter ||
+        (languageFilter === "Keine Sprache"
+          ? !item.language
+          : item.language === languageFilter);
+      const offeneMatch = filterOffeneSchichten ? !item.mitarbeiterName : true;
+      return (
+        textMatch &&
+        teamMatch &&
+        funkMatch &&
+        raeumungMatch &&
+        elderMatch &&
+        sitzplatzMatch &&
+        languageMatch &&
+        offeneMatch
+      );
+    });
+  }, [
+    allItems,
+    searchTerm,
+    teamFilterPositionen,
+    filterFunkPositionen,
+    filterRaeumungspositionen,
+    filterElderPositionen,
+    filterSitzplatzPositionen,
+    languageFilter,
+    filterOffeneSchichten,
+  ]);
+
+  const range = useMemo(() => {
+    let min = Infinity;
+    let max = -Infinity;
+    filteredItems.forEach((i) => {
+      min = Math.min(min, i.vonMin);
+      max = Math.max(max, i.bisMin);
+    });
+    if (min === Infinity) return { startMin: 8 * 60, endMin: 20 * 60 };
+    return {
+      startMin: Math.floor(min / 60) * 60,
+      endMin: Math.ceil(max / 60) * 60,
+    };
+  }, [filteredItems]);
+
+  const totalMin = range.endMin - range.startMin || 1;
+
+  const hourTicks = useMemo(() => {
+    const ticks: number[] = [];
+    for (let m = range.startMin; m <= range.endMin; m += 60) ticks.push(m);
+    return ticks;
+  }, [range]);
+
+  const daysData = useMemo(() => {
+    return weekdays.map((day) => {
+      const dayItems = filteredItems.filter((i) => i.day === day);
+      const groups: { positionName: string; items: ShiftItem[] }[] = [];
+      dayItems.forEach((item) => {
+        let group = groups.find((g) => g.positionName === item.positionName);
+        if (!group) {
+          group = { positionName: item.positionName, items: [] };
+          groups.push(group);
+        }
+        group.items.push(item);
+      });
+      groups.forEach((g) =>
+        g.items.sort((a, b) => a.vonMin - b.vonMin || a.bisMin - b.bisMin),
+      );
+      groups.sort((a, b) => a.positionName.localeCompare(b.positionName));
+      return { day, items: dayItems, groups };
+    });
+  }, [filteredItems]);
+
+  const visibleDays = useMemo(() => {
+    if (!dayFilter) return daysData;
+    return daysData.filter((d) => d.day === dayFilter);
+  }, [daysData, dayFilter]);
+
+  const teamsWithItems = useMemo(() => {
+    const set = new Set<string>();
+    filteredItems.forEach((i) => {
+      if (i.team) set.add(i.team);
+    });
+    return [...set].sort();
+  }, [filteredItems]);
+
+  const getDayName = (date: Date): string => {
+    const idx = GET_DAY_TO_INDEX[date.getDay()];
+    return idx !== undefined ? weekdays[idx] : "";
+  };
+
+  const currentDayName = getDayName(currentTime);
+  const nowMin = currentTime.getHours() * 60 + currentTime.getMinutes();
+  const nowPct = ((nowMin - range.startMin) / totalMin) * 100;
+
+  const isItemActive = (item: ShiftItem, time: Date): boolean => {
+    if (item.day !== currentDayName) return false;
+    const now = time.getHours() * 60 + time.getMinutes();
+    return now >= item.vonMin && now < item.bisMin;
+  };
+
+  const renderBar = (item: ShiftItem) => {
+    const left = ((item.vonMin - range.startMin) / totalMin) * 100;
+    const width = Math.max(((item.bisMin - item.vonMin) / totalMin) * 100, 1.5);
+    const teamColor = teamColorMap[item.team] || "#000000";
+    const unassigned = !item.mitarbeiterName;
+    const active = isItemActive(item, currentTime);
+
+    const tooltip = [
+      item.positionName,
+      `${item.von} - ${item.bis}`,
+      `Team: ${item.team || "-"}`,
+      `Sprache: ${item.language || "-"}`,
+      `Mitarbeiter: ${item.mitarbeiterName || "Offen"}`,
+      item.funk ? "Funkposition" : null,
+      item.raeumungsposition ? "Räumungsposition" : null,
+      item.elder ? "Nur Älteste" : null,
+      item.sitzplatz ? "Sitzplatz" : null,
+    ]
+      .filter((line) => !!line)
+      .join("\n");
+
+    return (
+      <div
+        key={`${item.positionsId}-${item.timeSlotKey}`}
+        className="absolute top-0.5 bottom-0.5"
+        style={{ left: `${left}%`, width: `${width}%` }}
+      >
+        <div
+          className={`h-full mx-1 rounded-md border px-1.5 flex flex-col justify-center overflow-hidden ${
+            unassigned ? "border-dashed" : "border-solid"
+          }`}
+          style={{
+            backgroundColor: unassigned
+              ? "rgba(239, 68, 68, 0.12)"
+              : hexToRgba(teamColor, 0.25),
+            borderColor: unassigned ? "#ef4444" : "transparent",
+            borderLeft: `3px solid ${unassigned ? "#ef4444" : teamColor}`,
+            boxShadow: active ? "0 0 0 2px #22c55e" : undefined,
+          }}
+          title={tooltip}
+        >
+          <span
+            className={`text-sm font-semibold truncate leading-tight ${
+              unassigned ? "text-error" : ""
+            }`}
+          >
+            {unassigned ? "Offen" : item.mitarbeiterName}
+          </span>
+          <span className="text-xs opacity-70 truncate leading-tight">
+            {item.von} - {item.bis}
+          </span>
+        </div>
+      </div>
+    );
+  };
+
+  if (!dataLoaded) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
+        <p className="ml-2">Daten werden geladen...</p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {settings?.active || isAdmin ? (
+        <div className="p-4 bg-base-200">
+          <h2 className="text-2xl font-bold mb-2">Übersicht Zeitstrahl</h2>
+          <div className="flex flex-wrap items-start gap-2 mb-2">
+            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
+              <div className="col-span-2 flex flex-row gap-2">
+                <ClearFilterButton onClick={handleClearFilters} />
+                <SearchInput
+                  searchTerm={searchTerm}
+                  setSearchTerm={setSearchTerm}
+                  placeholder="Position suchen ..."
+                />
+              </div>
+              <TeamFilter
+                filterValue={teamFilterPositionen}
+                onChange={setTeamFilterPositionen}
+                showUnassigned
+              />
+              <LanguageFilter
+                filterValue={languageFilter}
+                onChange={setLanguageFilter}
+                showUnassigned
+              />
+              <div className="flex items-center">
+                <select
+                  className={`select select-bordered ${dayFilter ? "border-primary border-2 text-primary font-semibold" : ""}`}
+                  value={dayFilter}
+                  onChange={(e) => setDayFilter(e.target.value)}
+                >
+                  <option value="">Alle Tage</option>
+                  {weekdays.map((day) => (
+                    <option key={day} value={day}>
+                      {day}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-success bg-base-100"
+                  checked={filterFunkPositionen}
+                  onChange={(e) => setFilterFunkPositionen(e.target.checked)}
+                />
+                Funk
+              </label>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-warning bg-base-100"
+                  checked={filterRaeumungspositionen}
+                  onChange={(e) =>
+                    setFilterRaeumungspositionen(e.target.checked)
+                  }
+                />
+                Räumung
+              </label>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-primary bg-base-100"
+                  checked={filterElderPositionen}
+                  onChange={(e) => setFilterElderPositionen(e.target.checked)}
+                />
+                Älteste
+              </label>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-secondary bg-base-100"
+                  checked={filterSitzplatzPositionen}
+                  onChange={(e) =>
+                    setFilterSitzplatzPositionen(e.target.checked)
+                  }
+                />
+                Sitzplätze
+              </label>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-error bg-base-100"
+                  checked={filterOffeneSchichten}
+                  onChange={(e) => setFilterOffeneSchichten(e.target.checked)}
+                />
+                Offene Schichten
+              </label>
+            </div>
+          </div>
+
+          {teamsWithItems.length > 0 && (
+            <div className="flex flex-wrap gap-3 mb-4 text-sm">
+              {teamsWithItems.map((team) => (
+                <span key={team} className="flex items-center gap-1">
+                  <span
+                    className="w-3 h-3 rounded-full inline-block"
+                    style={{ backgroundColor: teamColorMap[team] }}
+                  ></span>
+                  {team}
+                </span>
+              ))}
+              <span className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
+                Offen
+              </span>
+            </div>
+          )}
+
+          {filteredItems.length > 0 ? (
+            visibleDays.map(({ day, items, groups }) => {
+              if (items.length === 0) return null;
+              return (
+                <div key={day} className="card bg-base-100 shadow-xl p-4 mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 className="text-xl font-bold">
+                      {day}{" "}
+                      {day === currentDayName && (
+                        <span className="badge badge-success badge-sm ml-1">
+                          Heute
+                        </span>
+                      )}
+                    </h3>
+                    <span className="badge badge-neutral">
+                      {items.length}{" "}
+                      {items.length === 1 ? "Schicht" : "Schichten"}
+                    </span>
+                  </div>
+                  <div className="hidden md:block overflow-x-auto">
+                    <div className="min-w-[44rem]">
+                      <div className="flex items-stretch">
+                        <div className="w-32 shrink-0"></div>
+                        <div className="relative flex-1 h-7 border-b border-base-300">
+                          {hourTicks.map((tick) => (
+                            <div
+                              key={tick}
+                              className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center"
+                              style={{
+                                left: `${((tick - range.startMin) / totalMin) * 100}%`,
+                              }}
+                            >
+                              <span className="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
+                                {formatTime(tick)}
+                              </span>
+                              <div className="w-px h-2 bg-base-300"></div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      {groups.map((group) => {
+                        const hasActive = group.items.some((item) =>
+                          isItemActive(item, currentTime),
+                        );
+                        return (
+                          <div
+                            key={group.positionName}
+                            className={`flex items-stretch mt-1.5 ${
+                              hasActive ? "bg-success/10 rounded-lg" : ""
+                            }`}
+                          >
+                            <div className="w-32 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
+                              <span
+                                className="text-xs font-bold leading-tight truncate"
+                                title={group.positionName}
+                              >
+                                {group.positionName}
+                              </span>
+                            </div>
+                            <div className="relative flex-1 h-12">
+                              {hourTicks.map((tick) => (
+                                <div
+                                  key={tick}
+                                  className="absolute inset-y-0 w-px bg-base-200/60"
+                                  style={{
+                                    left: `${((tick - range.startMin) / totalMin) * 100}%`,
+                                  }}
+                                ></div>
+                              ))}
+                              {day === currentDayName &&
+                                nowPct >= 0 &&
+                                nowPct <= 100 && (
+                                  <div
+                                    className="absolute top-0 bottom-0 w-0.5 bg-error z-10"
+                                    style={{ left: `${nowPct}%` }}
+                                    title="Aktuelle Uhrzeit"
+                                  ></div>
+                                )}
+                              {group.items.map((item) => renderBar(item))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="md:hidden divide-y divide-base-200">
+                    {groups.map((group) => (
+                      <div key={group.positionName} className="py-2">
+                        <div
+                          className="font-bold text-sm"
+                          title={group.positionName}
+                        >
+                          {group.positionName}
+                        </div>
+                        {group.items.map((item) => {
+                          const active = isItemActive(item, currentTime);
+                          const unassigned = !item.mitarbeiterName;
+                          return (
+                            <div
+                              key={item.timeSlotKey}
+                              className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pl-3 mt-0.5 text-sm ${
+                                active ? "text-success" : ""
+                              }`}
+                            >
+                              <span className="text-base-content/70 whitespace-nowrap">
+                                {item.von} - {item.bis}
+                              </span>
+                              <span
+                                className={`font-semibold break-words ${
+                                  unassigned ? "text-error" : ""
+                                }`}
+                              >
+                                {unassigned ? "Offen" : item.mitarbeiterName}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="card bg-base-100 shadow-xl p-8 text-center">
+              <p>
+                {positionenListe.length === 0
+                  ? "Noch keine Positionen vorhanden."
+                  : "Keine passenden Positionen gefunden."}
+              </p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="flex justify-center items-center h-screen">
+          <div className="alert alert-warning shadow-lg max-w-lg m-8">
+            <div className="text-center text-2xl p-8">
+              <span>Der Schichtplan wurde noch nicht freigegeben</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
