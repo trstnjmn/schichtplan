@@ -68,9 +68,6 @@ export default function Header() {
 
     return (
       <div className="navbar-center flex-row gap-4 hidden md:flex">
-        <Link href="/" className={getLinkClasses("/")}>
-          Meine Schichten
-        </Link>
         <Link href="/einsatzplan" className={getLinkClasses("/einsatzplan")}>
           Einsatzplan
         </Link>
@@ -94,6 +91,14 @@ export default function Header() {
                   onClick={() => setIsUebersichtOpen(false)}
                 >
                   Schichten
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/meine-schichten"
+                  className={getLinkClasses("/meine-schichten")}
+                >
+                  Meine Schichten
                 </Link>
               </li>
               <li>
@@ -250,9 +255,6 @@ export default function Header() {
           </button>
         </div>
         <div className="p-4 flex flex-col gap-2">
-          <Link href="/" className={getLinkClasses("/")} onClick={closeDrawer}>
-            Meine Schichten
-          </Link>
           <Link
             href="/einsatzplan"
             className={getLinkClasses("/einsatzplan")}
@@ -269,6 +271,13 @@ export default function Header() {
             onClick={closeDrawer}
           >
             Schichten
+          </Link>
+          <Link
+            href="/meine-schichten"
+            className={getLinkClasses("/uebersicht/meine-schichten") + " ml-2"}
+            onClick={closeDrawer}
+          >
+            Meine Schichten
           </Link>
           <Link
             href="/uebersicht/zeitstrahl"
