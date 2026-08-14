@@ -14,12 +14,16 @@ interface OnboardingHintProps {
   isAdmin: boolean;
   raeumungActive?: boolean;
   eldersActive?: boolean;
+  title?: string;
+  hints?: React.ReactNode[];
 }
 
 export default function OnboardingHint({
   isAdmin,
   raeumungActive,
   eldersActive,
+  title = "Willkommen im Schichtplan!",
+  hints,
 }: OnboardingHintProps) {
   const [visible, setVisible] = useState(false);
 
@@ -37,7 +41,7 @@ export default function OnboardingHint({
 
   if (!visible || isAdmin) return null;
 
-  const hints = [
+  const defaultHints = [
     "Du kannst deinen Namen über die Suche schnell finden.",
     "Du kannst nach Teams und Sprachsektoren filtern. Die gesetzten Filter bleiben gespeichert.",
     "Markiere deine Karte als Favorit (Herz).",
@@ -95,13 +99,15 @@ export default function OnboardingHint({
     </>,
   ];
 
+  const hintList = hints || defaultHints;
+
   return (
     <div id="onboarding-hint" className="card p-4 shadow-lg mb-4 bg-base-100">
       <div className="flex-1">
         <div className="flex flex-col gap-1">
-          <h2 className="font-bold text-2xl">Willkommen im Schichtplan!</h2>
+          <h2 className="font-bold text-2xl">{title}</h2>
           <ul className="list-disc list-inside text-xl space-y-1">
-            {hints.map((hint, i) => (
+            {hintList.map((hint, i) => (
               <li key={i}>{hint}</li>
             ))}
           </ul>

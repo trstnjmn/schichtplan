@@ -68,7 +68,7 @@ export default function Header() {
 
     return (
       <div className="navbar-center flex-row gap-4 hidden md:flex">
-        <Link href="/" className={getLinkClasses("/")}>
+        <Link href="/einsatzplan" className={getLinkClasses("/einsatzplan")}>
           Einsatzplan
         </Link>
         <div className="dropdown" ref={dropdownRef}>
@@ -91,6 +91,23 @@ export default function Header() {
                   onClick={() => setIsUebersichtOpen(false)}
                 >
                   Schichten
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/meine-schichten"
+                  className={getLinkClasses("/meine-schichten")}
+                >
+                  Meine Schichten
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/uebersicht/zeitstrahl"
+                  className={getLinkClasses("/uebersicht/zeitstrahl")}
+                  onClick={() => setIsUebersichtOpen(false)}
+                >
+                  Zeitstrahl
                 </Link>
               </li>
               <li>
@@ -238,7 +255,11 @@ export default function Header() {
           </button>
         </div>
         <div className="p-4 flex flex-col gap-2">
-          <Link href="/" className={getLinkClasses("/")} onClick={closeDrawer}>
+          <Link
+            href="/einsatzplan"
+            className={getLinkClasses("/einsatzplan")}
+            onClick={closeDrawer}
+          >
             Einsatzplan
           </Link>
           <div className="text-sm font-semibold text-gray-500 mt-2 mb-1">
@@ -250,6 +271,20 @@ export default function Header() {
             onClick={closeDrawer}
           >
             Schichten
+          </Link>
+          <Link
+            href="/meine-schichten"
+            className={getLinkClasses("/uebersicht/meine-schichten") + " ml-2"}
+            onClick={closeDrawer}
+          >
+            Meine Schichten
+          </Link>
+          <Link
+            href="/uebersicht/zeitstrahl"
+            className={getLinkClasses("/uebersicht/zeitstrahl") + " ml-2"}
+            onClick={closeDrawer}
+          >
+            Zeitstrahl
           </Link>
           <Link
             href="/uebersicht/parkausweise"
