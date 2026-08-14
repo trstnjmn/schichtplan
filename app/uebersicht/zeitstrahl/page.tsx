@@ -12,6 +12,7 @@ import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import SearchInput from "@/app/components/SearchInput";
 import ClearFilterButton from "@/app/components/ClearFilterButton";
+import { FunkIcon, ChairIcon, ElderIcon } from "@/app/components/Icons";
 
 interface ShiftItem {
   positionsId: string;
@@ -571,11 +572,22 @@ export default function ZeitstrahlPage() {
                             }`}
                           >
                             <div className="w-40 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
-                              <span
-                                className="text-md font-bold leading-tight truncate"
-                                title={group.positionName}
-                              >
-                                {group.positionName}
+                              <span className="flex items-center gap-0.5 min-w-0">
+                                <span
+                                  className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
+                                  title={group.positionName}
+                                >
+                                  {group.positionName}
+                                </span>
+                                {(firstItem?.funk ||
+                                  firstItem?.sitzplatz ||
+                                  firstItem?.elder) && (
+                                  <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
+                                    {firstItem?.funk && <FunkIcon />}
+                                    {firstItem?.sitzplatz && <ChairIcon />}
+                                    {firstItem?.elder && <ElderIcon />}
+                                  </span>
+                                )}
                               </span>
                               {(groupTeam || groupLanguage) && (
                                 <span
