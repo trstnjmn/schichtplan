@@ -4,8 +4,9 @@ import React, { useEffect, useState } from "react";
 import Parkausweise from "@/app/components/Parkausweise";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
-import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
+import ViewToggle from "@/app/components/ViewToggle";
 import ClearFilterButton from "@/app/components/ClearFilterButton";
+import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -14,7 +15,7 @@ export default function ParkausweisePage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useViewMode("viewMode:parkausweise");
   const [dayFilter, setDayFilter] = useState<string | null>(null);
 
   const handleClearFilters = () => {

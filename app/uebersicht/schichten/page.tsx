@@ -5,8 +5,9 @@ import TeamFilter from "@/app/components/TeamFilter";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import SearchInput from "@/app/components/SearchInput";
 import LanguageFilter from "@/app/components/LanguageFilter";
-import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
+import ViewToggle from "@/app/components/ViewToggle";
 import ClearFilterButton from "@/app/components/ClearFilterButton";
+import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
@@ -25,7 +26,7 @@ export default function SchichtenPage() {
     useState(false);
   const [languageFilter, setLanguageFilter] = useState("");
   const [showActiveOnly, setShowActiveOnly] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useViewMode("viewMode:schichten");
   const [dayFilter, setDayFilter] = useState<string>("");
   const [timeFilter, setTimeFilter] = useState<string>("");
 
