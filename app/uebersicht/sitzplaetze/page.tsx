@@ -3,8 +3,11 @@
 import React, { useEffect, useState, useMemo } from "react";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
-import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
+import ViewToggle from "@/app/components/ViewToggle";
 import ClearFilterButton from "@/app/components/ClearFilterButton";
+import SortableTh from "@/app/components/SortableTh";
+import { useViewMode } from "@/app/lib/useViewMode";
+import { useSortable, compareText } from "@/app/lib/useSortable";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -13,7 +16,8 @@ export default function SitzplaetzePage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useViewMode("viewMode:sitzplaetze");
+  const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
 
   const handleClearFilters = () => {
     setTeamFilterPositionen("");
@@ -81,6 +85,53 @@ export default function SitzplaetzePage() {
     });
     return rows;
   }, [sitzplatzPositions, mitarbeiterMap]);
+
+  const sitzplatzNamenMap = useMemo(() => {
+    const map = new Map<string, string>();
+    sitzplatzPositions.forEach((position) => {
+      const namenSet = new Set<string>();
+      if (position.assignments) {
+        Object.values(position.assignments).forEach((details) => {
+          if (
+            details &&
+            typeof details === "object" &&
+            "mitarbeiterId" in details
+          ) {
+            const name = mitarbeiterMap.get(
+              (details as { mitarbeiterId: string }).mitarbeiterId,
+            );
+            if (name) namenSet.add(name);
+          }
+        });
+      }
+      map.set(
+        position.positionsId || position.position,
+        Array.from(namenSet).join(", "),
+      );
+    });
+    return map;
+  }, [sitzplatzPositions, mitarbeiterMap]);
+
+  const sortedSitzplatzPositions = useMemo(() => {
+    if (!sortKey) return sitzplatzPositions;
+    return getSorted(sitzplatzPositions, (a, b) => {
+      switch (sortKey) {
+        case "position":
+          return compareText(a.position, b.position);
+        case "team":
+          return compareText(a.team, b.team);
+        case "language":
+          return compareText(a.language, b.language);
+        case "ordner":
+          return compareText(
+            sitzplatzNamenMap.get(a.positionsId || a.position),
+            sitzplatzNamenMap.get(b.positionsId || b.position),
+          );
+        default:
+          return 0;
+      }
+    });
+  }, [sitzplatzPositions, sortKey, sitzplatzNamenMap, getSorted]);
 
   if (!dataLoaded) {
     return (
@@ -196,10 +247,34 @@ export default function SitzplaetzePage() {
               <table className="table table-striped table-zebra">
                 <thead>
                   <tr>
-                    <th>Position</th>
-                    <th>Team</th>
-                    <th>Sprachsektor</th>
-                    <th>Zugewiesene Ordner</th>
+                    <SortableTh
+                      label="Position"
+                      sortKey="position"
+                      currentSortKey={sortKey}
+                      sortDirection={sortDirection}
+                      onSort={toggleSort}
+                    />
+                    <SortableTh
+                      label="Team"
+                      sortKey="team"
+                      currentSortKey={sortKey}
+                      sortDirection={sortDirection}
+                      onSort={toggleSort}
+                    />
+                    <SortableTh
+                      label="Sprachsektor"
+                      sortKey="language"
+                      currentSortKey={sortKey}
+                      sortDirection={sortDirection}
+                      onSort={toggleSort}
+                    />
+                    <SortableTh
+                      label="Zugewiesene Ordner"
+                      sortKey="ordner"
+                      currentSortKey={sortKey}
+                      sortDirection={sortDirection}
+                      onSort={toggleSort}
+                    />
                   </tr>
                 </thead>
                 <tbody>
@@ -210,7 +285,7 @@ export default function SitzplaetzePage() {
                       </td>
                     </tr>
                   ) : (
-                    sitzplatzPositions.map((position) => {
+                    sortedSitzplatzPositions.map((position) => {
                       const zugewieseneNamen = new Set<string>();
                       if (position.assignments) {
                         Object.values(position.assignments).forEach(

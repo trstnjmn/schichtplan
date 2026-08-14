@@ -1,7 +1,7 @@
 "use client";
 
 // app/components/MitarbeiterListe.tsx
-import React from "react";
+import React, { useMemo } from "react";
 import {
   ExtraSchichtIcon,
   FunkIcon,
@@ -12,6 +12,8 @@ import {
 } from "@/app/components/Icons";
 import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
+import SortableTh from "@/app/components/SortableTh";
+import { useSortable, compareText } from "@/app/lib/useSortable";
 
 interface MitarbeiterListeProps {
   mitarbeiter: Mitarbeiter[];
@@ -64,10 +66,29 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
   viewMode,
 }) => {
   const { teams } = useData();
+  const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
 
   const getMitarbeiterTeamColor = (teamName: string): string => {
     return teams.find((t) => t.team === teamName)?.color || "#000000";
   };
+
+  const sortedMitarbeiter = useMemo(() => {
+    if (!sortKey) return mitarbeiter;
+    return getSorted(mitarbeiter, (a, b) => {
+      switch (sortKey) {
+        case "name":
+          return compareText(a.name, b.name);
+        case "team":
+          return compareText(a.team, b.team);
+        case "languages":
+          return compareText(a.languages.join(", "), b.languages.join(", "));
+        case "details":
+          return compareText(a.details, b.details);
+        default:
+          return 0;
+      }
+    });
+  }, [mitarbeiter, sortKey, getSorted]);
 
   return (
     <>
@@ -174,17 +195,41 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
           <table className="table table-striped table-zebra">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Team</th>
-                <th>Sprachen</th>
-                <th>Info</th>
+                <SortableTh
+                  label="Name"
+                  sortKey="name"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Team"
+                  sortKey="team"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Sprachen"
+                  sortKey="languages"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Info"
+                  sortKey="details"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
                 <th>Verfügbare Zeiten</th>
                 <th>Eigenschaften</th>
                 <th>Aktionen</th>
               </tr>
             </thead>
             <tbody>
-              {mitarbeiter.map((mitarbeiterItem) => {
+              {sortedMitarbeiter.map((mitarbeiterItem) => {
                 const normalizedSchichten = normalizeVerfuegbareSchichten(
                   mitarbeiterItem.verfuegbareSchichten,
                 );
