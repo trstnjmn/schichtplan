@@ -69,13 +69,10 @@ export default function Header() {
     return (
       <div className="navbar-center flex-row gap-4 hidden md:flex">
         <Link href="/" className={getLinkClasses("/")}>
-          Einsatzplan
-        </Link>
-        <Link
-          href="/meine-schichten"
-          className={getLinkClasses("/meine-schichten")}
-        >
           Meine Schichten
+        </Link>
+        <Link href="/einsatzplan" className={getLinkClasses("/einsatzplan")}>
+          Einsatzplan
         </Link>
         <div className="dropdown" ref={dropdownRef}>
           <button
@@ -245,14 +242,14 @@ export default function Header() {
         </div>
         <div className="p-4 flex flex-col gap-2">
           <Link href="/" className={getLinkClasses("/")} onClick={closeDrawer}>
-            Einsatzplan
+            Meine Schichten
           </Link>
           <Link
-            href="/meine-schichten"
-            className={getLinkClasses("/meine-schichten")}
+            href="/einsatzplan"
+            className={getLinkClasses("/einsatzplan")}
             onClick={closeDrawer}
           >
-            Meine Schichten
+            Einsatzplan
           </Link>
           <div className="text-sm font-semibold text-gray-500 mt-2 mb-1">
             Übersicht

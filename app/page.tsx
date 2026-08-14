@@ -7,213 +7,281 @@ import React, {
   useRef,
   useState,
 } from "react";
-import TeamFilter from "@/app/components/TeamFilter";
-import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
-import PositionenGruppe from "@/app/components/PositionenGruppe";
-import SearchInput from "@/app/components/SearchInput";
-import Pagination from "@/app/components/Pagination";
-import LanguageFilter from "@/app/components/LanguageFilter";
-import OnboardingHint from "@/app/components/OnboardingHint";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
+import { Position, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
-import { auth } from "@/app/lib/firebase";
+import { useTime } from "@/app/lib/useTime";
+import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
+import RichTextContent from "@/app/components/RichTextContent";
+import OnboardingHint from "@/app/components/OnboardingHint";
+import {
+  ChairIcon,
+  ElderIcon,
+  ExtraSchichtIcon,
+  FunkIcon,
+  RaeumungspositionIcon,
+} from "@/app/components/Icons";
+import {
+  WEEKDAYS_DATE_MAPPING as weekdays,
+  GET_DAY_TO_INDEX,
+} from "@/app/lib/weekdays";
 
-const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = "favoriteMitarbeiterIds";
-const LANGUAGE_FILTER_STORAGE_KEY = "selectedLanguage";
 
-export default function Home() {
+interface Zuweisung {
+  tag: string;
+  position: Position;
+  timeSlot: TimeSlot;
+  timeSlotKey: string;
+}
+
+export default function MeineSchichten() {
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
-  const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
-    useState<string>("");
-  const [openPositions, setOpenPositions] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [favoriteMitarbeiterIds, setFavoriteMitarbeiterIds] = useState<
-    string[]
-  >(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {
-          return [];
+  const currentTime = useTime();
+  const [hintKey, setHintKey] = useState(0);
+  const [selectedMitarbeiterId, setSelectedMitarbeiterId] = useState<string>(
+    () => {
+      if (typeof window !== "undefined") {
+        // Single source of truth: the favorite from the Einsatzplan page
+        const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed[0];
+            }
+          } catch {
+            // Ignore parsing errors
+          }
         }
       }
-    }
-    return [];
-  });
-  const favoritesInitialized = useRef(true);
-  const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
-  const [
-    filterRaeumungspositionMitarbeiter,
-    setFilterRaeumungspositionMitarbeiter,
-  ] = useState(false);
-  const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
-
-  const [hintKey, setHintKey] = useState(0);
-  const [languageFilter, setLanguageFilter] = useState<string>(() => {
-    if (typeof window !== "undefined") {
-      const storedValue = localStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
-      return storedValue || "";
-    }
-    return "";
-  });
-
-  const handleClearFilters = () => {
-    setSearchTermMitarbeiter("");
-    setTeamFilterPositionen("");
-    setLanguageFilter("");
-    setFilterFunkMitarbeiter(false);
-    setFilterRaeumungspositionMitarbeiter(false);
-    setFilterElderMitarbeiter(false);
-    setOpenPositions(false);
-  };
+      return "";
+    },
+  );
+  const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem(LANGUAGE_FILTER_STORAGE_KEY, languageFilter);
-    }
-  }, [languageFilter]);
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-    return unsubscribe;
-  }, []);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && favoritesInitialized.current) {
       localStorage.setItem(
         FAVORITES_STORAGE_KEY,
-        JSON.stringify(favoriteMitarbeiterIds),
+        JSON.stringify(selectedMitarbeiterId ? [selectedMitarbeiterId] : []),
       );
     }
-  }, [favoriteMitarbeiterIds]);
+  }, [selectedMitarbeiterId]);
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
-      if (event.key !== FAVORITES_STORAGE_KEY || !event.newValue) return;
-      try {
-        const parsed = JSON.parse(event.newValue);
-        if (Array.isArray(parsed)) {
-          setFavoriteMitarbeiterIds(parsed);
+      if (event.key !== FAVORITES_STORAGE_KEY) return;
+      if (event.newValue) {
+        try {
+          const parsed = JSON.parse(event.newValue);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setSelectedMitarbeiterId(parsed[0]);
+          } else {
+            setSelectedMitarbeiterId("");
+          }
+        } catch {
+          setSelectedMitarbeiterId("");
         }
-      } catch {
-        // Ignore parsing errors
       }
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  useEffect(() => {
-    const savedTeamFilter = localStorage.getItem("selectedTeam");
-    if (savedTeamFilter) {
-      setTeamFilterPositionen(savedTeamFilter);
-    }
+  const getDayName = useCallback((date: Date): string => {
+    const dayIndex = date.getDay();
+    const mappedIndex = GET_DAY_TO_INDEX[dayIndex];
+    return mappedIndex !== undefined ? weekdays[mappedIndex] : "";
   }, []);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    teamFilterPositionen,
-    searchTermMitarbeiter,
-    filterFunkMitarbeiter,
-    filterRaeumungspositionMitarbeiter,
-    filterElderMitarbeiter,
-  ]);
-
-  const gefiltertePositionen = useMemo(
+  const selectedMitarbeiter = useMemo(
     () =>
-      positionenListe.filter(
-        (position) =>
-          !teamFilterPositionen ||
-          (teamFilterPositionen === "Nicht zugewiesen"
-            ? !position.team
-            : position.team === teamFilterPositionen),
-      ),
-    [positionenListe, teamFilterPositionen],
+      mitarbeiterListe.find((m) => m.mitarbeiterId === selectedMitarbeiterId) ||
+      null,
+    [mitarbeiterListe, selectedMitarbeiterId],
   );
 
-  const filteredMitarbeiterBase = useMemo(
-    () =>
-      dataLoaded
-        ? mitarbeiterListe.filter(
+  const employeeTeam = teams.find((t) => t.team === selectedMitarbeiter?.team);
+
+  const zuweisungen = useMemo<Zuweisung[]>(() => {
+    if (!selectedMitarbeiter?.mitarbeiterId) return [];
+
+    const collected: Zuweisung[] = [];
+    positionenListe.forEach((pos) => {
+      if (!pos.assignments) return;
+      Object.entries(pos.assignments).forEach(
+        ([timeSlotKey, assignedValue]) => {
+          if (
+            assignedValue &&
+            typeof assignedValue === "object" &&
+            "mitarbeiterId" in assignedValue &&
+            assignedValue.mitarbeiterId === selectedMitarbeiter.mitarbeiterId
+          ) {
+            const [dayTag, timeSlotIndexStr] = timeSlotKey.split("-");
+            const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
+            const dayDetails = pos.tags?.find((tag) => tag.tag === dayTag);
+            if (dayDetails?.timeSlots?.[timeSlotIndex]) {
+              collected.push({
+                tag: dayTag,
+                position: pos,
+                timeSlot: dayDetails.timeSlots[timeSlotIndex],
+                timeSlotKey,
+              });
+            }
+          }
+        },
+      );
+    });
+
+    collected.sort((a, b) => {
+      const dayIndexA = weekdays.indexOf(a.tag);
+      const dayIndexB = weekdays.indexOf(b.tag);
+      if (dayIndexA !== dayIndexB) return dayIndexA - dayIndexB;
+      return (a.timeSlot.von || "").localeCompare(b.timeSlot.von || "");
+    });
+
+    return collected;
+  }, [selectedMitarbeiter, positionenListe]);
+
+  const zuweisungenNachTag = useMemo(() => {
+    const grouped: { tag: string; zuweisungen: Zuweisung[] }[] = [];
+    zuweisungen.forEach((z) => {
+      let group = grouped.find((g) => g.tag === z.tag);
+      if (!group) {
+        group = { tag: z.tag, zuweisungen: [] };
+        grouped.push(group);
+      }
+      group.zuweisungen.push(z);
+    });
+    return grouped;
+  }, [zuweisungen]);
+
+  const getVorNachMitarbeiter = useCallback(
+    (zuweisung: Zuweisung): { vor: string | null; nach: string | null } => {
+      const [dayTag, indexStr] = zuweisung.timeSlotKey.split("-");
+      const index = parseInt(indexStr, 10);
+
+      const getAssignedName = (slotIndex: number): string | null => {
+        const assignment =
+          zuweisung.position?.assignments?.[`${dayTag}-${slotIndex}`];
+        if (
+          assignment &&
+          typeof assignment === "object" &&
+          "mitarbeiterId" in assignment &&
+          assignment.mitarbeiterId
+        ) {
+          const m = mitarbeiterListe.find(
             (mitarbeiter) =>
-              (!teamFilterPositionen ||
-                mitarbeiter.team === teamFilterPositionen) &&
-              (filterFunkMitarbeiter ? mitarbeiter.funk : true) &&
-              (filterRaeumungspositionMitarbeiter
-                ? mitarbeiter.raeumungsposition
-                : true) &&
-              (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
-              (!languageFilter ||
-                (languageFilter === "Keine Sprache"
-                  ? !mitarbeiter.languages || mitarbeiter.languages.length === 0
-                  : mitarbeiter.languages &&
-                    mitarbeiter.languages.includes(languageFilter))) &&
-              (!searchTermMitarbeiter ||
-                mitarbeiter.name
-                  .toLowerCase()
-                  .includes(searchTermMitarbeiter.toLowerCase())),
-          )
-        : [],
-    [
-      mitarbeiterListe,
-      dataLoaded,
-      teamFilterPositionen,
-      filterFunkMitarbeiter,
-      filterRaeumungspositionMitarbeiter,
-      filterElderMitarbeiter,
-      languageFilter,
-      searchTermMitarbeiter,
-    ],
+              mitarbeiter.mitarbeiterId === assignment.mitarbeiterId,
+          );
+          if (m) return m.name;
+        }
+        return null;
+      };
+
+      return {
+        vor: getAssignedName(index - 1),
+        nach: getAssignedName(index + 1),
+      };
+    },
+    [mitarbeiterListe],
   );
 
-  const favoritedMitarbeiter = useMemo(
-    () =>
-      filteredMitarbeiterBase.filter(
-        (mitarbeiter) =>
-          mitarbeiter.mitarbeiterId &&
-          favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId),
-      ),
-    [filteredMitarbeiterBase, favoriteMitarbeiterIds],
+  const isCurrentTimeSlotActive = useCallback(
+    (zuweisung: Zuweisung, time: Date): boolean => {
+      const currentDayName = getDayName(time);
+      if (zuweisung.tag !== currentDayName) return false;
+
+      const currentTotalMinutes = time.getHours() * 60 + time.getMinutes();
+      const [vonHours, vonMinutes] = (zuweisung.timeSlot.von || "00:00")
+        .split(":")
+        .map(Number);
+      const [bisHours, bisMinutes] = (zuweisung.timeSlot.bis || "00:00")
+        .split(":")
+        .map(Number);
+      const startTotal = vonHours * 60 + vonMinutes;
+      const endTotal = bisHours * 60 + bisMinutes;
+      const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
+
+      return (
+        roundedCurrentMinutes >= startTotal && roundedCurrentMinutes < endTotal
+      );
+    },
+    [getDayName],
   );
 
-  const nonFavoritedMitarbeiter = useMemo(
-    () =>
-      filteredMitarbeiterBase.filter(
-        (mitarbeiter) =>
-          mitarbeiter.mitarbeiterId &&
-          !favoriteMitarbeiterIds.includes(mitarbeiter.mitarbeiterId),
-      ),
-    [filteredMitarbeiterBase, favoriteMitarbeiterIds],
-  );
+  const nextShiftData = useMemo(() => {
+    const now = new Date();
+    let closestMinutes: number | null = null;
+    let found = false;
+    let positionName: string | null = null;
+    let timeSlotKey: string | null = null;
 
-  const indexOfLastMitarbeiter = currentPage * ITEMS_PER_PAGE;
-  const indexOfFirstMitarbeiter = indexOfLastMitarbeiter - ITEMS_PER_PAGE;
-  const currentNonFavoritedMitarbeiter = nonFavoritedMitarbeiter.slice(
-    indexOfFirstMitarbeiter,
-    indexOfLastMitarbeiter,
-  );
+    zuweisungen.forEach((z) => {
+      const dayIndex = weekdays.indexOf(z.tag);
+      const todayIndex = weekdays.indexOf(getDayName(now));
+      let daysUntilShift = dayIndex - todayIndex;
+      if (daysUntilShift < 0) daysUntilShift += 7;
 
-  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+      const [vonHours, vonMinutes] = (z.timeSlot.von || "00:00")
+        .split(":")
+        .map(Number);
+      const shiftStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + daysUntilShift,
+        vonHours,
+        vonMinutes,
+      );
+      const minutesUntilShift = Math.floor(
+        (shiftStart.getTime() - now.getTime()) / (1000 * 60),
+      );
 
-  const handleToggleFavorite = useCallback((mitarbeiterId: string) => {
-    setFavoriteMitarbeiterIds((prevFavorites) => {
-      if (prevFavorites[0] === mitarbeiterId) {
-        return [];
-      } else {
-        return [mitarbeiterId];
+      if (daysUntilShift === 0 && minutesUntilShift <= 0) return;
+
+      if (closestMinutes === null || minutesUntilShift < closestMinutes) {
+        closestMinutes = minutesUntilShift;
+        positionName = z.position.position;
+        timeSlotKey = z.timeSlotKey;
+        found = true;
       }
     });
-    setCurrentPage(1);
-  }, []);
+
+    return { minutes: closestMinutes, found, positionName, timeSlotKey };
+  }, [zuweisungen, getDayName]);
+
+  const currentActiveShift = useMemo(
+    () =>
+      zuweisungen.find((z) => isCurrentTimeSlotActive(z, currentTime)) || null,
+    [zuweisungen, currentTime, isCurrentTimeSlotActive],
+  );
+
+  const openModal = (index: number) => setOpenModalIndex(index);
+  const closeModal = () => setOpenModalIndex(null);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenModalIndex(null);
+    };
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
+        setOpenModalIndex(null);
+      }
+    };
+    if (openModalIndex !== null) {
+      document.addEventListener("keydown", handleEscape);
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [openModalIndex]);
 
   if (!dataLoaded) {
     return (
@@ -224,167 +292,500 @@ export default function Home() {
     );
   }
 
+  const renderDetailsWithLineBreaks = (text: string | undefined) => {
+    if (!text) return null;
+    if (text.includes("<")) {
+      return <RichTextContent content={text} />;
+    }
+    return text.split("\n").map((line, index) => (
+      <React.Fragment key={index}>
+        {line}
+        {index < text.split("\n").length - 1 && <br />}
+      </React.Fragment>
+    ));
+  };
+
   return (
-    <>
-      {settings?.active || isAdmin ? (
-        <div className="p-4 bg-base-200">
-          <div className="flex flex-wrap items-start gap-2 mb-4">
-            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
-              <div className="col-span-2 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <SearchInput
-                  searchTerm={searchTermMitarbeiter}
-                  setSearchTerm={setSearchTermMitarbeiter}
-                  placeholder="Suchen…"
-                />
-              </div>
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-                showUnassigned
-              />
-              <label className="flex items-center gap-1 col-span-1">
-                <input
-                  className="checkbox checkbox-error bg-base-100"
-                  type="checkbox"
-                  checked={openPositions}
-                  onChange={(e) => setOpenPositions(e.target.checked)}
-                />
-                Offene Schichten
-              </label>
-              {isAdmin && (
-                <label className="flex items-center gap-1 col-span-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-success bg-base-100"
-                    checked={filterFunkMitarbeiter}
-                    onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
-                  />
-                  Funkpositionen
-                </label>
-              )}
-              {isAdmin && settings?.raeumungActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-warning bg-base-100"
-                    checked={filterRaeumungspositionMitarbeiter}
-                    onChange={(e) =>
-                      setFilterRaeumungspositionMitarbeiter(e.target.checked)
-                    }
-                  />
-                  Räumungshelfer
-                </label>
-              )}
-              {isAdmin && settings?.eldersActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-info bg-base-100"
-                    checked={filterElderMitarbeiter}
-                    onChange={(e) =>
-                      setFilterElderMitarbeiter(e.target.checked)
-                    }
-                  />
-                  Älteste
-                </label>
-              )}
-            </div>
-          </div>
-          <OnboardingHint
-            key={hintKey}
-            isAdmin={false}
-            raeumungActive={settings?.raeumungActive}
-            eldersActive={settings?.eldersActive}
-          />
-          {favoritedMitarbeiter.length > 0 && (
-            <div className="mb-8">
-              {favoritedMitarbeiter.map((mitarbeiter) => (
-                <MitarbeiterCardUebersicht
-                  key={mitarbeiter.mitarbeiterId}
-                  mitarbeiter={mitarbeiter}
-                  positionenListe={positionenListe}
-                  isFavorite={true}
-                  onToggleFavorite={handleToggleFavorite}
-                  teams={teams}
-                  isAdmin={isAdmin}
-                />
-              ))}
-            </div>
-          )}
-          {openPositions && (
-            <div className="mb-4">
-              <PositionenGruppe
-                type="unassigned"
-                mitarbeiterListe={mitarbeiterListe}
-                positionenListe={gefiltertePositionen}
-                teamFilterPositionen={teamFilterPositionen}
-              />
-            </div>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            {currentNonFavoritedMitarbeiter.map((mitarbeiter) => (
-              <MitarbeiterCardUebersicht
-                key={mitarbeiter.mitarbeiterId}
-                mitarbeiter={mitarbeiter}
-                positionenListe={positionenListe}
-                isFavorite={false}
-                onToggleFavorite={handleToggleFavorite}
-                teams={teams}
-                isAdmin={isAdmin}
-              />
-            ))}
-            {currentNonFavoritedMitarbeiter.length === 0 &&
-              favoritedMitarbeiter.length === 0 && (
-                <p className="col-span-full text-center">
-                  Keine Mitarbeiter gefunden, die den Kriterien entsprechen.
-                </p>
-              )}
-          </div>
-          {nonFavoritedMitarbeiter.length > ITEMS_PER_PAGE && (
-            <div className="mt-4 flex justify-center">
-              <Pagination
-                itemsPerPage={ITEMS_PER_PAGE}
-                totalItems={nonFavoritedMitarbeiter.length}
-                paginate={paginate}
-                currentPage={currentPage}
-              />
-            </div>
-          )}
-          <div className="flex justify-center mt-2">
-            <button
-              className="btn btn-sm btn-ghost"
-              onClick={() => {
-                localStorage.removeItem("onboardingDismissed");
-                setHintKey((k) => k + 1);
-                requestAnimationFrame(() =>
-                  requestAnimationFrame(() =>
-                    document.getElementById("onboarding-hint")?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "center",
-                    }),
-                  ),
-                );
-              }}
+    <div className="p-4 bg-base-200">
+      <div className="flex flex-wrap items-center gap-4 mb-4">
+        <h2 className="text-2xl font-bold">Meine Schichten</h2>
+        <select
+          className="select select-bordered w-full max-w-xs bg-base-100"
+          value={selectedMitarbeiterId}
+          onChange={(e) => setSelectedMitarbeiterId(e.target.value)}
+        >
+          <option value="">Mitarbeiter auswählen...</option>
+          {mitarbeiterListe.map((mitarbeiter) => (
+            <option
+              key={mitarbeiter.mitarbeiterId}
+              value={mitarbeiter.mitarbeiterId}
             >
-              Hilfe anzeigen
-            </button>
-          </div>
+              {mitarbeiter.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <OnboardingHint
+        key={hintKey}
+        isAdmin={false}
+        raeumungActive={settings?.raeumungActive}
+        eldersActive={settings?.eldersActive}
+        title="Willkommen beim Schichtplan!"
+        hints={[
+          "Suche oben deinen Namen im Dropdown aus.",
+          "Deine Auswahl wird in deinem Browser gespeichert und bleibt erhalten.",
+          "Deine Schichten werden dir nach Tag geordnet angezeigt.",
+          "Klicke auf eine Schicht, um mehr Details zu erfahren.",
+          <>
+            <span
+              className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1"
+              role="alert"
+            >
+              Deine aktuelle Schicht wird grün hervorgehoben
+            </span>
+          </>,
+          <>
+            <span
+              className="bg-blue-200 rounded-lg text-black items-center p-2 py-0 px-1"
+              role="alert"
+            >
+              60 Minuten vor deiner Schicht wird deine nächste Schicht blau
+              hervorgehoben
+            </span>
+          </>,
+          <>
+            Das Icon: <FunkIcon /> bedeutet, dass dies eine Schicht mit
+            Funkgerät ist.
+          </>,
+          <>
+            Das Icon: <ChairIcon /> bedeutet, dass dies eine reservierte feste
+            Sitzposition ist.
+          </>,
+          ...(settings?.raeumungActive
+            ? [
+                <>
+                  Das Icon: <RaeumungspositionIcon /> bedeutet, dass dies eine
+                  Position für Räumungshelfer ist.
+                </>,
+              ]
+            : []),
+          ...(settings?.eldersActive
+            ? [
+                <>
+                  Das Icon: <ElderIcon /> bedeutet, dass dies eine Schicht nur
+                  für Älteste ist.
+                </>,
+              ]
+            : []),
+          "Unten siehst du die offenen Schichten deines Teams.",
+        ]}
+      />
+
+      {!selectedMitarbeiter && (
+        <div className="card bg-base-100 shadow-xl p-8 text-center">
+          <p className="text-lg">
+            Bitte wähle oben deinen Namen aus. Deine Auswahl wird in deinem
+            Browser gespeichert.
+          </p>
         </div>
-      ) : (
-        <div className="flex justify-center items-center h-screen">
-          <div className="alert alert-warning shadow-lg max-w-lg m-8">
-            <div className="text-center text-2xl p-8">
-              <span>Der Schichtplan wurde noch nicht freigegeben</span>
+      )}
+
+      {selectedMitarbeiter && (
+        <div className="flex flex-col gap-4">
+          <div className="bg-base-100 rounded-xl shadow p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">{selectedMitarbeiter.name}</h2>
+              <div className="flex flex-row gap-2">
+                {selectedMitarbeiter.funk && <FunkIcon />}
+                {selectedMitarbeiter.raeumungsposition && (
+                  <RaeumungspositionIcon />
+                )}
+                {selectedMitarbeiter.elder && <ElderIcon />}
+                {selectedMitarbeiter.extraschicht && <ExtraSchichtIcon />}
+              </div>
             </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm mt-1">
+              <span>
+                <span className="font-semibold">Team:</span>{" "}
+                {selectedMitarbeiter.team || "-"}
+              </span>
+              <span>
+                <span className="font-semibold">Sprache:</span>{" "}
+                {selectedMitarbeiter.languages?.join(", ") || "-"}
+              </span>
+            </div>
+            <div
+              className="w-full h-1 rounded-lg mt-3"
+              style={{ backgroundColor: employeeTeam?.color || "#000000" }}
+            ></div>
+          </div>
+
+          {currentActiveShift && (
+            <div className="bg-green-200 text-black p-3 rounded-xl text-lg">
+              Deine aktuelle Schicht{" "}
+              <span className="font-bold">
+                {currentActiveShift.position.position}
+              </span>{" "}
+              ist jetzt von{" "}
+              <span className="font-bold">
+                {currentActiveShift.timeSlot.von} -{" "}
+                {currentActiveShift.timeSlot.bis}
+              </span>{" "}
+              Uhr
+            </div>
+          )}
+          {nextShiftData.found &&
+            nextShiftData.minutes !== null &&
+            nextShiftData.minutes <= 60 && (
+              <div
+                className="bg-blue-200 text-black p-3 rounded-xl text-lg"
+                role="alert"
+              >
+                Deine nächste Schicht{" "}
+                <span className="font-bold">{nextShiftData.positionName}</span>{" "}
+                beginnt in{" "}
+                <span className="font-bold">
+                  {nextShiftData.minutes} Minuten.
+                </span>
+              </div>
+            )}
+
+          <div className="bg-base-100 rounded-xl shadow overflow-hidden">
+            <div className="px-4 py-3 border-b border-base-200">
+              <h2 className="font-bold text-lg">Meine Schichten</h2>
+            </div>
+            {zuweisungen.length > 0 ? (
+              <div className="divide-y divide-base-200">
+                {zuweisungenNachTag.map((gruppe) => (
+                  <div key={gruppe.tag}>
+                    <div className="px-4 py-2 bg-base-200 font-semibold text-sm uppercase tracking-wide">
+                      {gruppe.tag}
+                    </div>
+                    {gruppe.zuweisungen.map((zuweisung) => {
+                      const index = zuweisungen.indexOf(zuweisung);
+                      const isActive = isCurrentTimeSlotActive(
+                        zuweisung,
+                        currentTime,
+                      );
+                      const isNext =
+                        nextShiftData.found &&
+                        !isActive &&
+                        nextShiftData.minutes !== null &&
+                        nextShiftData.minutes <= 60 &&
+                        zuweisung.timeSlotKey === nextShiftData.timeSlotKey;
+                      const { vor, nach } = getVorNachMitarbeiter(zuweisung);
+
+                      return (
+                        <div key={zuweisung.timeSlotKey}>
+                          <div
+                            className={`flex items-center justify-between gap-2 px-4 py-3 cursor-pointer hover:bg-base-200 ${
+                              isActive
+                                ? "bg-green-200 text-black hover:bg-green-300"
+                                : isNext
+                                  ? "bg-blue-200 text-black hover:bg-blue-300"
+                                  : ""
+                            }`}
+                            onClick={() => openModal(index)}
+                            title="Klicke um mehr anzuzeigen"
+                          >
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-bold">
+                                {zuweisung.position?.position}
+                              </span>
+                              <span className="text-sm">
+                                {zuweisung.timeSlot.von} -{" "}
+                                {zuweisung.timeSlot.bis} Uhr
+                              </span>
+                              {(vor || nach) && (
+                                <span className="text-sm text-base-content/70">
+                                  {vor && (
+                                    <>
+                                      <span className="font-semibold">
+                                        Vor:{" "}
+                                      </span>
+                                      {vor}
+                                    </>
+                                  )}
+                                  {vor && nach && " · "}
+                                  {nach && (
+                                    <>
+                                      <span className="font-semibold">
+                                        Nach:{" "}
+                                      </span>
+                                      {nach}
+                                    </>
+                                  )}
+                                </span>
+                              )}
+                              {zuweisung.position?.wegweiser && (
+                                <span className="text-sm text-base-content/70">
+                                  <span className="font-semibold">Wo: </span>
+                                  {renderDetailsWithLineBreaks(
+                                    zuweisung.position?.wegweiser,
+                                  )}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex flex-row gap-1">
+                              {zuweisung.position?.raeumungsposition && (
+                                <RaeumungspositionIcon />
+                              )}
+                              {zuweisung.position?.sitzplatz && <ChairIcon />}
+                              {zuweisung.position?.funk && <FunkIcon />}
+                              {zuweisung.position?.elder && <ElderIcon />}
+                            </div>
+                          </div>
+
+                          {openModalIndex === index && (
+                            <div
+                              className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+                              onClick={closeModal}
+                            >
+                              <div
+                                className="modal-content"
+                                onClick={(e) => e.stopPropagation()}
+                                ref={modalRef}
+                              >
+                                <div className="modal-header">
+                                  <h1 className="modal-title">
+                                    {zuweisung.position?.position}
+                                  </h1>
+                                  <button
+                                    type="button"
+                                    className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+                                    aria-label="Schließen"
+                                    onClick={closeModal}
+                                  >
+                                    <span className="icon-[tabler--x] size-4"></span>
+                                  </button>
+                                </div>
+                                <div className="modal-body flex flex-col gap-2">
+                                  <div className="flex flex-col gap-2">
+                                    <p>
+                                      <span className="font-bold">Zeit: </span>
+                                      {zuweisung.tag}: {zuweisung.timeSlot.von}{" "}
+                                      - {zuweisung.timeSlot.bis} Uhr
+                                    </p>
+                                    <p>
+                                      <span className="font-bold">Team: </span>
+                                      {zuweisung.position?.team || "-"}
+                                    </p>
+                                    {zuweisung.position?.language && (
+                                      <p>
+                                        <span className="font-bold">
+                                          Sprache:{" "}
+                                        </span>
+                                        {zuweisung.position?.language}
+                                      </p>
+                                    )}
+                                    <div className="flex flex-row gap-2">
+                                      {zuweisung.position
+                                        ?.raeumungsposition && (
+                                        <p className="flex gap-1">
+                                          <span className="font-semibold">
+                                            Räumungsposition:
+                                          </span>
+                                          <RaeumungspositionIcon />
+                                        </p>
+                                      )}
+                                      {zuweisung.position?.funk && (
+                                        <p className="flex gap-1">
+                                          <span className="font-semibold">
+                                            Funkposition:
+                                          </span>
+                                          <FunkIcon />
+                                        </p>
+                                      )}
+                                      {zuweisung.position?.elder && (
+                                        <p className="flex gap-1">
+                                          <span className="font-semibold">
+                                            Nur Älteste:
+                                          </span>
+                                          <ElderIcon />
+                                        </p>
+                                      )}
+                                    </div>
+                                    {zuweisung.position?.wegweiser && (
+                                      <div className="flex flex-col">
+                                        <p className="font-semibold">
+                                          Wegweiser:
+                                        </p>
+                                        {renderDetailsWithLineBreaks(
+                                          zuweisung.position?.wegweiser,
+                                        )}
+                                      </div>
+                                    )}
+                                    {zuweisung.position?.details &&
+                                      zuweisung.position?.details !==
+                                        "<p></p>" && (
+                                        <div className="flex flex-col">
+                                          <p className="font-semibold">
+                                            Hinweis:
+                                          </p>
+                                          <RichTextContent
+                                            content={
+                                              zuweisung.position?.details
+                                            }
+                                          />
+                                        </div>
+                                      )}
+                                    {(() => {
+                                      const positionTeam = teams.find(
+                                        (t) =>
+                                          t.team === zuweisung.position?.team,
+                                      );
+                                      if (
+                                        !positionTeam ||
+                                        !positionTeam.links ||
+                                        positionTeam.links.length === 0
+                                      )
+                                        return null;
+                                      return (
+                                        <div className="flex flex-col">
+                                          <p className="font-semibold">
+                                            Wichtige Links ({positionTeam.team}
+                                            ):
+                                          </p>
+                                          <div className="flex flex-col gap-2">
+                                            {positionTeam.links.map(
+                                              (link, linkIndex) => (
+                                                <a
+                                                  key={linkIndex}
+                                                  href={link.link}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="link link-primary"
+                                                >
+                                                  {link.title}
+                                                </a>
+                                              ),
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })()}
+                                  </div>
+                                </div>
+                                <div className="p-4 flex justify-end gap-2 shrink-0">
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary"
+                                    onClick={closeModal}
+                                  >
+                                    Schließen
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="p-4">Keine Schichten zugewiesen.</p>
+            )}
+          </div>
+
+          <div className="bg-base-100 rounded-xl shadow overflow-hidden">
+            <div className="px-4 py-3 border-b border-base-200">
+              <h2 className="font-bold text-lg">Informationen</h2>
+            </div>
+            <div className="divide-y divide-base-200">
+              <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-1">
+                <span className="font-semibold">Team</span>
+                <span>{selectedMitarbeiter.team || "-"}</span>
+              </div>
+              <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-1">
+                <span className="font-semibold">Sprache</span>
+                <span>{selectedMitarbeiter.languages?.join(", ") || "-"}</span>
+              </div>
+              {employeeTeam && employeeTeam.links.length > 0 && (
+                <div className="px-4 py-2">
+                  <span className="font-semibold">Wichtige Links</span>
+                  <div className="flex flex-col gap-1 mt-1">
+                    {employeeTeam.links.map((link, linkIndex) => (
+                      <a
+                        key={linkIndex}
+                        href={link.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link link-primary"
+                      >
+                        {link.title}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {selectedMitarbeiter.details && (
+                <div className="px-4 py-2">
+                  <span className="font-semibold">Details</span>
+                  <p className="mt-1">{selectedMitarbeiter.details}</p>
+                </div>
+              )}
+              <div className="px-4 py-2">
+                <span className="font-semibold">Verfügbare Zeiten</span>
+                {selectedMitarbeiter.verfuegbareSchichten?.length > 0 ? (
+                  <div className="flex flex-col gap-1 mt-1">
+                    {selectedMitarbeiter.verfuegbareSchichten.map((day) => (
+                      <div
+                        key={day.tag}
+                        className="flex flex-wrap items-center"
+                      >
+                        <span className="font-semibold mr-1">{day.tag}:</span>
+                        {day.timeSlots.map((ts, i) => (
+                          <span key={`${day.tag}-${i}`}>
+                            {ts.von} - {ts.bis}
+                            {i < day.timeSlots.length - 1 && ", "}
+                          </span>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm opacity-60 mt-1">
+                    Keine Zeiten hinterlegt.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="font-bold text-lg mb-2">
+              Offene Schichten meines Teams
+            </h2>
+            <OffeneSchichtenKarten
+              positionenListe={positionenListe}
+              team={selectedMitarbeiter.team || ""}
+            />
           </div>
         </div>
       )}
-    </>
+
+      <div className="flex justify-center mt-2">
+        <button
+          className="btn btn-sm btn-ghost"
+          onClick={() => {
+            localStorage.removeItem("onboardingDismissed");
+            setHintKey((k) => k + 1);
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                document.getElementById("onboarding-hint")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                }),
+              ),
+            );
+          }}
+        >
+          Hilfe anzeigen
+        </button>
+      </div>
+    </div>
   );
 }
