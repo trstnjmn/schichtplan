@@ -9,8 +9,10 @@ import {
   ChairIcon,
 } from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
+import SortableTh from "@/app/components/SortableTh";
 import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
+import { useSortable, compareText } from "@/app/lib/useSortable";
 
 const ITEMS_PER_PAGE = 16;
 import {
@@ -54,6 +56,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   const [currentPage, setCurrentPage] = useState(1);
   const currentTime = useTime();
   const { teams } = useData();
+  const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
 
   useEffect(() => {
     setCurrentPage(1);
@@ -292,7 +295,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   );
 
   const sortierteFlatPositionen = useMemo(() => {
-    return [...positionenToShow].sort((a, b) => {
+    const defaultSorted = [...positionenToShow].sort((a, b) => {
       const nameA = a.position || "";
       const nameB = b.position || "";
       if (nameA !== nameB) return nameA.localeCompare(nameB);
@@ -301,7 +304,30 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
       if (dayA !== dayB) return dayA - dayB;
       return (a.von || "").localeCompare(b.von || "");
     });
-  }, [positionenToShow]);
+    if (!sortKey) return defaultSorted;
+    return getSorted(defaultSorted, (a, b) => {
+      const zugewiesenA =
+        assignedPositionsMap[`${a.positionsId}-${a.timeSlotKey}`];
+      const zugewiesenB =
+        assignedPositionsMap[`${b.positionsId}-${b.timeSlotKey}`];
+      switch (sortKey) {
+        case "position":
+          return compareText(a.position, b.position);
+        case "tag":
+          return weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag);
+        case "zeit":
+          return compareText(a.von, b.von) || compareText(a.bis, b.bis);
+        case "team":
+          return compareText(a.team, b.team);
+        case "language":
+          return compareText(a.language, b.language);
+        case "zugewiesen":
+          return compareText(zugewiesenA, zugewiesenB);
+        default:
+          return 0;
+      }
+    });
+  }, [positionenToShow, sortKey, assignedPositionsMap, getSorted]);
 
   const currentFlatItems = sortierteFlatPositionen.slice(
     indexOfFirstItem,
@@ -429,12 +455,48 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
           <table className="table-striped table">
             <thead>
               <tr>
-                <th>Position</th>
-                <th>Tag</th>
-                <th>Zeit</th>
-                <th>Team</th>
-                <th>Sprache</th>
-                <th>Zugewiesen</th>
+                <SortableTh
+                  label="Position"
+                  sortKey="position"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Tag"
+                  sortKey="tag"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Zeit"
+                  sortKey="zeit"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Team"
+                  sortKey="team"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Sprache"
+                  sortKey="language"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Zugewiesen"
+                  sortKey="zugewiesen"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
               </tr>
             </thead>
             <tbody>

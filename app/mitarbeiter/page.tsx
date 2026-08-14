@@ -11,8 +11,9 @@ import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
 import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
 import LanguageFilter from "@/app/components/LanguageFilter";
-import ViewToggle, { ViewMode } from "@/app/components/ViewToggle";
+import ViewToggle from "@/app/components/ViewToggle";
 import ClearFilterButton from "@/app/components/ClearFilterButton";
+import { useViewMode } from "@/app/lib/useViewMode";
 import { useData } from "@/app/lib/DataProvider";
 
 const ITEMS_PER_PAGE = 24;
@@ -31,7 +32,7 @@ export default function MitarbeiterSeite() {
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useViewMode("viewMode:mitarbeiter");
 
   const handleClearFilters = () => {
     setSearchTerm("");
