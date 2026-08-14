@@ -192,7 +192,7 @@ export default function Header() {
             {!isAdmin && (
               <Link
                 className="text-base-content hover:text-primary"
-                href="login"
+                href="/login"
               >
                 Admin Login
               </Link>
@@ -333,7 +333,7 @@ export default function Header() {
           {!isAdmin && (
             <Link
               className="text-base-content hover:text-primary"
-              href="login"
+              href="/login"
               onClick={closeDrawer}
             >
               Admin Login
