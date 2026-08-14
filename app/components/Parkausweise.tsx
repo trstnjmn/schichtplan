@@ -6,6 +6,13 @@ import { auth } from "@/app/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
+import SearchInput from "@/app/components/SearchInput";
+import SortableTh from "@/app/components/SortableTh";
+import {
+  useSortable,
+  compareText,
+  compareBoolean,
+} from "@/app/lib/useSortable";
 
 import { WEEKDAYS_DISPLAY as weekdaysOrder } from "@/app/lib/weekdays";
 
@@ -33,6 +40,8 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
 }) => {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -130,6 +139,65 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
     });
   }, [gefiltertePositionenNachTeam, LIMIT_MINUTES, dayFilter]);
 
+  const shiftsWithNames = useMemo(() => {
+    return earlyMorningShifts.map((shift) => ({
+      ...shift,
+      assignedName: getAssignedMitarbeiterName(
+        shift.positionDetails,
+        shift.timeSlotKey,
+      ),
+    }));
+  }, [earlyMorningShifts, getAssignedMitarbeiterName]);
+
+  const filteredShifts = useMemo(() => {
+    if (!searchTerm.trim()) return shiftsWithNames;
+    const term = searchTerm.trim().toLowerCase();
+    return shiftsWithNames.filter((shift) =>
+      shift.assignedName.toLowerCase().includes(term),
+    );
+  }, [shiftsWithNames, searchTerm]);
+
+  const displayedShifts = useMemo(() => {
+    return getSorted(filteredShifts, (a, b) => {
+      switch (sortKey) {
+        case "position":
+          return compareText(
+            a.positionDetails.position,
+            b.positionDetails.position,
+          );
+        case "day":
+          return weekdaysOrder.indexOf(a.day) - weekdaysOrder.indexOf(b.day);
+        case "von":
+          return compareText(a.timeSlot.von, b.timeSlot.von);
+        case "bis":
+          return compareText(a.timeSlot.bis, b.timeSlot.bis);
+        case "mitarbeiter":
+          return compareText(a.assignedName, b.assignedName);
+        case "team":
+          return compareText(a.positionDetails.team, b.positionDetails.team);
+        case "language":
+          return compareText(
+            a.positionDetails.language,
+            b.positionDetails.language,
+          );
+        case "abgegeben":
+          return compareBoolean(
+            a.positionDetails.assignments?.[a.timeSlotKey]
+              ?.parkausweisAbgegeben,
+            b.positionDetails.assignments?.[b.timeSlotKey]
+              ?.parkausweisAbgegeben,
+          );
+        case "erhalten":
+          return compareBoolean(
+            a.positionDetails.assignments?.[a.timeSlotKey]?.parkausweisErhalten,
+            b.positionDetails.assignments?.[b.timeSlotKey]?.parkausweisErhalten,
+          );
+        default:
+          return 0;
+      }
+    });
+  }, [filteredShifts, sortKey, getSorted]);
+
   const freitagFruehPositionenProTeam = useMemo(() => {
     const counts: { [team: string]: Set<string> } = {};
 
@@ -155,11 +223,17 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   }, [earlyMorningShifts]);
 
   const handleParkausweisAbgegebenToggle = useCallback(
-    async (positionId: string, isChecked: boolean) => {
+    async (position: Position, timeSlotKey: string, isChecked: boolean) => {
       try {
-        const positionDocRef = doc(db, "position", positionId);
+        if (!position.positionsId) return;
+        const positionDocRef = doc(db, "position", position.positionsId);
+        const existingDetails = position.assignments?.[timeSlotKey];
         await updateDoc(positionDocRef, {
-          parkausweisAbgegeben: isChecked,
+          [`assignments.${timeSlotKey}`]: {
+            mitarbeiterId: existingDetails?.mitarbeiterId || "",
+            parkausweisAbgegeben: isChecked,
+            parkausweisErhalten: existingDetails?.parkausweisErhalten || false,
+          },
         });
       } catch (error) {
         console.error(
@@ -175,11 +249,18 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   );
 
   const handleParkausweisErhaltenToggle = useCallback(
-    async (positionId: string, isChecked: boolean) => {
+    async (position: Position, timeSlotKey: string, isChecked: boolean) => {
       try {
-        const positionDocRef = doc(db, "position", positionId);
+        if (!position.positionsId) return;
+        const positionDocRef = doc(db, "position", position.positionsId);
+        const existingDetails = position.assignments?.[timeSlotKey];
         await updateDoc(positionDocRef, {
-          parkausweisErhalten: isChecked,
+          [`assignments.${timeSlotKey}`]: {
+            mitarbeiterId: existingDetails?.mitarbeiterId || "",
+            parkausweisAbgegeben:
+              existingDetails?.parkausweisAbgegeben || false,
+            parkausweisErhalten: isChecked,
+          },
         });
       } catch (error) {
         console.error(
@@ -195,7 +276,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   );
 
   const downloadTable = (format: "csv" | "tsv") => {
-    if (earlyMorningShifts.length === 0) {
+    if (displayedShifts.length === 0) {
       return;
     }
 
@@ -215,11 +296,8 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
     ];
     const dataRows = [headers.join(delimiter)];
 
-    earlyMorningShifts.forEach((shift) => {
-      const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(
-        shift.positionDetails,
-        shift.timeSlotKey,
-      );
+    displayedShifts.forEach((shift) => {
+      const zugewiesenerMitarbeiterName = shift.assignedName;
 
       const rowData = [
         shift.positionDetails.position,
@@ -229,8 +307,14 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
         zugewiesenerMitarbeiterName,
         shift.positionDetails.team,
         shift.positionDetails.language,
-        shift.positionDetails.parkausweisAbgegeben ? "Ja" : "Nein",
-        shift.positionDetails.parkausweisErhalten ? "Ja" : "Nein",
+        shift.positionDetails.assignments?.[shift.timeSlotKey]
+          ?.parkausweisAbgegeben
+          ? "Ja"
+          : "Nein",
+        shift.positionDetails.assignments?.[shift.timeSlotKey]
+          ?.parkausweisErhalten
+          ? "Ja"
+          : "Nein",
       ];
       dataRows.push(rowData.join(delimiter));
     });
@@ -285,6 +369,13 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
           </button>
         )}
       </div>
+      <div className="w-full max-w-md mb-4">
+        <SearchInput
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          placeholder="Nach Mitarbeiter suchen..."
+        />
+      </div>
       {isAdmin && (
         <div className="card bg-base-100 shadow-xl p-4">
           {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
@@ -325,11 +416,8 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
       )}
       {viewMode === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
-          {earlyMorningShifts.map((shift) => {
-            const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(
-              shift.positionDetails,
-              shift.timeSlotKey,
-            );
+          {displayedShifts.map((shift) => {
+            const zugewiesenerMitarbeiterName = shift.assignedName;
 
             return (
               <div
@@ -366,12 +454,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-primary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisAbgegeben || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisAbgegeben || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisAbgegebenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
@@ -383,12 +474,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-secondary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisErhalten || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisErhalten || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisErhaltenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
@@ -401,7 +495,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
               </div>
             );
           })}
-          {earlyMorningShifts.length === 0 && (
+          {displayedShifts.length === 0 && (
             <div className="col-span-full text-center py-8">
               Keine Früh-Positionen für das ausgewählte Team oder den
               ausgewählten Tag vorhanden.
@@ -413,23 +507,78 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
           <table className="table table-striped table-zebra">
             <thead>
               <tr>
-                <th>Position</th>
-                <th>Tag</th>
-                <th>Von</th>
-                <th>Bis</th>
-                <th>Ordner</th>
-                <th>Team</th>
-                <th>Sprachsektor</th>
-                {isAdmin && <th>Parkschein abgegeben</th>}
-                {isAdmin && <th>Parkschein erhalten</th>}
+                <SortableTh
+                  label="Position"
+                  sortKey="position"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Tag"
+                  sortKey="day"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Von"
+                  sortKey="von"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Bis"
+                  sortKey="bis"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Ordner"
+                  sortKey="mitarbeiter"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Team"
+                  sortKey="team"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Sprachsektor"
+                  sortKey="language"
+                  currentSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={toggleSort}
+                />
+                {isAdmin && (
+                  <SortableTh
+                    label="Parkschein abgegeben"
+                    sortKey="abgegeben"
+                    currentSortKey={sortKey}
+                    sortDirection={sortDirection}
+                    onSort={toggleSort}
+                  />
+                )}
+                {isAdmin && (
+                  <SortableTh
+                    label="Parkschein erhalten"
+                    sortKey="erhalten"
+                    currentSortKey={sortKey}
+                    sortDirection={sortDirection}
+                    onSort={toggleSort}
+                  />
+                )}
               </tr>
             </thead>
             <tbody>
-              {earlyMorningShifts.map((shift) => {
-                const zugewiesenerMitarbeiterName = getAssignedMitarbeiterName(
-                  shift.positionDetails,
-                  shift.timeSlotKey,
-                );
+              {displayedShifts.map((shift) => {
+                const zugewiesenerMitarbeiterName = shift.assignedName;
 
                 return (
                   <tr
@@ -460,12 +609,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-primary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisAbgegeben || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisAbgegeben || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisAbgegebenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
@@ -478,12 +630,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                           type="checkbox"
                           className="checkbox checkbox-secondary checkbox-sm"
                           checked={
-                            shift.positionDetails.parkausweisErhalten || false
+                            shift.positionDetails.assignments?.[
+                              shift.timeSlotKey
+                            ]?.parkausweisErhalten || false
                           }
                           onChange={(e) =>
                             shift.positionDetails.positionsId &&
                             handleParkausweisErhaltenToggle(
-                              shift.positionDetails.positionsId,
+                              shift.positionDetails,
+                              shift.timeSlotKey,
                               e.target.checked,
                             )
                           }
@@ -493,7 +648,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                   </tr>
                 );
               })}
-              {earlyMorningShifts.length === 0 && (
+              {displayedShifts.length === 0 && (
                 <tr>
                   <td colSpan={isAdmin ? 9 : 7} className="text-center py-8">
                     Keine Früh-Positionen für das ausgewählte Team oder den
