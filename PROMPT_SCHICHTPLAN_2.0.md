@@ -122,7 +122,10 @@ durch eine **Zeitstrahl-Ansicht mit Zuweisungs-Dropdowns** ersetzt.
   aktuell laufende Schicht (grün, nur an aktiven Tagen).
 
 ### 6.2 Position erstellen/bearbeiten
-- Stammdaten wie V1 (Name, Team, Sprache, Wegweiser, Details, Flags Funk/Räumung/Älteste/Sitzplatz).
+- Stammdaten wie V1 (Name, Team, Sprache, Wegweiser, Details, Flags Funk/Älteste/Sitzplatz
+  **plus** die Admin-definierten Custom-Filter als Checkboxen, siehe 7.5).
+- **Hinweis:** Das Räumungshelfer-Flag aus V1 entfällt komplett; Ältesten-Positionen sind
+  immer aktiv (kein Toggle).
 - **Neu – automatische Schicht-Erzeugung:** Der Admin gibt **Tagesanfang** und
   **Tagesende** sowie die **Anzahl der Schichten** an. Das System erzeugt die
   Zeitslots **gleichmäßig verteilt** über die aktiven Tage.
@@ -165,12 +168,29 @@ Bestehende `settings/app_settings`-Doku (V1 `AppSettings.tsx`, `TeamsList.tsx`) 
   Copy-Button/Klick zum Kopieren angeboten (kein eigener Mailserver nötig).
 
 ### 7.4 Sonstiges (aus V1 behalten)
-- App-Name, Module (Räumung/Älteste aktivieren), Sprachen (mit Cascade-Update),
-  Links, Parkausweis-Limit (Uhrzeit), Teams-Verwaltung (Name, Farbe, Links) mit
-  Team-Löschung inkl. Cascade auf Mitarbeiter/Positionen.
+- App-Name, Sprachen (mit Cascade-Update), Links, Parkausweis-Limit (Uhrzeit),
+  Teams-Verwaltung (Name, Farbe, Links) mit Team-Löschung inkl. Cascade auf
+  Mitarbeiter/Positionen.
+- **Älteste-Positionen sind immer aktiv** – das Modul-Toggle `eldersActive` aus V1
+  entfällt, die Elder-Zuweisung/Kriterien bleiben fix eingeschaltet.
+- **Räumungshelfer (`raeumungsposition`) entfällt komplett** – aus Types, UI, Filtern,
+  Icons, Zuweisungslogik, Statistik und Datenmodell. Alte Dokumente werden ignoriert.
 - CSV-Import/Export (Mitarbeiter, Positionen), Backup/Restore, Massenlöschung
   (Zuweisungen/Positionen/Mitarbeiter) – alles aus V1 übernehmen und an neue
   Struktur anpassen.
+
+### 7.5 Custom Filter (NEU, Admin)
+- Der Admin kann in den Einstellungen **eigene Checkbox-Filter** anlegen (beliebiger
+  Titel, z. B. "Einweiser", "Kassierer", "Bar"), die dynamisch in der `FilterBar` (8.3)
+  als Checkboxen erscheinen.
+- Wirkung: Die Custom-Filter werden als **Checkbox-Flags an Positionen UND Mitarbeitern**
+  gespeichert (Feld `customFlags: string[]`, siehe 10.1) und als zusätzliches
+  Kriterium in Filter- und Zuweisungslogik (9) verwendet: aktivierter Filter ⇒
+  die angehakte Person darf nur Positionen mit diesem Flag belegen.
+- Verwaltung: Liste im Admin-Bereich (Name hinzufügen/umbenennen/löschen; Löschen
+  entfernt das Flag auch aus allen Mitarbeitern/Positionen).
+- Die vordefinierten Flags aus V1 (Funk/Älteste/Sitzplatz) bleiben als feste
+  Checkboxen erhalten; Custom-Filter sind zusätzlich, nicht stattdessen.
 
 ---
 
@@ -199,7 +219,8 @@ Bestehende `settings/app_settings`-Doku (V1 `AppSettings.tsx`, `TeamsList.tsx`) 
 ### 8.3 Filter-Komponente (verbindlich)
 Eine wiederverwendbare `FilterBar`-Komponente mit Props für: Suchfeld/Platzhalter,
 TeamFilter (optional, bei Hauptordner gesperrt), LanguageFilter, Tag-Filter,
-Checkbox-Filter (Funk/Räumung/Älteste/Sitzplatz/Offen/Aktiv), "Filter zurücksetzen".
+Checkbox-Filter (Funk/Älteste/Sitzplatz/Offen/Aktiv **plus** die Admin-definierten
+Custom-Filter aus 7.5), "Filter zurücksetzen".
 Zustand wird wie in V1 teilweise in `localStorage` gespiegelt (`selectedTeam`,
 `selectedLanguage`, `zeitstrahlDayFilter`, `viewMode:*`).
 
@@ -211,8 +232,8 @@ Zustand wird wie in V1 teilweise in `localStorage` gespiegelt (`selectedTeam`,
   "dieser User", `storage`-Event-Sync) → Grundlage für "Meine-Schichten" und
   Zeitstrahl-Highlight.
 - **Zuweisungs-Validierung** (`computeAvailableMitarbeiter` / `handleAssignmentChange`):
-  Team-Match, Kriterien (Funk/Räumung/Älteste), Verfügbarkeits-Passung (Zeitfenster),
-  Überschneidungsprüfung, Doppelschicht-Warnung.
+  Team-Match, Kriterien (Funk/Älteste + Custom-Flags aus 7.5), Verfügbarkeits-Passung
+  (Zeitfenster), Überschneidungsprüfung, Doppelschicht-Warnung.
 - **Zufallszuweisung** (`RandomAssignmentButton`): max 2 Schichten/Tag, max 4 in 3 Tagen,
   min 15 Min Pause, Sitzplatz-Positionen als Gruppe an denselben Ordner, Kontinuitäts-Bonus
   (bereits besetzte Position bevorzugen), Sprach-Konstriktion.
@@ -221,7 +242,7 @@ Zustand wird wie in V1 teilweise in `localStorage` gespiegelt (`selectedTeam`,
 - **Parkausweise** (`Parkausweise.tsx`): Früh-Schichten vor `parkausweisLimit`,
   Abgegeben/Erhalten-Checkboxen, Tages-Filter, Freitag-Zählung pro Team, CSV/TSV-Download.
 - **Statistik** (`MitarbeiterStatistik.tsx`): Bedarf (offene/3), Ordner/Positionen je Team,
-  Funk/Älteste/Räumung, Doppelschichten, Schichten pro Wochentag → "pro Wochentag"
+  Funk/Älteste, Doppelschichten, Schichten pro Wochentag → "pro Wochentag"
   an activeDays anpassen.
 - **CSV-Import/Export, Backup/Restore, Massenlöschung, Team-Cascade** (Settings).
 - **Tiptap-RichText** für Position-Details, **MitarbeiterTooltip**, **SortableTh**,
@@ -243,28 +264,32 @@ Zustand wird wie in V1 teilweise in `localStorage` gespiegelt (`selectedTeam`,
 { team: string, color: string, links: [{title,link}], departmentId?: string }
 ```
 
-**`mitarbeiter` (unverändert, optional + departmentId/Team bereits vorhanden)**
+**`mitarbeiter` (geändert: `raeumungsposition` raus, `customFlags` rein)**
 ```
-{ name, extraschicht, funk, raeumungsposition, elder, verfuegbareSchichten: [{tag, timeSlots:[{von,bis}], ganztagig?}], details, team, languages: string[] }
+{ name, extraschicht, funk, elder, verfuegbareSchichten: [{tag, timeSlots:[{von,bis}], ganztagig?}], details, team, languages: string[], customFlags: string[] }
 ```
 
-**`position` (unverändert; neue Erzeugungs-Hilfsfelder optional)**
+**`position` (geändert: `raeumungsposition` raus, `customFlags` rein; neue Erzeugungs-Hilfsfelder optional)**
 ```
-{ position, tags: [{tag, timeSlots:[{von,bis}], ganztagig?}], funk, raeumungsposition,
+{ position, tags: [{tag, timeSlots:[{von,bis}], ganztagig?}], funk,
   elder, sitzplatz, details, team, mitarbeiter, wegweiser, wegweiserUrl, language,
   assignments: { "<Tag>-<Index>": { mitarbeiterId, parkausweisAbgegeben?, parkausweisErhalten? } },
+  customFlags: string[],
   // optional, für den Erzeugungs-Dialog (6.2):
   shiftConfig?: { startOfDay, endOfDay, shiftCount } }
 ```
 
 **`settings/app_settings` (geändert)**
 ```
-{ active, appName, languages[], links[], raeumungActive, eldersActive,
+{ active, appName, languages[], links[],
   parkausweisLimit,                    // aus V1
   activeDays: string[],                // NEU, z. B. ["Freitag","Samstag","Sonntag"]
+  customFilters: [{ id, name }],       // NEU, Admin-definierte Checkbox-Filter (7.5)
   defaultShiftConfig?: { startOfDay, endOfDay, shiftCount },  // NEU, optional
   appPasswordHash?: string }           // NEU, siehe 10.3
 ```
+(`raeumungActive` und `eldersActive` aus V1 entfallen: Räumung gibt es nicht mehr,
+Älteste sind immer aktiv.)
 
 **`users/{uid}` (NEU) – Rollen-Zuordnung**
 ```
@@ -363,7 +388,13 @@ Zustand wird wie in V1 teilweise in `localStorage` gespiegelt (`selectedTeam`,
 - **Einmal-Passwort:** Hash oder Klartext in Firestore? → **Empfehlung:** Hash (Web Crypto).
 - **Rollen im Token:** Custom Claims vs. reine `users`-Collection? →
   **Empfehlung:** Custom Claims (Regeln-sicher), `users`-Collection als Anzeige/Verwaltung.
-- **Sitzplätze & Räumungshelfer-Seiten (V1 `/uebersicht/sitzplaetze`,
-  `/uebersicht/raeumungshelfer`):** Sollen diese Spezial-Übersichten bleiben?
-  → **Annahme:** ja, für Admin, als optionales Modul (analog `raeumungActive`/`eldersActive`).
+- **Sitzplatz-Seite (V1 `/uebersicht/sitzplaetze`):** Soll diese Spezial-Übersicht
+  bleiben? → **Annahme:** ja, für Admin, als optionale Ansicht (nur Sitzplätze,
+  keine Räumungshelfer-Ansicht).
+- **Räumungshelfer:** Vollständig entfernt (Flag, UI, Filter, Statistik, Datenfeld).
+  → **bestätigt** vom Product Owner.
+- **Älteste:** Immer aktiv, kein Toggle. → **bestätigt** vom Product Owner.
+- **Custom Filter:** Admin-definierte Checkboxen (7.5) mit Wirkung auf Positionen +
+  Mitarbeiter + Filterbar/Zuweisung. → **Annahme:** Feldwerte sind reine
+  Checkbox-Flags (`customFlags: string[]`), kein Freitext-Wert je Filter.
 - **Sprache:** UI bleibt deutsch.
