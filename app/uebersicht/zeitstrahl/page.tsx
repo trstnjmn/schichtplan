@@ -12,7 +12,12 @@ import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import SearchInput from "@/app/components/SearchInput";
 import ClearFilterButton from "@/app/components/ClearFilterButton";
-import { FunkIcon, ChairIcon, ElderIcon } from "@/app/components/Icons";
+import {
+  FunkIcon,
+  ChairIcon,
+  ElderIcon,
+  ExportIcon,
+} from "@/app/components/Icons";
 
 interface ShiftItem {
   positionsId: string;
@@ -127,6 +132,22 @@ export default function ZeitstrahlPage() {
     setFilterSitzplatzPositionen(false);
     setFilterOffeneSchichten(false);
     setDayFilter("");
+  };
+
+  const handlePrintSinglePage = () => {
+    const el = document.getElementById("zeitstrahl-print");
+    if (!el) {
+      window.print();
+      return;
+    }
+    const heightPx = el.scrollHeight;
+    const heightMm = Math.ceil((heightPx * 25.4) / 96) + 20;
+    const style = document.createElement("style");
+    style.id = "print-single-page";
+    style.textContent = `@media print { @page { size: 297mm ${heightMm}mm; margin: 5mm; } }`;
+    document.head.appendChild(style);
+    window.print();
+    document.head.removeChild(style);
   };
 
   const teamColorMap = useMemo(() => {
@@ -366,17 +387,20 @@ export default function ZeitstrahlPage() {
         onClick={(e) => handleBlockClick(e, item)}
       >
         <div
-          className={`h-full mx-1 rounded-md border px-1.5 flex flex-col justify-center overflow-hidden ${
+          className={`print-bar h-full mx-1 rounded-md border px-1.5 flex flex-col justify-center overflow-hidden ${
             unassigned ? "border-dashed" : "border-solid"
           }`}
-          style={{
-            backgroundColor: unassigned
-              ? "rgba(239, 68, 68, 0.12)"
-              : hexToRgba(teamColor, 0.25),
-            borderColor: unassigned ? "#ef4444" : "transparent",
-            borderLeft: `3px solid ${unassigned ? "#ef4444" : teamColor}`,
-            boxShadow: active ? "0 0 0 2px #22c55e" : undefined,
-          }}
+          style={
+            {
+              "--bar-color": unassigned ? "#ef4444" : teamColor,
+              backgroundColor: unassigned
+                ? "rgba(239, 68, 68, 0.12)"
+                : hexToRgba(teamColor, 0.25),
+              borderColor: unassigned ? "#ef4444" : "transparent",
+              borderLeft: `3px solid ${unassigned ? "#ef4444" : teamColor}`,
+              boxShadow: active ? "0 0 0 2px #22c55e" : undefined,
+            } as React.CSSProperties
+          }
           title={tooltipText}
         >
           <span
@@ -406,9 +430,21 @@ export default function ZeitstrahlPage() {
   return (
     <>
       {settings?.active || isAdmin ? (
-        <div className="p-4 bg-base-200">
-          <h2 className="text-2xl font-bold mb-2">Übersicht Zeitstrahl</h2>
-          <div className="flex flex-wrap items-start gap-2 mb-2">
+        <div className="p-4 bg-base-200 print:p-0 print:bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 print-hide">
+            <h2 className="text-2xl font-bold">Übersicht Zeitstrahl</h2>
+            {isAdmin && (
+              <button
+                className="btn btn-primary print-hide"
+                onClick={handlePrintSinglePage}
+                title="Exportiert den gesamten Zeitstrahl als eine zusammenhängende große Seite (keine Seitenumbrüche)."
+              >
+                <ExportIcon />
+                Exportieren
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-start gap-2 mb-2 print-hide">
             <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
               <div className="col-span-2 flex flex-row gap-2">
                 <ClearFilterButton onClick={handleClearFilters} />
@@ -500,7 +536,7 @@ export default function ZeitstrahlPage() {
           </div>
 
           {teamsWithItems.length > 0 && (
-            <div className="flex flex-wrap gap-3 mb-4 text-sm">
+            <div className="flex flex-wrap gap-3 mb-4 text-sm print-hide">
               {teamsWithItems.map((team) => (
                 <span key={team} className="flex items-center gap-1">
                   <span
@@ -518,136 +554,141 @@ export default function ZeitstrahlPage() {
           )}
 
           {filteredItems.length > 0 ? (
-            visibleDays.map(({ day, items, groups }) => {
-              if (items.length === 0) return null;
-              return (
-                <div key={day} className="card bg-base-100 shadow-xl p-4 mb-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <h3 className="text-xl font-bold">
-                      {day}{" "}
-                      {day === currentDayName && (
-                        <span className="badge badge-success badge-sm ml-1">
-                          Heute
-                        </span>
-                      )}
-                    </h3>
-                    <span className="badge badge-neutral">
-                      {items.length}{" "}
-                      {items.length === 1 ? "Schicht" : "Schichten"}
-                    </span>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <div className="min-w-[72rem]">
-                      <div className="flex items-stretch">
-                        <div className="w-40 shrink-0"></div>
-                        <div className="relative flex-1 h-7 border-b border-base-300">
-                          {hourTicks.map((tick) => (
-                            <div
-                              key={tick}
-                              className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center"
-                              style={{
-                                left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                              }}
-                            >
-                              <span className="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
-                                {formatTime(tick)}
-                              </span>
-                              <div className="w-px h-2 bg-base-300"></div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      {groups.map((group) => {
-                        const hasActive = group.items.some((item) =>
-                          isItemActive(item, currentTime),
-                        );
-                        const firstItem = group.items[0];
-                        const groupTeam = firstItem?.team || "";
-                        const groupLanguage = firstItem?.language || "";
-                        return (
-                          <div
-                            key={group.positionName}
-                            className={`flex items-stretch mt-1.5 ${
-                              hasActive ? "bg-success/10 rounded-lg" : ""
-                            }`}
-                          >
-                            <div className="w-40 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
-                              <span className="flex items-center gap-0.5 min-w-0">
-                                <span
-                                  className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
-                                  title={group.positionName}
-                                >
-                                  {group.positionName}
+            <div id="zeitstrahl-print">
+              {visibleDays.map(({ day, items, groups }) => {
+                if (items.length === 0) return null;
+                return (
+                  <div
+                    key={day}
+                    className="card bg-base-100 shadow-xl p-4 mb-4 print:shadow-none print:border print:border-base-300 print:break-inside-avoid print:mb-[8mm]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <h3 className="text-xl font-bold">
+                        {day}{" "}
+                        {day === currentDayName && (
+                          <span className="badge badge-success badge-sm ml-1">
+                            Heute
+                          </span>
+                        )}
+                      </h3>
+                      <span className="badge badge-neutral">
+                        {items.length}{" "}
+                        {items.length === 1 ? "Schicht" : "Schichten"}
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto print:overflow-visible">
+                      <div className="min-w-[72rem] print:min-w-0">
+                        <div className="flex items-stretch">
+                          <div className="w-40 shrink-0"></div>
+                          <div className="relative flex-1 h-7 border-b border-base-300">
+                            {hourTicks.map((tick) => (
+                              <div
+                                key={tick}
+                                className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center"
+                                style={{
+                                  left: `${((tick - range.startMin) / totalMin) * 100}%`,
+                                }}
+                              >
+                                <span className="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
+                                  {formatTime(tick)}
                                 </span>
-                                {(firstItem?.funk ||
-                                  firstItem?.sitzplatz ||
-                                  firstItem?.elder) && (
-                                  <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
-                                    {firstItem?.funk && <FunkIcon />}
-                                    {firstItem?.sitzplatz && <ChairIcon />}
-                                    {firstItem?.elder && <ElderIcon />}
+                                <div className="w-px h-2 bg-base-300"></div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        {groups.map((group) => {
+                          const hasActive = group.items.some((item) =>
+                            isItemActive(item, currentTime),
+                          );
+                          const firstItem = group.items[0];
+                          const groupTeam = firstItem?.team || "";
+                          const groupLanguage = firstItem?.language || "";
+                          return (
+                            <div
+                              key={group.positionName}
+                              className={`flex items-stretch mt-1.5 ${
+                                hasActive ? "bg-success/10 rounded-lg" : ""
+                              }`}
+                            >
+                              <div className="w-40 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
+                                <span className="flex items-center gap-0.5 min-w-0">
+                                  <span
+                                    className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
+                                    title={group.positionName}
+                                  >
+                                    {group.positionName}
+                                  </span>
+                                  {(firstItem?.funk ||
+                                    firstItem?.sitzplatz ||
+                                    firstItem?.elder) && (
+                                    <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
+                                      {firstItem?.funk && <FunkIcon />}
+                                      {firstItem?.sitzplatz && <ChairIcon />}
+                                      {firstItem?.elder && <ElderIcon />}
+                                    </span>
+                                  )}
+                                </span>
+                                {(groupTeam || groupLanguage) && (
+                                  <span
+                                    className="text-sm leading-tight truncate opacity-70"
+                                    title={[
+                                      groupTeam && `Team: ${groupTeam}`,
+                                      groupLanguage &&
+                                        `Sprache: ${groupLanguage}`,
+                                    ]
+                                      .filter(Boolean)
+                                      .join("\n")}
+                                  >
+                                    {groupTeam && (
+                                      <>
+                                        <span
+                                          className="inline-block w-2 h-2 rounded-full mr-1 align-middle"
+                                          style={{
+                                            backgroundColor:
+                                              teamColorMap[groupTeam],
+                                          }}
+                                        ></span>
+                                        {groupTeam}
+                                      </>
+                                    )}
+                                    {groupTeam && groupLanguage && (
+                                      <span className="mx-1">·</span>
+                                    )}
+                                    {groupLanguage}
                                   </span>
                                 )}
-                              </span>
-                              {(groupTeam || groupLanguage) && (
-                                <span
-                                  className="text-sm leading-tight truncate opacity-70"
-                                  title={[
-                                    groupTeam && `Team: ${groupTeam}`,
-                                    groupLanguage &&
-                                      `Sprache: ${groupLanguage}`,
-                                  ]
-                                    .filter(Boolean)
-                                    .join("\n")}
-                                >
-                                  {groupTeam && (
-                                    <>
-                                      <span
-                                        className="inline-block w-2 h-2 rounded-full mr-1 align-middle"
-                                        style={{
-                                          backgroundColor:
-                                            teamColorMap[groupTeam],
-                                        }}
-                                      ></span>
-                                      {groupTeam}
-                                    </>
-                                  )}
-                                  {groupTeam && groupLanguage && (
-                                    <span className="mx-1">·</span>
-                                  )}
-                                  {groupLanguage}
-                                </span>
-                              )}
-                            </div>
-                            <div className="relative flex-1 h-12">
-                              {hourTicks.map((tick) => (
-                                <div
-                                  key={tick}
-                                  className="absolute inset-y-0 w-px bg-base-200/60"
-                                  style={{
-                                    left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                                  }}
-                                ></div>
-                              ))}
-                              {day === currentDayName &&
-                                nowPct >= 0 &&
-                                nowPct <= 100 && (
+                              </div>
+                              <div className="relative flex-1 h-12">
+                                {hourTicks.map((tick) => (
                                   <div
-                                    className="absolute top-0 bottom-0 w-0.5 bg-error z-10"
-                                    style={{ left: `${nowPct}%` }}
-                                    title="Aktuelle Uhrzeit"
+                                    key={tick}
+                                    className="absolute inset-y-0 w-px bg-base-200/60"
+                                    style={{
+                                      left: `${((tick - range.startMin) / totalMin) * 100}%`,
+                                    }}
                                   ></div>
-                                )}
-                              {group.items.map((item) => renderBar(item))}
+                                ))}
+                                {day === currentDayName &&
+                                  nowPct >= 0 &&
+                                  nowPct <= 100 && (
+                                    <div
+                                      className="absolute top-0 bottom-0 w-0.5 bg-error z-10"
+                                      style={{ left: `${nowPct}%` }}
+                                      title="Aktuelle Uhrzeit"
+                                    ></div>
+                                  )}
+                                {group.items.map((item) => renderBar(item))}
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           ) : (
             <div className="card bg-base-100 shadow-xl p-8 text-center">
               <p>
@@ -670,7 +711,7 @@ export default function ZeitstrahlPage() {
 
       {tooltip && (
         <div
-          className="fixed z-50 pointer-events-none"
+          className="fixed z-50 pointer-events-none print-hide"
           style={{
             left: tooltip.x,
             top: tooltip.y,

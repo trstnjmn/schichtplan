@@ -27,3 +27,40 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  nav,
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-bar {
+    background-color: var(--bar-color) !important;
+    background-color: color-mix(in srgb, var(--bar-color) 40%, white) !important;
+    border-color: var(--bar-color) !important;
+    border-width: 2px !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
