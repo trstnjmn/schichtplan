@@ -110,6 +110,28 @@ export const PlusIcon = () => {
   );
 };
 
+export const PrintIcon = () => {
+  return (
+    <>
+      <span
+        className="icon-[tabler--printer] size-5"
+        title="Drucken / PDF exportieren"
+      ></span>
+    </>
+  );
+};
+
+export const ExportIcon = () => {
+  return (
+    <>
+      <span
+        className="icon-[tabler--file-export] size-5"
+        title="Als eine große Seite exportieren"
+      ></span>
+    </>
+  );
+};
+
 export const HeartIcon = () => (
   <span
     className="icon-[tabler--heart-filled] size-6 text-red-500"
