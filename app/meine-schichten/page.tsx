@@ -155,37 +155,6 @@ export default function MeineSchichten() {
     return grouped;
   }, [zuweisungen]);
 
-  const getVorNachMitarbeiter = useCallback(
-    (zuweisung: Zuweisung): { vor: string | null; nach: string | null } => {
-      const [dayTag, indexStr] = zuweisung.timeSlotKey.split("-");
-      const index = parseInt(indexStr, 10);
-
-      const getAssignedName = (slotIndex: number): string | null => {
-        const assignment =
-          zuweisung.position?.assignments?.[`${dayTag}-${slotIndex}`];
-        if (
-          assignment &&
-          typeof assignment === "object" &&
-          "mitarbeiterId" in assignment &&
-          assignment.mitarbeiterId
-        ) {
-          const m = mitarbeiterListe.find(
-            (mitarbeiter) =>
-              mitarbeiter.mitarbeiterId === assignment.mitarbeiterId,
-          );
-          if (m) return m.name;
-        }
-        return null;
-      };
-
-      return {
-        vor: getAssignedName(index - 1),
-        nach: getAssignedName(index + 1),
-      };
-    },
-    [mitarbeiterListe],
-  );
-
   const isCurrentTimeSlotActive = useCallback(
     (zuweisung: Zuweisung, time: Date): boolean => {
       const currentDayName = getDayName(time);
@@ -451,8 +420,6 @@ export default function MeineSchichten() {
                             nextShiftData.minutes !== null &&
                             nextShiftData.minutes <= 60 &&
                             zuweisung.timeSlotKey === nextShiftData.timeSlotKey;
-                          const { vor, nach } =
-                            getVorNachMitarbeiter(zuweisung);
 
                           return (
                             <div key={zuweisung.timeSlotKey}>
@@ -475,27 +442,6 @@ export default function MeineSchichten() {
                                     {zuweisung.timeSlot.von} -{" "}
                                     {zuweisung.timeSlot.bis} Uhr
                                   </span>
-                                  {(vor || nach) && (
-                                    <span className="text-sm text-base-content/70">
-                                      {vor && (
-                                        <>
-                                          <span className="font-semibold">
-                                            Vor:{" "}
-                                          </span>
-                                          {vor}
-                                        </>
-                                      )}
-                                      {vor && nach && " · "}
-                                      {nach && (
-                                        <>
-                                          <span className="font-semibold">
-                                            Nach:{" "}
-                                          </span>
-                                          {nach}
-                                        </>
-                                      )}
-                                    </span>
-                                  )}
                                   {zuweisung.position?.wegweiser && (
                                     <span className="text-sm text-base-content/70">
                                       <span className="font-semibold">

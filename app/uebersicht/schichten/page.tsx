@@ -1,12 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import TeamFilter from "@/app/components/TeamFilter";
+import FilterPanel from "@/app/components/FilterPanel";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
-import SearchInput from "@/app/components/SearchInput";
-import LanguageFilter from "@/app/components/LanguageFilter";
 import ViewToggle from "@/app/components/ViewToggle";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
@@ -61,16 +58,12 @@ export default function SchichtenPage() {
     }
   }, []);
 
-  const handleShowUnassignedOnlyChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    setShowUnassignedOnly(event.target.checked);
+  const handleShowUnassignedOnlyChange = (checked: boolean) => {
+    setShowUnassignedOnly(checked);
   };
 
-  const handleShowActiveOnlyChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    setShowActiveOnly(event.target.checked);
+  const handleShowActiveOnlyChange = (checked: boolean) => {
+    setShowActiveOnly(checked);
     setShowUnassignedOnly(false);
   };
 
@@ -88,94 +81,61 @@ export default function SchichtenPage() {
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">Übersicht Schichten</h2>
-          <div className="flex flex-wrap items-start gap-2 mb-2">
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-4 flex-1">
-              <div className="col-span-2 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <SearchInput
-                  searchTerm={searchTermPositionen}
-                  setSearchTerm={setSearchTermPositionen}
-                  placeholder="Suche"
-                />
-              </div>
-
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-                showUnassigned
-              />
-              <div className="flex items-end">
-                <select
-                  className={`select select-bordered ${dayFilter ? "border-primary border-2 text-primary font-semibold" : ""}`}
-                  value={dayFilter}
-                  onChange={(e) => setDayFilter(e.target.value)}
-                >
-                  <option value="">Alle Tage</option>
-                  {settings?.activeDays?.map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-end">
-                <input
-                  type="time"
-                  className="input input-bordered w-full"
-                  value={timeFilter}
-                  onChange={(e) => setTimeFilter(e.target.value)}
-                  aria-label="Nach Uhrzeit filtern"
-                />
-              </div>
-
-              <div className="flex items-center">
-                <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-              </div>
-              <label className="flex flex-row gap-1 items-center">
-                <input
-                  className="checkbox checkbox-error bg-base-100"
-                  type="checkbox"
-                  checked={showUnassignedOnly}
-                  onChange={handleShowUnassignedOnlyChange}
-                />
-                Offene Schichten
-              </label>
-              <label className="flex flex-row gap-1 items-center">
-                <input
-                  className="checkbox checkbox-success bg-base-100"
-                  type="checkbox"
-                  checked={showActiveOnly}
-                  onChange={handleShowActiveOnlyChange}
-                />
-                Aktuelle Schichten
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-success bg-base-100"
-                  checked={filterFunkPositionen}
-                  onChange={(e) => setFilterFunkPositionen(e.target.checked)}
-                />
-                Funkpositionen
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-secondary bg-base-100"
-                  checked={filterSitzplatzPositionen}
-                  onChange={(e) =>
-                    setFilterSitzplatzPositionen(e.target.checked)
-                  }
-                />
-                Sitzplätze
-              </label>
+          <FilterPanel
+            storageKey="filterPanel:uebersicht-schichten"
+            onClearFilters={handleClearFilters}
+            search={{
+              value: searchTermPositionen,
+              onChange: setSearchTermPositionen,
+              placeholder: "Suche",
+            }}
+            team={{
+              value: teamFilterPositionen,
+              onChange: setTeamFilterPositionen,
+              showUnassigned: true,
+            }}
+            language={{
+              value: languageFilter,
+              onChange: setLanguageFilter,
+              showUnassigned: true,
+            }}
+            day={{
+              value: dayFilter,
+              onChange: setDayFilter,
+              days: settings?.activeDays || [],
+            }}
+            time={{ value: timeFilter, onChange: setTimeFilter }}
+            checkboxes={[
+              {
+                label: "Offene Schichten",
+                checked: showUnassignedOnly,
+                onChange: handleShowUnassignedOnlyChange,
+                checkboxClassName: "checkbox checkbox-error bg-base-100",
+              },
+              {
+                label: "Aktuelle Schichten",
+                checked: showActiveOnly,
+                onChange: handleShowActiveOnlyChange,
+                checkboxClassName: "checkbox checkbox-success bg-base-100",
+              },
+              {
+                label: "Funkpositionen",
+                checked: filterFunkPositionen,
+                onChange: setFilterFunkPositionen,
+                checkboxClassName: "checkbox checkbox-success bg-base-100",
+              },
+              {
+                label: "Sitzplätze",
+                checked: filterSitzplatzPositionen,
+                onChange: setFilterSitzplatzPositionen,
+                checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+              },
+            ]}
+          >
+            <div className="flex items-center">
+              <ViewToggle viewMode={viewMode} onChange={setViewMode} />
             </div>
-          </div>
+          </FilterPanel>
 
           <PositionenGruppe
             type={showUnassignedOnly ? "unassigned" : "all"}

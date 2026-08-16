@@ -8,10 +8,7 @@ import {
   GET_DAY_TO_INDEX,
 } from "@/app/lib/weekdays";
 import { useTime } from "@/app/lib/useTime";
-import TeamFilter from "@/app/components/TeamFilter";
-import LanguageFilter from "@/app/components/LanguageFilter";
-import SearchInput from "@/app/components/SearchInput";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
+import FilterPanel from "@/app/components/FilterPanel";
 import { FunkIcon, ChairIcon, ExportIcon } from "@/app/components/Icons";
 
 interface ShiftItem {
@@ -470,79 +467,56 @@ export default function ZeitstrahlPage() {
               </button>
             )}
           </div>
-          <div className="flex flex-wrap items-start gap-2 mb-2 print-hide">
-            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
-              <div className="col-span-2 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <SearchInput
-                  searchTerm={searchTermPosition}
-                  setSearchTerm={setSearchTermPosition}
-                  placeholder="Position suchen ..."
-                />
-                <SearchInput
-                  searchTerm={searchTermMitarbeiter}
-                  setSearchTerm={setSearchTermMitarbeiter}
-                  placeholder="Ordner suchen ..."
-                />
-              </div>
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-                showUnassigned
-              />
-              <div className="flex items-center">
-                <select
-                  className={`select select-bordered ${dayFilter ? "border-primary border-2 text-primary font-semibold" : ""}`}
-                  value={dayFilter}
-                  onChange={(e) => setDayFilter(e.target.value)}
-                >
-                  <option value="">Alle Tage</option>
-                  {(settings?.activeDays?.length
-                    ? settings.activeDays
-                    : weekdays
-                  ).map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-success bg-base-100"
-                  checked={filterFunkPositionen}
-                  onChange={(e) => setFilterFunkPositionen(e.target.checked)}
-                />
-                Funk
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-secondary bg-base-100"
-                  checked={filterSitzplatzPositionen}
-                  onChange={(e) =>
-                    setFilterSitzplatzPositionen(e.target.checked)
-                  }
-                />
-                Sitzplätze
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-error bg-base-100"
-                  checked={filterOffeneSchichten}
-                  onChange={(e) => setFilterOffeneSchichten(e.target.checked)}
-                />
-                Offene Schichten
-              </label>
-            </div>
-          </div>
+          <FilterPanel
+            storageKey="filterPanel:zeitstrahl"
+            className="print-hide"
+            onClearFilters={handleClearFilters}
+            positionSearch={{
+              value: searchTermPosition,
+              onChange: setSearchTermPosition,
+            }}
+            mitarbeiterSearch={{
+              value: searchTermMitarbeiter,
+              onChange: setSearchTermMitarbeiter,
+            }}
+            team={{
+              value: teamFilterPositionen,
+              onChange: setTeamFilterPositionen,
+              showUnassigned: true,
+            }}
+            language={{
+              value: languageFilter,
+              onChange: setLanguageFilter,
+              showUnassigned: true,
+            }}
+            day={{
+              value: dayFilter,
+              onChange: setDayFilter,
+              days: settings?.activeDays?.length
+                ? settings.activeDays
+                : [...weekdays],
+            }}
+            checkboxes={[
+              {
+                label: "Funk",
+                checked: filterFunkPositionen,
+                onChange: setFilterFunkPositionen,
+                checkboxClassName: "checkbox checkbox-success bg-base-100",
+              },
+              {
+                label: "Sitzplätze",
+                checked: filterSitzplatzPositionen,
+                onChange: setFilterSitzplatzPositionen,
+                checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+              },
+              {
+                label: "Offene Schichten",
+                checked: filterOffeneSchichten,
+                onChange: setFilterOffeneSchichten,
+                checkboxClassName: "checkbox checkbox-error bg-base-100",
+              },
+            ]}
+          />
 
           {teamsWithItems.length > 0 && (
             <div className="flex flex-wrap gap-3 mb-4 text-sm print-hide">
