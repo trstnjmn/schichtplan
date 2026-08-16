@@ -1,16 +1,5 @@
 import React from "react";
 
-export const RaeumungspositionIcon = () => {
-  return (
-    <>
-      <span
-        className="icon-[tabler--alert-triangle] size-5 text-warning"
-        title="Räumungshelfer"
-      ></span>
-    </>
-  );
-};
-
 export const FunkIcon = () => {
   return (
     <>
@@ -36,17 +25,6 @@ export const InfoIcon = () => {
   return (
     <>
       <span className="icon-[tabler--info-circle] size-5" title="Info"></span>
-    </>
-  );
-};
-
-export const ElderIcon = () => {
-  return (
-    <>
-      <span
-        className="icon-[tabler--user-heart] size-5 text-primary"
-        title="Ältester"
-      ></span>
     </>
   );
 };

@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  FunkIcon,
-  RaeumungspositionIcon,
-  ElderIcon,
-} from "@/app/components/Icons";
+import { FunkIcon } from "@/app/components/Icons";
 import React from "react";
 
 interface CardHeaderProbs {
@@ -13,9 +9,7 @@ interface CardHeaderProbs {
     name?: string;
     team: string;
     extraschicht?: boolean;
-    raeumungsposition?: boolean;
     funk?: boolean;
-    elder?: boolean;
     details?: string;
   };
 }
@@ -27,9 +21,7 @@ export const CardHeader = ({ item }: CardHeaderProbs) => {
       <div className="flex flex-row gap-2 ">
         <div className="text-lg">Team: {item.team}</div>
         <div className="flex gap-2 flex justify-end items-center">
-          {item.raeumungsposition && <RaeumungspositionIcon />}
           {item.funk && <FunkIcon />}
-          {item.elder && <ElderIcon />}
         </div>
       </div>
     </div>

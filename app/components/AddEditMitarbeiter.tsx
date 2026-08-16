@@ -38,8 +38,6 @@ const AddEditMitarbeiterModal = ({
   const [name, setName] = useState("");
   const [extraschicht, setExtraschicht] = useState(false);
   const [funk, setFunk] = useState(false);
-  const [raeumungsposition, setRaeumungsposition] = useState(false);
-  const [elder, setElder] = useState(false);
   const [verfuegbareSchichten, setVerfuegbareSchichten] = useState<
     DayWithTimeSlots[]
   >([]);
@@ -52,8 +50,6 @@ const AddEditMitarbeiterModal = ({
       setName(initialData.name);
       setExtraschicht(initialData.extraschicht);
       setFunk(initialData.funk);
-      setRaeumungsposition(initialData.raeumungsposition);
-      setElder(initialData.elder);
       setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
       setDetails(initialData.details);
       setTeam(initialData.team);
@@ -67,13 +63,11 @@ const AddEditMitarbeiterModal = ({
     setName("");
     setExtraschicht(false);
     setFunk(false);
-    setRaeumungsposition(false);
     setVerfuegbareSchichten(
       weekdays.map((day) => ({ tag: day, timeSlots: [] })),
     );
     setDetails("");
     setTeam("");
-    setElder(false);
     setLanguages([]);
   };
 
@@ -114,8 +108,6 @@ const AddEditMitarbeiterModal = ({
       name,
       extraschicht,
       funk,
-      raeumungsposition,
-      elder,
       verfuegbareSchichten,
       details,
       team,
@@ -153,9 +145,7 @@ const AddEditMitarbeiterModal = ({
 
             const matchesCriteria =
               (!posData.team || team === posData.team) &&
-              (!posData.funk || funk) &&
-              (!posData.raeumungsposition || raeumungsposition) &&
-              (!posData.elder || elder);
+              (!posData.funk || funk);
 
             if (!matchesCriteria) {
               removedEntries.push(
@@ -316,24 +306,6 @@ const AddEditMitarbeiterModal = ({
                   onChange={(e) => setFunk(e.target.checked)}
                 />
                 <label className="label-text">Funkposition</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-warning bg-base-100"
-                  checked={raeumungsposition}
-                  onChange={(e) => setRaeumungsposition(e.target.checked)}
-                />
-                <label className="label-text">Räumungshelfer</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary bg-base-100"
-                  checked={elder}
-                  onChange={(e) => setElder(e.target.checked)}
-                />
-                <label className="label-text">Ältester</label>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4">

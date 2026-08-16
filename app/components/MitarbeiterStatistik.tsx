@@ -102,12 +102,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         if (mitarbeiter.funk) {
           acc.mitarbeiterMitFunkMitarbeiter++;
         }
-        if (mitarbeiter.raeumungsposition) {
-          acc.mitarbeiterMitRaeumungsposition++;
-        }
-        if (mitarbeiter.elder) {
-          acc.mitarbeiterMitElder++;
-        }
         const teamName =
           mitarbeiter.team.trim() !== "Nicht zugewiesen"
             ? mitarbeiter.team
@@ -120,8 +114,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         totalMitarbeiter: 0,
         mitarbeiterMitExtraschicht: 0,
         mitarbeiterMitFunkMitarbeiter: 0,
-        mitarbeiterMitRaeumungsposition: 0,
-        mitarbeiterMitElder: 0,
         mitarbeiterProTeam: {} as { [key: string]: number },
       },
     );
@@ -135,18 +127,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         if (!acc.positionenNachName[position.position]) {
           acc.positionenNachName[position.position] = {
             hasFunk: false,
-            hasRaeumungsposition: false,
-            hasElder: false,
           };
         }
         if (position.funk) {
           acc.positionenNachName[position.position].hasFunk = true;
-        }
-        if (position.raeumungsposition) {
-          acc.positionenNachName[position.position].hasRaeumungsposition = true;
-        }
-        if (position.elder) {
-          acc.positionenNachName[position.position].hasElder = true;
         }
         const teamName = position.team || "Nicht zugewiesen";
         acc.positionenProTeam[teamName] =
@@ -158,8 +142,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         positionenNachName: {} as {
           [key: string]: {
             hasFunk: boolean;
-            hasRaeumungsposition: boolean;
-            hasElder: boolean;
           };
         },
         positionenProTeam: {} as { [key: string]: number },
@@ -170,12 +152,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   const anzahlEindeutigerFunkPositionen = Object.values(
     positionStats.positionenNachName,
   ).filter((p) => p.hasFunk).length;
-  const anzahlEindeutigerRaeumungspositionen = Object.values(
-    positionStats.positionenNachName,
-  ).filter((p) => p.hasRaeumungsposition).length;
-  const anzahlEindeutigerElderPositionen = Object.values(
-    positionStats.positionenNachName,
-  ).filter((p) => p.hasElder).length;
 
   const schichtenProTeam = useMemo(() => {
     const result: { [team: string]: { total: number; offen: number } } = {};
@@ -391,36 +367,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
               <p>
                 <strong>Ordner mit Funk: </strong>
                 {mitarbeiterStats.mitarbeiterMitFunkMitarbeiter}
-              </p>
-            </div>
-          }
-        />
-        <StatisticCard
-          title="Älteste"
-          value={
-            <div className="stat-value">
-              <p>
-                <strong>Positionen für Alteste: </strong>
-                {anzahlEindeutigerElderPositionen}
-              </p>
-              <p>
-                <strong>Älteste: </strong>
-                {mitarbeiterStats.mitarbeiterMitElder}
-              </p>
-            </div>
-          }
-        />
-        <StatisticCard
-          title="Räumung"
-          value={
-            <div className="stat-value">
-              <p>
-                <strong>Räumungspositionen: </strong>
-                {anzahlEindeutigerRaeumungspositionen}
-              </p>
-              <p>
-                <strong>Räumungshelfer: </strong>
-                {mitarbeiterStats.mitarbeiterMitRaeumungsposition}
               </p>
             </div>
           }

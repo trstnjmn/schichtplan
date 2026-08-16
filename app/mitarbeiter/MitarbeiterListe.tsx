@@ -5,8 +5,6 @@ import React, { useMemo } from "react";
 import {
   ExtraSchichtIcon,
   FunkIcon,
-  RaeumungspositionIcon,
-  ElderIcon,
   EditIcon,
   TrashIcon,
 } from "@/app/components/Icons";
@@ -142,10 +140,6 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
                       <div className="flex flex-row gap-1">
                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon />}
                         {mitarbeiterItem.funk && <FunkIcon />}
-                        {mitarbeiterItem.raeumungsposition && (
-                          <RaeumungspositionIcon />
-                        )}
-                        {mitarbeiterItem.elder && <ElderIcon />}
                       </div>
                     </div>
                     <div>
@@ -286,10 +280,6 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
                       <div className="flex flex-row gap-1">
                         {mitarbeiterItem.extraschicht && <ExtraSchichtIcon />}
                         {mitarbeiterItem.funk && <FunkIcon />}
-                        {mitarbeiterItem.raeumungsposition && (
-                          <RaeumungspositionIcon />
-                        )}
-                        {mitarbeiterItem.elder && <ElderIcon />}
                       </div>
                     </td>
                     <td>

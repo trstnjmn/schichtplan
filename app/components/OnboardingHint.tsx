@@ -1,27 +1,18 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  ChairIcon,
-  ElderIcon,
-  FunkIcon,
-  RaeumungspositionIcon,
-} from "@/app/components/Icons";
+import { ChairIcon, FunkIcon } from "@/app/components/Icons";
 
 const STORAGE_KEY = "onboardingDismissed";
 
 interface OnboardingHintProps {
   isAdmin: boolean;
-  raeumungActive?: boolean;
-  eldersActive?: boolean;
   title?: string;
   hints?: React.ReactNode[];
 }
 
 export default function OnboardingHint({
   isAdmin,
-  raeumungActive,
-  eldersActive,
   title = "Willkommen im Schichtplan!",
   hints,
 }: OnboardingHintProps) {
@@ -71,22 +62,6 @@ export default function OnboardingHint({
       Das Icon: <ChairIcon /> bedeutet, dass dies eine reservierte feste
       Sitzposition ist.
     </>,
-    ...(raeumungActive
-      ? [
-          <>
-            Das Icon: <RaeumungspositionIcon /> bedeutet, dass dies eine
-            Position für Räumungshelfer ist.
-          </>,
-        ]
-      : []),
-    ...(eldersActive
-      ? [
-          <>
-            Das Icon: <ElderIcon /> bedeutet, dass dies eine Schicht nur für
-            Älteste ist.
-          </>,
-        ]
-      : []),
     "Aktiviere „Offene Schichten“, um zu sehen, welche Schichten noch nicht vergeben sind.",
     "Möchtest du eine Offene Schicht übernehmen, dann spreche deine Hauptordner an",
     "Wechsle zur Übersicht / Schichten, um alle Schichten auf einen Blick zu sehen.",

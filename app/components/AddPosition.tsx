@@ -12,7 +12,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { Position, Teams, DayWithTimeSlots } from "@/app/lib/types";
-import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
+import ShiftDivisionEditor from "@/app/components/ShiftDivisionEditor";
 import ClientTipTap from "@/app/components/ClientTipTap";
 
 interface PositionModalProbs {
@@ -35,8 +35,6 @@ const AddPosition = ({
   const [position, setPosition] = useState("");
   const [tags, setTags] = useState<DayWithTimeSlots[]>([]);
   const [funk, setFunk] = useState(false);
-  const [raeumungsposition, setRaeumungsposition] = useState(false);
-  const [elder, setElder] = useState(false);
   const [sitzplatz, setSitzplatz] = useState(false);
   const [details, setDetails] = useState("");
   const [team, setTeam] = useState("");
@@ -46,9 +44,14 @@ const AddPosition = ({
   const [wegweiserUrl, setWegweiserUrl] = useState("");
   const [language, setLanguage] = useState("");
   const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
+  const [activeDays, setActiveDays] = useState<string[]>([
+    "Freitag",
+    "Samstag",
+    "Sonntag",
+  ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const allDays = ["Freitag", "Samstag", "Sonntag"];
+  const allDays = activeDays;
 
   useEffect(() => {
     if (initialPosition) {
@@ -64,18 +67,14 @@ const AddPosition = ({
       }
 
       setFunk(initialPosition.funk ?? false);
-      setRaeumungsposition(initialPosition.raeumungsposition ?? false);
-      setElder(initialPosition.elder ?? false);
       setSitzplatz(initialPosition.sitzplatz ?? false);
       setDetails(initialPosition.details ?? "");
       setTeam(initialPosition.team ?? "");
       setMitarbeiter(initialPosition.mitarbeiter ?? "");
     } else {
       setPosition("");
-      setTags(allDays.map((day) => ({ tag: day, timeSlots: [] })));
+      setTags(activeDays.map((day) => ({ tag: day, timeSlots: [] })));
       setFunk(false);
-      setRaeumungsposition(false);
-      setElder(false);
       setSitzplatz(false);
       setDetails("");
       setTeam("");
@@ -84,7 +83,7 @@ const AddPosition = ({
       setWegweiserUrl("");
       setLanguage("");
     }
-  }, [initialPosition, isOpen]);
+  }, [initialPosition, isOpen, activeDays]);
 
   useEffect(() => {
     getTeams((fetchedTeams) => {
@@ -94,6 +93,9 @@ const AddPosition = ({
     getAppSettings((settings) => {
       if (settings) {
         setAvailableLanguages(settings.languages || []);
+        if (settings.activeDays && settings.activeDays.length > 0) {
+          setActiveDays(settings.activeDays);
+        }
       }
     });
   }, []);
@@ -111,8 +113,6 @@ const AddPosition = ({
       position,
       tags,
       funk,
-      raeumungsposition,
-      elder,
       sitzplatz,
       details,
       team,
@@ -296,24 +296,6 @@ const AddPosition = ({
               <div className="flex items-center gap-1">
                 <input
                   type="checkbox"
-                  className="checkbox checkbox-warning bg-base-100"
-                  checked={raeumungsposition}
-                  onChange={(e) => setRaeumungsposition(e.target.checked)}
-                />
-                <label className="label-text">Räumungsposition</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-info bg-base-100"
-                  checked={elder}
-                  onChange={(e) => setElder(e.target.checked)}
-                />
-                <label className="label-text">Nur Älteste</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
                   className="checkbox checkbox-secondary bg-base-100"
                   checked={sitzplatz}
                   onChange={(e) => setSitzplatz(e.target.checked)}
@@ -329,7 +311,7 @@ const AddPosition = ({
                       (a, b) => allDays.indexOf(a.tag) - allDays.indexOf(b.tag),
                     )
                     .map((tagWithTimeSlots) => (
-                      <DayTimeSlotEditor
+                      <ShiftDivisionEditor
                         key={tagWithTimeSlots.tag}
                         dayWithTimeSlots={tagWithTimeSlots}
                         onUpdate={handleUpdateTags}

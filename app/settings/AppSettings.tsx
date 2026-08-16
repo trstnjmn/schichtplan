@@ -14,6 +14,7 @@ import {
 import { AppSettings as AppSettingsType } from "@/app/lib/types";
 import { useRouter } from "next/navigation";
 import { TrashIcon, EditIcon } from "@/app/components/Icons";
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 const settingsDocId = "app_settings";
 
@@ -55,22 +56,23 @@ export default function AppSettings() {
           const data = docSnap.data() as AppSettingsType;
           setSettings({
             active: data.active ?? false,
-            raeumungActive: data.raeumungActive ?? false,
-            eldersActive: data.eldersActive ?? false,
             appName: data.appName ?? "",
             languages: data.languages ?? [],
             links: data.links ?? [],
             parkausweisLimit: data.parkausweisLimit ?? "08:30",
+            activeDays:
+              Array.isArray(data.activeDays) && data.activeDays.length > 0
+                ? data.activeDays
+                : [...weekdays],
           });
         } else {
           const defaultSettings = {
             active: true,
-            raeumungActive: false,
-            eldersActive: false,
             appName: "Meine App",
             languages: [],
             links: [],
             parkausweisLimit: "08:30",
+            activeDays: [...weekdays],
           };
           setDoc(settingsDocRef, defaultSettings).catch(console.error);
           setSettings(defaultSettings);
@@ -100,12 +102,11 @@ export default function AppSettings() {
       try {
         await updateDoc(settingsDocRef, {
           appName: settings.appName,
-          raeumungActive: settings.raeumungActive,
-          eldersActive: settings.eldersActive,
           active: settings.active,
           languages: settings.languages,
           links: settings.links,
           parkausweisLimit: settings.parkausweisLimit,
+          activeDays: settings.activeDays,
         });
         setSaveStatus("saved");
       } catch (error) {
@@ -126,6 +127,17 @@ export default function AppSettings() {
         ...prevSettings,
         [name]: type === "checkbox" ? checked : value,
       };
+    });
+  };
+
+  const handleToggleActiveDay = (day: string) => {
+    setSettings((prevSettings) => {
+      if (!prevSettings) return null;
+      const activeDays = prevSettings.activeDays.includes(day)
+        ? prevSettings.activeDays.filter((d) => d !== day)
+        : [...prevSettings.activeDays, day];
+      if (activeDays.length === 0) return prevSettings;
+      return { ...prevSettings, activeDays };
     });
   };
 
@@ -333,30 +345,23 @@ export default function AppSettings() {
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Module</h2>
+          <h2 className="card-title text-lg mb-4">Aktive Tage</h2>
+          <p className="text-sm text-gray-500 mb-3">
+            Nur an diesen Tagen ist der Schichtplan nutzbar.
+          </p>
           <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                name="raeumungActive"
-                className="checkbox checkbox-primary bg-base-100"
-                checked={settings.raeumungActive}
-                onChange={handleInputChange}
-              />
-              <label className="label-text">Räumungshelfer aktivieren</label>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                name="eldersActive"
-                className="checkbox checkbox-primary bg-base-100"
-                checked={settings.eldersActive}
-                onChange={handleInputChange}
-              />
-              <label className="label-text">
-                Ältestenpositionen aktivieren
-              </label>
-            </div>
+            {weekdays.map((day) => (
+              <div key={day} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="activeDay"
+                  className="checkbox checkbox-primary bg-base-100"
+                  checked={settings.activeDays.includes(day)}
+                  onChange={() => handleToggleActiveDay(day)}
+                />
+                <label className="label-text">{day}</label>
+              </div>
+            ))}
           </div>
         </div>
 

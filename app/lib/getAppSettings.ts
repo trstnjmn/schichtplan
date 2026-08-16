@@ -17,12 +17,14 @@ export default function getAppSettings(
 
         const settingsData: AppSettings = {
           active: data.active ?? false,
-          raeumungActive: data.raeumungActive ?? false,
-          eldersActive: data.eldersActive ?? false,
           appName: data.appName || "",
           languages: data.languages || [],
           links: data.links ?? [],
           parkausweisLimit: data.parkausweisLimit || "08:30",
+          activeDays:
+            Array.isArray(data.activeDays) && data.activeDays.length > 0
+              ? data.activeDays
+              : ["Freitag", "Samstag", "Sonntag"],
         };
 
         callback(settingsData);

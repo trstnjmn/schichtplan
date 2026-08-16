@@ -12,12 +12,7 @@ import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
 import SearchInput from "@/app/components/SearchInput";
 import ClearFilterButton from "@/app/components/ClearFilterButton";
-import {
-  FunkIcon,
-  ChairIcon,
-  ElderIcon,
-  ExportIcon,
-} from "@/app/components/Icons";
+import { FunkIcon, ChairIcon, ExportIcon } from "@/app/components/Icons";
 
 interface ShiftItem {
   positionsId: string;
@@ -25,8 +20,6 @@ interface ShiftItem {
   team: string;
   language: string;
   funk: boolean;
-  raeumungsposition: boolean;
-  elder: boolean;
   sitzplatz: boolean;
   day: string;
   timeSlotKey: string;
@@ -34,6 +27,7 @@ interface ShiftItem {
   bis: string;
   vonMin: number;
   bisMin: number;
+  mitarbeiterId: string;
   mitarbeiterName: string | null;
 }
 
@@ -80,14 +74,47 @@ export default function ZeitstrahlPage() {
   const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
     useState<string>("");
   const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
-  const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
-    useState(false);
-  const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
   const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
   const [dayFilter, setDayFilter] = useState<string>("");
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("favoriteMitarbeiterIds");
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+          } catch {
+            // ignore
+          }
+        }
+      }
+      return "";
+    },
+  );
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== "favoriteMitarbeiterIds") return;
+      if (event.newValue) {
+        try {
+          const parsed = JSON.parse(event.newValue);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setFavoriteMitarbeiterId(parsed[0]);
+          } else {
+            setFavoriteMitarbeiterId("");
+          }
+        } catch {
+          setFavoriteMitarbeiterId("");
+        }
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   useEffect(() => {
     const savedDayFilter = localStorage.getItem("zeitstrahlDayFilter");
@@ -127,8 +154,6 @@ export default function ZeitstrahlPage() {
     setSearchTermPosition("");
     setSearchTermMitarbeiter("");
     setFilterFunkPositionen(false);
-    setFilterRaeumungspositionen(false);
-    setFilterElderPositionen(false);
     setFilterSitzplatzPositionen(false);
     setFilterOffeneSchichten(false);
     setDayFilter("");
@@ -167,12 +192,14 @@ export default function ZeitstrahlPage() {
   }, [mitarbeiterListe]);
 
   const allItems = useMemo<ShiftItem[]>(() => {
+    const activeDaySet = new Set(settings?.activeDays || []);
     const items: ShiftItem[] = [];
     positionenListe.forEach((pos) => {
       const positionsId = pos.positionsId;
       if (!pos.tags || !positionsId) return;
       pos.tags.forEach((tag) => {
         if (!tag?.timeSlots) return;
+        if (activeDaySet.size > 0 && !activeDaySet.has(tag.tag)) return;
         tag.timeSlots.forEach((ts, index) => {
           const timeSlotKey = `${tag.tag}-${index}`;
           const assignment = pos.assignments?.[timeSlotKey];
@@ -188,8 +215,6 @@ export default function ZeitstrahlPage() {
             team: pos.team || "",
             language: pos.language || "",
             funk: !!pos.funk,
-            raeumungsposition: !!pos.raeumungsposition,
-            elder: !!pos.elder,
             sitzplatz: !!pos.sitzplatz,
             day: tag.tag,
             timeSlotKey,
@@ -197,6 +222,7 @@ export default function ZeitstrahlPage() {
             bis: ts.bis,
             vonMin: parseTime(ts.von),
             bisMin: parseTime(ts.bis),
+            mitarbeiterId,
             mitarbeiterName: mitarbeiterId
               ? mitarbeiterNameMap[mitarbeiterId] || null
               : null,
@@ -205,7 +231,7 @@ export default function ZeitstrahlPage() {
       });
     });
     return items;
-  }, [positionenListe, mitarbeiterNameMap]);
+  }, [positionenListe, mitarbeiterNameMap, settings?.activeDays]);
 
   const filteredItems = useMemo(() => {
     return allItems.filter((item) => {
@@ -225,10 +251,6 @@ export default function ZeitstrahlPage() {
           ? !item.team
           : item.team === teamFilterPositionen);
       const funkMatch = filterFunkPositionen ? item.funk : true;
-      const raeumungMatch = filterRaeumungspositionen
-        ? item.raeumungsposition
-        : true;
-      const elderMatch = filterElderPositionen ? item.elder : true;
       const sitzplatzMatch = filterSitzplatzPositionen ? item.sitzplatz : true;
       const languageMatch =
         !languageFilter ||
@@ -241,8 +263,6 @@ export default function ZeitstrahlPage() {
         mitarbeiterTextMatch &&
         teamMatch &&
         funkMatch &&
-        raeumungMatch &&
-        elderMatch &&
         sitzplatzMatch &&
         languageMatch &&
         offeneMatch
@@ -254,8 +274,6 @@ export default function ZeitstrahlPage() {
     searchTermMitarbeiter,
     teamFilterPositionen,
     filterFunkPositionen,
-    filterRaeumungspositionen,
-    filterElderPositionen,
     filterSitzplatzPositionen,
     languageFilter,
     filterOffeneSchichten,
@@ -284,7 +302,11 @@ export default function ZeitstrahlPage() {
   }, [range]);
 
   const daysData = useMemo(() => {
-    return weekdays.map((day) => {
+    const days =
+      settings?.activeDays && settings.activeDays.length > 0
+        ? settings.activeDays
+        : weekdays;
+    return days.map((day) => {
       const dayItems = filteredItems.filter((i) => i.day === day);
       const groups: { positionName: string; items: ShiftItem[] }[] = [];
       dayItems.forEach((item) => {
@@ -301,7 +323,7 @@ export default function ZeitstrahlPage() {
       groups.sort((a, b) => a.positionName.localeCompare(b.positionName));
       return { day, items: dayItems, groups };
     });
-  }, [filteredItems]);
+  }, [filteredItems, settings?.activeDays]);
 
   const visibleDays = useMemo(() => {
     if (!dayFilter) return daysData;
@@ -339,8 +361,6 @@ export default function ZeitstrahlPage() {
       `Sprache: ${item.language || "-"}`,
       `Mitarbeiter: ${item.mitarbeiterName || "Offen"}`,
       item.funk ? "Funkposition" : null,
-      item.raeumungsposition ? "Räumungsposition" : null,
-      item.elder ? "Nur Älteste" : null,
       item.sitzplatz ? "Sitzplatz" : null,
     ]
       .filter((line) => !!line)
@@ -376,6 +396,8 @@ export default function ZeitstrahlPage() {
     const teamColor = teamColorMap[item.team] || "#000000";
     const unassigned = !item.mitarbeiterName;
     const active = isItemActive(item, currentTime);
+    const isFavorite =
+      !!favoriteMitarbeiterId && item.mitarbeiterId === favoriteMitarbeiterId;
 
     const tooltipText = getTooltipText(item);
 
@@ -389,7 +411,7 @@ export default function ZeitstrahlPage() {
         <div
           className={`print-bar h-full mx-1 rounded-md border px-1.5 flex flex-col justify-center overflow-hidden ${
             unassigned ? "border-dashed" : "border-solid"
-          }`}
+          } ${isFavorite ? "ring-2 ring-amber-400" : ""}`}
           style={
             {
               "--bar-color": unassigned ? "#ef4444" : teamColor,
@@ -408,7 +430,11 @@ export default function ZeitstrahlPage() {
               unassigned ? "text-error" : ""
             }`}
           >
-            {unassigned ? "Offen" : item.mitarbeiterName}
+            {unassigned
+              ? "Offen"
+              : isFavorite
+                ? `${item.mitarbeiterName} ★`
+                : item.mitarbeiterName}
           </span>
           <span className="text-sm opacity-70 truncate leading-tight">
             {item.von} - {item.bis}
@@ -432,12 +458,12 @@ export default function ZeitstrahlPage() {
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200 print:p-0 print:bg-white">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2 print-hide">
-            <h2 className="text-2xl font-bold">Übersicht Zeitstrahl</h2>
+            <h2 className="text-2xl font-bold">Übersicht Schichtverlauf</h2>
             {isAdmin && (
               <button
                 className="btn btn-primary print-hide"
                 onClick={handlePrintSinglePage}
-                title="Exportiert den gesamten Zeitstrahl als eine zusammenhängende große Seite (keine Seitenumbrüche)."
+                title="Exportiert den gesamten Schichtverlauf als eine zusammenhängende große Seite (keine Seitenumbrüche)."
               >
                 <ExportIcon />
                 Exportieren
@@ -476,7 +502,10 @@ export default function ZeitstrahlPage() {
                   onChange={(e) => setDayFilter(e.target.value)}
                 >
                   <option value="">Alle Tage</option>
-                  {weekdays.map((day) => (
+                  {(settings?.activeDays?.length
+                    ? settings.activeDays
+                    : weekdays
+                  ).map((day) => (
                     <option key={day} value={day}>
                       {day}
                     </option>
@@ -491,26 +520,6 @@ export default function ZeitstrahlPage() {
                   onChange={(e) => setFilterFunkPositionen(e.target.checked)}
                 />
                 Funk
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-warning bg-base-100"
-                  checked={filterRaeumungspositionen}
-                  onChange={(e) =>
-                    setFilterRaeumungspositionen(e.target.checked)
-                  }
-                />
-                Räumung
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary bg-base-100"
-                  checked={filterElderPositionen}
-                  onChange={(e) => setFilterElderPositionen(e.target.checked)}
-                />
-                Älteste
               </label>
               <label className="flex items-center gap-1">
                 <input
@@ -620,12 +629,10 @@ export default function ZeitstrahlPage() {
                                     {group.positionName}
                                   </span>
                                   {(firstItem?.funk ||
-                                    firstItem?.sitzplatz ||
-                                    firstItem?.elder) && (
+                                    firstItem?.sitzplatz) && (
                                     <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
                                       {firstItem?.funk && <FunkIcon />}
                                       {firstItem?.sitzplatz && <ChairIcon />}
-                                      {firstItem?.elder && <ElderIcon />}
                                     </span>
                                   )}
                                 </span>

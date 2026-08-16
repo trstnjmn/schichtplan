@@ -14,11 +14,9 @@ import {
 } from "@/app/lib/types";
 import {
   ChairIcon,
-  ElderIcon,
   ExtraSchichtIcon,
   FunkIcon,
   InfoIcon,
-  RaeumungspositionIcon,
 } from "@/app/components/Icons";
 import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
@@ -401,12 +399,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                           </span>
                         </div>
                         <div className="flex flex-row gap-1 ml-auto">
-                          {zuweisung.position?.raeumungsposition && (
-                            <RaeumungspositionIcon />
-                          )}
                           {zuweisung.position?.sitzplatz && <ChairIcon />}
                           {zuweisung.position?.funk && <FunkIcon />}
-                          {zuweisung.position?.elder && <ElderIcon />}
                         </div>
                       </div>
 
@@ -451,28 +445,12 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                     {zuweisung.timeSlot.bis} Uhr
                                   </p>
                                 )}
-                                {zuweisung.position?.raeumungsposition && (
-                                  <p className="flex gap-1">
-                                    <span className="font-semibold">
-                                      Räumungsposition:
-                                    </span>
-                                    <RaeumungspositionIcon />
-                                  </p>
-                                )}
                                 {zuweisung.position?.funk && (
                                   <p className="flex gap-1">
                                     <span className="font-semibold">
                                       Funkposition:
                                     </span>
                                     <FunkIcon />
-                                  </p>
-                                )}
-                                {zuweisung.position?.elder && (
-                                  <p className="flex gap-1">
-                                    <span className="font-semibold">
-                                      Nur Älteste:
-                                    </span>
-                                    <ElderIcon />
                                   </p>
                                 )}
                                 {zuweisung.position?.wegweiser && (
@@ -619,18 +597,6 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 <p className="flex items-center gap-1">
                   <span className="font-bold mr-1">Funk:</span>
                   <FunkIcon />
-                </p>
-              )}
-              {mitarbeiter.raeumungsposition && (
-                <p className="flex items-center gap-1">
-                  <span className="font-bold mr-1">Räumung:</span>
-                  <RaeumungspositionIcon />
-                </p>
-              )}
-              {mitarbeiter.elder && isAdmin && (
-                <p className="flex items-center gap-1">
-                  <span className="font-bold mr-1">Ältester:</span>
-                  <ElderIcon />
                 </p>
               )}
               {mitarbeiter.extraschicht && isAdmin && (

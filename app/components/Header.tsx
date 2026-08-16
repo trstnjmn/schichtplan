@@ -68,8 +68,17 @@ export default function Header() {
 
     return (
       <div className="navbar-center flex-row gap-4 hidden md:flex">
-        <Link href="/einsatzplan" className={getLinkClasses("/einsatzplan")}>
-          Einsatzplan
+        <Link
+          href="/meine-schichten"
+          className={getLinkClasses("/meine-schichten")}
+        >
+          Meine Schichten
+        </Link>
+        <Link
+          href="/uebersicht/zeitstrahl"
+          className={getLinkClasses("/uebersicht/zeitstrahl")}
+        >
+          Schichtverlauf
         </Link>
         <div className="dropdown" ref={dropdownRef}>
           <button
@@ -95,23 +104,6 @@ export default function Header() {
               </li>
               <li>
                 <Link
-                  href="/meine-schichten"
-                  className={getLinkClasses("/meine-schichten")}
-                >
-                  Meine Schichten
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/uebersicht/zeitstrahl"
-                  className={getLinkClasses("/uebersicht/zeitstrahl")}
-                  onClick={() => setIsUebersichtOpen(false)}
-                >
-                  Zeitstrahl
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/uebersicht/parkausweise"
                   className={getLinkClasses("/uebersicht/parkausweise")}
                   onClick={() => setIsUebersichtOpen(false)}
@@ -119,17 +111,6 @@ export default function Header() {
                   Parkausweise
                 </Link>
               </li>
-              {isAdmin && settings?.raeumungActive && (
-                <li>
-                  <Link
-                    href="/uebersicht/raeumungshelfer"
-                    className={getLinkClasses("/uebersicht/raeumungshelfer")}
-                    onClick={() => setIsUebersichtOpen(false)}
-                  >
-                    Räumungshelfer
-                  </Link>
-                </li>
-              )}
               {isAdmin && (
                 <li>
                   <Link
@@ -170,7 +151,7 @@ export default function Header() {
         <div className="flex flex-wrap gap-4 ml-8">
           {isAdmin && (
             <Link href="/schichten" className={getLinkClasses("/schichten")}>
-              Positionen
+              Schichtplanung
             </Link>
           )}
           {isAdmin && (
@@ -256,11 +237,18 @@ export default function Header() {
         </div>
         <div className="p-4 flex flex-col gap-2">
           <Link
-            href="/einsatzplan"
-            className={getLinkClasses("/einsatzplan")}
+            href="/meine-schichten"
+            className={getLinkClasses("/meine-schichten")}
             onClick={closeDrawer}
           >
-            Einsatzplan
+            Meine Schichten
+          </Link>
+          <Link
+            href="/uebersicht/zeitstrahl"
+            className={getLinkClasses("/uebersicht/zeitstrahl")}
+            onClick={closeDrawer}
+          >
+            Schichtverlauf
           </Link>
           <div className="text-sm font-semibold text-gray-500 mt-2 mb-1">
             Übersicht
@@ -273,37 +261,12 @@ export default function Header() {
             Schichten
           </Link>
           <Link
-            href="/meine-schichten"
-            className={getLinkClasses("/uebersicht/meine-schichten") + " ml-2"}
-            onClick={closeDrawer}
-          >
-            Meine Schichten
-          </Link>
-          <Link
-            href="/uebersicht/zeitstrahl"
-            className={getLinkClasses("/uebersicht/zeitstrahl") + " ml-2"}
-            onClick={closeDrawer}
-          >
-            Zeitstrahl
-          </Link>
-          <Link
             href="/uebersicht/parkausweise"
             className={getLinkClasses("/uebersicht/parkausweise") + " ml-2"}
             onClick={closeDrawer}
           >
             Parkausweise
           </Link>
-          {isAdmin && settings?.raeumungActive && (
-            <Link
-              href="/uebersicht/raeumungshelfer"
-              className={
-                getLinkClasses("/uebersicht/raeumungshelfer") + " ml-2"
-              }
-              onClick={closeDrawer}
-            >
-              Räumungshelfer
-            </Link>
-          )}
           {isAdmin && (
             <Link
               href="/uebersicht/sitzplaetze"
@@ -341,7 +304,7 @@ export default function Header() {
                 className={getLinkClasses("/schichten")}
                 onClick={closeDrawer}
               >
-                Positionen
+                Schichtplanung
               </Link>
             )}
             {isAdmin && (
