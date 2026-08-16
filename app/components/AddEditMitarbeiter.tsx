@@ -38,6 +38,7 @@ const AddEditMitarbeiterModal = ({
   const [name, setName] = useState("");
   const [extraschicht, setExtraschicht] = useState(false);
   const [funk, setFunk] = useState(false);
+  const [elder, setElder] = useState(false);
   const [verfuegbareSchichten, setVerfuegbareSchichten] = useState<
     DayWithTimeSlots[]
   >([]);
@@ -50,6 +51,7 @@ const AddEditMitarbeiterModal = ({
       setName(initialData.name);
       setExtraschicht(initialData.extraschicht);
       setFunk(initialData.funk);
+      setElder(initialData.elder);
       setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
       setDetails(initialData.details);
       setTeam(initialData.team);
@@ -63,6 +65,7 @@ const AddEditMitarbeiterModal = ({
     setName("");
     setExtraschicht(false);
     setFunk(false);
+    setElder(false);
     setVerfuegbareSchichten(
       weekdays.map((day) => ({ tag: day, timeSlots: [] })),
     );
@@ -108,6 +111,7 @@ const AddEditMitarbeiterModal = ({
       name,
       extraschicht,
       funk,
+      elder,
       verfuegbareSchichten,
       details,
       team,
@@ -306,6 +310,15 @@ const AddEditMitarbeiterModal = ({
                   onChange={(e) => setFunk(e.target.checked)}
                 />
                 <label className="label-text">Funkposition</label>
+              </div>
+              <div className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-primary bg-base-100"
+                  checked={elder}
+                  onChange={(e) => setElder(e.target.checked)}
+                />
+                <label className="label-text">Ältester</label>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4">

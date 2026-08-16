@@ -17,7 +17,6 @@ import {
 } from "@/app/lib/types";
 import AddPosition from "@/app/components/AddPosition";
 import FilterPanel from "@/app/components/FilterPanel";
-import Pagination from "@/app/components/Pagination";
 import {
   ChairIcon,
   EditIcon,
@@ -34,7 +33,6 @@ import {
   WEEKDAYS_DISPLAY as weekdays,
   GET_DAY_TO_INDEX,
 } from "@/app/lib/weekdays";
-const ITEMS_PER_PAGE = 8;
 
 interface AvailableMitarbeiterEntry {
   mitarbeiter: Mitarbeiter;
@@ -84,12 +82,13 @@ export default function ZuweisungsSeite() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [positionToEdit, setPositionToEdit] = useState<Position | null>(null);
   const [filter, setFilter] = useState<string>("");
+  const [filterMitarbeiter, setFilterMitarbeiter] = useState<string>("");
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
+  const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
   const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [dayFilter, setDayFilter] = useState<string>("");
 
@@ -104,8 +103,10 @@ export default function ZuweisungsSeite() {
 
   const handleClearFilters = () => {
     setFilter("");
+    setFilterMitarbeiter("");
     setTeamFilterPositionen("");
     setFilterFunkPositionen(false);
+    setFilterElderPositionen(false);
     setFilterSitzplatzPositionen(false);
     setFilterOffeneSchichten(false);
     setLanguageFilter("");
@@ -201,8 +202,17 @@ export default function ZuweisungsSeite() {
     return days.sort((a, b) => weekdays.indexOf(a) - weekdays.indexOf(b));
   }, [settings?.activeDays]);
 
+  const mitarbeiterNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    mitarbeiterListe.forEach((m) => {
+      if (m.mitarbeiterId) map[m.mitarbeiterId] = m.name;
+    });
+    return map;
+  }, [mitarbeiterListe]);
+
   const filteredPositionen = useMemo(() => {
     const searchTerm = filter.toLowerCase();
+    const mitarbeiterSearchTerm = filterMitarbeiter.toLowerCase();
     return positionen
       .filter((pos) => {
         const textMatch =
@@ -214,12 +224,26 @@ export default function ZuweisungsSeite() {
             ? !pos.team
             : pos.team === teamFilterPositionen);
         const funkMatch = filterFunkPositionen ? pos.funk : true;
+        const elderMatch = filterElderPositionen ? pos.elder : true;
         const sitzplatzMatch = filterSitzplatzPositionen ? pos.sitzplatz : true;
         const languageMatch =
           !languageFilter ||
           (languageFilter === "Keine Sprache"
             ? !pos.language
             : pos.language === languageFilter);
+
+        let mitarbeiterMatch = true;
+        if (filterMitarbeiter && pos.positionsId) {
+          const assignedIds = Object.values(assignments[pos.positionsId] || {})
+            .map((d) => d?.mitarbeiterId)
+            .filter(Boolean) as string[];
+          mitarbeiterMatch = assignedIds.some(
+            (id) =>
+              mitarbeiterNameMap[id]
+                ?.toLowerCase()
+                .includes(mitarbeiterSearchTerm) || false,
+          );
+        }
 
         let offeneSchichtenMatch = true;
         if (filterOffeneSchichten && pos.positionsId) {
@@ -235,47 +259,33 @@ export default function ZuweisungsSeite() {
 
         return (
           textMatch &&
+          mitarbeiterMatch &&
           teamMatch &&
           funkMatch &&
+          elderMatch &&
           sitzplatzMatch &&
           languageMatch &&
           offeneSchichtenMatch
         );
       })
-      .sort((a, b) => (a.position || "").localeCompare(b.position || ""));
+      .sort(
+        (a, b) =>
+          (a.team || "").localeCompare(b.team || "") ||
+          (a.position || "").localeCompare(b.position || ""),
+      );
   }, [
     positionen,
     filter,
+    filterMitarbeiter,
+    mitarbeiterNameMap,
     teamFilterPositionen,
     filterFunkPositionen,
+    filterElderPositionen,
     filterSitzplatzPositionen,
     languageFilter,
     filterOffeneSchichten,
     assignments,
     activeDaysSet,
-  ]);
-
-  const totalPositions = filteredPositionen.length;
-  const indexOfLastPosition = currentPage * ITEMS_PER_PAGE;
-  const indexOfFirstPosition = indexOfLastPosition - ITEMS_PER_PAGE;
-  const currentPositions = filteredPositionen.slice(
-    indexOfFirstPosition,
-    indexOfLastPosition,
-  );
-
-  const paginate = (pageNumber: number) => {
-    setCurrentPage(pageNumber);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    filter,
-    teamFilterPositionen,
-    filterFunkPositionen,
-    filterSitzplatzPositionen,
-    languageFilter,
   ]);
 
   const range = useMemo(() => {
@@ -457,14 +467,6 @@ export default function ZuweisungsSeite() {
     [computeAvailableMitarbeiter],
   );
 
-  const mitarbeiterNameMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    mitarbeiterListe.forEach((m) => {
-      if (m.mitarbeiterId) map[m.mitarbeiterId] = m.name;
-    });
-    return map;
-  }, [mitarbeiterListe]);
-
   const teamColorMap = useMemo(() => {
     const map: Record<string, string> = {};
     teams.forEach((t) => {
@@ -595,31 +597,6 @@ export default function ZuweisungsSeite() {
     } catch (error) {
       console.error("Fehler beim Speichern der Zuweisung:", error);
       handleOpenAlertModal("Fehler beim Speichern der Zuweisung.");
-    }
-  };
-
-  const handleClearPositionAssignments = async (positionsId: string) => {
-    const confirmClear = window.confirm(
-      "Möchtest du wirklich alle Zuweisungen für diese Position löschen?",
-    );
-    if (!confirmClear) return;
-
-    try {
-      const positionDocRef = doc(db, "position", positionsId);
-      await updateDoc(positionDocRef, { assignments: {} });
-
-      setAssignments((prev) => {
-        const newState = { ...prev };
-        if (newState[positionsId]) {
-          newState[positionsId] = {};
-        }
-        return newState;
-      });
-    } catch (error) {
-      console.error(error);
-      handleOpenAlertModal(
-        "Fehler beim Löschen der Zuweisungen für die Position.",
-      );
     }
   };
 
@@ -904,24 +881,14 @@ export default function ZuweisungsSeite() {
 
   return (
     <div className="p-4 bg-base-200">
-      <h2 className="text-2xl font-bold mb-2">Schichtplanung</h2>
-      <div className="flex flex-wrap items-center gap-2 mb-4">
-        <button className="btn btn-primary" onClick={handleOpenModal}>
-          Neue Position hinzufügen
-        </button>
-        <RandomAssignmentButton
-          positionen={positionen}
-          mitarbeiterListe={mitarbeiterListe}
-          assignments={assignments}
-          setAssignmentsAction={setAssignments}
-          handleOpenAlertModalAction={handleOpenAlertModal}
-          languageFilter={languageFilter}
-        />
-      </div>
       <FilterPanel
         storageKey="filterPanel:schichten"
         onClearFilters={handleClearFilters}
         positionSearch={{ value: filter, onChange: setFilter }}
+        mitarbeiterSearch={{
+          value: filterMitarbeiter,
+          onChange: setFilterMitarbeiter,
+        }}
         team={{
           value: teamFilterPositionen,
           onChange: setTeamFilterPositionen,
@@ -941,7 +908,13 @@ export default function ZuweisungsSeite() {
             checkboxClassName: "checkbox checkbox-success bg-base-100",
           },
           {
-            label: "Sitzplätze",
+            label: "Älteste",
+            checked: filterElderPositionen,
+            onChange: setFilterElderPositionen,
+            checkboxClassName: "checkbox checkbox-primary bg-base-100",
+          },
+          {
+            label: "Dauerpositionen",
             checked: filterSitzplatzPositionen,
             onChange: setFilterSitzplatzPositionen,
             checkboxClassName: "checkbox checkbox-secondary bg-base-100",
@@ -956,7 +929,18 @@ export default function ZuweisungsSeite() {
       />
 
       {teamsWithItems.length > 0 && (
-        <div className="flex flex-wrap gap-3 mb-4 text-sm">
+        <div className="flex flex-wrap gap-3 py-2">
+          <button className="btn btn-primary" onClick={handleOpenModal}>
+            Neue Position hinzufügen
+          </button>
+          <RandomAssignmentButton
+            positionen={positionen}
+            mitarbeiterListe={mitarbeiterListe}
+            assignments={assignments}
+            setAssignmentsAction={setAssignments}
+            handleOpenAlertModalAction={handleOpenAlertModal}
+            languageFilter={languageFilter}
+          />
           {teamsWithItems.map((team) => (
             <span key={team} className="flex items-center gap-1">
               <span
@@ -976,7 +960,7 @@ export default function ZuweisungsSeite() {
       {filteredPositionen.length > 0 ? (
         <div>
           {visibleDays.map((day) => {
-            const positionsWithSlots = currentPositions.filter((position) =>
+            const positionsWithSlots = filteredPositionen.filter((position) =>
               position.tags?.some((tag) => tag.tag === day),
             );
             if (positionsWithSlots.length === 0) return null;
@@ -1094,20 +1078,6 @@ export default function ZuweisungsSeite() {
                                 {position.language}
                               </span>
                             )}
-                            {position.positionsId && (
-                              <button
-                                className="btn btn-ghost btn-xs p-0 h-5 mt-0.5 text-error justify-start"
-                                title="Alle Zuweisungen dieser Position entfernen"
-                                onClick={() =>
-                                  handleClearPositionAssignments(
-                                    position.positionsId as string,
-                                  )
-                                }
-                              >
-                                <span className="icon-[tabler--user-off] size-3"></span>
-                                <span className="text-xs">Alle löschen</span>
-                              </button>
-                            )}
                           </div>
                           <div className="relative flex-1 h-12">
                             {hourTicks.map((tick) => (
@@ -1188,11 +1158,11 @@ export default function ZuweisungsSeite() {
                                   <div
                                     className={`h-full mx-1 rounded-md border px-1.5 flex items-center gap-1 overflow-hidden ${
                                       unassigned
-                                        ? "border-dashed"
+                                        ? "border-dashed border-2"
                                         : "border-solid"
                                     } ${
                                       hatDoppelschicht
-                                        ? "ring-1 ring-warning"
+                                        ? "ring-4 ring-warning"
                                         : ""
                                     }`}
                                     style={
@@ -1257,17 +1227,6 @@ export default function ZuweisungsSeite() {
               ? "Noch keine Positionen vorhanden."
               : "Keine passenden Positionen gefunden."}
           </p>
-        </div>
-      )}
-
-      {totalPositions > ITEMS_PER_PAGE && (
-        <div className="mt-4 flex justify-center">
-          <Pagination
-            itemsPerPage={ITEMS_PER_PAGE}
-            totalItems={totalPositions}
-            paginate={paginate}
-            currentPage={currentPage}
-          />
         </div>
       )}
 

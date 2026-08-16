@@ -45,7 +45,7 @@ export const ChairIcon = () => {
     <>
       <span
         className="icon-[tabler--armchair] size-5 text-grey"
-        title="Sitzplatz"
+        title="Dauerposition"
       ></span>
     </>
   );

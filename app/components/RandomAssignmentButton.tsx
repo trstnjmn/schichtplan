@@ -526,7 +526,7 @@ export default function RandomAssignmentButton({
 
   return (
     <button
-      className="btn btn-secondary w-full"
+      className="btn btn-secondary"
       onClick={handleRandomAssignment}
       aria-label="Schichten automatisch zuweisen"
     >

@@ -3,6 +3,7 @@ export interface Position {
   position: string;
   tags: DayWithTimeSlots[];
   funk: boolean;
+  elder: boolean;
   sitzplatz: boolean;
   details: string;
   team: string;
@@ -27,6 +28,7 @@ export interface Mitarbeiter {
   name: string;
   extraschicht: boolean;
   funk: boolean;
+  elder: boolean;
   verfuegbareSchichten: DayWithTimeSlots[];
   details: string;
   team: string;

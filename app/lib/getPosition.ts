@@ -37,6 +37,7 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
     positionsId: id,
     position: data.position || "",
     funk: data.funk || false,
+    elder: data.elder || false,
     sitzplatz: data.sitzplatz || false,
     details: data.details || "",
     team: data.team || "",

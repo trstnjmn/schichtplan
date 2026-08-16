@@ -35,6 +35,7 @@ const AddPosition = ({
   const [position, setPosition] = useState("");
   const [tags, setTags] = useState<DayWithTimeSlots[]>([]);
   const [funk, setFunk] = useState(false);
+  const [elder, setElder] = useState(false);
   const [sitzplatz, setSitzplatz] = useState(false);
   const [details, setDetails] = useState("");
   const [team, setTeam] = useState("");
@@ -67,6 +68,7 @@ const AddPosition = ({
       }
 
       setFunk(initialPosition.funk ?? false);
+      setElder(initialPosition.elder ?? false);
       setSitzplatz(initialPosition.sitzplatz ?? false);
       setDetails(initialPosition.details ?? "");
       setTeam(initialPosition.team ?? "");
@@ -75,6 +77,7 @@ const AddPosition = ({
       setPosition("");
       setTags(activeDays.map((day) => ({ tag: day, timeSlots: [] })));
       setFunk(false);
+      setElder(false);
       setSitzplatz(false);
       setDetails("");
       setTeam("");
@@ -113,6 +116,7 @@ const AddPosition = ({
       position,
       tags,
       funk,
+      elder,
       sitzplatz,
       details,
       team,
@@ -296,11 +300,20 @@ const AddPosition = ({
               <div className="flex items-center gap-1">
                 <input
                   type="checkbox"
+                  className="checkbox checkbox-primary bg-base-100"
+                  checked={elder}
+                  onChange={(e) => setElder(e.target.checked)}
+                />
+                <label className="label-text">Ältester</label>
+              </div>
+              <div className="flex items-center gap-1">
+                <input
+                  type="checkbox"
                   className="checkbox checkbox-secondary bg-base-100"
                   checked={sitzplatz}
                   onChange={(e) => setSitzplatz(e.target.checked)}
                 />
-                <label className="label-text">Sitzplatz</label>
+                <label className="label-text">Dauerposition</label>
               </div>
             </div>
             <div>

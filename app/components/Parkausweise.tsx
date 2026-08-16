@@ -6,7 +6,6 @@ import { auth } from "@/app/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
-import SearchInput from "@/app/components/SearchInput";
 import SortableTh from "@/app/components/SortableTh";
 import {
   useSortable,
@@ -27,6 +26,8 @@ interface ParkausweiseProps extends PositionenTableProps {
   viewMode: "grid" | "list";
   dayFilter: string | null;
   onDayFilterChange: (value: string | null) => void;
+  searchTermPosition: string;
+  searchTermMitarbeiter: string;
 }
 
 const Parkausweise: React.FC<ParkausweiseProps> = ({
@@ -34,13 +35,14 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   mitarbeiterListe,
   teamFilterPositionen,
   languageFilter,
+  searchTermPosition,
+  searchTermMitarbeiter,
   viewMode,
   dayFilter,
   onDayFilterChange,
 }) => {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
 
   useEffect(() => {
@@ -150,12 +152,18 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   }, [earlyMorningShifts, getAssignedMitarbeiterName]);
 
   const filteredShifts = useMemo(() => {
-    if (!searchTerm.trim()) return shiftsWithNames;
-    const term = searchTerm.trim().toLowerCase();
-    return shiftsWithNames.filter((shift) =>
-      shift.assignedName.toLowerCase().includes(term),
+    const positionTerm = searchTermPosition.trim().toLowerCase();
+    const mitarbeiterTerm = searchTermMitarbeiter.trim().toLowerCase();
+    return shiftsWithNames.filter(
+      (shift) =>
+        (!positionTerm ||
+          shift.positionDetails.position
+            .toLowerCase()
+            .includes(positionTerm)) &&
+        (!mitarbeiterTerm ||
+          shift.assignedName.toLowerCase().includes(mitarbeiterTerm)),
     );
-  }, [shiftsWithNames, searchTerm]);
+  }, [shiftsWithNames, searchTermPosition, searchTermMitarbeiter]);
 
   const displayedShifts = useMemo(() => {
     return getSorted(filteredShifts, (a, b) => {
@@ -368,13 +376,6 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
             Als Tabelle herunterladen
           </button>
         )}
-      </div>
-      <div className="w-full max-w-md mb-4">
-        <SearchInput
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          placeholder="Nach Mitarbeiter suchen..."
-        />
       </div>
       {isAdmin && (
         <div className="card bg-base-100 shadow-xl p-4">

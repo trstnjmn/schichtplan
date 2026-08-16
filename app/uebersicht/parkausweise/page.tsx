@@ -2,10 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Parkausweise from "@/app/components/Parkausweise";
-import TeamFilter from "@/app/components/TeamFilter";
-import LanguageFilter from "@/app/components/LanguageFilter";
+import FilterPanel from "@/app/components/FilterPanel";
 import ViewToggle from "@/app/components/ViewToggle";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
@@ -15,12 +13,17 @@ export default function ParkausweisePage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
+  const [searchTermPosition, setSearchTermPosition] = useState<string>("");
+  const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
+    useState<string>("");
   const [viewMode, setViewMode] = useViewMode("viewMode:parkausweise");
   const [dayFilter, setDayFilter] = useState<string | null>(null);
 
   const handleClearFilters = () => {
     setTeamFilterPositionen("");
     setLanguageFilter("");
+    setSearchTermPosition("");
+    setSearchTermMitarbeiter("");
     setDayFilter(null);
   };
 
@@ -42,31 +45,37 @@ export default function ParkausweisePage() {
   return (
     <>
       {settings?.active || isAdmin ? (
-        <div className="p-4 bg-base-200">
+        <div className="p-2 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">Übersicht Parkausweise</h2>
-          <div className="flex flex-wrap items-start gap-2 mb-2">
-            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 flex-1">
-              <div className="col-span-2 md:col-span-1 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <TeamFilter
-                  filterValue={teamFilterPositionen}
-                  onChange={setTeamFilterPositionen}
-                  showUnassigned
-                />
-              </div>
-
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-              />
+          <FilterPanel
+            storageKey="filterPanel:parkausweise"
+            onClearFilters={handleClearFilters}
+            positionSearch={{
+              value: searchTermPosition,
+              onChange: setSearchTermPosition,
+            }}
+            mitarbeiterSearch={{
+              value: searchTermMitarbeiter,
+              onChange: setSearchTermMitarbeiter,
+            }}
+            team={{
+              value: teamFilterPositionen,
+              onChange: setTeamFilterPositionen,
+              showUnassigned: true,
+            }}
+            language={{ value: languageFilter, onChange: setLanguageFilter }}
+          >
+            <div className="flex items-center">
               <ViewToggle viewMode={viewMode} onChange={setViewMode} />
             </div>
-          </div>
+          </FilterPanel>
           <Parkausweise
             positionenListe={positionenListe}
             mitarbeiterListe={mitarbeiterListe}
             teamFilterPositionen={teamFilterPositionen}
             languageFilter={languageFilter}
+            searchTermPosition={searchTermPosition}
+            searchTermMitarbeiter={searchTermMitarbeiter}
             viewMode={viewMode}
             dayFilter={dayFilter}
             onDayFilterChange={setDayFilter}
