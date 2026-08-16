@@ -13,8 +13,6 @@ interface MitarbeiterCSVRow {
   Team?: string;
   extraschicht?: string;
   funk?: string;
-  raeumungsposition?: string;
-  elder?: string;
   languages?: string;
   Freitag_Slots?: string;
   Samstag_Slots?: string;
@@ -195,10 +193,6 @@ const ImportCSVToFirebase = () => {
                 ? row.extraschicht.toLowerCase() === "ja"
                 : false,
               funk: row.funk ? row.funk.toLowerCase() === "ja" : false,
-              raeumungsposition: row.raeumungsposition
-                ? row.raeumungsposition.toLowerCase() === "ja"
-                : false,
-              elder: row.elder ? row.elder.toLowerCase() === "ja" : false,
               verfuegbareSchichten: verfuegbareSchichten,
               details: row.details || "",
               team: mitarbeiterTeamName,

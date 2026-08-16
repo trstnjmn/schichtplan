@@ -10,7 +10,6 @@ import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
-import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 export default function SchichtenPage() {
   const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
@@ -19,9 +18,6 @@ export default function SchichtenPage() {
   const [searchTermPositionen, setSearchTermPositionen] = useState<string>("");
   const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
   const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
-  const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
-    useState(false);
-  const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
   const [languageFilter, setLanguageFilter] = useState("");
@@ -36,8 +32,6 @@ export default function SchichtenPage() {
     setLanguageFilter("");
     setShowUnassignedOnly(false);
     setFilterFunkPositionen(false);
-    setFilterRaeumungspositionen(false);
-    setFilterElderPositionen(false);
     setFilterSitzplatzPositionen(false);
     setShowActiveOnly(false);
     setDayFilter("");
@@ -122,7 +116,7 @@ export default function SchichtenPage() {
                   onChange={(e) => setDayFilter(e.target.value)}
                 >
                   <option value="">Alle Tage</option>
-                  {weekdays.map((day) => (
+                  {settings?.activeDays?.map((day) => (
                     <option key={day} value={day}>
                       {day}
                     </option>
@@ -169,30 +163,6 @@ export default function SchichtenPage() {
                 />
                 Funkpositionen
               </label>
-              {settings?.raeumungActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-warning bg-base-100"
-                    checked={filterRaeumungspositionen}
-                    onChange={(e) =>
-                      setFilterRaeumungspositionen(e.target.checked)
-                    }
-                  />
-                  Räumungspositionen
-                </label>
-              )}
-              {isAdmin && settings?.eldersActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-info bg-base-100"
-                    checked={filterElderPositionen}
-                    onChange={(e) => setFilterElderPositionen(e.target.checked)}
-                  />
-                  Ältestenpositionen
-                </label>
-              )}
               <label className="flex items-center gap-1">
                 <input
                   type="checkbox"
@@ -214,14 +184,13 @@ export default function SchichtenPage() {
             teamFilterPositionen={teamFilterPositionen}
             searchTerm={searchTermPositionen}
             filterFunk={filterFunkPositionen}
-            filterRaeumungsposition={filterRaeumungspositionen}
-            filterElder={filterElderPositionen}
             filterSitzplatz={filterSitzplatzPositionen}
             languageFilter={languageFilter}
             showActiveOnly={showActiveOnly}
             viewMode={viewMode}
             dayFilter={dayFilter}
             timeFilter={timeFilter}
+            activeDays={settings?.activeDays}
           />
         </div>
       ) : (

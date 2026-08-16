@@ -19,12 +19,10 @@ import { useData } from "@/app/lib/DataProvider";
 const ITEMS_PER_PAGE = 24;
 
 export default function MitarbeiterSeite() {
-  const { mitarbeiterListe: mitarbeiter, settings, dataLoaded } = useData();
+  const { mitarbeiterListe: mitarbeiter, dataLoaded } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterExtraschicht, setFilterExtraschicht] = useState(false);
   const [filterFunk, setFilterFunk] = useState(false);
-  const [filterRaeumungsposition, setFilterRaeumungsposition] = useState(false);
-  const [filterElder, setFilterElder] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMitarbeiter, setEditingMitarbeiter] = useState<
     Mitarbeiter | undefined
@@ -38,8 +36,6 @@ export default function MitarbeiterSeite() {
     setSearchTerm("");
     setFilterExtraschicht(false);
     setFilterFunk(false);
-    setFilterRaeumungsposition(false);
-    setFilterElder(false);
     setTeamFilterPositionen("");
     setLanguageFilter("");
   };
@@ -68,14 +64,7 @@ export default function MitarbeiterSeite() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [
-    searchTerm,
-    filterExtraschicht,
-    filterFunk,
-    filterRaeumungsposition,
-    filterElder,
-    teamFilterPositionen,
-  ]);
+  }, [searchTerm, filterExtraschicht, filterFunk, teamFilterPositionen]);
 
   const filteredMitarbeiter = useMemo(() => {
     return mitarbeiter
@@ -103,8 +92,6 @@ export default function MitarbeiterSeite() {
               : true) &&
           (filterExtraschicht ? item.extraschicht : true) &&
           (filterFunk ? item.funk : true) &&
-          (filterRaeumungsposition ? item.raeumungsposition : true) &&
-          (filterElder ? item.elder : true) &&
           normalizedName
             .toLowerCase()
             .includes(normalizedSearchTerm.toLowerCase())
@@ -120,8 +107,6 @@ export default function MitarbeiterSeite() {
     searchTerm,
     filterExtraschicht,
     filterFunk,
-    filterRaeumungsposition,
-    filterElder,
     teamFilterPositionen,
     languageFilter,
   ]);
@@ -275,30 +260,6 @@ export default function MitarbeiterSeite() {
             />
             Funkpositionen
           </label>
-
-          {settings?.raeumungActive && (
-            <label className="flex flex-row gap-1">
-              <input
-                className="checkbox checkbox-warning bg-base-100"
-                type="checkbox"
-                checked={filterRaeumungsposition}
-                onChange={(e) => setFilterRaeumungsposition(e.target.checked)}
-              />
-              Räumungshelfer
-            </label>
-          )}
-
-          {settings?.eldersActive && (
-            <label className="flex flex-row gap-1">
-              <input
-                className="checkbox checkbox-info bg-base-100"
-                type="checkbox"
-                checked={filterElder}
-                onChange={(e) => setFilterElder(e.target.checked)}
-              />
-              Ältester
-            </label>
-          )}
           <div className="col-span-2 flex items-center">
             <ViewToggle viewMode={viewMode} onChange={setViewMode} />
           </div>

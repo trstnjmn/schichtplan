@@ -53,8 +53,6 @@ interface SlotInfo {
   bis: string;
   team: string;
   funk: boolean;
-  raeumungsposition: boolean;
-  elder: boolean;
   language: string;
 }
 
@@ -167,7 +165,7 @@ export default function RandomAssignmentButton({
 
     const allSlots: SlotInfo[] = [];
     positionen.forEach((pos) => {
-      if (pos.raeumungsposition || !pos.positionsId || !pos.tags) return;
+      if (!pos.positionsId || !pos.tags) return;
       if (
         normalizedLanguageFilter &&
         normalizedLanguageFilter !== "keine sprache" &&
@@ -191,8 +189,6 @@ export default function RandomAssignmentButton({
             bis: ts.bis,
             team: pos.team || "",
             funk: pos.funk || false,
-            raeumungsposition: pos.raeumungsposition || false,
-            elder: pos.elder || false,
             language: pos.language || "",
           });
         });
@@ -229,7 +225,6 @@ export default function RandomAssignmentButton({
       // Criteria match
       if (slot.team && m.team !== slot.team) return false;
       if (slot.funk && !m.funk) return false;
-      if (slot.elder && !m.elder) return false;
       if (
         slot.language &&
         !m.languages?.some(

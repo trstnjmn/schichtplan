@@ -11,8 +11,6 @@ interface PositionCSVRow {
   Position?: string;
   Team?: string;
   Funk?: string;
-  Raeumungsposition?: string;
-  Elder?: string;
   Language?: string;
   Details?: string;
   Wegweiser?: string;
@@ -186,10 +184,6 @@ const ImportPositionsCSVToFirebase = () => {
               position: positionName,
               tags: positionTags,
               funk: row.Funk ? row.Funk.toLowerCase() === "ja" : false,
-              raeumungsposition: row.Raeumungsposition
-                ? row.Raeumungsposition.toLowerCase() === "ja"
-                : false,
-              elder: row.Elder ? row.Elder.toLowerCase() === "ja" : false,
               details: row.Details || "",
               team: teamFromCSV,
               wegweiser: row.Wegweiser || "",

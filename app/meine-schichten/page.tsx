@@ -13,13 +13,7 @@ import { useTime } from "@/app/lib/useTime";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import RichTextContent from "@/app/components/RichTextContent";
 import OnboardingHint from "@/app/components/OnboardingHint";
-import {
-  ChairIcon,
-  ElderIcon,
-  ExtraSchichtIcon,
-  FunkIcon,
-  RaeumungspositionIcon,
-} from "@/app/components/Icons";
+import { ChairIcon, ExtraSchichtIcon, FunkIcon } from "@/app/components/Icons";
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
   GET_DAY_TO_INDEX,
@@ -108,6 +102,8 @@ export default function MeineSchichten() {
   const zuweisungen = useMemo<Zuweisung[]>(() => {
     if (!selectedMitarbeiter?.mitarbeiterId) return [];
 
+    const activeDaySet = new Set(settings?.activeDays || []);
+
     const collected: Zuweisung[] = [];
     positionenListe.forEach((pos) => {
       if (!pos.assignments) return;
@@ -120,6 +116,7 @@ export default function MeineSchichten() {
             assignedValue.mitarbeiterId === selectedMitarbeiter.mitarbeiterId
           ) {
             const [dayTag, timeSlotIndexStr] = timeSlotKey.split("-");
+            if (activeDaySet.size > 0 && !activeDaySet.has(dayTag)) return;
             const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
             const dayDetails = pos.tags?.find((tag) => tag.tag === dayTag);
             if (dayDetails?.timeSlots?.[timeSlotIndex]) {
@@ -143,7 +140,7 @@ export default function MeineSchichten() {
     });
 
     return collected;
-  }, [selectedMitarbeiter, positionenListe]);
+  }, [selectedMitarbeiter, positionenListe, settings?.activeDays]);
 
   const zuweisungenNachTag = useMemo(() => {
     const grouped: { tag: string; zuweisungen: Zuweisung[] }[] = [];
@@ -329,8 +326,6 @@ export default function MeineSchichten() {
       <OnboardingHint
         key={hintKey}
         isAdmin={false}
-        raeumungActive={settings?.raeumungActive}
-        eldersActive={settings?.eldersActive}
         title="Willkommen beim Schichtplan!"
         hints={[
           "Suche oben deinen Namen im Dropdown aus.",
@@ -362,22 +357,6 @@ export default function MeineSchichten() {
             Das Icon: <ChairIcon /> bedeutet, dass dies eine reservierte feste
             Sitzposition ist.
           </>,
-          ...(settings?.raeumungActive
-            ? [
-                <>
-                  Das Icon: <RaeumungspositionIcon /> bedeutet, dass dies eine
-                  Position für Räumungshelfer ist.
-                </>,
-              ]
-            : []),
-          ...(settings?.eldersActive
-            ? [
-                <>
-                  Das Icon: <ElderIcon /> bedeutet, dass dies eine Schicht nur
-                  für Älteste ist.
-                </>,
-              ]
-            : []),
           "Unten siehst du die offenen Schichten deines Teams.",
         ]}
       />
@@ -393,19 +372,13 @@ export default function MeineSchichten() {
 
       {selectedMitarbeiter && (
         <div className="flex flex-col gap-4">
-          <div className="bg-base-100 rounded-xl shadow p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-bold">{selectedMitarbeiter.name}</h2>
-              <div className="flex flex-row gap-2">
-                {selectedMitarbeiter.funk && <FunkIcon />}
-                {selectedMitarbeiter.raeumungsposition && (
-                  <RaeumungspositionIcon />
-                )}
-                {selectedMitarbeiter.elder && <ElderIcon />}
-                {selectedMitarbeiter.extraschicht && <ExtraSchichtIcon />}
-              </div>
+          <div className="bg-base-100 rounded-xl shadow p-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">{selectedMitarbeiter.name}</h2>
+            <div className="flex flex-row gap-2">
+              {selectedMitarbeiter.funk && <FunkIcon />}
+              {selectedMitarbeiter.extraschicht && <ExtraSchichtIcon />}
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm mt-1">
+            <div className="w-full flex flex-wrap gap-x-6 gap-y-1 text-sm">
               <span>
                 <span className="font-semibold">Team:</span>{" "}
                 {selectedMitarbeiter.team || "-"}
@@ -416,353 +389,355 @@ export default function MeineSchichten() {
               </span>
             </div>
             <div
-              className="w-full h-1 rounded-lg mt-3"
+              className="w-full h-1 rounded-lg"
               style={{ backgroundColor: employeeTeam?.color || "#000000" }}
             ></div>
           </div>
 
-          {currentActiveShift && (
-            <div className="bg-green-200 text-black p-3 rounded-xl text-lg">
-              Deine aktuelle Schicht{" "}
-              <span className="font-bold">
-                {currentActiveShift.position.position}
-              </span>{" "}
-              ist jetzt von{" "}
-              <span className="font-bold">
-                {currentActiveShift.timeSlot.von} -{" "}
-                {currentActiveShift.timeSlot.bis}
-              </span>{" "}
-              Uhr
-            </div>
-          )}
-          {nextShiftData.found &&
-            nextShiftData.minutes !== null &&
-            nextShiftData.minutes <= 60 && (
-              <div
-                className="bg-blue-200 text-black p-3 rounded-xl text-lg"
-                role="alert"
-              >
-                Deine nächste Schicht{" "}
-                <span className="font-bold">{nextShiftData.positionName}</span>{" "}
-                beginnt in{" "}
-                <span className="font-bold">
-                  {nextShiftData.minutes} Minuten.
-                </span>
-              </div>
-            )}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+            <div className="xl:col-span-2 flex flex-col gap-4">
+              {currentActiveShift && (
+                <div className="bg-green-200 text-black p-3 rounded-xl text-lg">
+                  Deine aktuelle Schicht{" "}
+                  <span className="font-bold">
+                    {currentActiveShift.position.position}
+                  </span>{" "}
+                  ist jetzt von{" "}
+                  <span className="font-bold">
+                    {currentActiveShift.timeSlot.von} -{" "}
+                    {currentActiveShift.timeSlot.bis}
+                  </span>{" "}
+                  Uhr
+                </div>
+              )}
+              {nextShiftData.found &&
+                nextShiftData.minutes !== null &&
+                nextShiftData.minutes <= 60 && (
+                  <div
+                    className="bg-blue-200 text-black p-3 rounded-xl text-lg"
+                    role="alert"
+                  >
+                    Deine nächste Schicht{" "}
+                    <span className="font-bold">
+                      {nextShiftData.positionName}
+                    </span>{" "}
+                    beginnt in{" "}
+                    <span className="font-bold">
+                      {nextShiftData.minutes} Minuten.
+                    </span>
+                  </div>
+                )}
 
-          <div className="bg-base-100 rounded-xl shadow overflow-hidden">
-            <div className="px-4 py-3 border-b border-base-200">
-              <h2 className="font-bold text-lg">Meine Schichten</h2>
-            </div>
-            {zuweisungen.length > 0 ? (
-              <div className="divide-y divide-base-200">
-                {zuweisungenNachTag.map((gruppe) => (
-                  <div key={gruppe.tag}>
-                    <div className="px-4 py-2 bg-base-200 font-semibold text-sm uppercase tracking-wide">
-                      {gruppe.tag}
-                    </div>
-                    {gruppe.zuweisungen.map((zuweisung) => {
-                      const index = zuweisungen.indexOf(zuweisung);
-                      const isActive = isCurrentTimeSlotActive(
-                        zuweisung,
-                        currentTime,
-                      );
-                      const isNext =
-                        nextShiftData.found &&
-                        !isActive &&
-                        nextShiftData.minutes !== null &&
-                        nextShiftData.minutes <= 60 &&
-                        zuweisung.timeSlotKey === nextShiftData.timeSlotKey;
-                      const { vor, nach } = getVorNachMitarbeiter(zuweisung);
+              <div className="bg-base-100 rounded-xl shadow overflow-hidden">
+                <div className="px-3 py-2 border-b border-base-200">
+                  <h2 className="font-bold">Meine Schichten</h2>
+                </div>
+                {zuweisungen.length > 0 ? (
+                  <div className="divide-y divide-base-200">
+                    {zuweisungenNachTag.map((gruppe) => (
+                      <div key={gruppe.tag}>
+                        <div className="px-3 py-1.5 bg-base-200 font-semibold text-xs uppercase tracking-wide">
+                          {gruppe.tag}
+                        </div>
+                        {gruppe.zuweisungen.map((zuweisung) => {
+                          const index = zuweisungen.indexOf(zuweisung);
+                          const isActive = isCurrentTimeSlotActive(
+                            zuweisung,
+                            currentTime,
+                          );
+                          const isNext =
+                            nextShiftData.found &&
+                            !isActive &&
+                            nextShiftData.minutes !== null &&
+                            nextShiftData.minutes <= 60 &&
+                            zuweisung.timeSlotKey === nextShiftData.timeSlotKey;
+                          const { vor, nach } =
+                            getVorNachMitarbeiter(zuweisung);
 
-                      return (
-                        <div key={zuweisung.timeSlotKey}>
-                          <div
-                            className={`flex items-center justify-between gap-2 px-4 py-3 cursor-pointer hover:bg-base-200 ${
-                              isActive
-                                ? "bg-green-200 text-black hover:bg-green-300"
-                                : isNext
-                                  ? "bg-blue-200 text-black hover:bg-blue-300"
-                                  : ""
-                            }`}
-                            onClick={() => openModal(index)}
-                            title="Klicke um mehr anzuzeigen"
-                          >
-                            <div className="flex flex-col min-w-0">
-                              <span className="font-bold">
-                                {zuweisung.position?.position}
-                              </span>
-                              <span className="text-sm">
-                                {zuweisung.timeSlot.von} -{" "}
-                                {zuweisung.timeSlot.bis} Uhr
-                              </span>
-                              {(vor || nach) && (
-                                <span className="text-sm text-base-content/70">
-                                  {vor && (
-                                    <>
-                                      <span className="font-semibold">
-                                        Vor:{" "}
-                                      </span>
-                                      {vor}
-                                    </>
-                                  )}
-                                  {vor && nach && " · "}
-                                  {nach && (
-                                    <>
-                                      <span className="font-semibold">
-                                        Nach:{" "}
-                                      </span>
-                                      {nach}
-                                    </>
-                                  )}
-                                </span>
-                              )}
-                              {zuweisung.position?.wegweiser && (
-                                <span className="text-sm text-base-content/70">
-                                  <span className="font-semibold">Wo: </span>
-                                  {renderDetailsWithLineBreaks(
-                                    zuweisung.position?.wegweiser,
-                                  )}
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex flex-row gap-1">
-                              {zuweisung.position?.raeumungsposition && (
-                                <RaeumungspositionIcon />
-                              )}
-                              {zuweisung.position?.sitzplatz && <ChairIcon />}
-                              {zuweisung.position?.funk && <FunkIcon />}
-                              {zuweisung.position?.elder && <ElderIcon />}
-                            </div>
-                          </div>
-
-                          {openModalIndex === index && (
-                            <div
-                              className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
-                              onClick={closeModal}
-                            >
+                          return (
+                            <div key={zuweisung.timeSlotKey}>
                               <div
-                                className="modal-content"
-                                onClick={(e) => e.stopPropagation()}
-                                ref={modalRef}
+                                className={`flex items-center justify-between gap-2 px-3 py-2 cursor-pointer hover:bg-base-200 ${
+                                  isActive
+                                    ? "bg-green-200 text-black hover:bg-green-300"
+                                    : isNext
+                                      ? "bg-blue-200 text-black hover:bg-blue-300"
+                                      : ""
+                                }`}
+                                onClick={() => openModal(index)}
+                                title="Klicke um mehr anzuzeigen"
                               >
-                                <div className="modal-header">
-                                  <h1 className="modal-title">
+                                <div className="flex flex-col min-w-0">
+                                  <span className="font-bold">
                                     {zuweisung.position?.position}
-                                  </h1>
-                                  <button
-                                    type="button"
-                                    className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-                                    aria-label="Schließen"
-                                    onClick={closeModal}
-                                  >
-                                    <span className="icon-[tabler--x] size-4"></span>
-                                  </button>
+                                  </span>
+                                  <span className="text-sm">
+                                    {zuweisung.timeSlot.von} -{" "}
+                                    {zuweisung.timeSlot.bis} Uhr
+                                  </span>
+                                  {(vor || nach) && (
+                                    <span className="text-sm text-base-content/70">
+                                      {vor && (
+                                        <>
+                                          <span className="font-semibold">
+                                            Vor:{" "}
+                                          </span>
+                                          {vor}
+                                        </>
+                                      )}
+                                      {vor && nach && " · "}
+                                      {nach && (
+                                        <>
+                                          <span className="font-semibold">
+                                            Nach:{" "}
+                                          </span>
+                                          {nach}
+                                        </>
+                                      )}
+                                    </span>
+                                  )}
+                                  {zuweisung.position?.wegweiser && (
+                                    <span className="text-sm text-base-content/70">
+                                      <span className="font-semibold">
+                                        Wo:{" "}
+                                      </span>
+                                      {renderDetailsWithLineBreaks(
+                                        zuweisung.position?.wegweiser,
+                                      )}
+                                    </span>
+                                  )}
                                 </div>
-                                <div className="modal-body flex flex-col gap-2">
-                                  <div className="flex flex-col gap-2">
-                                    <p>
-                                      <span className="font-bold">Zeit: </span>
-                                      {zuweisung.tag}: {zuweisung.timeSlot.von}{" "}
-                                      - {zuweisung.timeSlot.bis} Uhr
-                                    </p>
-                                    <p>
-                                      <span className="font-bold">Team: </span>
-                                      {zuweisung.position?.team || "-"}
-                                    </p>
-                                    {zuweisung.position?.language && (
-                                      <p>
-                                        <span className="font-bold">
-                                          Sprache:{" "}
-                                        </span>
-                                        {zuweisung.position?.language}
-                                      </p>
-                                    )}
-                                    <div className="flex flex-row gap-2">
-                                      {zuweisung.position
-                                        ?.raeumungsposition && (
-                                        <p className="flex gap-1">
-                                          <span className="font-semibold">
-                                            Räumungsposition:
-                                          </span>
-                                          <RaeumungspositionIcon />
-                                        </p>
-                                      )}
-                                      {zuweisung.position?.funk && (
-                                        <p className="flex gap-1">
-                                          <span className="font-semibold">
-                                            Funkposition:
-                                          </span>
-                                          <FunkIcon />
-                                        </p>
-                                      )}
-                                      {zuweisung.position?.elder && (
-                                        <p className="flex gap-1">
-                                          <span className="font-semibold">
-                                            Nur Älteste:
-                                          </span>
-                                          <ElderIcon />
-                                        </p>
-                                      )}
-                                    </div>
-                                    {zuweisung.position?.wegweiser && (
-                                      <div className="flex flex-col">
-                                        <p className="font-semibold">
-                                          Wegweiser:
-                                        </p>
-                                        {renderDetailsWithLineBreaks(
-                                          zuweisung.position?.wegweiser,
-                                        )}
-                                      </div>
-                                    )}
-                                    {zuweisung.position?.details &&
-                                      zuweisung.position?.details !==
-                                        "<p></p>" && (
-                                        <div className="flex flex-col">
-                                          <p className="font-semibold">
-                                            Hinweis:
-                                          </p>
-                                          <RichTextContent
-                                            content={
-                                              zuweisung.position?.details
-                                            }
-                                          />
-                                        </div>
-                                      )}
-                                    {(() => {
-                                      const positionTeam = teams.find(
-                                        (t) =>
-                                          t.team === zuweisung.position?.team,
-                                      );
-                                      if (
-                                        !positionTeam ||
-                                        !positionTeam.links ||
-                                        positionTeam.links.length === 0
-                                      )
-                                        return null;
-                                      return (
-                                        <div className="flex flex-col">
-                                          <p className="font-semibold">
-                                            Wichtige Links ({positionTeam.team}
-                                            ):
-                                          </p>
-                                          <div className="flex flex-col gap-2">
-                                            {positionTeam.links.map(
-                                              (link, linkIndex) => (
-                                                <a
-                                                  key={linkIndex}
-                                                  href={link.link}
-                                                  target="_blank"
-                                                  rel="noopener noreferrer"
-                                                  className="link link-primary"
-                                                >
-                                                  {link.title}
-                                                </a>
-                                              ),
-                                            )}
-                                          </div>
-                                        </div>
-                                      );
-                                    })()}
-                                  </div>
-                                </div>
-                                <div className="p-4 flex justify-end gap-2 shrink-0">
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    onClick={closeModal}
-                                  >
-                                    Schließen
-                                  </button>
+                                <div className="flex flex-row gap-1">
+                                  {zuweisung.position?.sitzplatz && (
+                                    <ChairIcon />
+                                  )}
+                                  {zuweisung.position?.funk && <FunkIcon />}
                                 </div>
                               </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="p-4">Keine Schichten zugewiesen.</p>
-            )}
-          </div>
 
-          <div className="bg-base-100 rounded-xl shadow overflow-hidden">
-            <div className="px-4 py-3 border-b border-base-200">
-              <h2 className="font-bold text-lg">Informationen</h2>
-            </div>
-            <div className="divide-y divide-base-200">
-              <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-1">
-                <span className="font-semibold">Team</span>
-                <span>{selectedMitarbeiter.team || "-"}</span>
-              </div>
-              <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-1">
-                <span className="font-semibold">Sprache</span>
-                <span>{selectedMitarbeiter.languages?.join(", ") || "-"}</span>
-              </div>
-              {employeeTeam && employeeTeam.links.length > 0 && (
-                <div className="px-4 py-2">
-                  <span className="font-semibold">Wichtige Links</span>
-                  <div className="flex flex-col gap-1 mt-1">
-                    {employeeTeam.links.map((link, linkIndex) => (
-                      <a
-                        key={linkIndex}
-                        href={link.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link link-primary"
-                      >
-                        {link.title}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {selectedMitarbeiter.details && (
-                <div className="px-4 py-2">
-                  <span className="font-semibold">Details</span>
-                  <p className="mt-1">{selectedMitarbeiter.details}</p>
-                </div>
-              )}
-              <div className="px-4 py-2">
-                <span className="font-semibold">Verfügbare Zeiten</span>
-                {selectedMitarbeiter.verfuegbareSchichten?.length > 0 ? (
-                  <div className="flex flex-col gap-1 mt-1">
-                    {selectedMitarbeiter.verfuegbareSchichten.map((day) => (
-                      <div
-                        key={day.tag}
-                        className="flex flex-wrap items-center"
-                      >
-                        <span className="font-semibold mr-1">{day.tag}:</span>
-                        {day.timeSlots.map((ts, i) => (
-                          <span key={`${day.tag}-${i}`}>
-                            {ts.von} - {ts.bis}
-                            {i < day.timeSlots.length - 1 && ", "}
-                          </span>
-                        ))}
+                              {openModalIndex === index && (
+                                <div
+                                  className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+                                  onClick={closeModal}
+                                >
+                                  <div
+                                    className="modal-content"
+                                    onClick={(e) => e.stopPropagation()}
+                                    ref={modalRef}
+                                  >
+                                    <div className="modal-header">
+                                      <h1 className="modal-title">
+                                        {zuweisung.position?.position}
+                                      </h1>
+                                      <button
+                                        type="button"
+                                        className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+                                        aria-label="Schließen"
+                                        onClick={closeModal}
+                                      >
+                                        <span className="icon-[tabler--x] size-4"></span>
+                                      </button>
+                                    </div>
+                                    <div className="modal-body flex flex-col gap-2">
+                                      <div className="flex flex-col gap-2">
+                                        <p>
+                                          <span className="font-bold">
+                                            Zeit:{" "}
+                                          </span>
+                                          {zuweisung.tag}:{" "}
+                                          {zuweisung.timeSlot.von} -{" "}
+                                          {zuweisung.timeSlot.bis} Uhr
+                                        </p>
+                                        <p>
+                                          <span className="font-bold">
+                                            Team:{" "}
+                                          </span>
+                                          {zuweisung.position?.team || "-"}
+                                        </p>
+                                        {zuweisung.position?.language && (
+                                          <p>
+                                            <span className="font-bold">
+                                              Sprache:{" "}
+                                            </span>
+                                            {zuweisung.position?.language}
+                                          </p>
+                                        )}
+                                        <div className="flex flex-row gap-2">
+                                          {zuweisung.position?.funk && (
+                                            <p className="flex gap-1">
+                                              <span className="font-semibold">
+                                                Funkposition:
+                                              </span>
+                                              <FunkIcon />
+                                            </p>
+                                          )}
+                                        </div>
+                                        {zuweisung.position?.wegweiser && (
+                                          <div className="flex flex-col">
+                                            <p className="font-semibold">
+                                              Wegweiser:
+                                            </p>
+                                            {renderDetailsWithLineBreaks(
+                                              zuweisung.position?.wegweiser,
+                                            )}
+                                          </div>
+                                        )}
+                                        {zuweisung.position?.details &&
+                                          zuweisung.position?.details !==
+                                            "<p></p>" && (
+                                            <div className="flex flex-col">
+                                              <p className="font-semibold">
+                                                Hinweis:
+                                              </p>
+                                              <RichTextContent
+                                                content={
+                                                  zuweisung.position?.details
+                                                }
+                                              />
+                                            </div>
+                                          )}
+                                        {(() => {
+                                          const positionTeam = teams.find(
+                                            (t) =>
+                                              t.team ===
+                                              zuweisung.position?.team,
+                                          );
+                                          if (
+                                            !positionTeam ||
+                                            !positionTeam.links ||
+                                            positionTeam.links.length === 0
+                                          )
+                                            return null;
+                                          return (
+                                            <div className="flex flex-col">
+                                              <p className="font-semibold">
+                                                Wichtige Links (
+                                                {positionTeam.team}):
+                                              </p>
+                                              <div className="flex flex-col gap-2">
+                                                {positionTeam.links.map(
+                                                  (link, linkIndex) => (
+                                                    <a
+                                                      key={linkIndex}
+                                                      href={link.link}
+                                                      target="_blank"
+                                                      rel="noopener noreferrer"
+                                                      className="link link-primary"
+                                                    >
+                                                      {link.title}
+                                                    </a>
+                                                  ),
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        })()}
+                                      </div>
+                                    </div>
+                                    <div className="p-4 flex justify-end gap-2 shrink-0">
+                                      <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={closeModal}
+                                      >
+                                        Schließen
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm opacity-60 mt-1">
-                    Keine Zeiten hinterlegt.
-                  </p>
+                  <p className="p-4">Keine Schichten zugewiesen.</p>
                 )}
               </div>
             </div>
-          </div>
 
-          <div>
-            <h2 className="font-bold text-lg mb-2">
-              Offene Schichten meines Teams
-            </h2>
-            <OffeneSchichtenKarten
-              positionenListe={positionenListe}
-              team={selectedMitarbeiter.team || ""}
-            />
+            <div className="flex flex-col gap-4">
+              <div className="bg-base-100 rounded-xl shadow overflow-hidden">
+                <div className="px-3 py-2 border-b border-base-200">
+                  <h2 className="font-bold">Informationen</h2>
+                </div>
+                <div className="divide-y divide-base-200">
+                  <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-semibold">Team</span>
+                    <span>{selectedMitarbeiter.team || "-"}</span>
+                  </div>
+                  <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-semibold">Sprache</span>
+                    <span>
+                      {selectedMitarbeiter.languages?.join(", ") || "-"}
+                    </span>
+                  </div>
+                  {employeeTeam && employeeTeam.links.length > 0 && (
+                    <div className="px-3 py-1.5">
+                      <span className="font-semibold">Wichtige Links</span>
+                      <div className="flex flex-col gap-1 mt-1">
+                        {employeeTeam.links.map((link, linkIndex) => (
+                          <a
+                            key={linkIndex}
+                            href={link.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link link-primary"
+                          >
+                            {link.title}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {selectedMitarbeiter.details && (
+                    <div className="px-3 py-1.5">
+                      <span className="font-semibold">Details</span>
+                      <p className="mt-1">{selectedMitarbeiter.details}</p>
+                    </div>
+                  )}
+                  <div className="px-3 py-1.5">
+                    <span className="font-semibold">Verfügbare Zeiten</span>
+                    {selectedMitarbeiter.verfuegbareSchichten?.length > 0 ? (
+                      <div className="flex flex-col gap-1 mt-1">
+                        {selectedMitarbeiter.verfuegbareSchichten.map((day) => (
+                          <div
+                            key={day.tag}
+                            className="flex flex-wrap items-center"
+                          >
+                            <span className="font-semibold mr-1">
+                              {day.tag}:
+                            </span>
+                            {day.timeSlots.map((ts, i) => (
+                              <span key={`${day.tag}-${i}`}>
+                                {ts.von} - {ts.bis}
+                                {i < day.timeSlots.length - 1 && ", "}
+                              </span>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm opacity-60 mt-1">
+                        Keine Zeiten hinterlegt.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h2 className="font-bold mb-2">
+                  Offene Schichten meines Teams
+                </h2>
+                <OffeneSchichtenKarten
+                  positionenListe={positionenListe}
+                  team={selectedMitarbeiter.team || ""}
+                />
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -48,11 +48,6 @@ export default function Home() {
   });
   const favoritesInitialized = useRef(true);
   const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
-  const [
-    filterRaeumungspositionMitarbeiter,
-    setFilterRaeumungspositionMitarbeiter,
-  ] = useState(false);
-  const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
 
   const [hintKey, setHintKey] = useState(0);
   const [languageFilter, setLanguageFilter] = useState<string>(() => {
@@ -68,8 +63,6 @@ export default function Home() {
     setTeamFilterPositionen("");
     setLanguageFilter("");
     setFilterFunkMitarbeiter(false);
-    setFilterRaeumungspositionMitarbeiter(false);
-    setFilterElderMitarbeiter(false);
     setOpenPositions(false);
   };
 
@@ -120,13 +113,7 @@ export default function Home() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [
-    teamFilterPositionen,
-    searchTermMitarbeiter,
-    filterFunkMitarbeiter,
-    filterRaeumungspositionMitarbeiter,
-    filterElderMitarbeiter,
-  ]);
+  }, [teamFilterPositionen, searchTermMitarbeiter, filterFunkMitarbeiter]);
 
   const gefiltertePositionen = useMemo(
     () =>
@@ -148,10 +135,6 @@ export default function Home() {
               (!teamFilterPositionen ||
                 mitarbeiter.team === teamFilterPositionen) &&
               (filterFunkMitarbeiter ? mitarbeiter.funk : true) &&
-              (filterRaeumungspositionMitarbeiter
-                ? mitarbeiter.raeumungsposition
-                : true) &&
-              (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
               (!languageFilter ||
                 (languageFilter === "Keine Sprache"
                   ? !mitarbeiter.languages || mitarbeiter.languages.length === 0
@@ -168,8 +151,6 @@ export default function Home() {
       dataLoaded,
       teamFilterPositionen,
       filterFunkMitarbeiter,
-      filterRaeumungspositionMitarbeiter,
-      filterElderMitarbeiter,
       languageFilter,
       searchTermMitarbeiter,
     ],
@@ -268,40 +249,9 @@ export default function Home() {
                   Funkpositionen
                 </label>
               )}
-              {isAdmin && settings?.raeumungActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-warning bg-base-100"
-                    checked={filterRaeumungspositionMitarbeiter}
-                    onChange={(e) =>
-                      setFilterRaeumungspositionMitarbeiter(e.target.checked)
-                    }
-                  />
-                  Räumungshelfer
-                </label>
-              )}
-              {isAdmin && settings?.eldersActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-info bg-base-100"
-                    checked={filterElderMitarbeiter}
-                    onChange={(e) =>
-                      setFilterElderMitarbeiter(e.target.checked)
-                    }
-                  />
-                  Älteste
-                </label>
-              )}
             </div>
           </div>
-          <OnboardingHint
-            key={hintKey}
-            isAdmin={false}
-            raeumungActive={settings?.raeumungActive}
-            eldersActive={settings?.eldersActive}
-          />
+          <OnboardingHint key={hintKey} isAdmin={false} />
           {favoritedMitarbeiter.length > 0 && (
             <div className="mb-8">
               {favoritedMitarbeiter.map((mitarbeiter) => (

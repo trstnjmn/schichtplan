@@ -2,12 +2,7 @@
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { Position, Mitarbeiter } from "@/app/lib/types";
-import {
-  ElderIcon,
-  FunkIcon,
-  RaeumungspositionIcon,
-  ChairIcon,
-} from "@/app/components/Icons";
+import { FunkIcon, ChairIcon } from "@/app/components/Icons";
 import Pagination from "@/app/components/Pagination";
 import SortableTh from "@/app/components/SortableTh";
 import { useData } from "@/app/lib/DataProvider";
@@ -27,14 +22,13 @@ interface PositionenGruppeProps {
   searchTerm?: string;
   type: "unassigned" | "assigned" | "all";
   filterFunk?: boolean;
-  filterRaeumungsposition?: boolean;
-  filterElder?: boolean;
   filterSitzplatz?: boolean;
   languageFilter?: string;
   showActiveOnly?: boolean;
   viewMode?: "grid" | "list";
   dayFilter?: string;
   timeFilter?: string;
+  activeDays?: string[];
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -44,14 +38,13 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   searchTerm,
   type,
   filterFunk = false,
-  filterRaeumungsposition = false,
-  filterElder = false,
   filterSitzplatz = false,
   languageFilter,
   showActiveOnly = false,
   viewMode = "grid",
   dayFilter = "",
   timeFilter = "",
+  activeDays,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const currentTime = useTime();
@@ -66,14 +59,13 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     type,
     positionenListe,
     filterFunk,
-    filterRaeumungsposition,
-    filterElder,
     filterSitzplatz,
     languageFilter,
     showActiveOnly,
     viewMode,
     dayFilter,
     timeFilter,
+    activeDays,
   ]);
 
   const getDayName = useCallback((date: Date): string => {
@@ -117,9 +109,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
           ? !position.team
           : position.team === teamFilterPositionen);
       const funkMatch = !filterFunk || position.funk;
-      const raeumungMatch =
-        !filterRaeumungsposition || position.raeumungsposition;
-      const elderMatch = !filterElder || position.elder;
       const sitzplatzMatch = !filterSitzplatz || position.sitzplatz;
 
       const searchMatch =
@@ -136,13 +125,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             position.language.toLowerCase() === languageFilter.toLowerCase());
 
       return (
-        teamMatch &&
-        funkMatch &&
-        raeumungMatch &&
-        elderMatch &&
-        sitzplatzMatch &&
-        searchMatch &&
-        languageMatch
+        teamMatch && funkMatch && sitzplatzMatch && searchMatch && languageMatch
       );
     });
 
@@ -155,6 +138,13 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     gefiltertePositionen.forEach((position) => {
       if (position.tags) {
         position.tags.forEach((tagWithTimeSlots) => {
+          if (
+            activeDays &&
+            activeDays.length > 0 &&
+            !activeDays.includes(tagWithTimeSlots.tag)
+          ) {
+            return;
+          }
           tagWithTimeSlots.timeSlots.forEach((timeSlot, index) => {
             const timeSlotKey = `${tagWithTimeSlots.tag}-${index}`;
             flatPositions.push({
@@ -189,13 +179,12 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     positionenListe,
     teamFilterPositionen,
     filterFunk,
-    filterRaeumungsposition,
-    filterElder,
     filterSitzplatz,
     searchTerm,
     languageFilter,
     dayFilter,
     timeFilter,
+    activeDays,
   ]);
 
   const isCurrentTimeSlotActive = useCallback(
@@ -366,10 +355,6 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                             {gruppe.positionen[0]?.language}
                           </p>
                           {gruppe.positionen[0]?.funk && <FunkIcon />}
-                          {gruppe.positionen[0]?.raeumungsposition && (
-                            <RaeumungspositionIcon />
-                          )}
-                          {gruppe.positionen[0]?.elder && <ElderIcon />}
                           {gruppe.positionen[0]?.sitzplatz && <ChairIcon />}
                         </div>
 

@@ -3,8 +3,6 @@ export interface Position {
   position: string;
   tags: DayWithTimeSlots[];
   funk: boolean;
-  raeumungsposition: boolean;
-  elder: boolean;
   sitzplatz: boolean;
   details: string;
   team: string;
@@ -29,8 +27,6 @@ export interface Mitarbeiter {
   name: string;
   extraschicht: boolean;
   funk: boolean;
-  raeumungsposition: boolean;
-  elder: boolean;
   verfuegbareSchichten: DayWithTimeSlots[];
   details: string;
   team: string;
@@ -42,6 +38,9 @@ export interface DayWithTimeSlots {
   tag: string;
   timeSlots: TimeSlot[];
   ganztagig?: boolean;
+  von?: string;
+  bis?: string;
+  teile?: number;
 }
 
 export interface TimeSlot {
@@ -70,10 +69,9 @@ export interface PositionenTableProps {
 
 export interface AppSettings {
   active: boolean;
-  raeumungActive: boolean;
-  eldersActive: boolean;
   appName: string;
   languages: string[];
   links: Link[];
   parkausweisLimit?: string;
+  activeDays: string[];
 }
