@@ -6,13 +6,10 @@ import { auth, db } from "@/app/lib/firebase";
 import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
 import { Mitarbeiter } from "@/app/lib/types";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
-import TeamFilter from "@/app/components/TeamFilter";
-import SearchInput from "@/app/components/SearchInput";
+import FilterPanel from "@/app/components/FilterPanel";
 import Pagination from "@/app/components/Pagination";
 import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
-import LanguageFilter from "@/app/components/LanguageFilter";
 import ViewToggle from "@/app/components/ViewToggle";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { useData } from "@/app/lib/DataProvider";
 
@@ -212,59 +209,44 @@ export default function MitarbeiterSeite() {
   return (
     <div className="p-4 bg-base-200">
       <h2 className="text-2xl font-bold mb-2">Mitarbeiter</h2>
-      <div className="flex flex-wrap items-start gap-2 mb-4">
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-9 gap-4 flex-1">
-          <div className="col-span-2 flex flex-row gap-2">
-            <ClearFilterButton onClick={handleClearFilters} />
-            <div className="w-full">
-              <button className="btn btn-primary w-full" onClick={openModal}>
-                Mitarbeiter hinzufügen
-              </button>
-            </div>
-          </div>
-
-          <div className="md:col-span-1 col-span-1">
-            <SearchInput
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              placeholder="Ordner suchen ..."
-            />
-          </div>
-          <TeamFilter
-            filterValue={teamFilterPositionen}
-            onChange={setTeamFilterPositionen}
-            showUnassigned
-          />
-          <LanguageFilter
-            filterValue={languageFilter}
-            onChange={setLanguageFilter}
-            showUnassigned
-          />
-
-          <label className="flex flex-row gap-1 items-center">
-            <input
-              className="checkbox checkbox-secondary bg-base-100"
-              type="checkbox"
-              checked={filterExtraschicht}
-              onChange={(e) => setFilterExtraschicht(e.target.checked)}
-            />
-            Extraschicht
-          </label>
-
-          <label className="flex flex-row gap-1 items-center">
-            <input
-              className="checkbox checkbox-success bg-base-100"
-              type="checkbox"
-              checked={filterFunk}
-              onChange={(e) => setFilterFunk(e.target.checked)}
-            />
-            Funkpositionen
-          </label>
-          <div className="col-span-2 flex items-center">
-            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-          </div>
-        </div>
+      <div className="mb-4">
+        <button className="btn btn-primary" onClick={openModal}>
+          Mitarbeiter hinzufügen
+        </button>
       </div>
+      <FilterPanel
+        storageKey="filterPanel:mitarbeiter"
+        onClearFilters={handleClearFilters}
+        mitarbeiterSearch={{ value: searchTerm, onChange: setSearchTerm }}
+        team={{
+          value: teamFilterPositionen,
+          onChange: setTeamFilterPositionen,
+          showUnassigned: true,
+        }}
+        language={{
+          value: languageFilter,
+          onChange: setLanguageFilter,
+          showUnassigned: true,
+        }}
+        checkboxes={[
+          {
+            label: "Extraschicht",
+            checked: filterExtraschicht,
+            onChange: setFilterExtraschicht,
+            checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+          },
+          {
+            label: "Funkpositionen",
+            checked: filterFunk,
+            onChange: setFilterFunk,
+            checkboxClassName: "checkbox checkbox-success bg-base-100",
+          },
+        ]}
+      >
+        <div className="flex items-center">
+          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+        </div>
+      </FilterPanel>
       <MitarbeiterListe
         mitarbeiter={currentMitarbeiter}
         handleEdit={handleEdit}

@@ -7,14 +7,11 @@ import React, {
   useRef,
   useState,
 } from "react";
-import TeamFilter from "@/app/components/TeamFilter";
+import FilterPanel from "@/app/components/FilterPanel";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
-import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
-import LanguageFilter from "@/app/components/LanguageFilter";
 import OnboardingHint from "@/app/components/OnboardingHint";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
 
@@ -209,48 +206,44 @@ export default function Home() {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
-          <div className="flex flex-wrap items-start gap-2 mb-4">
-            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
-              <div className="col-span-2 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <SearchInput
-                  searchTerm={searchTermMitarbeiter}
-                  setSearchTerm={setSearchTermMitarbeiter}
-                  placeholder="Suchen…"
-                />
-              </div>
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-                showUnassigned
-              />
-              <label className="flex items-center gap-1 col-span-1">
-                <input
-                  className="checkbox checkbox-error bg-base-100"
-                  type="checkbox"
-                  checked={openPositions}
-                  onChange={(e) => setOpenPositions(e.target.checked)}
-                />
-                Offene Schichten
-              </label>
-              {isAdmin && (
-                <label className="flex items-center gap-1 col-span-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-success bg-base-100"
-                    checked={filterFunkMitarbeiter}
-                    onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
-                  />
-                  Funkpositionen
-                </label>
-              )}
-            </div>
-          </div>
+          <FilterPanel
+            storageKey="filterPanel:einsatzplan"
+            onClearFilters={handleClearFilters}
+            search={{
+              value: searchTermMitarbeiter,
+              onChange: setSearchTermMitarbeiter,
+              placeholder: "Suchen…",
+            }}
+            team={{
+              value: teamFilterPositionen,
+              onChange: setTeamFilterPositionen,
+              showUnassigned: true,
+            }}
+            language={{
+              value: languageFilter,
+              onChange: setLanguageFilter,
+              showUnassigned: true,
+            }}
+            checkboxes={[
+              {
+                label: "Offene Schichten",
+                checked: openPositions,
+                onChange: setOpenPositions,
+                checkboxClassName: "checkbox checkbox-error bg-base-100",
+              },
+              ...(isAdmin
+                ? [
+                    {
+                      label: "Funkpositionen",
+                      checked: filterFunkMitarbeiter,
+                      onChange: setFilterFunkMitarbeiter,
+                      checkboxClassName:
+                        "checkbox checkbox-success bg-base-100",
+                    },
+                  ]
+                : []),
+            ]}
+          />
           <OnboardingHint key={hintKey} isAdmin={false} />
           {favoritedMitarbeiter.length > 0 && (
             <div className="mb-8">
