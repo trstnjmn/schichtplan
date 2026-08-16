@@ -38,6 +38,7 @@ const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
     name: data.name || "",
     extraschicht: data.extraschicht || false,
     funk: data.funk || false,
+    elder: data.elder || false,
     verfuegbareSchichten: verfuegbareSchichten,
     details: data.details || "",
     team: data.team || "",

@@ -90,7 +90,7 @@ export default function Settings() {
   const handleDeleteAllAssignments = async () => {
     const confirmation = window.confirm(
       (keepSitzplatzAssignments
-        ? "Bist du sicher, dass du ALLE Zuweisungen löschen möchtest?\nSitzplätze behalten ihre Zuweisungen.\n\n"
+        ? "Bist du sicher, dass du ALLE Zuweisungen löschen möchtest?\nDauerpositionen behalten ihre Zuweisungen.\n\n"
         : "Bist du sicher, dass du ALLE Zuweisungen unwiderruflich löschen möchtest?\n") +
         "Dies entfernt nur die Zuweisungen, nicht die Positionen oder Mitarbeiter selbst.",
     );
@@ -125,7 +125,7 @@ export default function Settings() {
       if (skippedCount > 0) {
         setDeleteAssignmentsSuccess(true);
         setDeleteAssignmentsMessage(
-          `${skippedCount} Sitzplatz-Zuweisung(en) wurden behalten.`,
+          `${skippedCount} Dauerposition-Zuweisung(en) wurden behalten.`,
         );
       } else {
         setDeleteAssignmentsSuccess(true);
@@ -252,7 +252,7 @@ export default function Settings() {
                 onChange={(e) => setKeepSitzplatzAssignments(e.target.checked)}
               />
               <span className="label-text">
-                Sitzplätze behalten ihre Zuweisungen
+                Dauerpositionen behalten ihre Zuweisungen
               </span>
             </div>
             {deleteAssignmentsSuccess && (

@@ -208,12 +208,6 @@ export default function MitarbeiterSeite() {
 
   return (
     <div className="p-4 bg-base-200">
-      <h2 className="text-2xl font-bold mb-2">Mitarbeiter</h2>
-      <div className="mb-4">
-        <button className="btn btn-primary" onClick={openModal}>
-          Mitarbeiter hinzufügen
-        </button>
-      </div>
       <FilterPanel
         storageKey="filterPanel:mitarbeiter"
         onClearFilters={handleClearFilters}
@@ -247,6 +241,9 @@ export default function MitarbeiterSeite() {
           <ViewToggle viewMode={viewMode} onChange={setViewMode} />
         </div>
       </FilterPanel>
+      <button className="btn btn-primary" onClick={openModal}>
+        Mitarbeiter hinzufügen
+      </button>
       <MitarbeiterListe
         mitarbeiter={currentMitarbeiter}
         handleEdit={handleEdit}

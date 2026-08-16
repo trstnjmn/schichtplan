@@ -79,7 +79,7 @@ const SitzplatzUebersicht: React.FC<SitzplatzUebersichtProps> = ({
     if (exportRows.length === 0) return;
 
     const delimiter = "\t";
-    const filename = `Sitzplaetze_${new Date().toLocaleDateString("de-DE").replace(/\./g, "-")}.tsv`;
+    const filename = `Dauerpositionen_${new Date().toLocaleDateString("de-DE").replace(/\./g, "-")}.tsv`;
     const headers = ["Position", "Mitarbeiter"];
     const dataRows = [headers.join(delimiter)];
 
@@ -113,7 +113,7 @@ const SitzplatzUebersicht: React.FC<SitzplatzUebersichtProps> = ({
       {sitzplatzPositions.length === 0 ? (
         <div className="col-span-full text-center py-8">
           <p className="text-gray-500">
-            Keine Positionen mit Sitzplatz gefunden.
+            Keine Positionen mit Dauerposition gefunden.
           </p>
         </div>
       ) : (

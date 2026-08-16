@@ -60,7 +60,7 @@ export default function OnboardingHint({
     </>,
     <>
       Das Icon: <ChairIcon /> bedeutet, dass dies eine reservierte feste
-      Sitzposition ist.
+      Dauerposition ist.
     </>,
     "Aktiviere „Offene Schichten“, um zu sehen, welche Schichten noch nicht vergeben sind.",
     "Möchtest du eine Offene Schicht übernehmen, dann spreche deine Hauptordner an",

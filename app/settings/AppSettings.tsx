@@ -130,17 +130,6 @@ export default function AppSettings() {
     });
   };
 
-  const handleToggleActiveDay = (day: string) => {
-    setSettings((prevSettings) => {
-      if (!prevSettings) return null;
-      const activeDays = prevSettings.activeDays.includes(day)
-        ? prevSettings.activeDays.filter((d) => d !== day)
-        : [...prevSettings.activeDays, day];
-      if (activeDays.length === 0) return prevSettings;
-      return { ...prevSettings, activeDays };
-    });
-  };
-
   const cascadeLanguageUpdate = async (oldLang: string, newLang?: string) => {
     if (!db) return;
     try {
@@ -342,27 +331,6 @@ export default function AppSettings() {
             </label>
           </div>
           <div className="mt-2 text-sm">{getStatusMessage()}</div>
-        </div>
-
-        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Aktive Tage</h2>
-          <p className="text-sm text-gray-500 mb-3">
-            Nur an diesen Tagen ist der Schichtplan nutzbar.
-          </p>
-          <div className="flex flex-col gap-2">
-            {weekdays.map((day) => (
-              <div key={day} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="activeDay"
-                  className="checkbox checkbox-primary bg-base-100"
-                  checked={settings.activeDays.includes(day)}
-                  onChange={() => handleToggleActiveDay(day)}
-                />
-                <label className="label-text">{day}</label>
-              </div>
-            ))}
-          </div>
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">

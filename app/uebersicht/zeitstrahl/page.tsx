@@ -305,11 +305,19 @@ export default function ZeitstrahlPage() {
         : weekdays;
     return days.map((day) => {
       const dayItems = filteredItems.filter((i) => i.day === day);
-      const groups: { positionName: string; items: ShiftItem[] }[] = [];
+      const groups: {
+        positionName: string;
+        team: string;
+        items: ShiftItem[];
+      }[] = [];
       dayItems.forEach((item) => {
         let group = groups.find((g) => g.positionName === item.positionName);
         if (!group) {
-          group = { positionName: item.positionName, items: [] };
+          group = {
+            positionName: item.positionName,
+            team: item.team || "",
+            items: [],
+          };
           groups.push(group);
         }
         group.items.push(item);
@@ -317,7 +325,11 @@ export default function ZeitstrahlPage() {
       groups.forEach((g) =>
         g.items.sort((a, b) => a.vonMin - b.vonMin || a.bisMin - b.bisMin),
       );
-      groups.sort((a, b) => a.positionName.localeCompare(b.positionName));
+      groups.sort(
+        (a, b) =>
+          a.team.localeCompare(b.team) ||
+          a.positionName.localeCompare(b.positionName),
+      );
       return { day, items: dayItems, groups };
     });
   }, [filteredItems, settings?.activeDays]);
@@ -358,7 +370,7 @@ export default function ZeitstrahlPage() {
       `Sprache: ${item.language || "-"}`,
       `Mitarbeiter: ${item.mitarbeiterName || "Offen"}`,
       item.funk ? "Funkposition" : null,
-      item.sitzplatz ? "Sitzplatz" : null,
+      item.sitzplatz ? "Dauerposition" : null,
     ]
       .filter((line) => !!line)
       .join("\n");
@@ -454,19 +466,6 @@ export default function ZeitstrahlPage() {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200 print:p-0 print:bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 print-hide">
-            <h2 className="text-2xl font-bold">Übersicht Schichtverlauf</h2>
-            {isAdmin && (
-              <button
-                className="btn btn-primary print-hide"
-                onClick={handlePrintSinglePage}
-                title="Exportiert den gesamten Schichtverlauf als eine zusammenhängende große Seite (keine Seitenumbrüche)."
-              >
-                <ExportIcon />
-                Exportieren
-              </button>
-            )}
-          </div>
           <FilterPanel
             storageKey="filterPanel:zeitstrahl"
             className="print-hide"
@@ -504,7 +503,7 @@ export default function ZeitstrahlPage() {
                 checkboxClassName: "checkbox checkbox-success bg-base-100",
               },
               {
-                label: "Sitzplätze",
+                label: "Dauerpositionen",
                 checked: filterSitzplatzPositionen,
                 onChange: setFilterSitzplatzPositionen,
                 checkboxClassName: "checkbox checkbox-secondary bg-base-100",
@@ -517,9 +516,18 @@ export default function ZeitstrahlPage() {
               },
             ]}
           />
-
           {teamsWithItems.length > 0 && (
-            <div className="flex flex-wrap gap-3 mb-4 text-sm print-hide">
+            <div className="flex flex-wrap gap-3 py-2 print-hide">
+              {isAdmin && (
+                <button
+                  className="btn btn-primary print-hide"
+                  onClick={handlePrintSinglePage}
+                  title="Exportiert den gesamten Schichtverlauf als eine zusammenhängende große Seite (keine Seitenumbrüche)."
+                >
+                  <ExportIcon />
+                  Exportieren
+                </button>
+              )}
               {teamsWithItems.map((team) => (
                 <span key={team} className="flex items-center gap-1">
                   <span

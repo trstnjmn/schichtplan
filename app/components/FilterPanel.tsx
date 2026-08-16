@@ -91,7 +91,6 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   return (
     <div className={`card bg-base-100 shadow-xl p-3 mb-4 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <ClearFilterButton onClick={onClearFilters} />
         {positionSearch && (
           <div className="flex-1 min-w-40">
             <SearchInput
@@ -142,6 +141,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
             )}
           </button>
         )}
+        <ClearFilterButton onClick={onClearFilters} />
       </div>
 
       {expanded && (

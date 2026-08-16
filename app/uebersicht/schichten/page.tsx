@@ -125,7 +125,7 @@ export default function SchichtenPage() {
                 checkboxClassName: "checkbox checkbox-success bg-base-100",
               },
               {
-                label: "Sitzplätze",
+                label: "Dauerpositionen",
                 checked: filterSitzplatzPositionen,
                 onChange: setFilterSitzplatzPositionen,
                 checkboxClassName: "checkbox checkbox-secondary bg-base-100",
