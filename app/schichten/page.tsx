@@ -1039,16 +1039,16 @@ export default function ZuweisungsSeite() {
                             key={position.positionsId}
                             className="flex items-stretch mt-1.5"
                           >
-                            <div className="w-40 shrink-0 pr-2 py-1 flex flex-col justify-center overflow-hidden">
+                            <div className="w-50 shrink-0 pr-2 py-1 flex flex-col justify-center overflow-hidden">
                               <span className="flex items-center gap-0.5 min-w-0">
                                 <span
-                                  className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
+                                  className="text-lg font-bold leading-tight truncate flex-1 min-w-0"
                                   title={position.position}
                                 >
                                   {position.position}
                                 </span>
                                 {(position.funk || position.sitzplatz) && (
-                                  <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
+                                  <span className="flex items-center gap-1">
                                     {position.funk && <FunkIcon />}
                                     {position.sitzplatz && <ChairIcon />}
                                   </span>
@@ -1077,7 +1077,7 @@ export default function ZuweisungsSeite() {
                               </span>
                               {(position.team || position.language) && (
                                 <span
-                                  className="text-sm leading-tight truncate opacity-70"
+                                  className="leading-tight truncate opacity-70"
                                   title={[
                                     position.team && `Team: ${position.team}`,
                                     position.language &&

@@ -701,14 +701,14 @@ export default function ZeitstrahlPage() {
                               <div className="w-40 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
                                 <span className="flex items-center gap-0.5 min-w-0">
                                   <span
-                                    className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
+                                    className="text-lg font-bold leading-tight truncate flex-1 min-w-0"
                                     title={group.positionName}
                                   >
                                     {group.positionName}
                                   </span>
                                   {(firstItem?.funk ||
                                     firstItem?.sitzplatz) && (
-                                    <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
+                                    <span className="flex items-center gap-1">
                                       {firstItem?.funk && <FunkIcon />}
                                       {firstItem?.sitzplatz && <ChairIcon />}
                                     </span>
