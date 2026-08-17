@@ -48,8 +48,17 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const currentTime = useTime();
-  const { teams } = useData();
+  const { teams, settings } = useData();
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
+
+  const isTodayInRange = useMemo(() => {
+    if (!settings?.startDate && !settings?.endDate) return true;
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+    if (settings.startDate && todayStr < settings.startDate) return false;
+    if (settings.endDate && todayStr > settings.endDate) return false;
+    return true;
+  }, [settings?.startDate, settings?.endDate]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -225,8 +234,8 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     let filtered = flattenedPositions;
 
     if (showActiveOnly) {
-      filtered = filtered.filter((pos) =>
-        isCurrentTimeSlotActive(pos, currentTime),
+      filtered = filtered.filter(
+        (pos) => isTodayInRange && isCurrentTimeSlotActive(pos, currentTime),
       );
     }
 
@@ -249,6 +258,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     showActiveOnly,
     currentTime,
     isCurrentTimeSlotActive,
+    isTodayInRange,
   ]);
 
   const sortiertePositionenGruppen = useMemo(() => {
@@ -397,10 +407,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                             assignedPositionsMap[
                               `${position.positionsId}-${position.timeSlotKey}`
                             ];
-                          const isActive = isCurrentTimeSlotActive(
-                            position,
-                            currentTime,
-                          );
+                          const isActive =
+                            isTodayInRange &&
+                            isCurrentTimeSlotActive(position, currentTime);
                           const cardClassName = `card border p-2 shadow-sm bg-base-100 min-w-[160px] ${isActive ? "bg-green-200 text-black" : ""} ${!zugewiesenAnName ? "border-error border-2 bg-error/10" : ""}`;
                           return (
                             <div
@@ -491,10 +500,9 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                     assignedPositionsMap[
                       `${position.positionsId}-${position.timeSlotKey}`
                     ];
-                  const isActive = isCurrentTimeSlotActive(
-                    position,
-                    currentTime,
-                  );
+                  const isActive =
+                    isTodayInRange &&
+                    isCurrentTimeSlotActive(position, currentTime);
                   return (
                     <tr
                       key={position.positionsId + position.timeSlotKey}

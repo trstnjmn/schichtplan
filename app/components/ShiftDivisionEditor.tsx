@@ -169,7 +169,7 @@ const ShiftDivisionEditor = ({
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-base-content/70">Gerechte Teile</span>
+          <span className="text-base-content/70">Anzahl Schichten</span>
           <input
             type="number"
             className="input"
@@ -187,7 +187,7 @@ const ShiftDivisionEditor = ({
           className="btn btn-primary"
           onClick={handleApplyDivision}
         >
-          Gerecht aufteilen
+          Teilen
         </button>
       </div>
 

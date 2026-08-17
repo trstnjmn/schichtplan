@@ -9,6 +9,7 @@ import {
   AssignmentDetails,
   TimeSlot,
 } from "@/app/lib/types";
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 const MAX_SHIFTS_PER_DAY = 2;
 const MAX_SHIFTS_IN_3_DAYS = 4;
@@ -253,7 +254,7 @@ export default function RandomAssignmentButton({
       if (existingCount + newCount >= MAX_SHIFTS_PER_DAY) return false;
 
       // If any day has 2 shifts, all other days max 1
-      const allDays = ["Freitag", "Samstag", "Sonntag"];
+      const allDays = [...weekdays];
       const dayCountsFinal = allDays.map((d) => {
         if (d === slot.day) return existingCount + newCount + 1;
         const exist = existingEmployeeSlots.get(mid)?.get(d)?.length || 0;

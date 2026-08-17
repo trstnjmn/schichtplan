@@ -45,11 +45,7 @@ const AddPosition = ({
   const [wegweiserUrl, setWegweiserUrl] = useState("");
   const [language, setLanguage] = useState("");
   const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
-  const [activeDays, setActiveDays] = useState<string[]>([
-    "Freitag",
-    "Samstag",
-    "Sonntag",
-  ]);
+  const [activeDays, setActiveDays] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const allDays = activeDays;
