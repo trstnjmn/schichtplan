@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { Position, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 import { useTime } from "@/app/lib/useTime";
 import { auth } from "@/app/lib/firebase";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
@@ -32,6 +33,7 @@ interface Zuweisung {
 export default function MeineSchichten() {
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
+  const { t } = useI18n();
   const currentTime = useTime();
   const [isAdmin, setIsAdmin] = useState(false);
   const [selectedMitarbeiterId, setSelectedMitarbeiterId] = useState<string>(
@@ -332,7 +334,7 @@ export default function MeineSchichten() {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
-        <p className="ml-2">Daten werden geladen...</p>
+        <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
   }
@@ -356,7 +358,7 @@ export default function MeineSchichten() {
         <div className="flex justify-center items-center">
           <div className="alert alert-warning shadow-lg max-w-lg">
             <div className="text-center text-2xl p-8">
-              <span>Der Schichtplan wurde noch nicht freigegeben</span>
+              <span>{t("common.planNotReleased")}</span>
             </div>
           </div>
         </div>
@@ -372,11 +374,9 @@ export default function MeineSchichten() {
 
           {!selectedMitarbeiter && (
             <div className="card bg-base-100 shadow-lg p-4 text-center">
-              <p className="text-lg mb-4">Herzlich Willkommen.</p>
-              <p className="text-lg mb-4">Bitte wähle oben deinen Namen aus.</p>
-              <p className="text-lg">
-                Deine Auswahl wird in deinem Browser gespeichert.
-              </p>
+              <p className="text-lg mb-4">{t("myShifts.welcome")}</p>
+              <p className="text-lg mb-4">{t("myShifts.selectName")}</p>
+              <p className="text-lg">{t("myShifts.selectionSaved")}</p>
             </div>
           )}
 
@@ -397,16 +397,21 @@ export default function MeineSchichten() {
 
                 <div className="card-body flex flex-col gap-2">
                   <p>
-                    <span className="font-semibold">Team:</span>{" "}
+                    <span className="font-semibold">{t("myShifts.team")}</span>{" "}
                     {selectedMitarbeiter.team || "-"}
                   </p>
                   <p>
-                    <span className="font-semibold">Sprache:</span>{" "}
+                    <span className="font-semibold">
+                      {t("myShifts.language")}
+                    </span>{" "}
                     {selectedMitarbeiter.languages?.join(", ") || "-"}
                   </p>
                   {selectedMitarbeiter.funk && (
                     <p className="flex flex-row gap-2 items-center">
-                      <span className="font-semibold">Funk:</span> <FunkIcon />
+                      <span className="font-semibold">
+                        {t("myShifts.funk")}
+                      </span>{" "}
+                      <FunkIcon />
                     </p>
                   )}
                 </div>
@@ -415,22 +420,24 @@ export default function MeineSchichten() {
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
                 <div className="card xl:col-span-2">
                   <div className="card-header">
-                    <h2 className="card-title">Meine Schichten:</h2>
+                    <h2 className="card-title">
+                      {t("myShifts.myShiftsLabel")}
+                    </h2>
                   </div>
                   <div className="card-body flex flex-col gap-4">
                     {currentActiveShift && (
                       <div className="card p-2 bg-green-200">
                         <p>
-                          Deine aktuelle Schicht{" "}
+                          {t("myShifts.currentShift")}{" "}
                           <span className="font-semibold">
                             {currentActiveShift.position.position}
                           </span>{" "}
-                          ist jetzt von{" "}
+                          {t("myShifts.isNowFrom")}{" "}
                           <span className="font-semibold">
                             {currentActiveShift.timeSlot.von} -{" "}
                             {currentActiveShift.timeSlot.bis}
                           </span>{" "}
-                          Uhr
+                          {t("myShifts.to")}
                         </p>
                       </div>
                     )}
@@ -439,13 +446,13 @@ export default function MeineSchichten() {
                       nextShiftData.minutes <= 60 && (
                         <div className="card p-2  bg-blue-200" role="alert">
                           <p>
-                            Dein nächste Schicht{" "}
+                            {t("myShifts.nextShift")}{" "}
                             <span className="font-semibold">
                               {nextShiftData.positionName}
                             </span>{" "}
-                            beginnt in{" "}
+                            {t("myShifts.startsIn")}{" "}
                             <span className="font-semibold">
-                              {nextShiftData.minutes} Minuten.
+                              {nextShiftData.minutes} {t("myShifts.minutes")}
                             </span>
                           </p>
                         </div>
@@ -541,7 +548,8 @@ export default function MeineSchichten() {
                                               {gruppe.tag}:{" "}
                                             </span>{" "}
                                             {zuweisung.timeSlot.von} -{" "}
-                                            {zuweisung.timeSlot.bis} Uhr
+                                            {zuweisung.timeSlot.bis}{" "}
+                                            {t("myShifts.to")}
                                           </p>
                                         </div>
 
@@ -549,13 +557,13 @@ export default function MeineSchichten() {
                                           {zuweisung.position?.sitzplatz && (
                                             <span
                                               className="icon-[tabler--armchair] size-8 text-grey"
-                                              title="Dauerposition"
+                                              title={t("myShifts.longShift")}
                                             ></span>
                                           )}
                                           {zuweisung.position?.funk && (
                                             <span
                                               className="icon-[tabler--headset] size-8 text-success"
-                                              title="Funk"
+                                              title={t("filter.funk")}
                                             ></span>
                                           )}
                                         </div>
@@ -564,35 +572,35 @@ export default function MeineSchichten() {
                                         <div className="flex flex-wrap gap-2.5 items-center">
                                           {zuweisung.position?.sitzplatz && (
                                             <span className="badge badge-accent">
-                                              Dauerposition
+                                              {t("myShifts.longShift")}
                                             </span>
                                           )}
                                           {zuweisung.position?.funk && (
                                             <span className="badge badge-success">
-                                              Funk
+                                              {t("filter.funk")}
                                             </span>
                                           )}
                                           {isFirstOnPosition &&
                                             isLastOnPosition && (
                                               <span className="badge badge-primary">
-                                                Einzige Schicht
+                                                {t("myShifts.soleShift")}
                                               </span>
                                             )}
                                           {isFirstOnPosition &&
                                             !isLastOnPosition && (
                                               <span className="badge badge-primary">
-                                                Erste Schicht
+                                                {t("myShifts.firstShift")}
                                               </span>
                                             )}
                                           {isLastOnPosition &&
                                             !isFirstOnPosition && (
                                               <span className="badge badge-primary">
-                                                Letzte Schicht
+                                                {t("myShifts.lastShift")}
                                               </span>
                                             )}
                                           {hasParkausweis && (
                                             <span className="badge badge-warning">
-                                              Parkausweis
+                                              {t("myShifts.parkingPass")}
                                             </span>
                                           )}
                                         </div>
@@ -600,15 +608,15 @@ export default function MeineSchichten() {
                                           {prevSlot && (
                                             <span className="text-sm text-base-content/60">
                                               {prevName
-                                                ? `Vorher: ${prevSlot.von}–${prevSlot.bis} (${prevName})`
-                                                : `Vorher: ${prevSlot.von}–${prevSlot.bis}`}
+                                                ? `${t("myShifts.before")} ${prevSlot.von}–${prevSlot.bis} (${prevName})`
+                                                : `${t("myShifts.before")} ${prevSlot.von}–${prevSlot.bis}`}
                                             </span>
                                           )}
                                           {nextSlot && (
                                             <span className="text-sm text-base-content/60">
                                               {nextName
-                                                ? `Nachher: ${nextSlot.von}–${nextSlot.bis} (${nextName})`
-                                                : `Nachher: ${nextSlot.von}–${nextSlot.bis}`}
+                                                ? `${t("myShifts.after")} ${nextSlot.von}–${nextSlot.bis} (${nextName})`
+                                                : `${t("myShifts.after")} ${nextSlot.von}–${nextSlot.bis}`}
                                             </span>
                                           )}
                                         </div>
@@ -621,7 +629,7 @@ export default function MeineSchichten() {
                                               openModal(index);
                                             }}
                                           >
-                                            Details
+                                            {t("myShifts.details")}
                                           </button>
                                         </div>
                                       </div>
@@ -647,14 +655,15 @@ export default function MeineSchichten() {
                                                   {zuweisung.tag}:{" "}
                                                 </span>
                                                 {zuweisung.timeSlot.von} -{" "}
-                                                {zuweisung.timeSlot.bis} Uhr
+                                                {zuweisung.timeSlot.bis}{" "}
+                                                {t("myShifts.to")}
                                               </p>
                                             </div>
 
                                             <button
                                               type="button"
                                               className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-                                              aria-label="Schließen"
+                                              aria-label={t("common.close")}
                                               onClick={closeModal}
                                             >
                                               <span className="icon-[tabler--x] size-4"></span>
@@ -666,41 +675,41 @@ export default function MeineSchichten() {
                                                 {zuweisung.position
                                                   ?.sitzplatz && (
                                                   <span className="badge badge-accent">
-                                                    Dauerposition
+                                                    {t("myShifts.longShift")}
                                                   </span>
                                                 )}
                                                 {zuweisung.position?.funk && (
                                                   <span className="badge badge-success">
-                                                    Funk
+                                                    {t("filter.funk")}
                                                   </span>
                                                 )}
                                                 {isFirstOnPosition &&
                                                   isLastOnPosition && (
                                                     <span className="badge badge-primary">
-                                                      Einzige Schicht
+                                                      {t("myShifts.soleShift")}
                                                     </span>
                                                   )}
                                                 {isFirstOnPosition &&
                                                   !isLastOnPosition && (
                                                     <span className="badge badge-primary">
-                                                      Erste Schicht
+                                                      {t("myShifts.firstShift")}
                                                     </span>
                                                   )}
                                                 {isLastOnPosition &&
                                                   !isFirstOnPosition && (
                                                     <span className="badge badge-primary">
-                                                      Letzte Schicht
+                                                      {t("myShifts.lastShift")}
                                                     </span>
                                                   )}
                                                 {hasParkausweis && (
                                                   <span className="badge badge-secondary">
-                                                    Parkausweis
+                                                    {t("myShifts.parkingPass")}
                                                   </span>
                                                 )}
                                               </div>
                                               <p>
                                                 <span className="font-semibold">
-                                                  Team:{" "}
+                                                  {t("myShifts.team")}{" "}
                                                 </span>
                                                 {zuweisung.position?.team ||
                                                   "-"}
@@ -708,7 +717,9 @@ export default function MeineSchichten() {
                                               {zuweisung.position?.language && (
                                                 <p>
                                                   <span className="font-semibold">
-                                                    Sprache:{" "}
+                                                    {t(
+                                                      "myShifts.language",
+                                                    )}{" "}
                                                   </span>
                                                   {zuweisung.position?.language}
                                                 </p>
@@ -717,7 +728,9 @@ export default function MeineSchichten() {
                                                 {zuweisung.position?.funk && (
                                                   <p className="flex gap-2">
                                                     <span className="font-semibold">
-                                                      Funkposition:
+                                                      {t(
+                                                        "myShifts.funkPosition",
+                                                      )}
                                                     </span>
                                                     <FunkIcon />
                                                   </p>
@@ -727,7 +740,7 @@ export default function MeineSchichten() {
                                                 ?.wegweiser && (
                                                 <p className="flex gap-2">
                                                   <span className="font-semibold">
-                                                    Wo:
+                                                    {t("myShifts.where")}
                                                   </span>
                                                   {renderDetailsWithLineBreaks(
                                                     zuweisung.position
@@ -740,7 +753,7 @@ export default function MeineSchichten() {
                                                   "<p></p>" && (
                                                   <div className="flex flex-col">
                                                     <p className="font-semibold">
-                                                      Hinweis:
+                                                      {t("myShifts.note")}
                                                     </p>
                                                     <RichTextContent
                                                       content={
@@ -758,7 +771,7 @@ export default function MeineSchichten() {
                                               className="btn btn-secondary"
                                               onClick={closeModal}
                                             >
-                                              Schließen
+                                              {t("common.close")}
                                             </button>
                                           </div>
                                         </div>
@@ -771,7 +784,7 @@ export default function MeineSchichten() {
                           ))}
                         </div>
                       ) : (
-                        <p>Keine Schichten zugewiesen.</p>
+                        <p>{t("myShifts.noShiftsAssigned")}</p>
                       )}
                     </div>
                   </div>
@@ -781,14 +794,14 @@ export default function MeineSchichten() {
                 <div className="flex flex-col gap-4">
                   <div className="card">
                     <div className="card-header">
-                      <h2 className="card-title">
-                        Informationen zu meinem Team
-                      </h2>
+                      <h2 className="card-title">{t("myShifts.teamInfo")}</h2>
                     </div>
 
                     <div className="card-body flex flex-col gap-2">
                       <p>
-                        <span className="font-semibold">Team: </span>
+                        <span className="font-semibold">
+                          {t("myShifts.team")}{" "}
+                        </span>
                         <span>{selectedMitarbeiter.team || "-"}</span>
                       </p>
                       <p>
@@ -820,7 +833,9 @@ export default function MeineSchichten() {
 
                   <div className="card">
                     <div className="card-header">
-                      <h2 className="card-title">Meine verfügbaren Zeiten</h2>
+                      <h2 className="card-title">
+                        {t("myShifts.availableTimes")}
+                      </h2>
                     </div>
 
                     <div className="card-body flex flex-col gap-2">
@@ -845,14 +860,15 @@ export default function MeineSchichten() {
                             ),
                           )}
                           <p>
-                            <span className="font-semibold">Info: </span>Wenn
-                            deine verfügbaren Zeiten nicht stimmen sollten, dann
-                            melde dich bitte bei deinem Hauptordner.
+                            <span className="font-semibold">
+                              {t("tooltip.info") + " "}
+                            </span>
+                            {t("myShifts.infoTimesWrong")}
                           </p>
                         </div>
                       ) : (
                         <p className="text-sm opacity-60 mt-1">
-                          Keine Zeiten hinterlegt.
+                          {t("myShifts.noTimesRecorded")}
                         </p>
                       )}
                     </div>
@@ -861,14 +877,15 @@ export default function MeineSchichten() {
                   <div className="card">
                     <div className="card-header">
                       <h2 className="card-title">
-                        Offene Schichten meines Teams
+                        {t("myShifts.openTeamShifts")}
                       </h2>
                     </div>
                     <div className="card-body">
                       <p>
-                        <span className="font-semibold">Info: </span>Wenn du
-                        einer dieser Schichten übernehmen möchtest dann melde
-                        dich bitte bei deinem Hauptordner
+                        <span className="font-semibold">
+                          {t("tooltip.info") + " "}
+                        </span>
+                        {t("myShifts.infoTakeOver")}
                       </p>
                       <OffeneSchichtenKarten
                         positionenListe={positionenListe}

@@ -355,44 +355,6 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
           </button>
         )}
       </div>
-      {isAdmin && (
-        <div className="card bg-base-100 shadow-xl p-4">
-          {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
-            <div className="overflow-x-auto w-full">
-              <table className="table-striped table">
-                <thead>
-                  <tr>
-                    <th>Team</th>
-                    <th>Anzahl</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(freitagFruehPositionenProTeam).map(
-                    ([team, anzahl]) => (
-                      <tr key={team}>
-                        <td>
-                          <span className="font-bold">Team: </span>
-                          {team}
-                        </td>
-                        <td>{anzahl}</td>
-                      </tr>
-                    ),
-                  )}
-                  <tr className="font-bold">
-                    <td>Gesamt</td>
-                    <td>
-                      {Object.values(freitagFruehPositionenProTeam).reduce(
-                        (summe, anzahl) => summe + anzahl,
-                        0,
-                      )}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
       {viewMode === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
           {displayedShifts.map((shift) => {
@@ -637,6 +599,44 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
               )}
             </tbody>
           </table>
+        </div>
+      )}
+      {isAdmin && (
+        <div className="card bg-base-100 shadow-xl p-4">
+          {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
+            <div className="overflow-x-auto w-full">
+              <table className="table-striped table">
+                <thead>
+                  <tr>
+                    <th>Team</th>
+                    <th>Anzahl</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(freitagFruehPositionenProTeam).map(
+                    ([team, anzahl]) => (
+                      <tr key={team}>
+                        <td>
+                          <span className="font-bold">Team: </span>
+                          {team}
+                        </td>
+                        <td>{anzahl}</td>
+                      </tr>
+                    ),
+                  )}
+                  <tr className="font-bold">
+                    <td>Gesamt</td>
+                    <td>
+                      {Object.values(freitagFruehPositionenProTeam).reduce(
+                        (summe, anzahl) => summe + anzahl,
+                        0,
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </>

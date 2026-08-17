@@ -196,7 +196,7 @@ const ShiftDivisionEditor = ({
           <span>{formatTime(rangeMin)}</span>
           <span>{formatTime(rangeMax)}</span>
         </div>
-        <div className="relative h-7 rounded-md border border-base-300 bg-base-200 overflow-hidden">
+        <div className="relative h-7 overflow-hidden">
           {dayWithTimeSlots.timeSlots.length > 0
             ? dayWithTimeSlots.timeSlots.map((ts, index) => {
                 const left = ((parseTime(ts.von) - rangeMin) / totalMin) * 100;
@@ -210,7 +210,7 @@ const ShiftDivisionEditor = ({
                     className="absolute top-0.5 bottom-0.5 rounded border border-primary bg-primary/25 flex items-center justify-center"
                     style={{ left: `${left}%`, width: `${width}%` }}
                   >
-                    <span className="text-[10px] leading-none text-base-content/80 truncate px-1">
+                    <span className="text-sm leading-none text-base-content/80 truncate px-1">
                       {ts.von}-{ts.bis}
                     </span>
                   </div>

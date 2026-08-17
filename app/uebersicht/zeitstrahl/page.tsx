@@ -16,6 +16,7 @@ import {
 import { useTime } from "@/app/lib/useTime";
 import FilterPanel from "@/app/components/FilterPanel";
 import { FunkIcon, ChairIcon, ExportIcon } from "@/app/components/Icons";
+import { useI18n } from "@/app/lib/i18n";
 
 interface ShiftItem {
   positionsId: string;
@@ -67,6 +68,7 @@ const hexToRgba = (hex: string, alpha: number): string => {
 };
 
 export default function ZeitstrahlPage() {
+  const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
   const currentTime = useTime();
@@ -100,6 +102,10 @@ export default function ZeitstrahlPage() {
     }
     return 1;
   });
+  const isPanningRef = useRef(false);
+  const panStartXRef = useRef(0);
+  const panScrollLeftRef = useRef(0);
+  const panContainerRef = useRef<HTMLDivElement | null>(null);
   const [mobileDetail, setMobileDetail] = useState<ShiftItem | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
@@ -198,6 +204,27 @@ export default function ZeitstrahlPage() {
       document.removeEventListener("keydown", handleKey);
     };
   }, [tooltip]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isPanningRef.current || !panContainerRef.current) return;
+      e.preventDefault();
+      const dx = e.clientX - panStartXRef.current;
+      panContainerRef.current.scrollLeft = panScrollLeftRef.current - dx;
+    };
+    const stopPanning = () => {
+      isPanningRef.current = false;
+      panContainerRef.current = null;
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", stopPanning);
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", stopPanning);
+    };
+  }, []);
 
   const handleClearFilters = () => {
     setTeamFilterPositionen("");
@@ -509,11 +536,11 @@ export default function ZeitstrahlPage() {
     return [
       item.positionName,
       `${item.von} - ${item.bis}`,
-      `Team: ${item.team || "-"}`,
-      `Sprache: ${item.language || "-"}`,
-      `Mitarbeiter: ${item.mitarbeiterName || "Offen"}`,
-      item.funk ? "Funkposition" : null,
-      item.sitzplatz ? "Dauerposition" : null,
+      `${t("myShifts.teamLabel")} ${item.team || "-"}`,
+      `${t("myShifts.languageSector")} ${item.language || "-"}`,
+      `${t("myShifts.team")} ${item.mitarbeiterName || t("common.open")}`,
+      item.funk ? t("filter.funk") : null,
+      item.sitzplatz ? t("myShifts.longShift") : null,
     ]
       .filter((line) => !!line)
       .join("\n");
@@ -599,7 +626,7 @@ export default function ZeitstrahlPage() {
                   unassigned ? "text-error" : ""
                 }`}
               >
-                {unassigned ? "Offen" : item.mitarbeiterName}
+                {unassigned ? t("common.open") : item.mitarbeiterName}
               </span>
               <span className="text-sm opacity-70 truncate leading-tight">
                 {item.von} - {item.bis}
@@ -615,7 +642,7 @@ export default function ZeitstrahlPage() {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
-        <p className="ml-2">Daten werden geladen...</p>
+        <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
   }
@@ -655,19 +682,19 @@ export default function ZeitstrahlPage() {
             }}
             checkboxes={[
               {
-                label: "Funk",
+                label: t("filter.funk"),
                 checked: filterFunkPositionen,
                 onChange: setFilterFunkPositionen,
                 checkboxClassName: "checkbox checkbox-success bg-base-100",
               },
               {
-                label: "Dauerpositionen",
+                label: t("filter.longShift"),
                 checked: filterSitzplatzPositionen,
                 onChange: setFilterSitzplatzPositionen,
                 checkboxClassName: "checkbox checkbox-secondary bg-base-100",
               },
               {
-                label: "Offene Schichten",
+                label: t("filter.openShifts"),
                 checked: filterOffeneSchichten,
                 onChange: (v: boolean) => {
                   setFilterOffeneSchichten(v);
@@ -676,7 +703,7 @@ export default function ZeitstrahlPage() {
                 checkboxClassName: "checkbox checkbox-error bg-base-100",
               },
             ].filter(
-              (cb) => !(filterFavorit && cb.label === "Offene Schichten"),
+              (cb) => !(filterFavorit && cb.label === t("filter.openShifts")),
             )}
           />
           {teamsWithItems.length > 0 && (
@@ -688,7 +715,7 @@ export default function ZeitstrahlPage() {
                   title="Exportiert den gesamten Schichtverlauf als eine zusammenhängende große Seite (keine Seitenumbrüche)."
                 >
                   <ExportIcon />
-                  Exportieren
+                  {t("planning.export")}
                 </button>
               )}
               {favoriteMitarbeiterId && (
@@ -706,7 +733,9 @@ export default function ZeitstrahlPage() {
                     })
                   }
                 >
-                  {filterFavorit ? "Alle Schichten" : "Meine Schichten"}
+                  {filterFavorit
+                    ? t("overview.allShifts")
+                    : t("overview.myShifts")}
                 </button>
               )}
               {teamsWithItems.map((team) => (
@@ -749,7 +778,7 @@ export default function ZeitstrahlPage() {
                 }
               >
                 <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
-                Offen
+                {t("common.open")}
               </button>
               <div className="flex items-center gap-1 ml-auto">
                 {showNowButton && (
@@ -758,20 +787,20 @@ export default function ZeitstrahlPage() {
                     className="btn btn-primary btn-sm gap-1"
                   >
                     <span className="icon-[tabler--clock] size-4" />
-                    Jetzt
+                    {t("planning.now")}
                   </button>
                 )}
                 <button
                   onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
                   className="btn btn-circle btn-sm btn-outline bg-base-100"
-                  title="Verkleinern"
+                  title={t("planning.zoomOut")}
                 >
                   <span className="icon-[tabler--minus] size-4" />
                 </button>
                 <button
                   onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
                   className="btn btn-circle btn-sm btn-outline bg-base-100"
-                  title="Vergrößern"
+                  title={t("planning.zoomIn")}
                 >
                   <span className="icon-[tabler--plus] size-4" />
                 </button>
@@ -793,7 +822,7 @@ export default function ZeitstrahlPage() {
                         {day}{" "}
                         {day === currentDayName && (
                           <span className="badge badge-success badge-sm ml-1">
-                            Heute
+                            {t("common.today")}
                           </span>
                         )}
                       </h3>
@@ -808,6 +837,19 @@ export default function ZeitstrahlPage() {
                         else scrollContainerRefs.current.delete(day);
                       }}
                       className="overflow-x-auto print:overflow-visible relative max-w-full"
+                      onMouseDown={(e) => {
+                        if (e.button !== 1) return;
+                        e.preventDefault();
+                        isPanningRef.current = true;
+                        panContainerRef.current = e.currentTarget;
+                        panStartXRef.current = e.clientX;
+                        panScrollLeftRef.current = e.currentTarget.scrollLeft;
+                        document.body.style.cursor = "grabbing";
+                        document.body.style.userSelect = "none";
+                      }}
+                      onAuxClick={(e) => {
+                        if (e.button === 1) e.preventDefault();
+                      }}
                     >
                       <div
                         className="print:min-w-0"
@@ -910,7 +952,7 @@ export default function ZeitstrahlPage() {
                                     <div
                                       className="absolute top-0 bottom-0 w-0.5 bg-error z-10"
                                       style={{ left: `${nowPct}%` }}
-                                      title="Aktuelle Uhrzeit"
+                                      title={t("planning.currentTime")}
                                     ></div>
                                   )}
                                 {group.items.map((item) => renderBar(item))}
@@ -928,8 +970,8 @@ export default function ZeitstrahlPage() {
             <div className="card bg-base-100 shadow-xl p-8 text-center">
               <p>
                 {positionenListe.length === 0
-                  ? "Noch keine Positionen vorhanden."
-                  : "Keine passenden Positionen gefunden."}
+                  ? t("planning.noPositions")
+                  : t("planning.noMatchingPositions")}
               </p>
             </div>
           )}
@@ -938,7 +980,7 @@ export default function ZeitstrahlPage() {
         <div className="flex justify-center items-center h-screen">
           <div className="alert alert-warning shadow-lg max-w-lg m-8">
             <div className="text-center text-2xl p-8">
-              <span>Der Schichtplan wurde noch nicht freigegeben</span>
+              <span>{t("common.planNotReleased")}</span>
             </div>
           </div>
         </div>
@@ -1009,7 +1051,7 @@ export default function ZeitstrahlPage() {
                     !mobileDetail.mitarbeiterName ? "text-error" : ""
                   }`}
                 >
-                  {mobileDetail.mitarbeiterName || "Offen"}
+                  {mobileDetail.mitarbeiterName || t("common.open")}
                 </p>
               </div>
             </div>
@@ -1017,7 +1059,7 @@ export default function ZeitstrahlPage() {
               className="btn btn-outline btn-block mt-4"
               onClick={() => setMobileDetail(null)}
             >
-              Schließen
+              {t("common.close")}
             </button>
           </div>
         </div>

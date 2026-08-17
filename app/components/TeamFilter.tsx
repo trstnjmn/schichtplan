@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 
 interface TeamFilterProps {
   filterValue: string;
@@ -15,6 +16,7 @@ const TeamFilter: React.FC<TeamFilterProps> = ({
   showUnassigned = false,
 }) => {
   const { teams } = useData();
+  const { t } = useI18n();
 
   const handleChange = (value: string) => {
     localStorage.setItem("selectedTeam", value);
@@ -29,14 +31,14 @@ const TeamFilter: React.FC<TeamFilterProps> = ({
         value={filterValue}
         onChange={(e) => handleChange(e.target.value)}
       >
-        <option value="">Alle Teams</option>
+        <option value="">{t("filter.allTeams")}</option>
         {teams.map((team) => (
           <option key={team.teamId} value={team.team}>
             {team.team}
           </option>
         ))}
         {showUnassigned && (
-          <option value="Nicht zugewiesen">Nicht zugewiesen</option>
+          <option value="Nicht zugewiesen">{t("filter.unassigned")}</option>
         )}
       </select>
     </div>

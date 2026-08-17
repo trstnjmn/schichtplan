@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 
 interface LanguageFilterProps {
   filterValue: string;
@@ -15,6 +16,7 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({
   showUnassigned = false,
 }) => {
   const { settings } = useData();
+  const { t } = useI18n();
   const availableLanguages = settings?.languages || [];
 
   const handleChange = (value: string) => {
@@ -29,7 +31,7 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({
         value={filterValue}
         onChange={(e) => handleChange(e.target.value)}
       >
-        <option value="">Alle Sprachsektoren</option>
+        <option value="">{t("filter.allLanguages")}</option>
         {availableLanguages.length > 0 ? (
           availableLanguages.map((lang) => (
             <option key={lang} value={lang}>
@@ -38,10 +40,12 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({
           ))
         ) : (
           <option value="" disabled>
-            Keine Sprachen in den App-Einstellungen definiert
+            {t("position.noLanguagesDefined")}
           </option>
         )}
-        {showUnassigned && <option value="Keine Sprache">Keine Sprache</option>}
+        {showUnassigned && (
+          <option value="Keine Sprache">{t("filter.noLanguage")}</option>
+        )}
       </select>
     </div>
   );
