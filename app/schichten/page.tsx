@@ -30,6 +30,7 @@ import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
 import AdminGate from "@/app/components/AdminGate";
 import MitarbeiterTooltip from "@/app/components/MitarbeiterTooltip";
+import { useI18n } from "@/app/lib/i18n";
 
 import {
   WEEKDAYS_DISPLAY as weekdays,
@@ -76,6 +77,7 @@ export default function ZuweisungsSeite() {
     settings,
     dataLoaded,
   } = useData();
+  const { t } = useI18n();
   const currentTime = useTime();
   const [positionen, setPositionen] = useState<Position[]>([]);
   const [assignments, setAssignments] = useState<
@@ -95,10 +97,12 @@ export default function ZuweisungsSeite() {
   const [dayFilter, setDayFilter] = useState<string>("");
   const scrollContainerRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [showNowButton, setShowNowButton] = useState(false);
-  const [hoveredMitarbeiter, setHoveredMitarbeiter] = useState<{
+  const [activeInfoMitarbeiter, setActiveInfoMitarbeiter] = useState<{
     mitarbeiter: Mitarbeiter;
     rect: DOMRect;
   } | null>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isLongPressRef = useRef(false);
   const [slotSearch, setSlotSearch] = useState("");
   const [zoomLevel, setZoomLevel] = useState(() => {
     if (typeof window !== "undefined") {
@@ -110,6 +114,10 @@ export default function ZuweisungsSeite() {
     }
     return 1;
   });
+  const isPanningRef = useRef(false);
+  const panStartXRef = useRef(0);
+  const panScrollLeftRef = useRef(0);
+  const panContainerRef = useRef<HTMLDivElement | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
   const [openSlot, setOpenSlot] = useState<{
@@ -705,7 +713,7 @@ export default function ZuweisungsSeite() {
 
   const handleDeletePosition = async (positionToDelete: Position) => {
     const confirmDelete = window.confirm(
-      `Möchtest du die Position "${positionToDelete.position}" wirklich löschen?`,
+      t("position.deleteConfirm", { name: positionToDelete.position }),
     );
     if (confirmDelete && positionToDelete.positionsId) {
       try {
@@ -908,6 +916,40 @@ export default function ZuweisungsSeite() {
     };
   }, [openSlot]);
 
+  useEffect(() => {
+    if (!activeInfoMitarbeiter) return;
+    const closeInfo = () => setActiveInfoMitarbeiter(null);
+    document.addEventListener("touchend", closeInfo);
+    document.addEventListener("touchcancel", closeInfo);
+    document.addEventListener("touchmove", closeInfo);
+    return () => {
+      document.removeEventListener("touchend", closeInfo);
+      document.removeEventListener("touchcancel", closeInfo);
+      document.removeEventListener("touchmove", closeInfo);
+    };
+  }, [activeInfoMitarbeiter]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isPanningRef.current || !panContainerRef.current) return;
+      e.preventDefault();
+      const dx = e.clientX - panStartXRef.current;
+      panContainerRef.current.scrollLeft = panScrollLeftRef.current - dx;
+    };
+    const stopPanning = () => {
+      isPanningRef.current = false;
+      panContainerRef.current = null;
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", stopPanning);
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", stopPanning);
+    };
+  }, []);
+
   const handleToggleSlotDropdown = (
     event: React.MouseEvent,
     positionsId: string,
@@ -939,7 +981,7 @@ export default function ZuweisungsSeite() {
     }
     setOpenSlot({ positionsId, timeSlotKey, day });
     setSlotSearch("");
-    setHoveredMitarbeiter(null);
+    setActiveInfoMitarbeiter(null);
   };
 
   const teamsWithItems = useMemo(() => {
@@ -959,7 +1001,7 @@ export default function ZuweisungsSeite() {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
-        <p className="ml-2">Daten werden geladen...</p>
+        <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
   }
@@ -988,25 +1030,25 @@ export default function ZuweisungsSeite() {
           day={{ value: dayFilter, onChange: setDayFilter, days: displayDays }}
           checkboxes={[
             {
-              label: "Funk",
+              label: t("filter.funk"),
               checked: filterFunkPositionen,
               onChange: setFilterFunkPositionen,
               checkboxClassName: "checkbox checkbox-success bg-base-100",
             },
             {
-              label: "Älteste",
+              label: t("filter.elder"),
               checked: filterElderPositionen,
               onChange: setFilterElderPositionen,
               checkboxClassName: "checkbox checkbox-primary bg-base-100",
             },
             {
-              label: "Dauerpositionen",
+              label: t("filter.longShift"),
               checked: filterSitzplatzPositionen,
               onChange: setFilterSitzplatzPositionen,
               checkboxClassName: "checkbox checkbox-secondary bg-base-100",
             },
             {
-              label: "Offene Schichten",
+              label: t("filter.openShifts"),
               checked: filterOffeneSchichten,
               onChange: setFilterOffeneSchichten,
               checkboxClassName: "checkbox checkbox-error bg-base-100",
@@ -1017,7 +1059,7 @@ export default function ZuweisungsSeite() {
         {teamsWithItems.length > 0 && (
           <div className="flex flex-wrap gap-3 py-2 sticky top-0 z-20 bg-base-200 print-hide">
             <button className="btn btn-primary" onClick={handleOpenModal}>
-              Neue Position hinzufügen
+              {t("position.newPosition")}
             </button>
             <RandomAssignmentButton
               positionen={positionen}
@@ -1059,7 +1101,7 @@ export default function ZuweisungsSeite() {
               onClick={() => setFilterOffeneSchichten((prev) => !prev)}
             >
               <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
-              Offen
+              {t("common.open")}
             </button>
             <div className="flex items-center gap-1 ml-auto">
               {showNowButton && (
@@ -1068,20 +1110,20 @@ export default function ZuweisungsSeite() {
                   className="btn btn-primary btn-sm gap-1"
                 >
                   <span className="icon-[tabler--clock] size-4" />
-                  Jetzt
+                  {t("planning.now")}
                 </button>
               )}
               <button
                 onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
                 className="btn btn-circle btn-sm btn-outline bg-base-100"
-                title="Verkleinern"
+                title={t("planning.zoomOut")}
               >
                 <span className="icon-[tabler--minus] size-4" />
               </button>
               <button
                 onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
                 className="btn btn-circle btn-sm btn-outline bg-base-100"
-                title="Vergrößern"
+                title={t("planning.zoomIn")}
               >
                 <span className="icon-[tabler--plus] size-4" />
               </button>
@@ -1124,6 +1166,19 @@ export default function ZuweisungsSeite() {
                       else scrollContainerRefs.current.delete(day);
                     }}
                     className="overflow-x-auto print:overflow-visible relative max-w-full"
+                    onMouseDown={(e) => {
+                      if (e.button !== 1) return;
+                      e.preventDefault();
+                      isPanningRef.current = true;
+                      panContainerRef.current = e.currentTarget;
+                      panStartXRef.current = e.clientX;
+                      panScrollLeftRef.current = e.currentTarget.scrollLeft;
+                      document.body.style.cursor = "grabbing";
+                      document.body.style.userSelect = "none";
+                    }}
+                    onAuxClick={(e) => {
+                      if (e.button === 1) e.preventDefault();
+                    }}
                   >
                     <div
                       className="print:min-w-0"
@@ -1238,7 +1293,7 @@ export default function ZuweisungsSeite() {
                                   <div
                                     className="absolute top-0 bottom-0 w-0.5 bg-error z-10"
                                     style={{ left: `${nowPct}%` }}
-                                    title="Aktuelle Uhrzeit"
+                                    title={t("planning.currentTime")}
                                   ></div>
                                 )}
                               {tag?.timeSlots?.map((ts, timeSlotIndex) => {
@@ -1332,7 +1387,7 @@ export default function ZuweisungsSeite() {
                                         }`}
                                       >
                                         {unassigned
-                                          ? "Offen"
+                                          ? t("common.open")
                                           : assignedName || "?"}
                                       </span>
                                       <span className="text-sm opacity-70 truncate leading-tight">
@@ -1367,8 +1422,8 @@ export default function ZuweisungsSeite() {
           <div className="card bg-base-100 shadow-xl p-8 text-center">
             <p>
               {positionen.length === 0
-                ? "Noch keine Positionen vorhanden."
-                : "Keine passenden Positionen gefunden."}
+                ? t("planning.noPositions")
+                : t("planning.noMatchingPositions")}
             </p>
           </div>
         )}
@@ -1435,7 +1490,7 @@ export default function ZuweisungsSeite() {
                   <input
                     type="text"
                     className="input input-bordered input-sm w-full"
-                    placeholder="Mitarbeiter suchen..."
+                    placeholder={t("planning.employeeSearch")}
                     value={slotSearch}
                     onChange={(e) => setSlotSearch(e.target.value)}
                     autoFocus
@@ -1456,12 +1511,16 @@ export default function ZuweisungsSeite() {
                 {filtered.map((entry) => (
                   <div
                     key={entry.mitarbeiter.mitarbeiterId}
-                    className={`relative px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 text-sm ${
+                    className={`relative px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 text-sm select-none ${
                       current === entry.mitarbeiter.mitarbeiterId
                         ? "bg-primary/10 font-bold"
                         : ""
                     }`}
                     onClick={() => {
+                      if (isLongPressRef.current) {
+                        isLongPressRef.current = false;
+                        return;
+                      }
                       handleAssignmentChange(
                         positionsId,
                         timeSlotKey,
@@ -1469,13 +1528,44 @@ export default function ZuweisungsSeite() {
                       );
                       setOpenSlot(null);
                     }}
-                    onMouseEnter={(e) => {
-                      setHoveredMitarbeiter({
-                        mitarbeiter: entry.mitarbeiter,
-                        rect: e.currentTarget.getBoundingClientRect(),
-                      });
+                    onMouseEnter={
+                      isMobile
+                        ? undefined
+                        : (e) => {
+                            setActiveInfoMitarbeiter({
+                              mitarbeiter: entry.mitarbeiter,
+                              rect: e.currentTarget.getBoundingClientRect(),
+                            });
+                          }
+                    }
+                    onMouseLeave={
+                      isMobile
+                        ? undefined
+                        : () => setActiveInfoMitarbeiter(null)
+                    }
+                    onTouchStart={(e) => {
+                      isLongPressRef.current = false;
+                      const target = e.currentTarget;
+                      longPressTimerRef.current = setTimeout(() => {
+                        isLongPressRef.current = true;
+                        setActiveInfoMitarbeiter({
+                          mitarbeiter: entry.mitarbeiter,
+                          rect: target.getBoundingClientRect(),
+                        });
+                      }, 350);
                     }}
-                    onMouseLeave={() => setHoveredMitarbeiter(null)}
+                    onTouchEnd={() => {
+                      if (longPressTimerRef.current) {
+                        clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = null;
+                      }
+                    }}
+                    onTouchCancel={() => {
+                      if (longPressTimerRef.current) {
+                        clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = null;
+                      }
+                    }}
                   >
                     {entry.languageMismatch && (
                       <span className="text-warning">
@@ -1502,23 +1592,34 @@ export default function ZuweisungsSeite() {
             );
           })()}
 
-        {hoveredMitarbeiter && (
-          <div
-            className="fixed z-[200] pointer-events-none"
-            style={{
-              right: window.innerWidth - hoveredMitarbeiter.rect.left + 8,
-              top: hoveredMitarbeiter.rect.top,
-            }}
-          >
-            <div className="bg-base-100 border border-base-300 rounded-lg shadow-2xl">
-              <MitarbeiterTooltip
-                mitarbeiter={hoveredMitarbeiter.mitarbeiter}
-                positions={positionen}
-                assignments={assignments}
-              />
+        {activeInfoMitarbeiter &&
+          (isMobile ? (
+            <div className="fixed inset-0 z-[200] bg-base-300/60 flex items-center justify-center pointer-events-none px-4">
+              <div className="bg-base-100 border border-base-300 rounded-lg shadow-2xl max-w-[90vw] max-h-[70vh] overflow-y-auto pointer-events-none">
+                <MitarbeiterTooltip
+                  mitarbeiter={activeInfoMitarbeiter.mitarbeiter}
+                  positions={positionen}
+                  assignments={assignments}
+                />
+              </div>
             </div>
-          </div>
-        )}
+          ) : (
+            <div
+              className="fixed z-[200] pointer-events-none"
+              style={{
+                right: window.innerWidth - activeInfoMitarbeiter.rect.left + 8,
+                top: activeInfoMitarbeiter.rect.top,
+              }}
+            >
+              <div className="bg-base-100 border border-base-300 rounded-lg shadow-2xl">
+                <MitarbeiterTooltip
+                  mitarbeiter={activeInfoMitarbeiter.mitarbeiter}
+                  positions={positionen}
+                  assignments={assignments}
+                />
+              </div>
+            </div>
+          ))}
       </div>
     </AdminGate>
   );

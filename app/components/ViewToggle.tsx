@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/app/lib/i18n";
 
 export type ViewMode = "grid" | "list";
 
@@ -10,21 +11,23 @@ interface ViewToggleProps {
 }
 
 const ViewToggle: React.FC<ViewToggleProps> = ({ viewMode, onChange }) => {
+  const { t } = useI18n();
+
   return (
     <div className="join">
       <button
         className={`btn join-item ${viewMode === "grid" ? "btn-primary" : "btn-outline"}`}
         onClick={() => onChange("grid")}
-        title="Kartenansicht"
+        title={t("view.cardsView")}
       >
-        Karten
+        {t("view.cards")}
       </button>
       <button
         className={`btn join-item ${viewMode === "list" ? "btn-primary" : "btn-outline"}`}
         onClick={() => onChange("list")}
-        title="Listenansicht"
+        title={t("view.listView")}
       >
-        Liste
+        {t("view.list")}
       </button>
     </div>
   );

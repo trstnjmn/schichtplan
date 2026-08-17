@@ -1,16 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { auth } from "@/app/lib/firebase";
 import { usePathname } from "next/navigation";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 import OnboardingModal from "@/app/components/OnboardingModal";
+import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 
 export default function Header() {
   const { settings } = useData();
+  const { t } = useI18n();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -45,33 +47,33 @@ export default function Header() {
   const naviLinks = () => {
     if (isLoading)
       return (
-        <div className="navbar-center hidden md:flex">
+        <div className="navbar-center hidden md:flex items-center">
           <span className="loading loading-spinner loading-sm"></span>
         </div>
       );
 
     return (
-      <div className="navbar-center flex-row gap-4 hidden md:flex">
+      <div className="navbar-center flex-row gap-4 items-center hidden md:flex">
         <Link
           href="/meine-schichten"
           className={getLinkClasses("/meine-schichten")}
         >
-          Meine Schichten
+          {t("nav.myShifts")}
         </Link>
         <Link
           href="/uebersicht/zeitstrahl"
           className={getLinkClasses("/uebersicht/zeitstrahl")}
         >
-          Schichtverlauf
+          {t("nav.timeline")}
         </Link>
         {isAdmin && (
           <Link href="/schichten" className={getLinkClasses("/schichten")}>
-            Schichtplanung
+            {t("nav.planning")}
           </Link>
         )}
         {isAdmin && (
           <Link href="/mitarbeiter" className={getLinkClasses("/mitarbeiter")}>
-            Mitarbeiter
+            {t("nav.employees")}
           </Link>
         )}
         {isAdmin && (
@@ -79,22 +81,22 @@ export default function Header() {
             href="/uebersicht/parkausweise"
             className={getLinkClasses("/uebersicht/parkausweise")}
           >
-            Parkausweise
+            {t("nav.parkingPasses")}
           </Link>
         )}
         <Link
           href="/uebersicht/statistik"
           className={getLinkClasses("/uebersicht/statistik")}
         >
-          Statistik
+          {t("nav.statistics")}
         </Link>
         {isAdmin && (
           <Link href="/settings" className={getLinkClasses("/settings")}>
-            Einstellungen
+            {t("nav.settings")}
           </Link>
         )}
         {(appActive || isAdmin) && links.length > 0 && (
-          <div tabIndex={0} className="flex flex-wrap gap-4">
+          <div tabIndex={0} className="flex flex-wrap gap-4 items-center">
             {links.map((l, i) => (
               <a
                 key={i}
@@ -113,8 +115,8 @@ export default function Header() {
 
   return (
     <>
-      <nav className="navbar rounded-box shadow-base-300/20 shadow-sm">
-        <div className="navbar-start">
+      <nav className="navbar rounded-box shadow-base-300/20 shadow-sm items-center relative z-30">
+        <div className="navbar-start items-center">
           <Link
             className="link text-base-content hover:text-primary text-xl font-bold no-underline"
             href="/meine-schichten"
@@ -125,17 +127,19 @@ export default function Header() {
         {naviLinks()}
 
         <div className="navbar-end items-center gap-4">
+          <LanguageSwitcher />
           <button
             type="button"
             className="btn btn-secondary btn-circle btn-soft btn-outline"
-            title="Hilfe"
+            title={t("nav.help")}
             onClick={() => setShowOnboardingModal(true)}
           >
             <span className="icon-[tabler--help] size-8"></span>
           </button>
-          <div className="hidden md:inline-block">
+          <div className="hidden md:inline-flex items-center">
             {!isAdmin && (
               <button
+                type="button"
                 className="btn btn-secondary btn-circle btn-soft btn-outline"
                 onClick={() => {
                   localStorage.removeItem("isAuthenticated");
@@ -152,11 +156,11 @@ export default function Header() {
             )}
           </div>
 
-          <div className="dropdown relative inline-flex md:hidden">
+          <div className="inline-flex md:hidden items-center">
             <button
               type="button"
               className="btn btn-secondary btn-soft btn-circle btn-outline"
-              aria-label="Navigation öffnen"
+              aria-label={t("nav.openNav")}
               aria-expanded={isDrawerOpen}
               onClick={toggleDrawer}
             >
@@ -178,7 +182,7 @@ export default function Header() {
           <button
             type="button"
             className="btn btn-text btn-circle absolute end-3 top-3"
-            aria-label="Navigation schließen"
+            aria-label={t("nav.closeNav")}
             onClick={closeDrawer}
           >
             X
@@ -190,14 +194,14 @@ export default function Header() {
             className={getLinkClasses("/meine-schichten")}
             onClick={closeDrawer}
           >
-            Meine Schichten
+            {t("nav.myShifts")}
           </Link>
           <Link
             href="/uebersicht/zeitstrahl"
             className={getLinkClasses("/uebersicht/zeitstrahl")}
             onClick={closeDrawer}
           >
-            Schichtverlauf
+            {t("nav.timeline")}
           </Link>
           {isAdmin && (
             <Link
@@ -205,7 +209,7 @@ export default function Header() {
               className={getLinkClasses("/schichten")}
               onClick={closeDrawer}
             >
-              Schichtplanung
+              {t("nav.planning")}
             </Link>
           )}
           {isAdmin && (
@@ -214,7 +218,7 @@ export default function Header() {
               className={getLinkClasses("/uebersicht/parkausweise")}
               onClick={closeDrawer}
             >
-              Parkausweise
+              {t("nav.parkingPasses")}
             </Link>
           )}
           <Link
@@ -222,7 +226,7 @@ export default function Header() {
             className={getLinkClasses("/uebersicht/statistik")}
             onClick={closeDrawer}
           >
-            Statistik
+            {t("nav.statistics")}
           </Link>
           {(appActive || isAdmin) && links.length > 0 && (
             <div tabIndex={0} className="flex flex-col gap-2">
@@ -245,7 +249,7 @@ export default function Header() {
                 className={getLinkClasses("/mitarbeiter")}
                 onClick={closeDrawer}
               >
-                Mitarbeiter
+                {t("nav.employees")}
               </Link>
             )}
             {isAdmin && (
@@ -254,7 +258,7 @@ export default function Header() {
                 className={getLinkClasses("/settings")}
                 onClick={closeDrawer}
               >
-                Einstellungen
+                {t("nav.settings")}
               </Link>
             )}
           </div>
@@ -262,6 +266,7 @@ export default function Header() {
         <div className="drawer-footer absolute end-3 bottom-5">
           {!isAdmin && (
             <button
+              type="button"
               className="btn btn-secondary btn-circle btn-soft btn-outline"
               onClick={() => {
                 localStorage.removeItem("isAuthenticated");

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/app/lib/i18n";
 
 interface ClearFilterButtonProps {
   onClick: () => void;
@@ -9,15 +10,18 @@ interface ClearFilterButtonProps {
 
 const ClearFilterButton: React.FC<ClearFilterButtonProps> = ({
   onClick,
-  title = "Filter zurücksetzen",
+  title,
 }) => {
+  const { t } = useI18n();
+  const label = title || t("filter.resetFilters");
+
   return (
     <div className="flex flex-warp items-center">
       <button
         className="btn btn-outline btn-sm"
         onClick={onClick}
-        title={title}
-        aria-label={title}
+        title={label}
+        aria-label={label}
       >
         <span className="icon-[tabler--x] size-5"></span>
       </button>
