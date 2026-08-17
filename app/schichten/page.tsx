@@ -944,18 +944,39 @@ export default function ZuweisungsSeite() {
               languageFilter={languageFilter}
             />
             {teamsWithItems.map((team) => (
-              <span key={team} className="flex items-center gap-1">
+              <button
+                key={team}
+                className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                  teamFilterPositionen === team
+                    ? "opacity-100 font-bold"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+                onClick={() =>
+                  setTeamFilterPositionen((prev) => (prev === team ? "" : team))
+                }
+              >
                 <span
-                  className="w-3 h-3 rounded-full inline-block"
+                  className={`w-3 h-3 rounded-full inline-block ${
+                    teamFilterPositionen === team
+                      ? "ring-2 ring-offset-1 ring-base-content/50"
+                      : ""
+                  }`}
                   style={{ backgroundColor: teamColorMap[team] }}
                 ></span>
                 {team}
-              </span>
+              </button>
             ))}
-            <span className="flex items-center gap-1">
+            <button
+              className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                filterOffeneSchichten
+                  ? "opacity-100 font-bold"
+                  : "opacity-70 hover:opacity-100"
+              }`}
+              onClick={() => setFilterOffeneSchichten((prev) => !prev)}
+            >
               <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
               Offen
-            </span>
+            </button>
           </div>
         )}
 

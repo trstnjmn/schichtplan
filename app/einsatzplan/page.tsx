@@ -30,20 +30,9 @@ export default function Home() {
   const [currentPage, setCurrentPage] = useState(1);
   const [favoriteMitarbeiterIds, setFavoriteMitarbeiterIds] = useState<
     string[]
-  >(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
+  >([]);
   const favoritesInitialized = useRef(true);
+  const isAdminRef = useRef(false);
   const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
 
   const [languageFilter, setLanguageFilter] = useState<string>(() => {
@@ -70,23 +59,47 @@ export default function Home() {
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
+      const admin = !!user;
+      isAdminRef.current = admin;
+      setIsAdmin(admin);
+      if (!admin && typeof window !== "undefined") {
+        const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
+        if (stored) {
+          try {
+            setFavoriteMitarbeiterIds(JSON.parse(stored));
+          } catch {
+            // ignore
+          }
+        }
+      }
     });
     return unsubscribe;
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && favoritesInitialized.current) {
+    if (isAdmin) {
+      setFavoriteMitarbeiterIds([]);
+      localStorage.removeItem(FAVORITES_STORAGE_KEY);
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      favoritesInitialized.current &&
+      !isAdmin
+    ) {
       localStorage.setItem(
         FAVORITES_STORAGE_KEY,
         JSON.stringify(favoriteMitarbeiterIds),
       );
     }
-  }, [favoriteMitarbeiterIds]);
+  }, [favoriteMitarbeiterIds, isAdmin]);
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== FAVORITES_STORAGE_KEY || !event.newValue) return;
+      if (isAdminRef.current) return;
       try {
         const parsed = JSON.parse(event.newValue);
         if (Array.isArray(parsed)) {
@@ -244,6 +257,35 @@ export default function Home() {
                   : []),
               ]}
             />
+            {teams.length > 0 && (
+              <div className="flex flex-wrap gap-3 py-2">
+                {teams.map((t) => (
+                  <button
+                    key={t.team}
+                    className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                      teamFilterPositionen === t.team
+                        ? "opacity-100 font-bold"
+                        : "opacity-70 hover:opacity-100"
+                    }`}
+                    onClick={() =>
+                      setTeamFilterPositionen((prev) =>
+                        prev === t.team ? "" : t.team,
+                      )
+                    }
+                  >
+                    <span
+                      className={`w-3 h-3 rounded-full inline-block ${
+                        teamFilterPositionen === t.team
+                          ? "ring-2 ring-offset-1 ring-base-content/50"
+                          : ""
+                      }`}
+                      style={{ backgroundColor: t.color || "#000000" }}
+                    ></span>
+                    {t.team}
+                  </button>
+                ))}
+              </div>
+            )}
             {favoritedMitarbeiter.length > 0 && (
               <div className="mb-8">
                 {favoritedMitarbeiter.map((mitarbeiter) => (

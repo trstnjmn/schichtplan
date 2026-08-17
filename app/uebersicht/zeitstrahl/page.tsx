@@ -66,6 +66,7 @@ export default function ZeitstrahlPage() {
   const currentTime = useTime();
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
+  const [teamFilterInitialized, setTeamFilterInitialized] = useState(false);
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [searchTermPosition, setSearchTermPosition] = useState<string>("");
   const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
@@ -74,6 +75,12 @@ export default function ZeitstrahlPage() {
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
   const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
+  const [filterFavorit, setFilterFavorit] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("zeitstrahlFilterFavorit");
+    if (saved === "true") setFilterFavorit(true);
+  }, []);
   const [dayFilter, setDayFilter] = useState<string>("");
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
@@ -114,6 +121,10 @@ export default function ZeitstrahlPage() {
   }, []);
 
   useEffect(() => {
+    if (isAdmin) setFavoriteMitarbeiterId("");
+  }, [isAdmin]);
+
+  useEffect(() => {
     const savedDayFilter = localStorage.getItem("zeitstrahlDayFilter");
     if (savedDayFilter) {
       setDayFilter(savedDayFilter);
@@ -130,6 +141,22 @@ export default function ZeitstrahlPage() {
     });
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (
+      !favoriteMitarbeiterId ||
+      teamFilterInitialized ||
+      !mitarbeiterListe.length
+    )
+      return;
+    const favorit = mitarbeiterListe.find(
+      (m) => m.mitarbeiterId === favoriteMitarbeiterId,
+    );
+    if (favorit?.team) {
+      setTeamFilterPositionen(favorit.team);
+    }
+    setTeamFilterInitialized(true);
+  }, [favoriteMitarbeiterId, mitarbeiterListe, teamFilterInitialized]);
 
   useEffect(() => {
     if (!tooltip) return;
@@ -153,6 +180,8 @@ export default function ZeitstrahlPage() {
     setFilterFunkPositionen(false);
     setFilterSitzplatzPositionen(false);
     setFilterOffeneSchichten(false);
+    setFilterFavorit(false);
+    localStorage.removeItem("zeitstrahlFilterFavorit");
     setDayFilter("");
   };
 
@@ -231,7 +260,7 @@ export default function ZeitstrahlPage() {
   }, [positionenListe, mitarbeiterNameMap, settings?.activeDays]);
 
   const filteredItems = useMemo(() => {
-    return allItems.filter((item) => {
+    const base = allItems.filter((item) => {
       const positionTextMatch =
         !searchTermPosition ||
         item.positionName
@@ -254,17 +283,35 @@ export default function ZeitstrahlPage() {
         (languageFilter === "Keine Sprache"
           ? !item.language
           : item.language === languageFilter);
-      const offeneMatch = filterOffeneSchichten ? !item.mitarbeiterName : true;
       return (
         positionTextMatch &&
         mitarbeiterTextMatch &&
         teamMatch &&
         funkMatch &&
         sitzplatzMatch &&
-        languageMatch &&
-        offeneMatch
+        languageMatch
       );
     });
+
+    const favoritPositionIds =
+      filterFavorit && favoriteMitarbeiterId
+        ? new Set(
+            allItems
+              .filter((i) => i.mitarbeiterId === favoriteMitarbeiterId)
+              .map((i) => i.positionsId),
+          )
+        : null;
+
+    if (!favoritPositionIds && !filterOffeneSchichten) return base;
+    if (favoritPositionIds && !filterOffeneSchichten) {
+      return base.filter((i) => favoritPositionIds.has(i.positionsId));
+    }
+    if (!favoritPositionIds && filterOffeneSchichten) {
+      return base.filter((i) => !i.mitarbeiterName);
+    }
+    return base.filter(
+      (i) => favoritPositionIds!.has(i.positionsId) || !i.mitarbeiterName,
+    );
   }, [
     allItems,
     searchTermPosition,
@@ -274,6 +321,8 @@ export default function ZeitstrahlPage() {
     filterSitzplatzPositionen,
     languageFilter,
     filterOffeneSchichten,
+    filterFavorit,
+    favoriteMitarbeiterId,
   ]);
 
   const range = useMemo(() => {
@@ -340,12 +389,19 @@ export default function ZeitstrahlPage() {
   }, [daysData, dayFilter]);
 
   const teamsWithItems = useMemo(() => {
+    if (!isAdmin && filterFavorit && favoriteMitarbeiterId) {
+      const set = new Set<string>();
+      allItems
+        .filter((i) => i.mitarbeiterId === favoriteMitarbeiterId && i.team)
+        .forEach((i) => set.add(i.team));
+      return [...set].sort();
+    }
     const set = new Set<string>();
     filteredItems.forEach((i) => {
       if (i.team) set.add(i.team);
     });
     return [...set].sort();
-  }, [filteredItems]);
+  }, [filteredItems, filterFavorit, favoriteMitarbeiterId, allItems, isAdmin]);
 
   const getDayName = (date: Date): string => {
     const idx = GET_DAY_TO_INDEX[date.getDay()];
@@ -528,19 +584,59 @@ export default function ZeitstrahlPage() {
                   Exportieren
                 </button>
               )}
+              {favoriteMitarbeiterId && (
+                <button
+                  className={`btn btn-sm print-hide ${filterFavorit ? "btn-accent" : "btn-outline"}`}
+                  onClick={() =>
+                    setFilterFavorit((prev) => {
+                      const next = !prev;
+                      localStorage.setItem(
+                        "zeitstrahlFilterFavorit",
+                        String(next),
+                      );
+                      return next;
+                    })
+                  }
+                >
+                  {filterFavorit ? "Alle Schichten" : "Meine Schichten"}
+                </button>
+              )}
               {teamsWithItems.map((team) => (
-                <span key={team} className="flex items-center gap-1">
+                <button
+                  key={team}
+                  className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                    teamFilterPositionen === team
+                      ? "opacity-100 font-bold"
+                      : "opacity-70 hover:opacity-100"
+                  }`}
+                  onClick={() =>
+                    setTeamFilterPositionen((prev) =>
+                      prev === team ? "" : team,
+                    )
+                  }
+                >
                   <span
-                    className="w-3 h-3 rounded-full inline-block"
+                    className={`w-3 h-3 rounded-full inline-block ${
+                      teamFilterPositionen === team
+                        ? "ring-2 ring-offset-1 ring-base-content/50"
+                        : ""
+                    }`}
                     style={{ backgroundColor: teamColorMap[team] }}
                   ></span>
                   {team}
-                </span>
+                </button>
               ))}
-              <span className="flex items-center gap-1">
+              <button
+                className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                  filterOffeneSchichten
+                    ? "opacity-100 font-bold"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+                onClick={() => setFilterOffeneSchichten((prev) => !prev)}
+              >
                 <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
                 Offen
-              </span>
+              </button>
             </div>
           )}
 
