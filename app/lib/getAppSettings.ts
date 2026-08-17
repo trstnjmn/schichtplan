@@ -34,6 +34,7 @@ export default function getAppSettings(
           ),
           startDate: data.startDate || "",
           endDate: data.endDate || "",
+          appPassword: data.appPassword || "",
         };
 
         callback(settingsData);

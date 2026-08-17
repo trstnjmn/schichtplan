@@ -73,8 +73,6 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=1234567890
    NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
    NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-ABCDEFG
-
-   NEXT_PUBLIC_APP_PASSWORD=DeinPasswort
    ```
 
 4. **Entwicklungsserver starten:**
