@@ -14,6 +14,7 @@ import {
 import { AppSettings as AppSettingsType } from "@/app/lib/types";
 import { useRouter } from "next/navigation";
 import { TrashIcon, EditIcon } from "@/app/components/Icons";
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 const settingsDocId = "app_settings";
 
@@ -55,22 +56,33 @@ export default function AppSettings() {
           const data = docSnap.data() as AppSettingsType;
           setSettings({
             active: data.active ?? false,
-            raeumungActive: data.raeumungActive ?? false,
-            eldersActive: data.eldersActive ?? false,
             appName: data.appName ?? "",
             languages: data.languages ?? [],
             links: data.links ?? [],
             parkausweisLimit: data.parkausweisLimit ?? "08:30",
+            activeDays: (Array.isArray(data.activeDays) &&
+            data.activeDays.length > 0
+              ? data.activeDays
+              : [...weekdays]
+            ).sort(
+              (a: string, b: string) =>
+                weekdays.indexOf(a) - weekdays.indexOf(b),
+            ),
+            startDate: data.startDate ?? "",
+            endDate: data.endDate ?? "",
+            appPassword: data.appPassword ?? "",
           });
         } else {
           const defaultSettings = {
             active: true,
-            raeumungActive: false,
-            eldersActive: false,
             appName: "Meine App",
             languages: [],
             links: [],
             parkausweisLimit: "08:30",
+            activeDays: [...weekdays],
+            startDate: "",
+            endDate: "",
+            appPassword: "",
           };
           setDoc(settingsDocRef, defaultSettings).catch(console.error);
           setSettings(defaultSettings);
@@ -100,12 +112,16 @@ export default function AppSettings() {
       try {
         await updateDoc(settingsDocRef, {
           appName: settings.appName,
-          raeumungActive: settings.raeumungActive,
-          eldersActive: settings.eldersActive,
           active: settings.active,
           languages: settings.languages,
           links: settings.links,
           parkausweisLimit: settings.parkausweisLimit,
+          activeDays: settings.activeDays.sort(
+            (a, b) => weekdays.indexOf(a) - weekdays.indexOf(b),
+          ),
+          startDate: settings.startDate,
+          endDate: settings.endDate,
+          appPassword: settings.appPassword || "",
         });
         setSaveStatus("saved");
       } catch (error) {
@@ -333,30 +349,121 @@ export default function AppSettings() {
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Module</h2>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                name="raeumungActive"
-                className="checkbox checkbox-primary bg-base-100"
-                checked={settings.raeumungActive}
-                onChange={handleInputChange}
-              />
-              <label className="label-text">Räumungshelfer aktivieren</label>
+          <h2 className="card-title text-lg mb-4">Zugangs-Passwort</h2>
+          <p className="text-sm text-gray-500 mb-3">
+            Das Passwort, das Benutzer beim Betreten der App eingeben müssen.
+          </p>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <label className="label-text w-32">Passwort:</label>
+            <input
+              type="text"
+              name="appPassword"
+              className="input input-bordered w-full max-w-xs font-mono"
+              value={settings.appPassword || ""}
+              onChange={handleInputChange}
+              placeholder="Passwort festlegen"
+            />
+          </div>
+          {settings.appPassword && (
+            <div className="mt-2">
+              <p className="text-sm text-gray-500 mb-1">Freigabe-Link:</p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  className="input input-bordered input-sm w-full font-mono text-xs"
+                  value={
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}?password=${encodeURIComponent(settings.appPassword)}`
+                      : ""
+                  }
+                  onClick={(e) => (e.target as HTMLInputElement).select()}
+                />
+                <button
+                  className="btn btn-sm btn-ghost"
+                  onClick={() => {
+                    const url = `${window.location.origin}?password=${encodeURIComponent(settings.appPassword || "")}`;
+                    navigator.clipboard.writeText(url);
+                  }}
+                >
+                  Kopieren
+                </button>
+              </div>
+              <p className="text-xs text-gray-400 mt-1">
+                Wer diesen Link öffnet, wird direkt eingeloggt.
+              </p>
             </div>
-            <div className="flex items-center gap-2">
+          )}
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Aktiver Zeitraum</h2>
+          <p className="text-sm text-gray-500 mb-3">
+            Nur innerhalb dieses Zeitraums werden aktive Schichten farbig
+            hervorgehoben.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col gap-1">
+              <label className="label-text font-semibold">Von</label>
               <input
-                type="checkbox"
-                name="eldersActive"
-                className="checkbox checkbox-primary bg-base-100"
-                checked={settings.eldersActive}
-                onChange={handleInputChange}
+                type="date"
+                className="input input-bordered"
+                value={settings.startDate || ""}
+                onChange={(e) =>
+                  setSettings((prev) =>
+                    prev ? { ...prev, startDate: e.target.value } : prev,
+                  )
+                }
               />
-              <label className="label-text">
-                Ältestenpositionen aktivieren
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="label-text font-semibold">Bis</label>
+              <input
+                type="date"
+                className="input input-bordered"
+                value={settings.endDate || ""}
+                onChange={(e) =>
+                  setSettings((prev) =>
+                    prev ? { ...prev, endDate: e.target.value } : prev,
+                  )
+                }
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Aktive Tage</h2>
+          <p className="text-sm text-gray-500 mb-3">
+            Wähle aus, an welchen Tagen der Schichtplan angezeigt und aktiv sein
+            soll.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {weekdays.map((day) => (
+              <label
+                key={day}
+                className={`badge badge-lg cursor-pointer select-none ${
+                  settings.activeDays.includes(day)
+                    ? "badge-primary"
+                    : "badge-outline"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="hidden"
+                  checked={settings.activeDays.includes(day)}
+                  onChange={(e) => {
+                    const newDays = e.target.checked
+                      ? [...settings.activeDays, day]
+                      : settings.activeDays.filter((d) => d !== day);
+                    setSettings((prev) =>
+                      prev ? { ...prev, activeDays: newDays } : prev,
+                    );
+                  }}
+                />
+                {day}
               </label>
-            </div>
+            ))}
           </div>
         </div>
 

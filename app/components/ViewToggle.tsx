@@ -13,14 +13,14 @@ const ViewToggle: React.FC<ViewToggleProps> = ({ viewMode, onChange }) => {
   return (
     <div className="join">
       <button
-        className={`btn btn-sm join-item ${viewMode === "grid" ? "btn-primary" : "btn-outline"}`}
+        className={`btn join-item ${viewMode === "grid" ? "btn-primary" : "btn-outline"}`}
         onClick={() => onChange("grid")}
         title="Kartenansicht"
       >
         Karten
       </button>
       <button
-        className={`btn btn-sm join-item ${viewMode === "list" ? "btn-primary" : "btn-outline"}`}
+        className={`btn join-item ${viewMode === "list" ? "btn-primary" : "btn-outline"}`}
         onClick={() => onChange("list")}
         title="Listenansicht"
       >

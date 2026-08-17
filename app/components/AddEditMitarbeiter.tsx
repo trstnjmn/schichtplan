@@ -38,7 +38,6 @@ const AddEditMitarbeiterModal = ({
   const [name, setName] = useState("");
   const [extraschicht, setExtraschicht] = useState(false);
   const [funk, setFunk] = useState(false);
-  const [raeumungsposition, setRaeumungsposition] = useState(false);
   const [elder, setElder] = useState(false);
   const [verfuegbareSchichten, setVerfuegbareSchichten] = useState<
     DayWithTimeSlots[]
@@ -52,7 +51,6 @@ const AddEditMitarbeiterModal = ({
       setName(initialData.name);
       setExtraschicht(initialData.extraschicht);
       setFunk(initialData.funk);
-      setRaeumungsposition(initialData.raeumungsposition);
       setElder(initialData.elder);
       setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
       setDetails(initialData.details);
@@ -67,13 +65,16 @@ const AddEditMitarbeiterModal = ({
     setName("");
     setExtraschicht(false);
     setFunk(false);
-    setRaeumungsposition(false);
+    setElder(false);
+    const activeDays =
+      settings?.activeDays && settings.activeDays.length > 0
+        ? settings.activeDays
+        : weekdays;
     setVerfuegbareSchichten(
-      weekdays.map((day) => ({ tag: day, timeSlots: [] })),
+      activeDays.map((day) => ({ tag: day, timeSlots: [] })),
     );
     setDetails("");
     setTeam("");
-    setElder(false);
     setLanguages([]);
   };
 
@@ -114,7 +115,6 @@ const AddEditMitarbeiterModal = ({
       name,
       extraschicht,
       funk,
-      raeumungsposition,
       elder,
       verfuegbareSchichten,
       details,
@@ -153,9 +153,7 @@ const AddEditMitarbeiterModal = ({
 
             const matchesCriteria =
               (!posData.team || team === posData.team) &&
-              (!posData.funk || funk) &&
-              (!posData.raeumungsposition || raeumungsposition) &&
-              (!posData.elder || elder);
+              (!posData.funk || funk);
 
             if (!matchesCriteria) {
               removedEntries.push(
@@ -254,12 +252,12 @@ const AddEditMitarbeiterModal = ({
         <div className="modal-header">
           <h1 className="modal-title">
             {initialData
-              ? "Mitarbeiter bearbeiten"
+              ? `${name} bearbeiten`
               : "Neuen Mitarbeiter hinzufügen"}
           </h1>
           <button
             type="button"
-            className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+            className="btn btn-text btn-circle absolute end-3 top-3"
             aria-label="Close"
             data-overlay="#slide-up-animated-modal"
             onClick={onClose}
@@ -272,93 +270,91 @@ const AddEditMitarbeiterModal = ({
             onSubmit={handleSubmit}
             className="needs-validation peer grid gap-4"
           >
-            <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4">
-              <div>
-                <input
-                  type="text"
-                  id="name"
-                  className="input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  placeholder="Name"
-                />
-              </div>
-              <div>
-                <select
-                  id="team"
-                  className="input"
-                  value={team}
-                  onChange={(e) => setTeam(e.target.value)}
-                >
-                  <option value="">Team auswählen ...</option>
-                  {teams.map((team) => (
-                    <option key={team.teamId} value={team.team}>
-                      {team.team}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-secondary bg-base-100"
-                  checked={extraschicht}
-                  onChange={(e) => setExtraschicht(e.target.checked)}
-                />
-                <label className="label-text">Extraschicht</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-success bg-base-100"
-                  checked={funk}
-                  onChange={(e) => setFunk(e.target.checked)}
-                />
-                <label className="label-text">Funkposition</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-warning bg-base-100"
-                  checked={raeumungsposition}
-                  onChange={(e) => setRaeumungsposition(e.target.checked)}
-                />
-                <label className="label-text">Räumungshelfer</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary bg-base-100"
-                  checked={elder}
-                  onChange={(e) => setElder(e.target.checked)}
-                />
-                <label className="label-text">Ältester</label>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4">
-              {(settings?.languages?.length ?? 0) > 0 ? (
-                settings?.languages?.map((lang) => (
-                  <div key={lang} className="flex items-center gap-1">
+            <div className="grid md:grid-cols-2 grid-cols-1 gap-4">
+              <div className="col-span-1">
+                <div className="flex flex-col gap-4">
+                  <input
+                    type="text"
+                    id="name"
+                    className="input w-full"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    placeholder="Name"
+                  />
+                  <select
+                    id="team"
+                    className="input w-full"
+                    value={team}
+                    onChange={(e) => setTeam(e.target.value)}
+                  >
+                    <option value="">Team auswählen ...</option>
+                    {teams.map((team) => (
+                      <option key={team.teamId} value={team.team}>
+                        {team.team}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex flex-warp gap-8">
+                    {(settings?.languages?.length ?? 0) > 0 ? (
+                      settings?.languages?.map((lang) => (
+                        <div key={lang} className="flex items-center gap-1">
+                          <input
+                            type="checkbox"
+                            className="checkbox bg-base-100"
+                            checked={languages.includes(lang)}
+                            onChange={(e) =>
+                              handleLanguageChange(lang, e.target.checked)
+                            }
+                          />
+                          <label className="label-text">{lang}</label>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-sm text-gray-500">
+                        Keine Sprachen in den App-Einstellungen definiert.
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1">
                     <input
                       type="checkbox"
-                      className="checkbox bg-base-100"
-                      checked={languages.includes(lang)}
-                      onChange={(e) =>
-                        handleLanguageChange(lang, e.target.checked)
-                      }
+                      className="checkbox checkbox-secondary bg-base-100"
+                      checked={extraschicht}
+                      onChange={(e) => setExtraschicht(e.target.checked)}
                     />
-                    <label className="label-text">{lang}</label>
+                    <label className="label-text">Extraschicht</label>
                   </div>
-                ))
-              ) : (
-                <div className="text-sm text-gray-500">
-                  Keine Sprachen in den App-Einstellungen definiert.
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-success bg-base-100"
+                      checked={funk}
+                      onChange={(e) => setFunk(e.target.checked)}
+                    />
+                    <label className="label-text">Funkposition</label>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-primary bg-base-100"
+                      checked={elder}
+                      onChange={(e) => setElder(e.target.checked)}
+                    />
+                    <label className="label-text">Ältester</label>
+                  </div>
+                  <textarea
+                    id="details"
+                    placeholder="Details"
+                    className="textarea"
+                    rows={3}
+                    value={details}
+                    onChange={(e) => setDetails(e.target.value)}
+                  />
                 </div>
-              )}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div>
+              </div>
+              <div className="col-span-1 flex flex-col gap-4">
                 <select
                   className="select select-bordered"
                   onChange={(e) => handleAddDay(e.target.value)}
@@ -375,40 +371,29 @@ const AddEditMitarbeiterModal = ({
                       </option>
                     ))}
                 </select>
+                <div>
+                  {verfuegbareSchichten.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {verfuegbareSchichten
+                        .sort((a, b) => {
+                          return (
+                            weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag)
+                          );
+                        })
+                        .map((dayWithTimeSlots) => (
+                          <DayTimeSlotEditor
+                            key={dayWithTimeSlots.tag}
+                            dayWithTimeSlots={dayWithTimeSlots}
+                            onUpdate={handleUpdateSchichten}
+                            onRemove={handleRemoveDay}
+                          />
+                        ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-            <div>
-              {verfuegbareSchichten.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  {verfuegbareSchichten
-                    .sort((a, b) => {
-                      return weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag);
-                    })
-                    .map((dayWithTimeSlots) => (
-                      <DayTimeSlotEditor
-                        key={dayWithTimeSlots.tag}
-                        dayWithTimeSlots={dayWithTimeSlots}
-                        onUpdate={handleUpdateSchichten}
-                        onRemove={handleRemoveDay}
-                      />
-                    ))}
-                </div>
-              )}
-            </div>
 
-            <div>
-              <label htmlFor="details" className="label-text">
-                Details:
-              </label>
-              <textarea
-                id="details"
-                placeholder="Details"
-                className="textarea"
-                rows={3}
-                value={details}
-                onChange={(e) => setDetails(e.target.value)}
-              />
-            </div>
             <div className="modal-footer  p-0 mt-4">
               <button type="button" className="btn" onClick={onClose}>
                 Abbrechen

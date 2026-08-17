@@ -13,9 +13,11 @@ interface MitarbeiterCSVRow {
   Team?: string;
   extraschicht?: string;
   funk?: string;
-  raeumungsposition?: string;
-  elder?: string;
   languages?: string;
+  Montag_Slots?: string;
+  Dienstag_Slots?: string;
+  Mittwoch_Slots?: string;
+  Donnerstag_Slots?: string;
   Freitag_Slots?: string;
   Samstag_Slots?: string;
   Sonntag_Slots?: string;
@@ -129,7 +131,11 @@ const ImportCSVToFirebase = () => {
 
           const verfuegbareSchichten: DayWithTimeSlots[] = [];
 
-          const daySlotColumns = {
+          const daySlotColumns: Record<string, string> = {
+            Montag_Slots: "Montag",
+            Dienstag_Slots: "Dienstag",
+            Mittwoch_Slots: "Mittwoch",
+            Donnerstag_Slots: "Donnerstag",
             Freitag_Slots: "Freitag",
             Samstag_Slots: "Samstag",
             Sonntag_Slots: "Sonntag",
@@ -195,10 +201,6 @@ const ImportCSVToFirebase = () => {
                 ? row.extraschicht.toLowerCase() === "ja"
                 : false,
               funk: row.funk ? row.funk.toLowerCase() === "ja" : false,
-              raeumungsposition: row.raeumungsposition
-                ? row.raeumungsposition.toLowerCase() === "ja"
-                : false,
-              elder: row.elder ? row.elder.toLowerCase() === "ja" : false,
               verfuegbareSchichten: verfuegbareSchichten,
               details: row.details || "",
               team: mitarbeiterTeamName,

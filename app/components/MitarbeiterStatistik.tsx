@@ -1,17 +1,16 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import { StatisticCard } from "@/app/components/StatisticCard";
-import TeamFilter from "@/app/components/TeamFilter";
-import LanguageFilter from "@/app/components/LanguageFilter";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 
 import { WEEKDAYS_DISPLAY as weekdaysDisplayOrder } from "@/app/lib/weekdays";
 
 interface MitarbeiterStatistikProps {
   mitarbeiterListe: Mitarbeiter[];
   positionenListe: Position[];
+  teamFilter: string;
+  languageFilter: string;
 }
 
 interface FlattenedShift {
@@ -31,26 +30,25 @@ interface FlattenedShift {
 const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   mitarbeiterListe,
   positionenListe,
+  teamFilter,
+  languageFilter,
 }) => {
-  const [teamFilter, setTeamFilter] = useState<string>("");
-  const [sprachFilter, setSprachFilter] = useState<string>("");
-
   const filteredPositionen = useMemo(() => {
     return positionenListe.filter((pos) => {
       if (teamFilter && pos.team !== teamFilter) return false;
-      if (sprachFilter && pos.language !== sprachFilter) return false;
+      if (languageFilter && pos.language !== languageFilter) return false;
       return true;
     });
-  }, [positionenListe, teamFilter, sprachFilter]);
+  }, [positionenListe, teamFilter, languageFilter]);
 
   const filteredMitarbeiter = useMemo(() => {
     return mitarbeiterListe.filter((m) => {
       if (teamFilter && m.team !== teamFilter) return false;
-      if (sprachFilter && !(m.languages || []).includes(sprachFilter))
+      if (languageFilter && !(m.languages || []).includes(languageFilter))
         return false;
       return true;
     });
-  }, [mitarbeiterListe, teamFilter, sprachFilter]);
+  }, [mitarbeiterListe, teamFilter, languageFilter]);
 
   const allFlattenedShifts = useMemo(() => {
     const shifts: FlattenedShift[] = [];
@@ -102,12 +100,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         if (mitarbeiter.funk) {
           acc.mitarbeiterMitFunkMitarbeiter++;
         }
-        if (mitarbeiter.raeumungsposition) {
-          acc.mitarbeiterMitRaeumungsposition++;
-        }
-        if (mitarbeiter.elder) {
-          acc.mitarbeiterMitElder++;
-        }
         const teamName =
           mitarbeiter.team.trim() !== "Nicht zugewiesen"
             ? mitarbeiter.team
@@ -120,8 +112,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         totalMitarbeiter: 0,
         mitarbeiterMitExtraschicht: 0,
         mitarbeiterMitFunkMitarbeiter: 0,
-        mitarbeiterMitRaeumungsposition: 0,
-        mitarbeiterMitElder: 0,
         mitarbeiterProTeam: {} as { [key: string]: number },
       },
     );
@@ -135,18 +125,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         if (!acc.positionenNachName[position.position]) {
           acc.positionenNachName[position.position] = {
             hasFunk: false,
-            hasRaeumungsposition: false,
-            hasElder: false,
           };
         }
         if (position.funk) {
           acc.positionenNachName[position.position].hasFunk = true;
-        }
-        if (position.raeumungsposition) {
-          acc.positionenNachName[position.position].hasRaeumungsposition = true;
-        }
-        if (position.elder) {
-          acc.positionenNachName[position.position].hasElder = true;
         }
         const teamName = position.team || "Nicht zugewiesen";
         acc.positionenProTeam[teamName] =
@@ -158,8 +140,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         positionenNachName: {} as {
           [key: string]: {
             hasFunk: boolean;
-            hasRaeumungsposition: boolean;
-            hasElder: boolean;
           };
         },
         positionenProTeam: {} as { [key: string]: number },
@@ -170,12 +150,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   const anzahlEindeutigerFunkPositionen = Object.values(
     positionStats.positionenNachName,
   ).filter((p) => p.hasFunk).length;
-  const anzahlEindeutigerRaeumungspositionen = Object.values(
-    positionStats.positionenNachName,
-  ).filter((p) => p.hasRaeumungsposition).length;
-  const anzahlEindeutigerElderPositionen = Object.values(
-    positionStats.positionenNachName,
-  ).filter((p) => p.hasElder).length;
 
   const schichtenProTeam = useMemo(() => {
     const result: { [team: string]: { total: number; offen: number } } = {};
@@ -314,24 +288,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 mb-4 items-center">
-        <div className="col-span-2 md:col-span-1 flex flex-row gap-2">
-          <ClearFilterButton
-            onClick={() => {
-              setTeamFilter("");
-              setSprachFilter("");
-            }}
-          />
-          <TeamFilter
-            filterValue={teamFilter}
-            onChange={setTeamFilter}
-            showUnassigned
-          />
-        </div>
-
-        <LanguageFilter filterValue={sprachFilter} onChange={setSprachFilter} />
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Bedarf und Team-Statistiken */}
         <StatisticCard
@@ -391,36 +347,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
               <p>
                 <strong>Ordner mit Funk: </strong>
                 {mitarbeiterStats.mitarbeiterMitFunkMitarbeiter}
-              </p>
-            </div>
-          }
-        />
-        <StatisticCard
-          title="Älteste"
-          value={
-            <div className="stat-value">
-              <p>
-                <strong>Positionen für Alteste: </strong>
-                {anzahlEindeutigerElderPositionen}
-              </p>
-              <p>
-                <strong>Älteste: </strong>
-                {mitarbeiterStats.mitarbeiterMitElder}
-              </p>
-            </div>
-          }
-        />
-        <StatisticCard
-          title="Räumung"
-          value={
-            <div className="stat-value">
-              <p>
-                <strong>Räumungspositionen: </strong>
-                {anzahlEindeutigerRaeumungspositionen}
-              </p>
-              <p>
-                <strong>Räumungshelfer: </strong>
-                {mitarbeiterStats.mitarbeiterMitRaeumungsposition}
               </p>
             </div>
           }

@@ -6,25 +6,21 @@ import { auth, db } from "@/app/lib/firebase";
 import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
 import { Mitarbeiter } from "@/app/lib/types";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
-import TeamFilter from "@/app/components/TeamFilter";
-import SearchInput from "@/app/components/SearchInput";
+import FilterPanel from "@/app/components/FilterPanel";
 import Pagination from "@/app/components/Pagination";
 import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
-import LanguageFilter from "@/app/components/LanguageFilter";
 import ViewToggle from "@/app/components/ViewToggle";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { useData } from "@/app/lib/DataProvider";
+import AdminGate from "@/app/components/AdminGate";
 
 const ITEMS_PER_PAGE = 24;
 
 export default function MitarbeiterSeite() {
-  const { mitarbeiterListe: mitarbeiter, settings, dataLoaded } = useData();
+  const { mitarbeiterListe: mitarbeiter, dataLoaded } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterExtraschicht, setFilterExtraschicht] = useState(false);
   const [filterFunk, setFilterFunk] = useState(false);
-  const [filterRaeumungsposition, setFilterRaeumungsposition] = useState(false);
-  const [filterElder, setFilterElder] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMitarbeiter, setEditingMitarbeiter] = useState<
     Mitarbeiter | undefined
@@ -38,8 +34,6 @@ export default function MitarbeiterSeite() {
     setSearchTerm("");
     setFilterExtraschicht(false);
     setFilterFunk(false);
-    setFilterRaeumungsposition(false);
-    setFilterElder(false);
     setTeamFilterPositionen("");
     setLanguageFilter("");
   };
@@ -68,14 +62,7 @@ export default function MitarbeiterSeite() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [
-    searchTerm,
-    filterExtraschicht,
-    filterFunk,
-    filterRaeumungsposition,
-    filterElder,
-    teamFilterPositionen,
-  ]);
+  }, [searchTerm, filterExtraschicht, filterFunk, teamFilterPositionen]);
 
   const filteredMitarbeiter = useMemo(() => {
     return mitarbeiter
@@ -103,8 +90,6 @@ export default function MitarbeiterSeite() {
               : true) &&
           (filterExtraschicht ? item.extraschicht : true) &&
           (filterFunk ? item.funk : true) &&
-          (filterRaeumungsposition ? item.raeumungsposition : true) &&
-          (filterElder ? item.elder : true) &&
           normalizedName
             .toLowerCase()
             .includes(normalizedSearchTerm.toLowerCase())
@@ -120,8 +105,6 @@ export default function MitarbeiterSeite() {
     searchTerm,
     filterExtraschicht,
     filterFunk,
-    filterRaeumungsposition,
-    filterElder,
     teamFilterPositionen,
     languageFilter,
   ]);
@@ -225,110 +208,70 @@ export default function MitarbeiterSeite() {
   }
 
   return (
-    <div className="p-4 bg-base-200">
-      <h2 className="text-2xl font-bold mb-2">Mitarbeiter</h2>
-      <div className="flex flex-wrap items-start gap-2 mb-4">
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-9 gap-4 flex-1">
-          <div className="col-span-2 flex flex-row gap-2">
-            <ClearFilterButton onClick={handleClearFilters} />
-            <div className="w-full">
-              <button className="btn btn-primary w-full" onClick={openModal}>
-                Mitarbeiter hinzufügen
-              </button>
-            </div>
-          </div>
-
-          <div className="md:col-span-1 col-span-1">
-            <SearchInput
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              placeholder="Ordner suchen ..."
-            />
-          </div>
-          <TeamFilter
-            filterValue={teamFilterPositionen}
-            onChange={setTeamFilterPositionen}
-            showUnassigned
-          />
-          <LanguageFilter
-            filterValue={languageFilter}
-            onChange={setLanguageFilter}
-            showUnassigned
-          />
-
-          <label className="flex flex-row gap-1 items-center">
-            <input
-              className="checkbox checkbox-secondary bg-base-100"
-              type="checkbox"
-              checked={filterExtraschicht}
-              onChange={(e) => setFilterExtraschicht(e.target.checked)}
-            />
-            Extraschicht
-          </label>
-
-          <label className="flex flex-row gap-1 items-center">
-            <input
-              className="checkbox checkbox-success bg-base-100"
-              type="checkbox"
-              checked={filterFunk}
-              onChange={(e) => setFilterFunk(e.target.checked)}
-            />
-            Funkpositionen
-          </label>
-
-          {settings?.raeumungActive && (
-            <label className="flex flex-row gap-1">
-              <input
-                className="checkbox checkbox-warning bg-base-100"
-                type="checkbox"
-                checked={filterRaeumungsposition}
-                onChange={(e) => setFilterRaeumungsposition(e.target.checked)}
-              />
-              Räumungshelfer
-            </label>
-          )}
-
-          {settings?.eldersActive && (
-            <label className="flex flex-row gap-1">
-              <input
-                className="checkbox checkbox-info bg-base-100"
-                type="checkbox"
-                checked={filterElder}
-                onChange={(e) => setFilterElder(e.target.checked)}
-              />
-              Ältester
-            </label>
-          )}
-          <div className="col-span-2 flex items-center">
-            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-          </div>
+    <AdminGate>
+      <div className="p-4 bg-base-200">
+        <FilterPanel
+          storageKey="filterPanel:mitarbeiter"
+          onClearFilters={handleClearFilters}
+          mitarbeiterSearch={{ value: searchTerm, onChange: setSearchTerm }}
+          team={{
+            value: teamFilterPositionen,
+            onChange: setTeamFilterPositionen,
+            showUnassigned: true,
+          }}
+          language={{
+            value: languageFilter,
+            onChange: setLanguageFilter,
+            showUnassigned: true,
+          }}
+          checkboxes={[
+            {
+              label: "Extraschicht",
+              checked: filterExtraschicht,
+              onChange: setFilterExtraschicht,
+              checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+            },
+            {
+              label: "Funkpositionen",
+              checked: filterFunk,
+              onChange: setFilterFunk,
+              checkboxClassName: "checkbox checkbox-success bg-base-100",
+            },
+          ]}
+        ></FilterPanel>
+        <div className="flex flex-warp gap-2 pb-4">
+          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+          <button className="btn btn-primary" onClick={openModal}>
+            Mitarbeiter hinzufügen
+          </button>
         </div>
+
+        <MitarbeiterListe
+          mitarbeiter={currentMitarbeiter}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+          viewMode={viewMode}
+        />
+
+        {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
+          <div className="mt-4 flex justify-center">
+            <Pagination
+              itemsPerPage={ITEMS_PER_PAGE}
+              totalItems={filteredMitarbeiter.length}
+              paginate={paginate}
+              currentPage={currentPage}
+            />
+          </div>
+        )}
+
+        <AddEditMitarbeiterModal
+          isOpen={isModalOpen}
+          onClose={closeModal}
+          initialData={editingMitarbeiter}
+          onMitarbeiterAdded={handleMitarbeiterAdded}
+          onMitarbeiterUpdated={handleMitarbeiterUpdated}
+        />
       </div>
-      <MitarbeiterListe
-        mitarbeiter={currentMitarbeiter}
-        handleEdit={handleEdit}
-        handleDelete={handleDelete}
-        viewMode={viewMode}
-      />
-
-      {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
-        <div className="mt-4 flex justify-center">
-          <Pagination
-            itemsPerPage={ITEMS_PER_PAGE}
-            totalItems={filteredMitarbeiter.length}
-            paginate={paginate}
-            currentPage={currentPage}
-          />
-        </div>
-      )}
-
-      <AddEditMitarbeiterModal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        initialData={editingMitarbeiter}
-        onMitarbeiterAdded={handleMitarbeiterAdded}
-        onMitarbeiterUpdated={handleMitarbeiterUpdated}
-      />
-    </div>
+    </AdminGate>
   );
 }

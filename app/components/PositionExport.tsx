@@ -38,8 +38,6 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
       "Position",
       "Team",
       "Funk",
-      "Raeumungsposition",
-      "Elder",
       "Language",
       "Details",
       "Wegweiser",
@@ -80,14 +78,10 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
         wrapAndEscapeForTsv(position.position),
         wrapAndEscapeForTsv(position.team),
         position.funk ? "ja" : "nein",
-        position.raeumungsposition ? "ja" : "nein",
-        position.elder ? "ja" : "nein",
         wrapAndEscapeForTsv(position.language),
         wrapAndEscapeForTsv(position.details),
         wrapAndEscapeForTsv(position.wegweiser),
-        wrapAndEscapeForTsv(daySlots["Freitag"]),
-        wrapAndEscapeForTsv(daySlots["Samstag"]),
-        wrapAndEscapeForTsv(daySlots["Sonntag"]),
+        ...weekdays.map((day) => wrapAndEscapeForTsv(daySlots[day])),
       ];
       tsvRows.push(rowData.join("\t"));
     });

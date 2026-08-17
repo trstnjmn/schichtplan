@@ -14,7 +14,6 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
     position: "",
     tags: [],
     funk: false,
-    raeumungsposition: false,
     elder: false,
     sitzplatz: false,
     details: "",
@@ -56,9 +55,6 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
       ...defaultPosition,
       positionsId: id,
       position: (data.position as string) || defaultPosition.position,
-      raeumungsposition:
-        (data.raeumungsposition as boolean) ||
-        defaultPosition.raeumungsposition,
       funk: (data.funk as boolean) || defaultPosition.funk,
       elder: (data.elder as boolean) || defaultPosition.elder,
       sitzplatz: (data.sitzplatz as boolean) || defaultPosition.sitzplatz,

@@ -9,6 +9,7 @@ import {
   browserSessionPersistence,
 } from "@firebase/auth";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -16,12 +17,13 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (user) {
-        router.push("/");
+        router.push("/schichten");
       }
     });
     return unsubscribe;
@@ -37,7 +39,7 @@ export default function Login() {
         : browserSessionPersistence;
       await setPersistence(auth, persistence);
       await signInWithEmailAndPassword(auth, email, password);
-      router.push("/");
+      router.push("/schichten");
     } catch (error) {
       console.error("Fehler bei der Anmeldung:", error);
       setLoginError(
@@ -86,7 +88,7 @@ export default function Login() {
                 <div className="input">
                   <input
                     id="userPassword"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     className="grow"
                     value={password}
                     placeholder="Passwort eingeben"
@@ -97,9 +99,13 @@ export default function Login() {
                     type="button"
                     data-toggle-password='{ "target": "#userPassword" }'
                     className="my-auto ms-4 block cursor-pointer"
+                    onClick={() => setShowPassword((prev) => !prev)}
                   >
-                    <span className="icon-[tabler--eye] text-base-content/80 password-active:block hidden size-4 shrink-0"></span>
-                    <span className="icon-[tabler--eye-off] text-base-content/80 password-active:hidden block size-4 shrink-0"></span>
+                    {showPassword ? (
+                      <span className="icon-[tabler--eye] text-base-content/80 block size-4 shrink-0"></span>
+                    ) : (
+                      <span className="icon-[tabler--eye-off] text-base-content/80 block size-4 shrink-0"></span>
+                    )}
                   </button>
                 </div>
               </div>
@@ -135,6 +141,9 @@ export default function Login() {
                 </button>
               </div>
             </form>
+            <Link href="/uebersicht/zeitstrahl" className="text-primary mt-4">
+              zurück
+            </Link>
           </div>
         </div>
       </div>

@@ -2,8 +2,6 @@ import React, { memo } from "react";
 import {
   ExtraSchichtIcon,
   FunkIcon,
-  RaeumungspositionIcon,
-  ElderIcon,
   EditIcon,
   TrashIcon,
   TeamHeader,
@@ -92,8 +90,6 @@ const MitarbeiterCard = memo(
           </div>
           {mitarbeiter.extraschicht && <ExtraSchichtIcon />}
           {mitarbeiter.funk && <FunkIcon />}
-          {mitarbeiter.raeumungsposition && <RaeumungspositionIcon />}
-          {mitarbeiter.elder && <ElderIcon />}
         </div>
         <div className="max-h-20 overflow-auto">
           <p className="font-bold mt-2">Details:</p>

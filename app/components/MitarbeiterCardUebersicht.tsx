@@ -14,15 +14,14 @@ import {
 } from "@/app/lib/types";
 import {
   ChairIcon,
-  ElderIcon,
   ExtraSchichtIcon,
   FunkIcon,
   InfoIcon,
-  RaeumungspositionIcon,
 } from "@/app/components/Icons";
 import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
 import { useTime } from "@/app/lib/useTime";
+import { useData } from "@/app/lib/DataProvider";
 
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
@@ -50,6 +49,16 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const currentTime = useTime();
+  const { settings } = useData();
+
+  const isTodayInRange = useMemo(() => {
+    if (!settings?.startDate && !settings?.endDate) return true;
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+    if (settings.startDate && todayStr < settings.startDate) return false;
+    if (settings.endDate && todayStr > settings.endDate) return false;
+    return true;
+  }, [settings?.startDate, settings?.endDate]);
 
   const getDayName = (date: Date): string => {
     const dayIndex = date.getDay();
@@ -286,16 +295,24 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   );
 
   const nextShiftData = getMinutesUntilNextShift();
-  const minutesUntilNextShift = nextShiftData.minutes;
-  const foundNextShift = nextShiftData.found;
-  const nextPositionName = nextShiftData.positionName;
-  const nextShiftTimeSlotKey = nextShiftData.timeSlotKey;
+  const minutesUntilNextShift = isTodayInRange ? nextShiftData.minutes : null;
+  const foundNextShift = isTodayInRange ? nextShiftData.found : false;
+  const nextPositionName = isTodayInRange ? nextShiftData.positionName : null;
+  const nextShiftTimeSlotKey = isTodayInRange
+    ? nextShiftData.timeSlotKey
+    : null;
 
   const currentActiveShift = useMemo(() => {
+    if (!isTodayInRange) return null;
     return collectedZuweisungen.find((zuweisung) =>
       isCurrentTimeSlotActive(zuweisung, currentTime),
     );
-  }, [collectedZuweisungen, currentTime, isCurrentTimeSlotActive]);
+  }, [
+    collectedZuweisungen,
+    currentTime,
+    isCurrentTimeSlotActive,
+    isTodayInRange,
+  ]);
 
   return (
     <div className="card bg-base-100 shadow-xl p-4">
@@ -401,12 +418,8 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                           </span>
                         </div>
                         <div className="flex flex-row gap-1 ml-auto">
-                          {zuweisung.position?.raeumungsposition && (
-                            <RaeumungspositionIcon />
-                          )}
                           {zuweisung.position?.sitzplatz && <ChairIcon />}
                           {zuweisung.position?.funk && <FunkIcon />}
-                          {zuweisung.position?.elder && <ElderIcon />}
                         </div>
                       </div>
 
@@ -451,28 +464,12 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                                     {zuweisung.timeSlot.bis} Uhr
                                   </p>
                                 )}
-                                {zuweisung.position?.raeumungsposition && (
-                                  <p className="flex gap-1">
-                                    <span className="font-semibold">
-                                      Räumungsposition:
-                                    </span>
-                                    <RaeumungspositionIcon />
-                                  </p>
-                                )}
                                 {zuweisung.position?.funk && (
                                   <p className="flex gap-1">
                                     <span className="font-semibold">
                                       Funkposition:
                                     </span>
                                     <FunkIcon />
-                                  </p>
-                                )}
-                                {zuweisung.position?.elder && (
-                                  <p className="flex gap-1">
-                                    <span className="font-semibold">
-                                      Nur Älteste:
-                                    </span>
-                                    <ElderIcon />
                                   </p>
                                 )}
                                 {zuweisung.position?.wegweiser && (
@@ -619,18 +616,6 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                 <p className="flex items-center gap-1">
                   <span className="font-bold mr-1">Funk:</span>
                   <FunkIcon />
-                </p>
-              )}
-              {mitarbeiter.raeumungsposition && (
-                <p className="flex items-center gap-1">
-                  <span className="font-bold mr-1">Räumung:</span>
-                  <RaeumungspositionIcon />
-                </p>
-              )}
-              {mitarbeiter.elder && isAdmin && (
-                <p className="flex items-center gap-1">
-                  <span className="font-bold mr-1">Ältester:</span>
-                  <ElderIcon />
                 </p>
               )}
               {mitarbeiter.extraschicht && isAdmin && (
