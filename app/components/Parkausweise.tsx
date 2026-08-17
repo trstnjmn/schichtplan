@@ -350,24 +350,18 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
         >
           Alle Tage
         </button>
-        <button
-          className={`btn ${dayFilter === "Freitag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange("Freitag")}
-        >
-          Freitag
-        </button>
-        <button
-          className={`btn ${dayFilter === "Samstag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange("Samstag")}
-        >
-          Samstag
-        </button>
-        <button
-          className={`btn ${dayFilter === "Sonntag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange("Sonntag")}
-        >
-          Sonntag
-        </button>
+        {(settings?.activeDays && settings.activeDays.length > 0
+          ? settings.activeDays
+          : [...weekdaysOrder]
+        ).map((day) => (
+          <button
+            key={day}
+            className={`btn ${dayFilter === day ? "btn-primary" : "btn-outline"}`}
+            onClick={() => onDayFilterChange(day)}
+          >
+            {day}
+          </button>
+        ))}
         {isAdmin && (
           <button
             className="btn btn-primary col-span-2"

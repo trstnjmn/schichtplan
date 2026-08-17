@@ -66,8 +66,12 @@ const AddEditMitarbeiterModal = ({
     setExtraschicht(false);
     setFunk(false);
     setElder(false);
+    const activeDays =
+      settings?.activeDays && settings.activeDays.length > 0
+        ? settings.activeDays
+        : weekdays;
     setVerfuegbareSchichten(
-      weekdays.map((day) => ({ tag: day, timeSlots: [] })),
+      activeDays.map((day) => ({ tag: day, timeSlots: [] })),
     );
     setDetails("");
     setTeam("");
@@ -248,7 +252,7 @@ const AddEditMitarbeiterModal = ({
         <div className="modal-header">
           <h1 className="modal-title">
             {initialData
-              ? "Mitarbeiter bearbeiten"
+              ? `${name} bearbeiten`
               : "Neuen Mitarbeiter hinzufügen"}
           </h1>
           <button

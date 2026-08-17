@@ -60,10 +60,16 @@ export default function AppSettings() {
             languages: data.languages ?? [],
             links: data.links ?? [],
             parkausweisLimit: data.parkausweisLimit ?? "08:30",
-            activeDays:
-              Array.isArray(data.activeDays) && data.activeDays.length > 0
-                ? data.activeDays
-                : [...weekdays],
+            activeDays: (Array.isArray(data.activeDays) &&
+            data.activeDays.length > 0
+              ? data.activeDays
+              : [...weekdays]
+            ).sort(
+              (a: string, b: string) =>
+                weekdays.indexOf(a) - weekdays.indexOf(b),
+            ),
+            startDate: data.startDate ?? "",
+            endDate: data.endDate ?? "",
           });
         } else {
           const defaultSettings = {
@@ -73,6 +79,8 @@ export default function AppSettings() {
             links: [],
             parkausweisLimit: "08:30",
             activeDays: [...weekdays],
+            startDate: "",
+            endDate: "",
           };
           setDoc(settingsDocRef, defaultSettings).catch(console.error);
           setSettings(defaultSettings);
@@ -106,7 +114,11 @@ export default function AppSettings() {
           languages: settings.languages,
           links: settings.links,
           parkausweisLimit: settings.parkausweisLimit,
-          activeDays: settings.activeDays,
+          activeDays: settings.activeDays.sort(
+            (a, b) => weekdays.indexOf(a) - weekdays.indexOf(b),
+          ),
+          startDate: settings.startDate,
+          endDate: settings.endDate,
         });
         setSaveStatus("saved");
       } catch (error) {
@@ -331,6 +343,77 @@ export default function AppSettings() {
             </label>
           </div>
           <div className="mt-2 text-sm">{getStatusMessage()}</div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Aktiver Zeitraum</h2>
+          <p className="text-sm text-gray-500 mb-3">
+            Nur innerhalb dieses Zeitraums werden aktive Schichten farbig
+            hervorgehoben.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col gap-1">
+              <label className="label-text font-semibold">Von</label>
+              <input
+                type="date"
+                className="input input-bordered"
+                value={settings.startDate || ""}
+                onChange={(e) =>
+                  setSettings((prev) =>
+                    prev ? { ...prev, startDate: e.target.value } : prev,
+                  )
+                }
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="label-text font-semibold">Bis</label>
+              <input
+                type="date"
+                className="input input-bordered"
+                value={settings.endDate || ""}
+                onChange={(e) =>
+                  setSettings((prev) =>
+                    prev ? { ...prev, endDate: e.target.value } : prev,
+                  )
+                }
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Aktive Tage</h2>
+          <p className="text-sm text-gray-500 mb-3">
+            Wähle aus, an welchen Tagen der Schichtplan angezeigt und aktiv sein
+            soll.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {weekdays.map((day) => (
+              <label
+                key={day}
+                className={`badge badge-lg cursor-pointer select-none ${
+                  settings.activeDays.includes(day)
+                    ? "badge-primary"
+                    : "badge-outline"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="hidden"
+                  checked={settings.activeDays.includes(day)}
+                  onChange={(e) => {
+                    const newDays = e.target.checked
+                      ? [...settings.activeDays, day]
+                      : settings.activeDays.filter((d) => d !== day);
+                    setSettings((prev) =>
+                      prev ? { ...prev, activeDays: newDays } : prev,
+                    );
+                  }}
+                />
+                {day}
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">

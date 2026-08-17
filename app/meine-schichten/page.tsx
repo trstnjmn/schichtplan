@@ -91,6 +91,15 @@ export default function MeineSchichten() {
     return mappedIndex !== undefined ? weekdays[mappedIndex] : "";
   }, []);
 
+  const isTodayInRange = useMemo(() => {
+    if (!settings?.startDate && !settings?.endDate) return true;
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+    if (settings.startDate && todayStr < settings.startDate) return false;
+    if (settings.endDate && todayStr > settings.endDate) return false;
+    return true;
+  }, [settings?.startDate, settings?.endDate]);
+
   const selectedMitarbeiter = useMemo(
     () =>
       mitarbeiterListe.find((m) => m.mitarbeiterId === selectedMitarbeiterId) ||
@@ -180,6 +189,13 @@ export default function MeineSchichten() {
   );
 
   const nextShiftData = useMemo(() => {
+    if (!isTodayInRange)
+      return {
+        minutes: null,
+        found: false,
+        positionName: null,
+        timeSlotKey: null,
+      };
     const now = new Date();
     let closestMinutes: number | null = null;
     let found = false;
@@ -217,12 +233,15 @@ export default function MeineSchichten() {
     });
 
     return { minutes: closestMinutes, found, positionName, timeSlotKey };
-  }, [zuweisungen, getDayName]);
+  }, [zuweisungen, getDayName, isTodayInRange]);
 
   const currentActiveShift = useMemo(
     () =>
-      zuweisungen.find((z) => isCurrentTimeSlotActive(z, currentTime)) || null,
-    [zuweisungen, currentTime, isCurrentTimeSlotActive],
+      isTodayInRange
+        ? zuweisungen.find((z) => isCurrentTimeSlotActive(z, currentTime)) ||
+          null
+        : null,
+    [zuweisungen, currentTime, isCurrentTimeSlotActive, isTodayInRange],
   );
 
   const openModal = (index: number) => setOpenModalIndex(index);

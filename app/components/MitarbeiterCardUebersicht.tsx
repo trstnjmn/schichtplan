@@ -21,6 +21,7 @@ import {
 import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
 import { useTime } from "@/app/lib/useTime";
+import { useData } from "@/app/lib/DataProvider";
 
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
@@ -48,6 +49,16 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const currentTime = useTime();
+  const { settings } = useData();
+
+  const isTodayInRange = useMemo(() => {
+    if (!settings?.startDate && !settings?.endDate) return true;
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+    if (settings.startDate && todayStr < settings.startDate) return false;
+    if (settings.endDate && todayStr > settings.endDate) return false;
+    return true;
+  }, [settings?.startDate, settings?.endDate]);
 
   const getDayName = (date: Date): string => {
     const dayIndex = date.getDay();
@@ -284,16 +295,24 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   );
 
   const nextShiftData = getMinutesUntilNextShift();
-  const minutesUntilNextShift = nextShiftData.minutes;
-  const foundNextShift = nextShiftData.found;
-  const nextPositionName = nextShiftData.positionName;
-  const nextShiftTimeSlotKey = nextShiftData.timeSlotKey;
+  const minutesUntilNextShift = isTodayInRange ? nextShiftData.minutes : null;
+  const foundNextShift = isTodayInRange ? nextShiftData.found : false;
+  const nextPositionName = isTodayInRange ? nextShiftData.positionName : null;
+  const nextShiftTimeSlotKey = isTodayInRange
+    ? nextShiftData.timeSlotKey
+    : null;
 
   const currentActiveShift = useMemo(() => {
+    if (!isTodayInRange) return null;
     return collectedZuweisungen.find((zuweisung) =>
       isCurrentTimeSlotActive(zuweisung, currentTime),
     );
-  }, [collectedZuweisungen, currentTime, isCurrentTimeSlotActive]);
+  }, [
+    collectedZuweisungen,
+    currentTime,
+    isCurrentTimeSlotActive,
+    isTodayInRange,
+  ]);
 
   return (
     <div className="card bg-base-100 shadow-xl p-4">

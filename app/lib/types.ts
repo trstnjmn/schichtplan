@@ -76,4 +76,6 @@ export interface AppSettings {
   links: Link[];
   parkausweisLimit?: string;
   activeDays: string[];
+  startDate?: string;
+  endDate?: string;
 }

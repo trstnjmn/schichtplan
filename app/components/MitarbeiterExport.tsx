@@ -85,9 +85,7 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({
         mitarbeiter.funk ? "ja" : "nein",
         wrapAndEscapeForTsv(mitarbeiter.languages?.join(",") || ""),
         wrapAndEscapeForTsv(mitarbeiter.details),
-        wrapAndEscapeForTsv(daySlots["Freitag"]),
-        wrapAndEscapeForTsv(daySlots["Samstag"]),
-        wrapAndEscapeForTsv(daySlots["Sonntag"]),
+        ...weekdays.map((day) => wrapAndEscapeForTsv(daySlots[day])),
       ];
       tsvRows.push(rowData.join("\t"));
     });
