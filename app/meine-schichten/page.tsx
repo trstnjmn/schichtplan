@@ -14,7 +14,7 @@ import { auth } from "@/app/lib/firebase";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import RichTextContent from "@/app/components/RichTextContent";
 import MitarbeiterDropdown from "@/app/components/MitarbeiterDropdown";
-import { ChairIcon, ExtraSchichtIcon, FunkIcon } from "@/app/components/Icons";
+import { FunkIcon } from "@/app/components/Icons";
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
   GET_DAY_TO_INDEX,
@@ -362,7 +362,7 @@ export default function MeineSchichten() {
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-4 mb-4">
+          <div className="mb-4 md:max-w-1/3">
             <MitarbeiterDropdown
               mitarbeiterListe={mitarbeiterListe}
               value={selectedMitarbeiterId}
@@ -371,437 +371,480 @@ export default function MeineSchichten() {
           </div>
 
           {!selectedMitarbeiter && (
-            <div className="card bg-base-100 shadow-xl p-8 text-center">
+            <div className="card bg-base-100 shadow-lg p-4 text-center">
+              <p className="text-lg mb-4">Herzlich Willkommen.</p>
+              <p className="text-lg mb-4">Bitte wähle oben deinen Namen aus.</p>
               <p className="text-lg">
-                Bitte wähle oben deinen Namen aus. Deine Auswahl wird in deinem
-                Browser gespeichert.
+                Deine Auswahl wird in deinem Browser gespeichert.
               </p>
             </div>
           )}
 
           {selectedMitarbeiter && (
             <div className="flex flex-col gap-4">
-              <div className="bg-base-100 rounded-xl shadow p-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-bold">
-                  {selectedMitarbeiter.name}
-                </h2>
-                <div className="flex flex-row gap-2">
-                  {selectedMitarbeiter.funk && <FunkIcon />}
-                  {selectedMitarbeiter.extraschicht && <ExtraSchichtIcon />}
+              <div className="card bg-base-100">
+                <div className="card-header">
+                  <h2 className="card-title">
+                    {selectedMitarbeiter.name}
+                    <div
+                      className="w-full h-1 rounded-lg"
+                      style={{
+                        backgroundColor: employeeTeam?.color || "#000000",
+                      }}
+                    ></div>
+                  </h2>
                 </div>
-                <div className="w-full flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                  <span>
+
+                <div className="card-body flex flex-col gap-2">
+                  <p>
                     <span className="font-semibold">Team:</span>{" "}
                     {selectedMitarbeiter.team || "-"}
-                  </span>
-                  <span>
+                  </p>
+                  <p>
                     <span className="font-semibold">Sprache:</span>{" "}
                     {selectedMitarbeiter.languages?.join(", ") || "-"}
-                  </span>
+                  </p>
+                  {selectedMitarbeiter.funk && (
+                    <p className="flex flex-row gap-2 items-center">
+                      <span className="font-semibold">Funk:</span> <FunkIcon />
+                    </p>
+                  )}
                 </div>
-                <div
-                  className="w-full h-1 rounded-lg"
-                  style={{ backgroundColor: employeeTeam?.color || "#000000" }}
-                ></div>
               </div>
 
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
-                <div className="xl:col-span-2 flex flex-col gap-4">
-                  {currentActiveShift && (
-                    <div className="bg-green-200 text-black p-3 rounded-xl text-lg">
-                      Deine aktuelle Schicht{" "}
-                      <span className="font-bold">
-                        {currentActiveShift.position.position}
-                      </span>{" "}
-                      ist jetzt von{" "}
-                      <span className="font-bold">
-                        {currentActiveShift.timeSlot.von} -{" "}
-                        {currentActiveShift.timeSlot.bis}
-                      </span>{" "}
-                      Uhr
-                    </div>
-                  )}
-                  {nextShiftData.found &&
-                    nextShiftData.minutes !== null &&
-                    nextShiftData.minutes <= 60 && (
-                      <div
-                        className="bg-blue-200 text-black p-3 rounded-xl text-lg"
-                        role="alert"
-                      >
-                        Deine nächste Schicht{" "}
-                        <span className="font-bold">
-                          {nextShiftData.positionName}
-                        </span>{" "}
-                        beginnt in{" "}
-                        <span className="font-bold">
-                          {nextShiftData.minutes} Minuten.
-                        </span>
+                <div className="card xl:col-span-2">
+                  <div className="card-header">
+                    <h2 className="card-title">Meine Schichten:</h2>
+                  </div>
+                  <div className="card-body flex flex-col gap-4">
+                    {currentActiveShift && (
+                      <div className="card p-2 bg-green-200">
+                        <p>
+                          Deine aktuelle Schicht{" "}
+                          <span className="font-semibold">
+                            {currentActiveShift.position.position}
+                          </span>{" "}
+                          ist jetzt von{" "}
+                          <span className="font-semibold">
+                            {currentActiveShift.timeSlot.von} -{" "}
+                            {currentActiveShift.timeSlot.bis}
+                          </span>{" "}
+                          Uhr
+                        </p>
                       </div>
                     )}
+                    {nextShiftData.found &&
+                      nextShiftData.minutes !== null &&
+                      nextShiftData.minutes <= 60 && (
+                        <div className="card p-2  bg-blue-200" role="alert">
+                          <p>
+                            Dein nächste Schicht{" "}
+                            <span className="font-semibold">
+                              {nextShiftData.positionName}
+                            </span>{" "}
+                            beginnt in{" "}
+                            <span className="font-semibold">
+                              {nextShiftData.minutes} Minuten.
+                            </span>
+                          </p>
+                        </div>
+                      )}
+                    <div className="overflow-hidden">
+                      {zuweisungen.length > 0 ? (
+                        <div className="flex flex-col gap-4">
+                          {zuweisungenNachTag.map((gruppe) => (
+                            <div
+                              key={gruppe.tag}
+                              className="flex flex-col gap-4"
+                            >
+                              {gruppe.zuweisungen.map((zuweisung) => {
+                                const index = zuweisungen.indexOf(zuweisung);
+                                const isActive = isCurrentTimeSlotActive(
+                                  zuweisung,
+                                  currentTime,
+                                );
+                                const isNext =
+                                  nextShiftData.found &&
+                                  !isActive &&
+                                  nextShiftData.minutes !== null &&
+                                  nextShiftData.minutes <= 60 &&
+                                  zuweisung.timeSlotKey ===
+                                    nextShiftData.timeSlotKey;
 
-                  <div className="bg-base-100 rounded-xl shadow overflow-hidden">
-                    <div className="px-3 py-2 border-b border-base-200">
-                      <h2 className="font-bold">Meine Schichten</h2>
-                    </div>
-                    {zuweisungen.length > 0 ? (
-                      <div className="divide-y divide-base-200">
-                        {zuweisungenNachTag.map((gruppe) => (
-                          <div key={gruppe.tag}>
-                            <div className="px-3 py-1.5 bg-base-200 font-semibold text-xs uppercase tracking-wide">
-                              {gruppe.tag}
-                            </div>
-                            {gruppe.zuweisungen.map((zuweisung) => {
-                              const index = zuweisungen.indexOf(zuweisung);
-                              const isActive = isCurrentTimeSlotActive(
-                                zuweisung,
-                                currentTime,
-                              );
-                              const isNext =
-                                nextShiftData.found &&
-                                !isActive &&
-                                nextShiftData.minutes !== null &&
-                                nextShiftData.minutes <= 60 &&
-                                zuweisung.timeSlotKey ===
-                                  nextShiftData.timeSlotKey;
+                                const posDayKey = zuweisung.position
+                                  ?.positionsId
+                                  ? `${zuweisung.position.positionsId}_${zuweisung.tag}`
+                                  : null;
+                                const allSlots = posDayKey
+                                  ? positionDaySlots[posDayKey] || []
+                                  : [];
+                                const slotIdx = allSlots.findIndex(
+                                  (s) =>
+                                    s.timeSlotKey === zuweisung.timeSlotKey,
+                                );
+                                const isFirstOnPosition =
+                                  slotIdx === 0 && allSlots.length > 0;
+                                const isLastOnPosition =
+                                  slotIdx === allSlots.length - 1 &&
+                                  allSlots.length > 0;
+                                const prevSlot =
+                                  slotIdx > 0 ? allSlots[slotIdx - 1] : null;
+                                const nextSlot =
+                                  slotIdx >= 0 && slotIdx < allSlots.length - 1
+                                    ? allSlots[slotIdx + 1]
+                                    : null;
 
-                              const posDayKey = zuweisung.position?.positionsId
-                                ? `${zuweisung.position.positionsId}_${zuweisung.tag}`
-                                : null;
-                              const allSlots = posDayKey
-                                ? positionDaySlots[posDayKey] || []
-                                : [];
-                              const slotIdx = allSlots.findIndex(
-                                (s) => s.timeSlotKey === zuweisung.timeSlotKey,
-                              );
-                              const isFirstOnPosition =
-                                slotIdx === 0 && allSlots.length > 0;
-                              const isLastOnPosition =
-                                slotIdx === allSlots.length - 1 &&
-                                allSlots.length > 0;
-                              const prevSlot =
-                                slotIdx > 0 ? allSlots[slotIdx - 1] : null;
-                              const nextSlot =
-                                slotIdx >= 0 && slotIdx < allSlots.length - 1
-                                  ? allSlots[slotIdx + 1]
+                                const prevName = prevSlot?.assigneeId
+                                  ? mitarbeiterNameMap[prevSlot.assigneeId] ||
+                                    null
+                                  : null;
+                                const nextName = nextSlot?.assigneeId
+                                  ? mitarbeiterNameMap[nextSlot.assigneeId] ||
+                                    null
                                   : null;
 
-                              const prevName = prevSlot?.assigneeId
-                                ? mitarbeiterNameMap[prevSlot.assigneeId] ||
-                                  null
-                                : null;
-                              const nextName = nextSlot?.assigneeId
-                                ? mitarbeiterNameMap[nextSlot.assigneeId] ||
-                                  null
-                                : null;
+                                const vonMinutes = (
+                                  zuweisung.timeSlot.von || "00:00"
+                                )
+                                  .split(":")
+                                  .reduce(
+                                    (acc, v, i) =>
+                                      i === 0
+                                        ? acc + Number(v) * 60
+                                        : acc + Number(v),
+                                    0,
+                                  );
+                                const hasParkausweis =
+                                  isFirstOnPosition &&
+                                  vonMinutes <= parkausweisLimitMinutes;
 
-                              const vonMinutes = (
-                                zuweisung.timeSlot.von || "00:00"
-                              )
-                                .split(":")
-                                .reduce(
-                                  (acc, v, i) =>
-                                    i === 0
-                                      ? acc + Number(v) * 60
-                                      : acc + Number(v),
-                                  0,
-                                );
-                              const hasParkausweis =
-                                isFirstOnPosition &&
-                                vonMinutes <= parkausweisLimitMinutes;
-
-                              const hasDetails =
-                                zuweisung.position?.details &&
-                                zuweisung.position.details !== "<p></p>";
-
-                              return (
-                                <div key={zuweisung.timeSlotKey}>
+                                return (
                                   <div
-                                    className={`flex items-center justify-between gap-2 px-3 py-2 cursor-pointer hover:bg-base-200 ${
+                                    key={zuweisung.timeSlotKey}
+                                    className={`card  ${
                                       isActive
-                                        ? "bg-green-200 text-black hover:bg-green-300"
+                                        ? "bg-green-200"
                                         : isNext
-                                          ? "bg-blue-200 text-black hover:bg-blue-300"
-                                          : ""
+                                          ? "bg-blue-200"
+                                          : "bg-base-200"
                                     }`}
-                                    onClick={() => openModal(index)}
-                                    title="Klicke um mehr anzuzeigen"
                                   >
-                                    <div className="flex flex-col min-w-0">
-                                      <span className="font-bold">
-                                        {zuweisung.position?.position}
-                                      </span>
-                                      <span className="text-sm">
-                                        {zuweisung.timeSlot.von} -{" "}
-                                        {zuweisung.timeSlot.bis} Uhr
-                                      </span>
-                                      {zuweisung.position?.wegweiser && (
-                                        <span className="text-sm text-base-content/70">
-                                          <span className="font-semibold">
-                                            Wo:{" "}
-                                          </span>
-                                          {renderDetailsWithLineBreaks(
-                                            zuweisung.position?.wegweiser,
-                                          )}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="flex flex-row gap-1">
-                                      {zuweisung.position?.sitzplatz && (
-                                        <ChairIcon />
-                                      )}
-                                      {zuweisung.position?.funk && <FunkIcon />}
-                                    </div>
-                                  </div>
-
-                                  <div className="px-3 pb-2 flex flex-wrap gap-1.5 items-center">
-                                    {isFirstOnPosition && isLastOnPosition && (
-                                      <span className="badge badge-sm badge-primary">
-                                        Einzige Schicht
-                                      </span>
-                                    )}
-                                    {isFirstOnPosition && !isLastOnPosition && (
-                                      <span className="badge badge-sm badge-primary">
-                                        Erste Schicht
-                                      </span>
-                                    )}
-                                    {isLastOnPosition && !isFirstOnPosition && (
-                                      <span className="badge badge-sm badge-primary">
-                                        Letzte Schicht
-                                      </span>
-                                    )}
-                                    {hasParkausweis && (
-                                      <span className="badge badge-sm badge-secondary">
-                                        Parkausweis
-                                      </span>
-                                    )}
-                                    {hasDetails && (
-                                      <span className="badge badge-sm badge-accent">
-                                        Hinweis vorhanden
-                                      </span>
-                                    )}
-                                    {prevSlot && (
-                                      <span className="text-xs text-base-content/60">
-                                        {prevName
-                                          ? `Vorher: ${prevSlot.von}–${prevSlot.bis} (${prevName})`
-                                          : `Vorher: ${prevSlot.von}–${prevSlot.bis}`}
-                                      </span>
-                                    )}
-                                    {nextSlot && (
-                                      <span className="text-xs text-base-content/60">
-                                        {nextName
-                                          ? `Nachher: ${nextSlot.von}–${nextSlot.bis} (${nextName})`
-                                          : `Nachher: ${nextSlot.von}–${nextSlot.bis}`}
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  {openModalIndex === index && (
-                                    <div
-                                      className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
-                                      onClick={closeModal}
-                                    >
-                                      <div
-                                        className="modal-content"
-                                        onClick={(e) => e.stopPropagation()}
-                                        ref={modalRef}
-                                      >
-                                        <div className="modal-header">
-                                          <h1 className="modal-title">
+                                    <div>
+                                      <div className="card-header flex items-center gap-2 w-full">
+                                        <div>
+                                          <p className="card-title text-xl font-bold">
                                             {zuweisung.position?.position}
-                                          </h1>
+                                          </p>
+                                          <p>
+                                            <span className="text-lg font-semibold">
+                                              {gruppe.tag}:{" "}
+                                            </span>{" "}
+                                            {zuweisung.timeSlot.von} -{" "}
+                                            {zuweisung.timeSlot.bis} Uhr
+                                          </p>
+                                        </div>
+
+                                        <div className="flex flex-row gap-2 items-center ml-auto">
+                                          {zuweisung.position?.sitzplatz && (
+                                            <span
+                                              className="icon-[tabler--armchair] size-8 text-grey"
+                                              title="Dauerposition"
+                                            ></span>
+                                          )}
+                                          {zuweisung.position?.funk && (
+                                            <span
+                                              className="icon-[tabler--headset] size-8 text-success"
+                                              title="Funk"
+                                            ></span>
+                                          )}
+                                        </div>
+                                      </div>
+                                      <div className="card-body flex flex-col gap-2">
+                                        <div className="flex flex-wrap gap-2.5 items-center">
+                                          {zuweisung.position?.sitzplatz && (
+                                            <span className="badge badge-accent">
+                                              Dauerposition
+                                            </span>
+                                          )}
+                                          {zuweisung.position?.funk && (
+                                            <span className="badge badge-success">
+                                              Funk
+                                            </span>
+                                          )}
+                                          {isFirstOnPosition &&
+                                            isLastOnPosition && (
+                                              <span className="badge badge-primary">
+                                                Einzige Schicht
+                                              </span>
+                                            )}
+                                          {isFirstOnPosition &&
+                                            !isLastOnPosition && (
+                                              <span className="badge badge-primary">
+                                                Erste Schicht
+                                              </span>
+                                            )}
+                                          {isLastOnPosition &&
+                                            !isFirstOnPosition && (
+                                              <span className="badge badge-primary">
+                                                Letzte Schicht
+                                              </span>
+                                            )}
+                                          {hasParkausweis && (
+                                            <span className="badge badge-warning">
+                                              Parkausweis
+                                            </span>
+                                          )}
+                                        </div>
+                                        <div className="flex flex-wrap gap-2.5 items-center">
+                                          {prevSlot && (
+                                            <span className="text-sm text-base-content/60">
+                                              {prevName
+                                                ? `Vorher: ${prevSlot.von}–${prevSlot.bis} (${prevName})`
+                                                : `Vorher: ${prevSlot.von}–${prevSlot.bis}`}
+                                            </span>
+                                          )}
+                                          {nextSlot && (
+                                            <span className="text-sm text-base-content/60">
+                                              {nextName
+                                                ? `Nachher: ${nextSlot.von}–${nextSlot.bis} (${nextName})`
+                                                : `Nachher: ${nextSlot.von}–${nextSlot.bis}`}
+                                            </span>
+                                          )}
+                                        </div>
+                                        <div className="card-actions">
                                           <button
                                             type="button"
-                                            className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-                                            aria-label="Schließen"
-                                            onClick={closeModal}
+                                            className="btn btn-sm btn-secondary w-full"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              openModal(index);
+                                            }}
                                           >
-                                            <span className="icon-[tabler--x] size-4"></span>
-                                          </button>
-                                        </div>
-                                        <div className="modal-body flex flex-col gap-2">
-                                          <div className="flex flex-col gap-2">
-                                            <p>
-                                              <span className="font-bold">
-                                                Zeit:{" "}
-                                              </span>
-                                              {zuweisung.tag}:{" "}
-                                              {zuweisung.timeSlot.von} -{" "}
-                                              {zuweisung.timeSlot.bis} Uhr
-                                            </p>
-                                            <div className="flex flex-wrap gap-1.5">
-                                              {isFirstOnPosition &&
-                                                isLastOnPosition && (
-                                                  <span className="badge badge-primary">
-                                                    Einzige Schicht
-                                                  </span>
-                                                )}
-                                              {isFirstOnPosition &&
-                                                !isLastOnPosition && (
-                                                  <span className="badge badge-primary">
-                                                    Erste Schicht
-                                                  </span>
-                                                )}
-                                              {isLastOnPosition &&
-                                                !isFirstOnPosition && (
-                                                  <span className="badge badge-primary">
-                                                    Letzte Schicht
-                                                  </span>
-                                                )}
-                                              {hasParkausweis && (
-                                                <span className="badge badge-secondary">
-                                                  Parkausweis
-                                                </span>
-                                              )}
-                                            </div>
-                                            {prevSlot && (
-                                              <p className="text-sm">
-                                                <span className="font-semibold">
-                                                  Schicht vorher:{" "}
-                                                </span>
-                                                {prevName || "Offen"} (
-                                                {prevSlot.von} – {prevSlot.bis})
-                                              </p>
-                                            )}
-                                            {nextSlot && (
-                                              <p className="text-sm">
-                                                <span className="font-semibold">
-                                                  Schicht nachher:{" "}
-                                                </span>
-                                                {nextName || "Offen"} (
-                                                {nextSlot.von} – {nextSlot.bis})
-                                              </p>
-                                            )}
-                                            <p>
-                                              <span className="font-bold">
-                                                Team:{" "}
-                                              </span>
-                                              {zuweisung.position?.team || "-"}
-                                            </p>
-                                            {zuweisung.position?.language && (
-                                              <p>
-                                                <span className="font-bold">
-                                                  Sprache:{" "}
-                                                </span>
-                                                {zuweisung.position?.language}
-                                              </p>
-                                            )}
-                                            <div className="flex flex-row gap-2">
-                                              {zuweisung.position?.funk && (
-                                                <p className="flex gap-1">
-                                                  <span className="font-semibold">
-                                                    Funkposition:
-                                                  </span>
-                                                  <FunkIcon />
-                                                </p>
-                                              )}
-                                            </div>
-                                            {zuweisung.position?.wegweiser && (
-                                              <div className="flex flex-col">
-                                                <p className="font-semibold">
-                                                  Wegweiser:
-                                                </p>
-                                                {renderDetailsWithLineBreaks(
-                                                  zuweisung.position?.wegweiser,
-                                                )}
-                                              </div>
-                                            )}
-                                            {zuweisung.position?.details &&
-                                              zuweisung.position?.details !==
-                                                "<p></p>" && (
-                                                <div className="flex flex-col">
-                                                  <p className="font-semibold">
-                                                    Hinweis:
-                                                  </p>
-                                                  <RichTextContent
-                                                    content={
-                                                      zuweisung.position
-                                                        ?.details
-                                                    }
-                                                  />
-                                                </div>
-                                              )}
-                                            {(() => {
-                                              const positionTeam = teams.find(
-                                                (t) =>
-                                                  t.team ===
-                                                  zuweisung.position?.team,
-                                              );
-                                              if (
-                                                !positionTeam ||
-                                                !positionTeam.links ||
-                                                positionTeam.links.length === 0
-                                              )
-                                                return null;
-                                              return (
-                                                <div className="flex flex-col">
-                                                  <p className="font-semibold">
-                                                    Wichtige Links (
-                                                    {positionTeam.team}):
-                                                  </p>
-                                                  <div className="flex flex-col gap-2">
-                                                    {positionTeam.links.map(
-                                                      (link, linkIndex) => (
-                                                        <a
-                                                          key={linkIndex}
-                                                          href={link.link}
-                                                          target="_blank"
-                                                          rel="noopener noreferrer"
-                                                          className="link link-primary"
-                                                        >
-                                                          {link.title}
-                                                        </a>
-                                                      ),
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              );
-                                            })()}
-                                          </div>
-                                        </div>
-                                        <div className="p-4 flex justify-end gap-2 shrink-0">
-                                          <button
-                                            type="button"
-                                            className="btn btn-secondary"
-                                            onClick={closeModal}
-                                          >
-                                            Schließen
+                                            Details
                                           </button>
                                         </div>
                                       </div>
                                     </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="p-4">Keine Schichten zugewiesen.</p>
-                    )}
+
+                                    {openModalIndex === index && (
+                                      <div
+                                        className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+                                        onClick={closeModal}
+                                      >
+                                        <div
+                                          className="modal-content"
+                                          onClick={(e) => e.stopPropagation()}
+                                          ref={modalRef}
+                                        >
+                                          <div className="modal-header">
+                                            <h1 className="modal-title">
+                                              {zuweisung.position?.position}
+                                            </h1>
+                                            <button
+                                              type="button"
+                                              className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+                                              aria-label="Schließen"
+                                              onClick={closeModal}
+                                            >
+                                              <span className="icon-[tabler--x] size-4"></span>
+                                            </button>
+                                          </div>
+                                          <div className="modal-body flex flex-col gap-2">
+                                            <div className="flex flex-col gap-2">
+                                              <p>
+                                                <span className="font-bold">
+                                                  Zeit:{" "}
+                                                </span>
+                                                {zuweisung.tag}:{" "}
+                                                {zuweisung.timeSlot.von} -{" "}
+                                                {zuweisung.timeSlot.bis} Uhr
+                                              </p>
+                                              <div className="flex flex-wrap gap-2.5">
+                                                {isFirstOnPosition &&
+                                                  isLastOnPosition && (
+                                                    <span className="badge badge-primary">
+                                                      Einzige Schicht
+                                                    </span>
+                                                  )}
+                                                {isFirstOnPosition &&
+                                                  !isLastOnPosition && (
+                                                    <span className="badge badge-primary">
+                                                      Erste Schicht
+                                                    </span>
+                                                  )}
+                                                {isLastOnPosition &&
+                                                  !isFirstOnPosition && (
+                                                    <span className="badge badge-primary">
+                                                      Letzte Schicht
+                                                    </span>
+                                                  )}
+                                                {hasParkausweis && (
+                                                  <span className="badge badge-secondary">
+                                                    Parkausweis
+                                                  </span>
+                                                )}
+                                              </div>
+                                              {prevSlot && (
+                                                <p className="text-sm">
+                                                  <span className="font-semibold">
+                                                    Schicht vorher:{" "}
+                                                  </span>
+                                                  {prevName || "Offen"} (
+                                                  {prevSlot.von} –{" "}
+                                                  {prevSlot.bis})
+                                                </p>
+                                              )}
+                                              {nextSlot && (
+                                                <p className="text-sm">
+                                                  <span className="font-semibold">
+                                                    Schicht nachher:{" "}
+                                                  </span>
+                                                  {nextName || "Offen"} (
+                                                  {nextSlot.von} –{" "}
+                                                  {nextSlot.bis})
+                                                </p>
+                                              )}
+                                              <p>
+                                                <span className="font-bold">
+                                                  Team:{" "}
+                                                </span>
+                                                {zuweisung.position?.team ||
+                                                  "-"}
+                                              </p>
+                                              {zuweisung.position?.language && (
+                                                <p>
+                                                  <span className="font-bold">
+                                                    Sprache:{" "}
+                                                  </span>
+                                                  {zuweisung.position?.language}
+                                                </p>
+                                              )}
+                                              <div className="flex flex-row gap-2">
+                                                {zuweisung.position?.funk && (
+                                                  <p className="flex gap-2">
+                                                    <span className="font-semibold">
+                                                      Funkposition:
+                                                    </span>
+                                                    <FunkIcon />
+                                                  </p>
+                                                )}
+                                              </div>
+                                              {zuweisung.position
+                                                ?.wegweiser && (
+                                                <div className="flex flex-col">
+                                                  <p className="font-semibold">
+                                                    Wegweiser:
+                                                  </p>
+                                                  {renderDetailsWithLineBreaks(
+                                                    zuweisung.position
+                                                      ?.wegweiser,
+                                                  )}
+                                                </div>
+                                              )}
+                                              {zuweisung.position?.details &&
+                                                zuweisung.position?.details !==
+                                                  "<p></p>" && (
+                                                  <div className="flex flex-col">
+                                                    <p className="font-semibold">
+                                                      Hinweis:
+                                                    </p>
+                                                    <RichTextContent
+                                                      content={
+                                                        zuweisung.position
+                                                          ?.details
+                                                      }
+                                                    />
+                                                  </div>
+                                                )}
+                                              {(() => {
+                                                const positionTeam = teams.find(
+                                                  (t) =>
+                                                    t.team ===
+                                                    zuweisung.position?.team,
+                                                );
+                                                if (
+                                                  !positionTeam ||
+                                                  !positionTeam.links ||
+                                                  positionTeam.links.length ===
+                                                    0
+                                                )
+                                                  return null;
+                                                return (
+                                                  <div className="flex flex-col">
+                                                    <p className="font-semibold">
+                                                      Wichtige Links (
+                                                      {positionTeam.team}):
+                                                    </p>
+                                                    <div className="flex flex-col gap-2">
+                                                      {positionTeam.links.map(
+                                                        (link, linkIndex) => (
+                                                          <a
+                                                            key={linkIndex}
+                                                            href={link.link}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="link link-primary"
+                                                          >
+                                                            {link.title}
+                                                          </a>
+                                                        ),
+                                                      )}
+                                                    </div>
+                                                  </div>
+                                                );
+                                              })()}
+                                            </div>
+                                          </div>
+                                          <div className="p-4 flex justify-end gap-2 shrink-0">
+                                            <button
+                                              type="button"
+                                              className="btn btn-secondary"
+                                              onClick={closeModal}
+                                            >
+                                              Schließen
+                                            </button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p>Keine Schichten zugewiesen.</p>
+                      )}
+                    </div>
                   </div>
+                  <div></div>
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <div className="bg-base-100 rounded-xl shadow overflow-hidden">
-                    <div className="px-3 py-2 border-b border-base-200">
-                      <h2 className="font-bold">Informationen</h2>
+                  <div className="card">
+                    <div className="card-header">
+                      <h2 className="card-title">
+                        Informationen zu meinem Team
+                      </h2>
                     </div>
-                    <div className="divide-y divide-base-200">
-                      <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-1">
-                        <span className="font-semibold">Team</span>
+
+                    <div className="card-body flex flex-col gap-2">
+                      <p>
+                        <span className="font-bold">Team: </span>
                         <span>{selectedMitarbeiter.team || "-"}</span>
-                      </div>
-                      <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-1">
-                        <span className="font-semibold">Sprache</span>
+                      </p>
+                      <p>
+                        <span className="font-bold">Sprachsektor: </span>
                         <span>
                           {selectedMitarbeiter.languages?.join(", ") || "-"}
                         </span>
-                      </div>
+                      </p>
                       {employeeTeam && employeeTeam.links.length > 0 && (
-                        <div className="px-3 py-1.5">
-                          <span className="font-semibold">Wichtige Links</span>
-                          <div className="flex flex-col gap-1 mt-1">
+                        <div>
+                          <span className="font-semibold">Links:</span>
+                          <div className="flex flex-col gap-2 mt-1">
                             {employeeTeam.links.map((link, linkIndex) => (
                               <a
                                 key={linkIndex}
@@ -816,53 +859,66 @@ export default function MeineSchichten() {
                           </div>
                         </div>
                       )}
-                      {selectedMitarbeiter.details && (
-                        <div className="px-3 py-1.5">
-                          <span className="font-semibold">Details</span>
-                          <p className="mt-1">{selectedMitarbeiter.details}</p>
-                        </div>
-                      )}
-                      <div className="px-3 py-1.5">
-                        <span className="font-semibold">Verfügbare Zeiten</span>
-                        {selectedMitarbeiter.verfuegbareSchichten?.length >
-                        0 ? (
-                          <div className="flex flex-col gap-1 mt-1">
-                            {selectedMitarbeiter.verfuegbareSchichten.map(
-                              (day) => (
-                                <div
-                                  key={day.tag}
-                                  className="flex flex-wrap items-center"
-                                >
-                                  <span className="font-semibold mr-1">
-                                    {day.tag}:
-                                  </span>
-                                  {day.timeSlots.map((ts, i) => (
-                                    <span key={`${day.tag}-${i}`}>
-                                      {ts.von} - {ts.bis}
-                                      {i < day.timeSlots.length - 1 && ", "}
-                                    </span>
-                                  ))}
-                                </div>
-                              ),
-                            )}
-                          </div>
-                        ) : (
-                          <p className="text-sm opacity-60 mt-1">
-                            Keine Zeiten hinterlegt.
-                          </p>
-                        )}
-                      </div>
                     </div>
                   </div>
 
-                  <div>
-                    <h2 className="font-bold mb-2">
-                      Offene Schichten meines Teams
-                    </h2>
-                    <OffeneSchichtenKarten
-                      positionenListe={positionenListe}
-                      team={selectedMitarbeiter.team || ""}
-                    />
+                  <div className="card">
+                    <div className="card-header">
+                      <h2 className="card-title">Meine verfügbaren Zeiten</h2>
+                    </div>
+
+                    <div className="card-body flex flex-col gap-2">
+                      {selectedMitarbeiter.verfuegbareSchichten?.length > 0 ? (
+                        <div className="flex flex-col gap-1">
+                          {selectedMitarbeiter.verfuegbareSchichten.map(
+                            (day) => (
+                              <div
+                                key={day.tag}
+                                className="flex flex-wrap items-center"
+                              >
+                                <span className="font-semibold mr-1">
+                                  {day.tag}:
+                                </span>
+                                {day.timeSlots.map((ts, i) => (
+                                  <span key={`${day.tag}-${i}`}>
+                                    {ts.von} - {ts.bis}
+                                    {i < day.timeSlots.length - 1 && ", "}
+                                  </span>
+                                ))}
+                              </div>
+                            ),
+                          )}
+                          <p>
+                            <span className="font-bold">Info: </span>Wenn deine
+                            verfügbaren Zeiten nicht stimmen sollten, dann melde
+                            dich bitte bei deinem Hauptordner.
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-sm opacity-60 mt-1">
+                          Keine Zeiten hinterlegt.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="card">
+                    <div className="card-header">
+                      <h2 className="card-title">
+                        Offene Schichten meines Teams
+                      </h2>
+                    </div>
+                    <div className="card-body">
+                      <p>
+                        <span className="font-bold">Info: </span>Wenn du einer
+                        dieser Schichten übernehmen möchtest dann melde dich
+                        bitte bei deinem Hauptordner
+                      </p>
+                      <OffeneSchichtenKarten
+                        positionenListe={positionenListe}
+                        team={selectedMitarbeiter.team || ""}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

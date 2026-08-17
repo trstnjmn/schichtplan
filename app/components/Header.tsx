@@ -127,11 +127,11 @@ export default function Header() {
         <div className="navbar-end items-center gap-4">
           <button
             type="button"
-            className="btn btn-sm btn-ghost btn-circle"
+            className="btn btn-secondary btn-circle btn-soft"
             title="Hilfe"
             onClick={() => setShowOnboardingModal(true)}
           >
-            <span className="icon-[tabler--help] size-5"></span>
+            <span className="icon-[tabler--help] size-8"></span>
           </button>
           <div className="hidden md:inline-block">
             {!isAdmin && (
@@ -160,7 +160,7 @@ export default function Header() {
               aria-expanded={isDrawerOpen}
               onClick={toggleDrawer}
             >
-              Navigation öffnen
+              <span className="icon-[tabler--menu-2] size-5"></span>
             </button>
           </div>
         </div>
@@ -261,18 +261,6 @@ export default function Header() {
           </div>
         </div>
         <div className="drawer-footer p-4">
-          <button
-            type="button"
-            className="btn btn-sm btn-ghost btn-circle"
-            title="Hilfe"
-            onClick={() => {
-              closeDrawer();
-              setShowOnboardingModal(true);
-            }}
-          >
-            <span className="icon-[tabler--help] size-5"></span>
-            <span className="ml-1">Hilfe</span>
-          </button>
           {!isAdmin && (
             <button
               className="text-base-content hover:text-primary cursor-pointer bg-transparent border-none"
