@@ -9,6 +9,7 @@ import {
   AssignmentDetails,
   TimeSlot,
 } from "@/app/lib/types";
+import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 const MAX_SHIFTS_PER_DAY = 2;
 const MAX_SHIFTS_IN_3_DAYS = 4;
@@ -53,8 +54,6 @@ interface SlotInfo {
   bis: string;
   team: string;
   funk: boolean;
-  raeumungsposition: boolean;
-  elder: boolean;
   language: string;
 }
 
@@ -167,7 +166,7 @@ export default function RandomAssignmentButton({
 
     const allSlots: SlotInfo[] = [];
     positionen.forEach((pos) => {
-      if (pos.raeumungsposition || !pos.positionsId || !pos.tags) return;
+      if (!pos.positionsId || !pos.tags) return;
       if (
         normalizedLanguageFilter &&
         normalizedLanguageFilter !== "keine sprache" &&
@@ -191,8 +190,6 @@ export default function RandomAssignmentButton({
             bis: ts.bis,
             team: pos.team || "",
             funk: pos.funk || false,
-            raeumungsposition: pos.raeumungsposition || false,
-            elder: pos.elder || false,
             language: pos.language || "",
           });
         });
@@ -229,7 +226,6 @@ export default function RandomAssignmentButton({
       // Criteria match
       if (slot.team && m.team !== slot.team) return false;
       if (slot.funk && !m.funk) return false;
-      if (slot.elder && !m.elder) return false;
       if (
         slot.language &&
         !m.languages?.some(
@@ -258,7 +254,7 @@ export default function RandomAssignmentButton({
       if (existingCount + newCount >= MAX_SHIFTS_PER_DAY) return false;
 
       // If any day has 2 shifts, all other days max 1
-      const allDays = ["Freitag", "Samstag", "Sonntag"];
+      const allDays = [...weekdays];
       const dayCountsFinal = allDays.map((d) => {
         if (d === slot.day) return existingCount + newCount + 1;
         const exist = existingEmployeeSlots.get(mid)?.get(d)?.length || 0;
@@ -531,7 +527,7 @@ export default function RandomAssignmentButton({
 
   return (
     <button
-      className="btn btn-secondary w-full"
+      className="btn btn-secondary"
       onClick={handleRandomAssignment}
       aria-label="Schichten automatisch zuweisen"
     >

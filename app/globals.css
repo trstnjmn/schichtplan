@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @plugin "flyonui";
 @plugin "@iconify/tailwind4";
+@plugin "@iconify/tailwind4";
 @import "flyonui/src/vendor/flatpickr.css";
 
 :root {

@@ -1,27 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import TeamFilter from "@/app/components/TeamFilter";
+import React, { useEffect, useMemo, useState } from "react";
+import FilterPanel from "@/app/components/FilterPanel";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
-import SearchInput from "@/app/components/SearchInput";
-import LanguageFilter from "@/app/components/LanguageFilter";
 import ViewToggle from "@/app/components/ViewToggle";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
-import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 export default function SchichtenPage() {
-  const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
+  const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
+    useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermPositionen, setSearchTermPositionen] = useState<string>("");
   const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
   const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
-  const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
-    useState(false);
-  const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
   const [languageFilter, setLanguageFilter] = useState("");
@@ -29,6 +23,32 @@ export default function SchichtenPage() {
   const [viewMode, setViewMode] = useViewMode("viewMode:schichten");
   const [dayFilter, setDayFilter] = useState<string>("");
   const [timeFilter, setTimeFilter] = useState<string>("");
+  const [filterFavorit, setFilterFavorit] = useState(false);
+  const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("favoriteMitarbeiterIds");
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+          } catch {
+            // ignore
+          }
+        }
+      }
+      return "";
+    },
+  );
+
+  useEffect(() => {
+    const saved = localStorage.getItem("schichtenFilterFavorit");
+    if (saved === "true") setFilterFavorit(true);
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin) setFavoriteMitarbeiterId("");
+  }, [isAdmin]);
 
   const handleClearFilters = () => {
     setSearchTermPositionen("");
@@ -36,10 +56,10 @@ export default function SchichtenPage() {
     setLanguageFilter("");
     setShowUnassignedOnly(false);
     setFilterFunkPositionen(false);
-    setFilterRaeumungspositionen(false);
-    setFilterElderPositionen(false);
     setFilterSitzplatzPositionen(false);
     setShowActiveOnly(false);
+    setFilterFavorit(false);
+    localStorage.removeItem("schichtenFilterFavorit");
     setDayFilter("");
     setTimeFilter("");
   };
@@ -67,18 +87,33 @@ export default function SchichtenPage() {
     }
   }, []);
 
-  const handleShowUnassignedOnlyChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    setShowUnassignedOnly(event.target.checked);
+  const handleShowUnassignedOnlyChange = (checked: boolean) => {
+    setShowUnassignedOnly(checked);
   };
 
-  const handleShowActiveOnlyChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    setShowActiveOnly(event.target.checked);
+  const handleShowActiveOnlyChange = (checked: boolean) => {
+    setShowActiveOnly(checked);
     setShowUnassignedOnly(false);
   };
+
+  const filterFavoritPositions = useMemo(() => {
+    if (!filterFavorit || !favoriteMitarbeiterId) return undefined;
+    const set = new Set<string>();
+    positionenListe.forEach((pos) => {
+      if (!pos.assignments) return;
+      Object.values(pos.assignments).forEach((a) => {
+        if (
+          a &&
+          typeof a === "object" &&
+          "mitarbeiterId" in a &&
+          a.mitarbeiterId === favoriteMitarbeiterId
+        ) {
+          if (pos.positionsId) set.add(pos.positionsId);
+        }
+      });
+    });
+    return set;
+  }, [filterFavorit, favoriteMitarbeiterId, positionenListe]);
 
   if (!dataLoaded) {
     return (
@@ -94,118 +129,121 @@ export default function SchichtenPage() {
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">Übersicht Schichten</h2>
-          <div className="flex flex-wrap items-start gap-2 mb-2">
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-4 flex-1">
-              <div className="col-span-2 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <SearchInput
-                  searchTerm={searchTermPositionen}
-                  setSearchTerm={setSearchTermPositionen}
-                  placeholder="Suche"
-                />
-              </div>
-
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-                showUnassigned
-              />
-              <div className="flex items-end">
-                <select
-                  className={`select select-bordered ${dayFilter ? "border-primary border-2 text-primary font-semibold" : ""}`}
-                  value={dayFilter}
-                  onChange={(e) => setDayFilter(e.target.value)}
-                >
-                  <option value="">Alle Tage</option>
-                  {weekdays.map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-end">
-                <input
-                  type="time"
-                  className="input input-bordered w-full"
-                  value={timeFilter}
-                  onChange={(e) => setTimeFilter(e.target.value)}
-                  aria-label="Nach Uhrzeit filtern"
-                />
-              </div>
-
-              <div className="flex items-center">
-                <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-              </div>
-              <label className="flex flex-row gap-1 items-center">
-                <input
-                  className="checkbox checkbox-error bg-base-100"
-                  type="checkbox"
-                  checked={showUnassignedOnly}
-                  onChange={handleShowUnassignedOnlyChange}
-                />
-                Offene Schichten
-              </label>
-              <label className="flex flex-row gap-1 items-center">
-                <input
-                  className="checkbox checkbox-success bg-base-100"
-                  type="checkbox"
-                  checked={showActiveOnly}
-                  onChange={handleShowActiveOnlyChange}
-                />
-                Aktuelle Schichten
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-success bg-base-100"
-                  checked={filterFunkPositionen}
-                  onChange={(e) => setFilterFunkPositionen(e.target.checked)}
-                />
-                Funkpositionen
-              </label>
-              {settings?.raeumungActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-warning bg-base-100"
-                    checked={filterRaeumungspositionen}
-                    onChange={(e) =>
-                      setFilterRaeumungspositionen(e.target.checked)
-                    }
-                  />
-                  Räumungspositionen
-                </label>
-              )}
-              {isAdmin && settings?.eldersActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-info bg-base-100"
-                    checked={filterElderPositionen}
-                    onChange={(e) => setFilterElderPositionen(e.target.checked)}
-                  />
-                  Ältestenpositionen
-                </label>
-              )}
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-secondary bg-base-100"
-                  checked={filterSitzplatzPositionen}
-                  onChange={(e) =>
-                    setFilterSitzplatzPositionen(e.target.checked)
+          <FilterPanel
+            storageKey="filterPanel:uebersicht-schichten"
+            onClearFilters={handleClearFilters}
+            search={{
+              value: searchTermPositionen,
+              onChange: setSearchTermPositionen,
+              placeholder: "Suche",
+            }}
+            team={{
+              value: teamFilterPositionen,
+              onChange: setTeamFilterPositionen,
+              showUnassigned: true,
+            }}
+            language={{
+              value: languageFilter,
+              onChange: setLanguageFilter,
+              showUnassigned: true,
+            }}
+            day={{
+              value: dayFilter,
+              onChange: setDayFilter,
+              days: settings?.activeDays || [],
+            }}
+            time={{ value: timeFilter, onChange: setTimeFilter }}
+            checkboxes={[
+              {
+                label: "Offene Schichten",
+                checked: showUnassignedOnly,
+                onChange: handleShowUnassignedOnlyChange,
+                checkboxClassName: "checkbox checkbox-error bg-base-100",
+              },
+              {
+                label: "Aktuelle Schichten",
+                checked: showActiveOnly,
+                onChange: handleShowActiveOnlyChange,
+                checkboxClassName: "checkbox checkbox-success bg-base-100",
+              },
+              {
+                label: "Funkpositionen",
+                checked: filterFunkPositionen,
+                onChange: setFilterFunkPositionen,
+                checkboxClassName: "checkbox checkbox-success bg-base-100",
+              },
+              {
+                label: "Dauerpositionen",
+                checked: filterSitzplatzPositionen,
+                onChange: setFilterSitzplatzPositionen,
+                checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+              },
+            ]}
+          >
+            <div className="flex items-center gap-2">
+              {favoriteMitarbeiterId && (
+                <button
+                  className={`btn btn-sm ${filterFavorit ? "btn-accent" : "btn-outline"}`}
+                  onClick={() =>
+                    setFilterFavorit((prev) => {
+                      const next = !prev;
+                      localStorage.setItem(
+                        "schichtenFilterFavorit",
+                        String(next),
+                      );
+                      return next;
+                    })
                   }
-                />
-                Sitzplätze
-              </label>
+                >
+                  {filterFavorit ? "Alle Schichten" : "Meine Schichten"}
+                </button>
+              )}
+              <ViewToggle viewMode={viewMode} onChange={setViewMode} />
             </div>
-          </div>
+          </FilterPanel>
+
+          {teams.length > 0 && (
+            <div className="flex flex-wrap gap-3 py-2">
+              {teams.map((t) => (
+                <button
+                  key={t.team}
+                  className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                    teamFilterPositionen === t.team
+                      ? "opacity-100 font-bold"
+                      : "opacity-70 hover:opacity-100"
+                  }`}
+                  onClick={() =>
+                    setTeamFilterPositionen((prev) =>
+                      prev === t.team ? "" : t.team,
+                    )
+                  }
+                >
+                  <span
+                    className={`w-3 h-3 rounded-full inline-block ${
+                      teamFilterPositionen === t.team
+                        ? "ring-2 ring-offset-1 ring-base-content/50"
+                        : ""
+                    }`}
+                    style={{ backgroundColor: t.color || "#000000" }}
+                  ></span>
+                  {t.team}
+                </button>
+              ))}
+              <button
+                className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                  showUnassignedOnly
+                    ? "opacity-100 font-bold"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+                onClick={() =>
+                  handleShowUnassignedOnlyChange(!showUnassignedOnly)
+                }
+              >
+                <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
+                Offen
+              </button>
+            </div>
+          )}
 
           <PositionenGruppe
             type={showUnassignedOnly ? "unassigned" : "all"}
@@ -214,14 +252,14 @@ export default function SchichtenPage() {
             teamFilterPositionen={teamFilterPositionen}
             searchTerm={searchTermPositionen}
             filterFunk={filterFunkPositionen}
-            filterRaeumungsposition={filterRaeumungspositionen}
-            filterElder={filterElderPositionen}
             filterSitzplatz={filterSitzplatzPositionen}
             languageFilter={languageFilter}
             showActiveOnly={showActiveOnly}
             viewMode={viewMode}
             dayFilter={dayFilter}
             timeFilter={timeFilter}
+            activeDays={settings?.activeDays}
+            filterFavoritPositions={filterFavoritPositions}
           />
         </div>
       ) : (

@@ -15,7 +15,7 @@ Be concise and make small, safe edits. This file highlights the repository's arc
 
 - Important conventions and patterns
   - Files using React hooks or browser APIs are explicit client components via `'use client'` at the top of the file (e.g. `app/mitarbeiter/page.tsx`).
-  - Environment variables intended for the browser are prefixed with `NEXT_PUBLIC_`. The app also uses a client-side app password: `NEXT_PUBLIC_APP_PASSWORD` (see `app/layout.tsx`).
+
   - Path alias: `@/` maps to project root (configured in `tsconfig.json`). Use `@/app/...` imports when editing.
   - Naming is German-heavy (e.g. `mitarbeiter`, `verfuegbareSchichten`, `raeumungsposition`) — preserve these terms to avoid confusion.
   - Tailwind + daisyUI classes are used throughout. Keep styling class patterns consistent.

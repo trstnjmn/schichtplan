@@ -1,16 +1,5 @@
 import React from "react";
 
-export const RaeumungspositionIcon = () => {
-  return (
-    <>
-      <span
-        className="icon-[tabler--alert-triangle] size-5 text-warning"
-        title="Räumungshelfer"
-      ></span>
-    </>
-  );
-};
-
 export const FunkIcon = () => {
   return (
     <>
@@ -40,17 +29,6 @@ export const InfoIcon = () => {
   );
 };
 
-export const ElderIcon = () => {
-  return (
-    <>
-      <span
-        className="icon-[tabler--user-heart] size-5 text-primary"
-        title="Ältester"
-      ></span>
-    </>
-  );
-};
-
 export const LanguagesIcon = () => {
   return (
     <>
@@ -67,7 +45,7 @@ export const ChairIcon = () => {
     <>
       <span
         className="icon-[tabler--armchair] size-5 text-grey"
-        title="Sitzplatz"
+        title="Dauerposition"
       ></span>
     </>
   );
@@ -134,14 +112,14 @@ export const ExportIcon = () => {
 
 export const HeartIcon = () => (
   <span
-    className="icon-[tabler--heart-filled] size-6 text-red-500"
+    className="icon-[tabler--heart-filled] size-5 text-red-500"
     title="Als Favorit markiert"
   ></span>
 );
 
 export const HeartIconOutline = () => (
   <span
-    className="icon-[tabler--heart] size-6 text-white"
+    className="icon-[tabler--heart] size-5 text-white"
     title="Als Favorit markieren"
   ></span>
 );

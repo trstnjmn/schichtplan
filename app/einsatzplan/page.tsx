@@ -7,16 +7,13 @@ import React, {
   useRef,
   useState,
 } from "react";
-import TeamFilter from "@/app/components/TeamFilter";
+import FilterPanel from "@/app/components/FilterPanel";
 import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersicht";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
-import SearchInput from "@/app/components/SearchInput";
 import Pagination from "@/app/components/Pagination";
-import LanguageFilter from "@/app/components/LanguageFilter";
-import OnboardingHint from "@/app/components/OnboardingHint";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
+import AdminGate from "@/app/components/AdminGate";
 
 const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = "favoriteMitarbeiterIds";
@@ -33,28 +30,11 @@ export default function Home() {
   const [currentPage, setCurrentPage] = useState(1);
   const [favoriteMitarbeiterIds, setFavoriteMitarbeiterIds] = useState<
     string[]
-  >(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
+  >([]);
   const favoritesInitialized = useRef(true);
+  const isAdminRef = useRef(false);
   const [filterFunkMitarbeiter, setFilterFunkMitarbeiter] = useState(false);
-  const [
-    filterRaeumungspositionMitarbeiter,
-    setFilterRaeumungspositionMitarbeiter,
-  ] = useState(false);
-  const [filterElderMitarbeiter, setFilterElderMitarbeiter] = useState(false);
 
-  const [hintKey, setHintKey] = useState(0);
   const [languageFilter, setLanguageFilter] = useState<string>(() => {
     if (typeof window !== "undefined") {
       const storedValue = localStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
@@ -68,8 +48,6 @@ export default function Home() {
     setTeamFilterPositionen("");
     setLanguageFilter("");
     setFilterFunkMitarbeiter(false);
-    setFilterRaeumungspositionMitarbeiter(false);
-    setFilterElderMitarbeiter(false);
     setOpenPositions(false);
   };
 
@@ -81,23 +59,47 @@ export default function Home() {
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
+      const admin = !!user;
+      isAdminRef.current = admin;
+      setIsAdmin(admin);
+      if (!admin && typeof window !== "undefined") {
+        const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
+        if (stored) {
+          try {
+            setFavoriteMitarbeiterIds(JSON.parse(stored));
+          } catch {
+            // ignore
+          }
+        }
+      }
     });
     return unsubscribe;
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && favoritesInitialized.current) {
+    if (isAdmin) {
+      setFavoriteMitarbeiterIds([]);
+      localStorage.removeItem(FAVORITES_STORAGE_KEY);
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      favoritesInitialized.current &&
+      !isAdmin
+    ) {
       localStorage.setItem(
         FAVORITES_STORAGE_KEY,
         JSON.stringify(favoriteMitarbeiterIds),
       );
     }
-  }, [favoriteMitarbeiterIds]);
+  }, [favoriteMitarbeiterIds, isAdmin]);
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== FAVORITES_STORAGE_KEY || !event.newValue) return;
+      if (isAdminRef.current) return;
       try {
         const parsed = JSON.parse(event.newValue);
         if (Array.isArray(parsed)) {
@@ -120,13 +122,7 @@ export default function Home() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [
-    teamFilterPositionen,
-    searchTermMitarbeiter,
-    filterFunkMitarbeiter,
-    filterRaeumungspositionMitarbeiter,
-    filterElderMitarbeiter,
-  ]);
+  }, [teamFilterPositionen, searchTermMitarbeiter, filterFunkMitarbeiter]);
 
   const gefiltertePositionen = useMemo(
     () =>
@@ -148,10 +144,6 @@ export default function Home() {
               (!teamFilterPositionen ||
                 mitarbeiter.team === teamFilterPositionen) &&
               (filterFunkMitarbeiter ? mitarbeiter.funk : true) &&
-              (filterRaeumungspositionMitarbeiter
-                ? mitarbeiter.raeumungsposition
-                : true) &&
-              (filterElderMitarbeiter ? mitarbeiter.elder : true) &&
               (!languageFilter ||
                 (languageFilter === "Keine Sprache"
                   ? !mitarbeiter.languages || mitarbeiter.languages.length === 0
@@ -168,8 +160,6 @@ export default function Home() {
       dataLoaded,
       teamFilterPositionen,
       filterFunkMitarbeiter,
-      filterRaeumungspositionMitarbeiter,
-      filterElderMitarbeiter,
       languageFilter,
       searchTermMitarbeiter,
     ],
@@ -225,166 +215,142 @@ export default function Home() {
   }
 
   return (
-    <>
-      {settings?.active || isAdmin ? (
-        <div className="p-4 bg-base-200">
-          <div className="flex flex-wrap items-start gap-2 mb-4">
-            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
-              <div className="col-span-2 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <SearchInput
-                  searchTerm={searchTermMitarbeiter}
-                  setSearchTerm={setSearchTermMitarbeiter}
-                  placeholder="Suchen…"
+    <AdminGate>
+      <>
+        {settings?.active || isAdmin ? (
+          <div className="p-4 bg-base-200">
+            <FilterPanel
+              storageKey="filterPanel:einsatzplan"
+              onClearFilters={handleClearFilters}
+              search={{
+                value: searchTermMitarbeiter,
+                onChange: setSearchTermMitarbeiter,
+                placeholder: "Suchen…",
+              }}
+              team={{
+                value: teamFilterPositionen,
+                onChange: setTeamFilterPositionen,
+                showUnassigned: true,
+              }}
+              language={{
+                value: languageFilter,
+                onChange: setLanguageFilter,
+                showUnassigned: true,
+              }}
+              checkboxes={[
+                {
+                  label: "Offene Schichten",
+                  checked: openPositions,
+                  onChange: setOpenPositions,
+                  checkboxClassName: "checkbox checkbox-error bg-base-100",
+                },
+                ...(isAdmin
+                  ? [
+                      {
+                        label: "Funkpositionen",
+                        checked: filterFunkMitarbeiter,
+                        onChange: setFilterFunkMitarbeiter,
+                        checkboxClassName:
+                          "checkbox checkbox-success bg-base-100",
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            {teams.length > 0 && (
+              <div className="flex flex-wrap gap-3 py-2">
+                {teams.map((t) => (
+                  <button
+                    key={t.team}
+                    className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                      teamFilterPositionen === t.team
+                        ? "opacity-100 font-bold"
+                        : "opacity-70 hover:opacity-100"
+                    }`}
+                    onClick={() =>
+                      setTeamFilterPositionen((prev) =>
+                        prev === t.team ? "" : t.team,
+                      )
+                    }
+                  >
+                    <span
+                      className={`w-3 h-3 rounded-full inline-block ${
+                        teamFilterPositionen === t.team
+                          ? "ring-2 ring-offset-1 ring-base-content/50"
+                          : ""
+                      }`}
+                      style={{ backgroundColor: t.color || "#000000" }}
+                    ></span>
+                    {t.team}
+                  </button>
+                ))}
+              </div>
+            )}
+            {favoritedMitarbeiter.length > 0 && (
+              <div className="mb-8">
+                {favoritedMitarbeiter.map((mitarbeiter) => (
+                  <MitarbeiterCardUebersicht
+                    key={mitarbeiter.mitarbeiterId}
+                    mitarbeiter={mitarbeiter}
+                    positionenListe={positionenListe}
+                    isFavorite={true}
+                    onToggleFavorite={handleToggleFavorite}
+                    teams={teams}
+                    isAdmin={isAdmin}
+                  />
+                ))}
+              </div>
+            )}
+            {openPositions && (
+              <div className="mb-4">
+                <PositionenGruppe
+                  type="unassigned"
+                  mitarbeiterListe={mitarbeiterListe}
+                  positionenListe={gefiltertePositionen}
+                  teamFilterPositionen={teamFilterPositionen}
                 />
               </div>
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-                showUnassigned
-              />
-              <label className="flex items-center gap-1 col-span-1">
-                <input
-                  className="checkbox checkbox-error bg-base-100"
-                  type="checkbox"
-                  checked={openPositions}
-                  onChange={(e) => setOpenPositions(e.target.checked)}
-                />
-                Offene Schichten
-              </label>
-              {isAdmin && (
-                <label className="flex items-center gap-1 col-span-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-success bg-base-100"
-                    checked={filterFunkMitarbeiter}
-                    onChange={(e) => setFilterFunkMitarbeiter(e.target.checked)}
-                  />
-                  Funkpositionen
-                </label>
-              )}
-              {isAdmin && settings?.raeumungActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-warning bg-base-100"
-                    checked={filterRaeumungspositionMitarbeiter}
-                    onChange={(e) =>
-                      setFilterRaeumungspositionMitarbeiter(e.target.checked)
-                    }
-                  />
-                  Räumungshelfer
-                </label>
-              )}
-              {isAdmin && settings?.eldersActive && (
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-info bg-base-100"
-                    checked={filterElderMitarbeiter}
-                    onChange={(e) =>
-                      setFilterElderMitarbeiter(e.target.checked)
-                    }
-                  />
-                  Älteste
-                </label>
-              )}
-            </div>
-          </div>
-          <OnboardingHint
-            key={hintKey}
-            isAdmin={false}
-            raeumungActive={settings?.raeumungActive}
-            eldersActive={settings?.eldersActive}
-          />
-          {favoritedMitarbeiter.length > 0 && (
-            <div className="mb-8">
-              {favoritedMitarbeiter.map((mitarbeiter) => (
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              {currentNonFavoritedMitarbeiter.map((mitarbeiter) => (
                 <MitarbeiterCardUebersicht
                   key={mitarbeiter.mitarbeiterId}
                   mitarbeiter={mitarbeiter}
                   positionenListe={positionenListe}
-                  isFavorite={true}
+                  isFavorite={false}
                   onToggleFavorite={handleToggleFavorite}
                   teams={teams}
                   isAdmin={isAdmin}
                 />
               ))}
+              {currentNonFavoritedMitarbeiter.length === 0 &&
+                favoritedMitarbeiter.length === 0 && (
+                  <p className="col-span-full text-center">
+                    Keine Mitarbeiter gefunden, die den Kriterien entsprechen.
+                  </p>
+                )}
             </div>
-          )}
-          {openPositions && (
-            <div className="mb-4">
-              <PositionenGruppe
-                type="unassigned"
-                mitarbeiterListe={mitarbeiterListe}
-                positionenListe={gefiltertePositionen}
-                teamFilterPositionen={teamFilterPositionen}
-              />
-            </div>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            {currentNonFavoritedMitarbeiter.map((mitarbeiter) => (
-              <MitarbeiterCardUebersicht
-                key={mitarbeiter.mitarbeiterId}
-                mitarbeiter={mitarbeiter}
-                positionenListe={positionenListe}
-                isFavorite={false}
-                onToggleFavorite={handleToggleFavorite}
-                teams={teams}
-                isAdmin={isAdmin}
-              />
-            ))}
-            {currentNonFavoritedMitarbeiter.length === 0 &&
-              favoritedMitarbeiter.length === 0 && (
-                <p className="col-span-full text-center">
-                  Keine Mitarbeiter gefunden, die den Kriterien entsprechen.
-                </p>
-              )}
+            {nonFavoritedMitarbeiter.length > ITEMS_PER_PAGE && (
+              <div className="mt-4 flex justify-center">
+                <Pagination
+                  itemsPerPage={ITEMS_PER_PAGE}
+                  totalItems={nonFavoritedMitarbeiter.length}
+                  paginate={paginate}
+                  currentPage={currentPage}
+                />
+              </div>
+            )}
           </div>
-          {nonFavoritedMitarbeiter.length > ITEMS_PER_PAGE && (
-            <div className="mt-4 flex justify-center">
-              <Pagination
-                itemsPerPage={ITEMS_PER_PAGE}
-                totalItems={nonFavoritedMitarbeiter.length}
-                paginate={paginate}
-                currentPage={currentPage}
-              />
-            </div>
-          )}
-          <div className="flex justify-center mt-2">
-            <button
-              className="btn btn-sm btn-ghost"
-              onClick={() => {
-                localStorage.removeItem("onboardingDismissed");
-                setHintKey((k) => k + 1);
-                requestAnimationFrame(() =>
-                  requestAnimationFrame(() =>
-                    document.getElementById("onboarding-hint")?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "center",
-                    }),
-                  ),
-                );
-              }}
-            >
-              Hilfe anzeigen
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex justify-center items-center h-screen">
-          <div className="alert alert-warning shadow-lg max-w-lg m-8">
-            <div className="text-center text-2xl p-8">
-              <span>Der Schichtplan wurde noch nicht freigegeben</span>
+        ) : (
+          <div className="flex justify-center items-center h-screen">
+            <div className="alert alert-warning shadow-lg max-w-lg m-8">
+              <div className="text-center text-2xl p-8">
+                <span>Der Schichtplan wurde noch nicht freigegeben</span>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </>
+        )}
+      </>
+    </AdminGate>
   );
 }

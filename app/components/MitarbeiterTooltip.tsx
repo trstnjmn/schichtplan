@@ -2,12 +2,7 @@
 
 import React from "react";
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
-import {
-  ElderIcon,
-  ExtraSchichtIcon,
-  FunkIcon,
-  RaeumungspositionIcon,
-} from "@/app/components/Icons";
+import { ExtraSchichtIcon, FunkIcon } from "@/app/components/Icons";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 
 interface AssignedShift {
@@ -66,8 +61,6 @@ export default function MitarbeiterTooltip({
         <h2 className="text-lg font-bold">{mitarbeiter.name}</h2>
         <div className="flex gap-1 ml-auto">
           {mitarbeiter.funk && <FunkIcon />}
-          {mitarbeiter.raeumungsposition && <RaeumungspositionIcon />}
-          {mitarbeiter.elder && <ElderIcon />}
           {mitarbeiter.extraschicht && <ExtraSchichtIcon />}
         </div>
       </div>

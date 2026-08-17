@@ -3,18 +3,18 @@
 import React from "react";
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { auth } from "@/app/lib/firebase";
 import { usePathname } from "next/navigation";
 import { useData } from "@/app/lib/DataProvider";
+import OnboardingModal from "@/app/components/OnboardingModal";
 
 export default function Header() {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isUebersichtOpen, setIsUebersichtOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -25,19 +25,6 @@ export default function Header() {
     return unsubscribe;
   }, []);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsUebersichtOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   const toggleDrawer = () => {
     setIsDrawerOpen(!isDrawerOpen);
   };
@@ -45,9 +32,6 @@ export default function Header() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
   };
-
-  const isUebersichtActive =
-    pathname === "/uebersicht" || pathname.startsWith("/uebersicht/");
 
   const getLinkClasses = (href: string) => {
     const isActive = href === pathname || (href === "/" && pathname === "/");
@@ -68,91 +52,47 @@ export default function Header() {
 
     return (
       <div className="navbar-center flex-row gap-4 hidden md:flex">
-        <Link href="/einsatzplan" className={getLinkClasses("/einsatzplan")}>
-          Einsatzplan
+        <Link
+          href="/meine-schichten"
+          className={getLinkClasses("/meine-schichten")}
+        >
+          Meine Schichten
         </Link>
-        <div className="dropdown" ref={dropdownRef}>
-          <button
-            tabIndex={0}
-            className={`${isUebersichtActive ? "text-primary font-bold" : ""} cursor-pointer`}
-            onClick={() => setIsUebersichtOpen(!isUebersichtOpen)}
+        <Link
+          href="/uebersicht/zeitstrahl"
+          className={getLinkClasses("/uebersicht/zeitstrahl")}
+        >
+          Schichtverlauf
+        </Link>
+        {isAdmin && (
+          <Link href="/schichten" className={getLinkClasses("/schichten")}>
+            Schichtplanung
+          </Link>
+        )}
+        {isAdmin && (
+          <Link href="/mitarbeiter" className={getLinkClasses("/mitarbeiter")}>
+            Mitarbeiter
+          </Link>
+        )}
+        {isAdmin && (
+          <Link
+            href="/uebersicht/parkausweise"
+            className={getLinkClasses("/uebersicht/parkausweise")}
           >
-            Übersicht
-          </button>
-          {isUebersichtOpen && (
-            <ul
-              tabIndex={0}
-              className="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-48 z-50 absolute"
-            >
-              <li>
-                <Link
-                  href="/uebersicht/schichten"
-                  className={getLinkClasses("/uebersicht/schichten")}
-                  onClick={() => setIsUebersichtOpen(false)}
-                >
-                  Schichten
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/meine-schichten"
-                  className={getLinkClasses("/meine-schichten")}
-                >
-                  Meine Schichten
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/uebersicht/zeitstrahl"
-                  className={getLinkClasses("/uebersicht/zeitstrahl")}
-                  onClick={() => setIsUebersichtOpen(false)}
-                >
-                  Zeitstrahl
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/uebersicht/parkausweise"
-                  className={getLinkClasses("/uebersicht/parkausweise")}
-                  onClick={() => setIsUebersichtOpen(false)}
-                >
-                  Parkausweise
-                </Link>
-              </li>
-              {isAdmin && settings?.raeumungActive && (
-                <li>
-                  <Link
-                    href="/uebersicht/raeumungshelfer"
-                    className={getLinkClasses("/uebersicht/raeumungshelfer")}
-                    onClick={() => setIsUebersichtOpen(false)}
-                  >
-                    Räumungshelfer
-                  </Link>
-                </li>
-              )}
-              {isAdmin && (
-                <li>
-                  <Link
-                    href="/uebersicht/sitzplaetze"
-                    className={getLinkClasses("/uebersicht/sitzplaetze")}
-                    onClick={() => setIsUebersichtOpen(false)}
-                  >
-                    Sitzplätze
-                  </Link>
-                </li>
-              )}
-              <li>
-                <Link
-                  href="/uebersicht/statistik"
-                  className={getLinkClasses("/uebersicht/statistik")}
-                  onClick={() => setIsUebersichtOpen(false)}
-                >
-                  Statistik
-                </Link>
-              </li>
-            </ul>
-          )}
-        </div>
+            Parkausweise
+          </Link>
+        )}
+        <Link
+          href="/uebersicht/statistik"
+          className={getLinkClasses("/uebersicht/statistik")}
+        >
+          Statistik
+        </Link>
+        {isAdmin && (
+          <Link href="/settings" className={getLinkClasses("/settings")}>
+            Einstellungen
+          </Link>
+        )}
         {(appActive || isAdmin) && links.length > 0 && (
           <div tabIndex={0} className="flex flex-wrap gap-4">
             {links.map((l, i) => (
@@ -167,26 +107,6 @@ export default function Header() {
             ))}
           </div>
         )}
-        <div className="flex flex-wrap gap-4 ml-8">
-          {isAdmin && (
-            <Link href="/schichten" className={getLinkClasses("/schichten")}>
-              Positionen
-            </Link>
-          )}
-          {isAdmin && (
-            <Link
-              href="/mitarbeiter"
-              className={getLinkClasses("/mitarbeiter")}
-            >
-              Mitarbeiter
-            </Link>
-          )}
-          {isAdmin && (
-            <Link href="/settings" className={getLinkClasses("/settings")}>
-              Einstellungen
-            </Link>
-          )}
-        </div>
       </div>
     );
   };
@@ -197,7 +117,7 @@ export default function Header() {
         <div className="navbar-start">
           <Link
             className="link text-base-content hover:text-primary text-xl font-bold no-underline"
-            href="#"
+            href="/meine-schichten"
           >
             {appName}
           </Link>
@@ -205,14 +125,25 @@ export default function Header() {
         {naviLinks()}
 
         <div className="navbar-end items-center gap-4">
+          <button
+            type="button"
+            className="btn btn-secondary btn-circle btn-soft btn-outline"
+            title="Hilfe"
+            onClick={() => setShowOnboardingModal(true)}
+          >
+            <span className="icon-[tabler--help] size-8"></span>
+          </button>
           <div className="hidden md:inline-block">
             {!isAdmin && (
-              <Link
-                className="text-base-content hover:text-primary"
-                href="/login"
+              <button
+                className="btn btn-secondary btn-circle btn-soft btn-outline"
+                onClick={() => {
+                  localStorage.removeItem("isAuthenticated");
+                  window.location.href = "/?admin=1";
+                }}
               >
-                Admin Login
-              </Link>
+                <span className="icon-[tabler--login] size-8"></span>
+              </button>
             )}
             {isAdmin && (
               <div>
@@ -224,12 +155,12 @@ export default function Header() {
           <div className="dropdown relative inline-flex md:hidden">
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-secondary btn-soft btn-circle btn-outline"
               aria-label="Navigation öffnen"
               aria-expanded={isDrawerOpen}
               onClick={toggleDrawer}
             >
-              Navigation öffnen
+              <span className="icon-[tabler--menu-2] size-8"></span>
             </button>
           </div>
         </div>
@@ -244,10 +175,9 @@ export default function Header() {
         aria-modal="true"
       >
         <div className="drawer-header flex items-center justify-between p-4">
-          <h3 className="drawer-title text-lg font-semibold">Navigation</h3>
           <button
             type="button"
-            className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+            className="btn btn-text btn-circle absolute end-3 top-3"
             aria-label="Navigation schließen"
             onClick={closeDrawer}
           >
@@ -256,66 +186,40 @@ export default function Header() {
         </div>
         <div className="p-4 flex flex-col gap-2">
           <Link
-            href="/einsatzplan"
-            className={getLinkClasses("/einsatzplan")}
-            onClick={closeDrawer}
-          >
-            Einsatzplan
-          </Link>
-          <div className="text-sm font-semibold text-gray-500 mt-2 mb-1">
-            Übersicht
-          </div>
-          <Link
-            href="/uebersicht/schichten"
-            className={getLinkClasses("/uebersicht/schichten") + " ml-2"}
-            onClick={closeDrawer}
-          >
-            Schichten
-          </Link>
-          <Link
             href="/meine-schichten"
-            className={getLinkClasses("/uebersicht/meine-schichten") + " ml-2"}
+            className={getLinkClasses("/meine-schichten")}
             onClick={closeDrawer}
           >
             Meine Schichten
           </Link>
           <Link
             href="/uebersicht/zeitstrahl"
-            className={getLinkClasses("/uebersicht/zeitstrahl") + " ml-2"}
+            className={getLinkClasses("/uebersicht/zeitstrahl")}
             onClick={closeDrawer}
           >
-            Zeitstrahl
+            Schichtverlauf
           </Link>
-          <Link
-            href="/uebersicht/parkausweise"
-            className={getLinkClasses("/uebersicht/parkausweise") + " ml-2"}
-            onClick={closeDrawer}
-          >
-            Parkausweise
-          </Link>
-          {isAdmin && settings?.raeumungActive && (
+          {isAdmin && (
             <Link
-              href="/uebersicht/raeumungshelfer"
-              className={
-                getLinkClasses("/uebersicht/raeumungshelfer") + " ml-2"
-              }
+              href="/schichten"
+              className={getLinkClasses("/schichten")}
               onClick={closeDrawer}
             >
-              Räumungshelfer
+              Schichtplanung
             </Link>
           )}
           {isAdmin && (
             <Link
-              href="/uebersicht/sitzplaetze"
-              className={getLinkClasses("/uebersicht/sitzplaetze") + " ml-2"}
+              href="/uebersicht/parkausweise"
+              className={getLinkClasses("/uebersicht/parkausweise")}
               onClick={closeDrawer}
             >
-              Sitzplätze
+              Parkausweise
             </Link>
           )}
           <Link
             href="/uebersicht/statistik"
-            className={getLinkClasses("/uebersicht/statistik") + " ml-2"}
+            className={getLinkClasses("/uebersicht/statistik")}
             onClick={closeDrawer}
           >
             Statistik
@@ -337,15 +241,6 @@ export default function Header() {
           <div className="flex flex-col gap-2 mt-8">
             {isAdmin && (
               <Link
-                href="/schichten"
-                className={getLinkClasses("/schichten")}
-                onClick={closeDrawer}
-              >
-                Positionen
-              </Link>
-            )}
-            {isAdmin && (
-              <Link
                 href="/mitarbeiter"
                 className={getLinkClasses("/mitarbeiter")}
                 onClick={closeDrawer}
@@ -364,15 +259,18 @@ export default function Header() {
             )}
           </div>
         </div>
-        <div className="drawer-footer p-4">
+        <div className="drawer-footer absolute end-3 bottom-5">
           {!isAdmin && (
-            <Link
-              className="text-base-content hover:text-primary"
-              href="/login"
-              onClick={closeDrawer}
+            <button
+              className="btn btn-secondary btn-circle btn-soft btn-outline"
+              onClick={() => {
+                localStorage.removeItem("isAuthenticated");
+                closeDrawer();
+                window.location.href = "/?admin=1";
+              }}
             >
-              Admin Login
-            </Link>
+              <span className="icon-[tabler--login] size-8"></span>
+            </button>
           )}
           {isAdmin && <LogoutButton />}
         </div>
@@ -383,6 +281,10 @@ export default function Header() {
           onClick={closeDrawer}
         ></div>
       )}
+      <OnboardingModal
+        isOpen={showOnboardingModal}
+        onClose={() => setShowOnboardingModal(false)}
+      />
     </>
   );
 }

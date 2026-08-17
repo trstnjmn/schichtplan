@@ -61,7 +61,7 @@ const OffeneSchichtenKarten: React.FC<OffeneSchichtenKartenProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       {offeneSchichten.map((schicht, index) => (
         <div
           key={`${schicht.positionName}-${schicht.tag}-${schicht.von}-${index}`}

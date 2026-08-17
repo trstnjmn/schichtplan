@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
 import {
@@ -8,16 +14,8 @@ import {
   GET_DAY_TO_INDEX,
 } from "@/app/lib/weekdays";
 import { useTime } from "@/app/lib/useTime";
-import TeamFilter from "@/app/components/TeamFilter";
-import LanguageFilter from "@/app/components/LanguageFilter";
-import SearchInput from "@/app/components/SearchInput";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
-import {
-  FunkIcon,
-  ChairIcon,
-  ElderIcon,
-  ExportIcon,
-} from "@/app/components/Icons";
+import FilterPanel from "@/app/components/FilterPanel";
+import { FunkIcon, ChairIcon, ExportIcon } from "@/app/components/Icons";
 
 interface ShiftItem {
   positionsId: string;
@@ -25,8 +23,6 @@ interface ShiftItem {
   team: string;
   language: string;
   funk: boolean;
-  raeumungsposition: boolean;
-  elder: boolean;
   sitzplatz: boolean;
   day: string;
   timeSlotKey: string;
@@ -34,6 +30,7 @@ interface ShiftItem {
   bis: string;
   vonMin: number;
   bisMin: number;
+  mitarbeiterId: string;
   mitarbeiterName: string | null;
 }
 
@@ -75,19 +72,77 @@ export default function ZeitstrahlPage() {
   const currentTime = useTime();
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
+  const [teamFilterInitialized, setTeamFilterInitialized] = useState(false);
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [searchTermPosition, setSearchTermPosition] = useState<string>("");
   const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
     useState<string>("");
   const [filterFunkPositionen, setFilterFunkPositionen] = useState(false);
-  const [filterRaeumungspositionen, setFilterRaeumungspositionen] =
-    useState(false);
-  const [filterElderPositionen, setFilterElderPositionen] = useState(false);
   const [filterSitzplatzPositionen, setFilterSitzplatzPositionen] =
     useState(false);
   const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
+  const [filterFavorit, setFilterFavorit] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("zeitstrahlFilterFavorit");
+    if (saved === "true") setFilterFavorit(true);
+  }, []);
   const [dayFilter, setDayFilter] = useState<string>("");
+  const scrollContainerRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [showNowButton, setShowNowButton] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("zeitstrahlZoomLevel");
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 3) return parsed;
+      }
+    }
+    return 1;
+  });
+  const [mobileDetail, setMobileDetail] = useState<ShiftItem | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("favoriteMitarbeiterIds");
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+          } catch {
+            // ignore
+          }
+        }
+      }
+      return "";
+    },
+  );
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== "favoriteMitarbeiterIds") return;
+      if (event.newValue) {
+        try {
+          const parsed = JSON.parse(event.newValue);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setFavoriteMitarbeiterId(parsed[0]);
+          } else {
+            setFavoriteMitarbeiterId("");
+          }
+        } catch {
+          setFavoriteMitarbeiterId("");
+        }
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin) setFavoriteMitarbeiterId("");
+  }, [isAdmin]);
 
   useEffect(() => {
     const savedDayFilter = localStorage.getItem("zeitstrahlDayFilter");
@@ -101,11 +156,34 @@ export default function ZeitstrahlPage() {
   }, [dayFilter]);
 
   useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
       setIsAdmin(!!user);
     });
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (
+      !favoriteMitarbeiterId ||
+      teamFilterInitialized ||
+      !mitarbeiterListe.length
+    )
+      return;
+    const favorit = mitarbeiterListe.find(
+      (m) => m.mitarbeiterId === favoriteMitarbeiterId,
+    );
+    if (favorit?.team) {
+      setTeamFilterPositionen(favorit.team);
+    }
+    setTeamFilterInitialized(true);
+  }, [favoriteMitarbeiterId, mitarbeiterListe, teamFilterInitialized]);
 
   useEffect(() => {
     if (!tooltip) return;
@@ -127,10 +205,10 @@ export default function ZeitstrahlPage() {
     setSearchTermPosition("");
     setSearchTermMitarbeiter("");
     setFilterFunkPositionen(false);
-    setFilterRaeumungspositionen(false);
-    setFilterElderPositionen(false);
     setFilterSitzplatzPositionen(false);
     setFilterOffeneSchichten(false);
+    setFilterFavorit(false);
+    localStorage.removeItem("zeitstrahlFilterFavorit");
     setDayFilter("");
   };
 
@@ -167,12 +245,14 @@ export default function ZeitstrahlPage() {
   }, [mitarbeiterListe]);
 
   const allItems = useMemo<ShiftItem[]>(() => {
+    const activeDaySet = new Set(settings?.activeDays || []);
     const items: ShiftItem[] = [];
     positionenListe.forEach((pos) => {
       const positionsId = pos.positionsId;
       if (!pos.tags || !positionsId) return;
       pos.tags.forEach((tag) => {
         if (!tag?.timeSlots) return;
+        if (activeDaySet.size > 0 && !activeDaySet.has(tag.tag)) return;
         tag.timeSlots.forEach((ts, index) => {
           const timeSlotKey = `${tag.tag}-${index}`;
           const assignment = pos.assignments?.[timeSlotKey];
@@ -188,8 +268,6 @@ export default function ZeitstrahlPage() {
             team: pos.team || "",
             language: pos.language || "",
             funk: !!pos.funk,
-            raeumungsposition: !!pos.raeumungsposition,
-            elder: !!pos.elder,
             sitzplatz: !!pos.sitzplatz,
             day: tag.tag,
             timeSlotKey,
@@ -197,6 +275,7 @@ export default function ZeitstrahlPage() {
             bis: ts.bis,
             vonMin: parseTime(ts.von),
             bisMin: parseTime(ts.bis),
+            mitarbeiterId,
             mitarbeiterName: mitarbeiterId
               ? mitarbeiterNameMap[mitarbeiterId] || null
               : null,
@@ -205,10 +284,10 @@ export default function ZeitstrahlPage() {
       });
     });
     return items;
-  }, [positionenListe, mitarbeiterNameMap]);
+  }, [positionenListe, mitarbeiterNameMap, settings?.activeDays]);
 
   const filteredItems = useMemo(() => {
-    return allItems.filter((item) => {
+    const base = allItems.filter((item) => {
       const positionTextMatch =
         !searchTermPosition ||
         item.positionName
@@ -225,40 +304,52 @@ export default function ZeitstrahlPage() {
           ? !item.team
           : item.team === teamFilterPositionen);
       const funkMatch = filterFunkPositionen ? item.funk : true;
-      const raeumungMatch = filterRaeumungspositionen
-        ? item.raeumungsposition
-        : true;
-      const elderMatch = filterElderPositionen ? item.elder : true;
       const sitzplatzMatch = filterSitzplatzPositionen ? item.sitzplatz : true;
       const languageMatch =
         !languageFilter ||
         (languageFilter === "Keine Sprache"
           ? !item.language
           : item.language === languageFilter);
-      const offeneMatch = filterOffeneSchichten ? !item.mitarbeiterName : true;
       return (
         positionTextMatch &&
         mitarbeiterTextMatch &&
         teamMatch &&
         funkMatch &&
-        raeumungMatch &&
-        elderMatch &&
         sitzplatzMatch &&
-        languageMatch &&
-        offeneMatch
+        languageMatch
       );
     });
+
+    const favoritPositionIds =
+      filterFavorit && favoriteMitarbeiterId
+        ? new Set(
+            allItems
+              .filter((i) => i.mitarbeiterId === favoriteMitarbeiterId)
+              .map((i) => i.positionsId),
+          )
+        : null;
+
+    if (!favoritPositionIds && !filterOffeneSchichten) return base;
+    if (favoritPositionIds && !filterOffeneSchichten) {
+      return base.filter((i) => favoritPositionIds.has(i.positionsId));
+    }
+    if (!favoritPositionIds && filterOffeneSchichten) {
+      return base.filter((i) => !i.mitarbeiterName);
+    }
+    return base.filter(
+      (i) => favoritPositionIds!.has(i.positionsId) || !i.mitarbeiterName,
+    );
   }, [
     allItems,
     searchTermPosition,
     searchTermMitarbeiter,
     teamFilterPositionen,
     filterFunkPositionen,
-    filterRaeumungspositionen,
-    filterElderPositionen,
     filterSitzplatzPositionen,
     languageFilter,
     filterOffeneSchichten,
+    filterFavorit,
+    favoriteMitarbeiterId,
   ]);
 
   const range = useMemo(() => {
@@ -284,24 +375,50 @@ export default function ZeitstrahlPage() {
   }, [range]);
 
   const daysData = useMemo(() => {
-    return weekdays.map((day) => {
-      const dayItems = filteredItems.filter((i) => i.day === day);
-      const groups: { positionName: string; items: ShiftItem[] }[] = [];
-      dayItems.forEach((item) => {
-        let group = groups.find((g) => g.positionName === item.positionName);
-        if (!group) {
-          group = { positionName: item.positionName, items: [] };
-          groups.push(group);
-        }
-        group.items.push(item);
+    const days =
+      settings?.activeDays && settings.activeDays.length > 0
+        ? settings.activeDays
+        : weekdays;
+    return days
+      .map((day) => {
+        const dayItems = filteredItems.filter((i) => i.day === day);
+        const groups: {
+          positionName: string;
+          team: string;
+          items: ShiftItem[];
+        }[] = [];
+        dayItems.forEach((item) => {
+          let group = groups.find((g) => g.positionName === item.positionName);
+          if (!group) {
+            group = {
+              positionName: item.positionName,
+              team: item.team || "",
+              items: [],
+            };
+            groups.push(group);
+          }
+          group.items.push(item);
+        });
+        groups.forEach((g) =>
+          g.items.sort((a, b) => a.vonMin - b.vonMin || a.bisMin - b.bisMin),
+        );
+        groups.sort(
+          (a, b) =>
+            a.team.localeCompare(b.team) ||
+            a.positionName.localeCompare(b.positionName),
+        );
+        return { day, items: dayItems, groups };
+      })
+      .filter((d) => {
+        if (!filterFavorit || !favoriteMitarbeiterId) return true;
+        return d.items.some((i) => i.mitarbeiterId === favoriteMitarbeiterId);
       });
-      groups.forEach((g) =>
-        g.items.sort((a, b) => a.vonMin - b.vonMin || a.bisMin - b.bisMin),
-      );
-      groups.sort((a, b) => a.positionName.localeCompare(b.positionName));
-      return { day, items: dayItems, groups };
-    });
-  }, [filteredItems]);
+  }, [
+    filteredItems,
+    settings?.activeDays,
+    filterFavorit,
+    favoriteMitarbeiterId,
+  ]);
 
   const visibleDays = useMemo(() => {
     if (!dayFilter) return daysData;
@@ -309,12 +426,19 @@ export default function ZeitstrahlPage() {
   }, [daysData, dayFilter]);
 
   const teamsWithItems = useMemo(() => {
+    if (!isAdmin && filterFavorit && favoriteMitarbeiterId) {
+      const set = new Set<string>();
+      allItems
+        .filter((i) => i.mitarbeiterId === favoriteMitarbeiterId && i.team)
+        .forEach((i) => set.add(i.team));
+      return [...set].sort();
+    }
     const set = new Set<string>();
     filteredItems.forEach((i) => {
       if (i.team) set.add(i.team);
     });
     return [...set].sort();
-  }, [filteredItems]);
+  }, [filteredItems, filterFavorit, favoriteMitarbeiterId, allItems, isAdmin]);
 
   const getDayName = (date: Date): string => {
     const idx = GET_DAY_TO_INDEX[date.getDay()];
@@ -324,6 +448,56 @@ export default function ZeitstrahlPage() {
   const currentDayName = getDayName(currentTime);
   const nowMin = currentTime.getHours() * 60 + currentTime.getMinutes();
   const nowPct = ((nowMin - range.startMin) / totalMin) * 100;
+
+  const getActiveScrollContainer = useCallback(() => {
+    if (dayFilter) return scrollContainerRefs.current.get(dayFilter) || null;
+    return scrollContainerRefs.current.get(currentDayName) || null;
+  }, [dayFilter, currentDayName]);
+
+  const scrollToNow = useCallback(() => {
+    if (!dayFilter) {
+      setDayFilter(currentDayName);
+      return;
+    }
+    const container = getActiveScrollContainer();
+    if (!container || nowPct < 0 || nowPct > 100) return;
+    const scrollTarget =
+      (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
+    container.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+  }, [nowPct, getActiveScrollContainer, dayFilter, currentDayName]);
+
+  const timelineMinWidth = isMobile ? 48 : 72;
+
+  useEffect(() => {
+    localStorage.setItem("zeitstrahlZoomLevel", String(zoomLevel));
+  }, [zoomLevel]);
+
+  useEffect(() => {
+    const container = getActiveScrollContainer();
+    if (!container || nowPct < 0 || nowPct > 100) return;
+    const timer = setTimeout(() => {
+      const scrollTarget =
+        (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
+      container.scrollLeft = Math.max(0, scrollTarget);
+    }, 200);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataLoaded, dayFilter]);
+
+  useEffect(() => {
+    const container = getActiveScrollContainer();
+    if (!container) return;
+    const handleScroll = () => {
+      const nowMarkerPos = (nowPct / 100) * container.scrollWidth;
+      const viewCenter = container.scrollLeft + container.clientWidth / 2;
+      setShowNowButton(
+        Math.abs(nowMarkerPos - viewCenter) > container.clientWidth / 3,
+      );
+    };
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [nowPct, filteredItems, dayFilter, getActiveScrollContainer]);
 
   const isItemActive = (item: ShiftItem, time: Date): boolean => {
     if (item.day !== currentDayName) return false;
@@ -339,9 +513,7 @@ export default function ZeitstrahlPage() {
       `Sprache: ${item.language || "-"}`,
       `Mitarbeiter: ${item.mitarbeiterName || "Offen"}`,
       item.funk ? "Funkposition" : null,
-      item.raeumungsposition ? "Räumungsposition" : null,
-      item.elder ? "Nur Älteste" : null,
-      item.sitzplatz ? "Sitzplatz" : null,
+      item.sitzplatz ? "Dauerposition" : null,
     ]
       .filter((line) => !!line)
       .join("\n");
@@ -352,6 +524,15 @@ export default function ZeitstrahlPage() {
     item: ShiftItem,
   ) => {
     e.stopPropagation();
+    if (isMobile) {
+      setMobileDetail((prev) =>
+        prev?.positionsId === item.positionsId &&
+        prev?.timeSlotKey === item.timeSlotKey
+          ? null
+          : item,
+      );
+      return;
+    }
     if (
       tooltip &&
       tooltip.item.positionsId === item.positionsId &&
@@ -376,6 +557,8 @@ export default function ZeitstrahlPage() {
     const teamColor = teamColorMap[item.team] || "#000000";
     const unassigned = !item.mitarbeiterName;
     const active = isItemActive(item, currentTime);
+    const isFavorite =
+      !!favoriteMitarbeiterId && item.mitarbeiterId === favoriteMitarbeiterId;
 
     const tooltipText = getTooltipText(item);
 
@@ -389,7 +572,7 @@ export default function ZeitstrahlPage() {
         <div
           className={`print-bar h-full mx-1 rounded-md border px-1.5 flex flex-col justify-center overflow-hidden ${
             unassigned ? "border-dashed" : "border-solid"
-          }`}
+          } ${isFavorite ? "ring-2 ring-amber-400" : ""}`}
           style={
             {
               "--bar-color": unassigned ? "#ef4444" : teamColor,
@@ -403,16 +586,26 @@ export default function ZeitstrahlPage() {
           }
           title={tooltipText}
         >
-          <span
-            className={`text-md font-semibold truncate leading-tight ${
-              unassigned ? "text-error" : ""
-            }`}
-          >
-            {unassigned ? "Offen" : item.mitarbeiterName}
-          </span>
-          <span className="text-sm opacity-70 truncate leading-tight">
-            {item.von} - {item.bis}
-          </span>
+          <div className="flex items-center gap-1 min-w-0">
+            {isFavorite && (
+              <span
+                className="icon-[tabler--carambola] size-8 text-primary shrink-0"
+                title="Du"
+              />
+            )}
+            <div className="min-w-0 flex flex-col">
+              <span
+                className={`text-md font-semibold truncate leading-tight ${
+                  unassigned ? "text-error" : ""
+                }`}
+              >
+                {unassigned ? "Offen" : item.mitarbeiterName}
+              </span>
+              <span className="text-sm opacity-70 truncate leading-tight">
+                {item.von} - {item.bis}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -431,125 +624,158 @@ export default function ZeitstrahlPage() {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200 print:p-0 print:bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 print-hide">
-            <h2 className="text-2xl font-bold">Übersicht Zeitstrahl</h2>
-            {isAdmin && (
-              <button
-                className="btn btn-primary print-hide"
-                onClick={handlePrintSinglePage}
-                title="Exportiert den gesamten Zeitstrahl als eine zusammenhängende große Seite (keine Seitenumbrüche)."
-              >
-                <ExportIcon />
-                Exportieren
-              </button>
+          <FilterPanel
+            storageKey="filterPanel:zeitstrahl"
+            className="print-hide"
+            onClearFilters={handleClearFilters}
+            positionSearch={{
+              value: searchTermPosition,
+              onChange: setSearchTermPosition,
+            }}
+            mitarbeiterSearch={{
+              value: searchTermMitarbeiter,
+              onChange: setSearchTermMitarbeiter,
+            }}
+            team={{
+              value: teamFilterPositionen,
+              onChange: setTeamFilterPositionen,
+              showUnassigned: true,
+            }}
+            language={{
+              value: languageFilter,
+              onChange: setLanguageFilter,
+              showUnassigned: true,
+            }}
+            day={{
+              value: dayFilter,
+              onChange: setDayFilter,
+              days: settings?.activeDays?.length
+                ? settings.activeDays
+                : [...weekdays],
+            }}
+            checkboxes={[
+              {
+                label: "Funk",
+                checked: filterFunkPositionen,
+                onChange: setFilterFunkPositionen,
+                checkboxClassName: "checkbox checkbox-success bg-base-100",
+              },
+              {
+                label: "Dauerpositionen",
+                checked: filterSitzplatzPositionen,
+                onChange: setFilterSitzplatzPositionen,
+                checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+              },
+              {
+                label: "Offene Schichten",
+                checked: filterOffeneSchichten,
+                onChange: (v: boolean) => {
+                  setFilterOffeneSchichten(v);
+                  if (v) setFilterFavorit(false);
+                },
+                checkboxClassName: "checkbox checkbox-error bg-base-100",
+              },
+            ].filter(
+              (cb) => !(filterFavorit && cb.label === "Offene Schichten"),
             )}
-          </div>
-          <div className="flex flex-wrap items-start gap-2 mb-2 print-hide">
-            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-7 gap-4 flex-1">
-              <div className="col-span-2 flex flex-row gap-2">
-                <ClearFilterButton onClick={handleClearFilters} />
-                <SearchInput
-                  searchTerm={searchTermPosition}
-                  setSearchTerm={setSearchTermPosition}
-                  placeholder="Position suchen ..."
-                />
-                <SearchInput
-                  searchTerm={searchTermMitarbeiter}
-                  setSearchTerm={setSearchTermMitarbeiter}
-                  placeholder="Ordner suchen ..."
-                />
-              </div>
-              <TeamFilter
-                filterValue={teamFilterPositionen}
-                onChange={setTeamFilterPositionen}
-                showUnassigned
-              />
-              <LanguageFilter
-                filterValue={languageFilter}
-                onChange={setLanguageFilter}
-                showUnassigned
-              />
-              <div className="flex items-center">
-                <select
-                  className={`select select-bordered ${dayFilter ? "border-primary border-2 text-primary font-semibold" : ""}`}
-                  value={dayFilter}
-                  onChange={(e) => setDayFilter(e.target.value)}
-                >
-                  <option value="">Alle Tage</option>
-                  {weekdays.map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-success bg-base-100"
-                  checked={filterFunkPositionen}
-                  onChange={(e) => setFilterFunkPositionen(e.target.checked)}
-                />
-                Funk
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-warning bg-base-100"
-                  checked={filterRaeumungspositionen}
-                  onChange={(e) =>
-                    setFilterRaeumungspositionen(e.target.checked)
-                  }
-                />
-                Räumung
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary bg-base-100"
-                  checked={filterElderPositionen}
-                  onChange={(e) => setFilterElderPositionen(e.target.checked)}
-                />
-                Älteste
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-secondary bg-base-100"
-                  checked={filterSitzplatzPositionen}
-                  onChange={(e) =>
-                    setFilterSitzplatzPositionen(e.target.checked)
-                  }
-                />
-                Sitzplätze
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-error bg-base-100"
-                  checked={filterOffeneSchichten}
-                  onChange={(e) => setFilterOffeneSchichten(e.target.checked)}
-                />
-                Offene Schichten
-              </label>
-            </div>
-          </div>
-
+          />
           {teamsWithItems.length > 0 && (
-            <div className="flex flex-wrap gap-3 mb-4 text-sm print-hide">
+            <div className="flex flex-wrap gap-3 py-2 sticky top-0 z-20 bg-base-200 print-hide">
+              {isAdmin && (
+                <button
+                  className="btn btn-primary print-hide"
+                  onClick={handlePrintSinglePage}
+                  title="Exportiert den gesamten Schichtverlauf als eine zusammenhängende große Seite (keine Seitenumbrüche)."
+                >
+                  <ExportIcon />
+                  Exportieren
+                </button>
+              )}
+              {favoriteMitarbeiterId && (
+                <button
+                  className={`btn btn-sm print-hide ${filterFavorit ? "btn-accent" : "btn-outline"}`}
+                  onClick={() =>
+                    setFilterFavorit((prev) => {
+                      const next = !prev;
+                      localStorage.setItem(
+                        "zeitstrahlFilterFavorit",
+                        String(next),
+                      );
+                      if (next) setFilterOffeneSchichten(false);
+                      return next;
+                    })
+                  }
+                >
+                  {filterFavorit ? "Alle Schichten" : "Meine Schichten"}
+                </button>
+              )}
               {teamsWithItems.map((team) => (
-                <span key={team} className="flex items-center gap-1">
+                <button
+                  key={team}
+                  className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                    teamFilterPositionen === team
+                      ? "opacity-100 font-bold"
+                      : "opacity-70 hover:opacity-100"
+                  }`}
+                  onClick={() =>
+                    setTeamFilterPositionen((prev) =>
+                      prev === team ? "" : team,
+                    )
+                  }
+                >
                   <span
-                    className="w-3 h-3 rounded-full inline-block"
+                    className={`w-3 h-3 rounded-full inline-block ${
+                      teamFilterPositionen === team
+                        ? "ring-2 ring-offset-1 ring-base-content/50"
+                        : ""
+                    }`}
                     style={{ backgroundColor: teamColorMap[team] }}
                   ></span>
                   {team}
-                </span>
+                </button>
               ))}
-              <span className="flex items-center gap-1">
+              <button
+                className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                  filterOffeneSchichten
+                    ? "opacity-100 font-bold"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+                onClick={() =>
+                  setFilterOffeneSchichten((prev) => {
+                    const next = !prev;
+                    if (next) setFilterFavorit(false);
+                    return next;
+                  })
+                }
+              >
                 <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
                 Offen
-              </span>
+              </button>
+              <div className="flex items-center gap-1 ml-auto">
+                {showNowButton && (
+                  <button
+                    onClick={scrollToNow}
+                    className="btn btn-primary btn-sm gap-1"
+                  >
+                    <span className="icon-[tabler--clock] size-4" />
+                    Jetzt
+                  </button>
+                )}
+                <button
+                  onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
+                  className="btn btn-circle btn-sm btn-outline bg-base-100"
+                  title="Verkleinern"
+                >
+                  <span className="icon-[tabler--minus] size-4" />
+                </button>
+                <button
+                  onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
+                  className="btn btn-circle btn-sm btn-outline bg-base-100"
+                  title="Vergrößern"
+                >
+                  <span className="icon-[tabler--plus] size-4" />
+                </button>
+              </div>
             </div>
           )}
 
@@ -576,10 +802,21 @@ export default function ZeitstrahlPage() {
                         {items.length === 1 ? "Schicht" : "Schichten"}
                       </span>
                     </div>
-                    <div className="overflow-x-auto print:overflow-visible">
-                      <div className="min-w-[72rem] print:min-w-0">
+                    <div
+                      ref={(el) => {
+                        if (el) scrollContainerRefs.current.set(day, el);
+                        else scrollContainerRefs.current.delete(day);
+                      }}
+                      className="overflow-x-auto print:overflow-visible relative max-w-full"
+                    >
+                      <div
+                        className="print:min-w-0"
+                        style={{
+                          minWidth: `${timelineMinWidth * zoomLevel}rem`,
+                        }}
+                      >
                         <div className="flex items-stretch">
-                          <div className="w-40 shrink-0"></div>
+                          <div className="w-28 md:w-40 shrink-0 sticky left-0 z-10 bg-base-100 border-r border-base-300"></div>
                           <div className="relative flex-1 h-7 border-b border-base-300">
                             {hourTicks.map((tick) => (
                               <div
@@ -611,21 +848,19 @@ export default function ZeitstrahlPage() {
                                 hasActive ? "bg-success/10 rounded-lg" : ""
                               }`}
                             >
-                              <div className="w-40 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
+                              <div className="w-28 md:w-40 shrink-0 sticky left-0 z-10 bg-base-100 pr-1 py-1 flex flex-col justify-center overflow-hidden border-r border-base-300">
                                 <span className="flex items-center gap-0.5 min-w-0">
                                   <span
-                                    className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
+                                    className="text-lg font-bold leading-tight truncate flex-1 min-w-0"
                                     title={group.positionName}
                                   >
                                     {group.positionName}
                                   </span>
                                   {(firstItem?.funk ||
-                                    firstItem?.sitzplatz ||
-                                    firstItem?.elder) && (
-                                    <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
+                                    firstItem?.sitzplatz) && (
+                                    <span className="flex items-center gap-1">
                                       {firstItem?.funk && <FunkIcon />}
                                       {firstItem?.sitzplatz && <ChairIcon />}
-                                      {firstItem?.elder && <ElderIcon />}
                                     </span>
                                   )}
                                 </span>
@@ -711,7 +946,7 @@ export default function ZeitstrahlPage() {
 
       {tooltip && (
         <div
-          className="fixed z-50 pointer-events-none print-hide"
+          className="fixed z-50 pointer-events-none print-hide hidden md:block"
           style={{
             left: tooltip.x,
             top: tooltip.y,
@@ -720,6 +955,70 @@ export default function ZeitstrahlPage() {
         >
           <div className="bg-base-content text-base-100 text-xs rounded-lg shadow-lg px-3 py-2 max-w-[240px] whitespace-pre-line text-left">
             {getTooltipText(tooltip.item)}
+          </div>
+        </div>
+      )}
+
+      {mobileDetail && (
+        <div
+          className="fixed inset-0 z-50 md:hidden print-hide flex flex-col justify-end"
+          onClick={() => setMobileDetail(null)}
+        >
+          <div className="absolute inset-0 bg-base-300/60" />
+          <div
+            className="relative bg-base-100 border-t border-base-300 shadow-2xl rounded-t-2xl p-5 pb-[max(2rem,env(safe-area-inset-bottom))] max-h-[80dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-1.5 bg-base-300 rounded-full mx-auto mb-4" />
+            <div className="flex items-center gap-2 mb-3">
+              <span
+                className="w-3 h-3 rounded-full shrink-0"
+                style={{
+                  backgroundColor: teamColorMap[mobileDetail.team] || "#000",
+                }}
+              />
+              <h3 className="text-lg font-bold truncate">
+                {mobileDetail.positionName}
+              </h3>
+              {mobileDetail.funk && <FunkIcon />}
+              {mobileDetail.sitzplatz && <ChairIcon />}
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <span className="text-base-content/60">Zeit</span>
+                <p className="font-semibold">
+                  {mobileDetail.von} - {mobileDetail.bis}
+                </p>
+              </div>
+              <div>
+                <span className="text-base-content/60">Tag</span>
+                <p className="font-semibold">{mobileDetail.day}</p>
+              </div>
+              <div>
+                <span className="text-base-content/60">Team</span>
+                <p className="font-semibold">{mobileDetail.team || "-"}</p>
+              </div>
+              <div>
+                <span className="text-base-content/60">Sprache</span>
+                <p className="font-semibold">{mobileDetail.language || "-"}</p>
+              </div>
+              <div className="col-span-2">
+                <span className="text-base-content/60">Mitarbeiter</span>
+                <p
+                  className={`font-semibold ${
+                    !mobileDetail.mitarbeiterName ? "text-error" : ""
+                  }`}
+                >
+                  {mobileDetail.mitarbeiterName || "Offen"}
+                </p>
+              </div>
+            </div>
+            <button
+              className="btn btn-outline btn-block mt-4"
+              onClick={() => setMobileDetail(null)}
+            >
+              Schließen
+            </button>
           </div>
         </div>
       )}

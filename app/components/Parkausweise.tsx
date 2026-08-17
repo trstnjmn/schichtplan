@@ -6,8 +6,8 @@ import { auth } from "@/app/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
-import SearchInput from "@/app/components/SearchInput";
 import SortableTh from "@/app/components/SortableTh";
+import ViewToggle from "@/app/components/ViewToggle";
 import {
   useSortable,
   compareText,
@@ -25,8 +25,10 @@ interface ShiftInstance {
 
 interface ParkausweiseProps extends PositionenTableProps {
   viewMode: "grid" | "list";
+  onViewModeChange: (mode: "grid" | "list") => void;
   dayFilter: string | null;
-  onDayFilterChange: (value: string | null) => void;
+  searchTermPosition: string;
+  searchTermMitarbeiter: string;
 }
 
 const Parkausweise: React.FC<ParkausweiseProps> = ({
@@ -34,13 +36,14 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   mitarbeiterListe,
   teamFilterPositionen,
   languageFilter,
+  searchTermPosition,
+  searchTermMitarbeiter,
   viewMode,
+  onViewModeChange,
   dayFilter,
-  onDayFilterChange,
 }) => {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
 
   useEffect(() => {
@@ -150,12 +153,18 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   }, [earlyMorningShifts, getAssignedMitarbeiterName]);
 
   const filteredShifts = useMemo(() => {
-    if (!searchTerm.trim()) return shiftsWithNames;
-    const term = searchTerm.trim().toLowerCase();
-    return shiftsWithNames.filter((shift) =>
-      shift.assignedName.toLowerCase().includes(term),
+    const positionTerm = searchTermPosition.trim().toLowerCase();
+    const mitarbeiterTerm = searchTermMitarbeiter.trim().toLowerCase();
+    return shiftsWithNames.filter(
+      (shift) =>
+        (!positionTerm ||
+          shift.positionDetails.position
+            .toLowerCase()
+            .includes(positionTerm)) &&
+        (!mitarbeiterTerm ||
+          shift.assignedName.toLowerCase().includes(mitarbeiterTerm)),
     );
-  }, [shiftsWithNames, searchTerm]);
+  }, [shiftsWithNames, searchTermPosition, searchTermMitarbeiter]);
 
   const displayedShifts = useMemo(() => {
     return getSorted(filteredShifts, (a, b) => {
@@ -335,46 +344,16 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-4">
-        <button
-          className={`btn ${dayFilter === null ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange(null)}
-        >
-          Alle Tage
-        </button>
-        <button
-          className={`btn ${dayFilter === "Freitag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange("Freitag")}
-        >
-          Freitag
-        </button>
-        <button
-          className={`btn ${dayFilter === "Samstag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange("Samstag")}
-        >
-          Samstag
-        </button>
-        <button
-          className={`btn ${dayFilter === "Sonntag" ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange("Sonntag")}
-        >
-          Sonntag
-        </button>
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        <ViewToggle viewMode={viewMode} onChange={onViewModeChange} />
         {isAdmin && (
           <button
-            className="btn btn-primary col-span-2"
+            className="btn btn-primary"
             onClick={() => downloadTable("tsv")}
           >
-            Als Tabelle herunterladen
+            Tabelle herunterladen
           </button>
         )}
-      </div>
-      <div className="w-full max-w-md mb-4">
-        <SearchInput
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          placeholder="Nach Mitarbeiter suchen..."
-        />
       </div>
       {isAdmin && (
         <div className="card bg-base-100 shadow-xl p-4">
