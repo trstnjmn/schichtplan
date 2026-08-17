@@ -141,12 +141,15 @@ export default function Header() {
           </button>
           <div className="hidden md:inline-block">
             {!isAdmin && (
-              <Link
-                className="text-base-content hover:text-primary"
-                href="/login"
+              <button
+                className="text-base-content hover:text-primary cursor-pointer bg-transparent border-none"
+                onClick={() => {
+                  localStorage.removeItem("isAuthenticated");
+                  window.location.href = "/?admin=1";
+                }}
               >
                 Admin Login
-              </Link>
+              </button>
             )}
             {isAdmin && (
               <div>
@@ -284,13 +287,16 @@ export default function Header() {
             <span className="ml-1">Hilfe</span>
           </button>
           {!isAdmin && (
-            <Link
-              className="text-base-content hover:text-primary"
-              href="/login"
-              onClick={closeDrawer}
+            <button
+              className="text-base-content hover:text-primary cursor-pointer bg-transparent border-none"
+              onClick={() => {
+                localStorage.removeItem("isAuthenticated");
+                closeDrawer();
+                window.location.href = "/?admin=1";
+              }}
             >
               Admin Login
-            </Link>
+            </button>
           )}
           {isAdmin && <LogoutButton />}
         </div>

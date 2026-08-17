@@ -78,4 +78,5 @@ export interface AppSettings {
   activeDays: string[];
   startDate?: string;
   endDate?: string;
+  appPassword?: string;
 }

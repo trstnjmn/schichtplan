@@ -70,6 +70,7 @@ export default function AppSettings() {
             ),
             startDate: data.startDate ?? "",
             endDate: data.endDate ?? "",
+            appPassword: data.appPassword ?? "",
           });
         } else {
           const defaultSettings = {
@@ -81,6 +82,7 @@ export default function AppSettings() {
             activeDays: [...weekdays],
             startDate: "",
             endDate: "",
+            appPassword: "",
           };
           setDoc(settingsDocRef, defaultSettings).catch(console.error);
           setSettings(defaultSettings);
@@ -119,6 +121,7 @@ export default function AppSettings() {
           ),
           startDate: settings.startDate,
           endDate: settings.endDate,
+          appPassword: settings.appPassword || "",
         });
         setSaveStatus("saved");
       } catch (error) {
@@ -343,6 +346,54 @@ export default function AppSettings() {
             </label>
           </div>
           <div className="mt-2 text-sm">{getStatusMessage()}</div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">Zugangs-Passwort</h2>
+          <p className="text-sm text-gray-500 mb-3">
+            Das Passwort, das Benutzer beim Betreten der App eingeben müssen.
+          </p>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <label className="label-text w-32">Passwort:</label>
+            <input
+              type="text"
+              name="appPassword"
+              className="input input-bordered w-full max-w-xs font-mono"
+              value={settings.appPassword || ""}
+              onChange={handleInputChange}
+              placeholder="Passwort festlegen"
+            />
+          </div>
+          {settings.appPassword && (
+            <div className="mt-2">
+              <p className="text-sm text-gray-500 mb-1">Freigabe-Link:</p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  className="input input-bordered input-sm w-full font-mono text-xs"
+                  value={
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}?password=${encodeURIComponent(settings.appPassword)}`
+                      : ""
+                  }
+                  onClick={(e) => (e.target as HTMLInputElement).select()}
+                />
+                <button
+                  className="btn btn-sm btn-ghost"
+                  onClick={() => {
+                    const url = `${window.location.origin}?password=${encodeURIComponent(settings.appPassword || "")}`;
+                    navigator.clipboard.writeText(url);
+                  }}
+                >
+                  Kopieren
+                </button>
+              </div>
+              <p className="text-xs text-gray-400 mt-1">
+                Wer diesen Link öffnet, wird direkt eingeloggt.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">

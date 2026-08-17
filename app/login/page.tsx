@@ -23,7 +23,7 @@ export default function Login() {
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (user) {
-        router.push("/");
+        router.push("/schichten");
       }
     });
     return unsubscribe;
@@ -39,7 +39,7 @@ export default function Login() {
         : browserSessionPersistence;
       await setPersistence(auth, persistence);
       await signInWithEmailAndPassword(auth, email, password);
-      router.push("/");
+      router.push("/schichten");
     } catch (error) {
       console.error("Fehler bei der Anmeldung:", error);
       setLoginError(
@@ -99,7 +99,7 @@ export default function Login() {
                     type="button"
                     data-toggle-password='{ "target": "#userPassword" }'
                     className="my-auto ms-4 block cursor-pointer"
-                    onClick={() => setShowPassword((prev) => !prev)} // ✅ State korrekt umkehren
+                    onClick={() => setShowPassword((prev) => !prev)}
                   >
                     {showPassword ? (
                       <span className="icon-[tabler--eye] text-base-content/80 block size-4 shrink-0"></span>
