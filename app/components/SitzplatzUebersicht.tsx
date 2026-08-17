@@ -106,7 +106,7 @@ const SitzplatzUebersicht: React.FC<SitzplatzUebersichtProps> = ({
       <div className="flex items-center justify-between mb-4 col-span-full">
         {isAdmin && exportRows.length > 0 && (
           <button className="btn btn-primary" onClick={downloadTable}>
-            Als Tabelle herunterladen
+            Tabelle herunterladen
           </button>
         )}
       </div>

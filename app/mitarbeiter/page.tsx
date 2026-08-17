@@ -238,14 +238,14 @@ export default function MitarbeiterSeite() {
               checkboxClassName: "checkbox checkbox-success bg-base-100",
             },
           ]}
-        >
-          <div className="flex items-center">
-            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-          </div>
-        </FilterPanel>
-        <button className="btn btn-primary" onClick={openModal}>
-          Mitarbeiter hinzufügen
-        </button>
+        ></FilterPanel>
+        <div className="flex flex-warp gap-2 pb-4">
+          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+          <button className="btn btn-primary" onClick={openModal}>
+            Mitarbeiter hinzufügen
+          </button>
+        </div>
+
         <MitarbeiterListe
           mitarbeiter={currentMitarbeiter}
           handleEdit={handleEdit}

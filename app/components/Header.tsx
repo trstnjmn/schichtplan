@@ -127,7 +127,7 @@ export default function Header() {
         <div className="navbar-end items-center gap-4">
           <button
             type="button"
-            className="btn btn-secondary btn-circle btn-soft"
+            className="btn btn-secondary btn-circle btn-soft btn-outline"
             title="Hilfe"
             onClick={() => setShowOnboardingModal(true)}
           >
@@ -136,13 +136,13 @@ export default function Header() {
           <div className="hidden md:inline-block">
             {!isAdmin && (
               <button
-                className="text-base-content hover:text-primary cursor-pointer bg-transparent border-none"
+                className="btn btn-secondary btn-circle btn-soft btn-outline"
                 onClick={() => {
                   localStorage.removeItem("isAuthenticated");
                   window.location.href = "/?admin=1";
                 }}
               >
-                Admin Login
+                <span className="icon-[tabler--login] size-8"></span>
               </button>
             )}
             {isAdmin && (
@@ -155,12 +155,12 @@ export default function Header() {
           <div className="dropdown relative inline-flex md:hidden">
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-secondary btn-soft btn-circle btn-outline"
               aria-label="Navigation öffnen"
               aria-expanded={isDrawerOpen}
               onClick={toggleDrawer}
             >
-              <span className="icon-[tabler--menu-2] size-5"></span>
+              <span className="icon-[tabler--menu-2] size-8"></span>
             </button>
           </div>
         </div>
@@ -175,10 +175,9 @@ export default function Header() {
         aria-modal="true"
       >
         <div className="drawer-header flex items-center justify-between p-4">
-          <h3 className="drawer-title text-lg font-semibold">Navigation</h3>
           <button
             type="button"
-            className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
+            className="btn btn-text btn-circle absolute end-3 top-3"
             aria-label="Navigation schließen"
             onClick={closeDrawer}
           >
@@ -260,17 +259,17 @@ export default function Header() {
             )}
           </div>
         </div>
-        <div className="drawer-footer p-4">
+        <div className="drawer-footer absolute end-3 bottom-5">
           {!isAdmin && (
             <button
-              className="text-base-content hover:text-primary cursor-pointer bg-transparent border-none"
+              className="btn btn-secondary btn-circle btn-soft btn-outline"
               onClick={() => {
                 localStorage.removeItem("isAuthenticated");
                 closeDrawer();
                 window.location.href = "/?admin=1";
               }}
             >
-              Admin Login
+              <span className="icon-[tabler--login] size-8"></span>
             </button>
           )}
           {isAdmin && <LogoutButton />}

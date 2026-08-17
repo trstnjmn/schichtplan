@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Parkausweise from "@/app/components/Parkausweise";
 import FilterPanel from "@/app/components/FilterPanel";
-import ViewToggle from "@/app/components/ViewToggle";
 import { useViewMode } from "@/app/lib/useViewMode";
+import { WEEKDAYS_DISPLAY } from "@/app/lib/weekdays";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 import AdminGate from "@/app/components/AdminGate";
@@ -66,11 +66,14 @@ export default function ParkausweisePage() {
                 showUnassigned: true,
               }}
               language={{ value: languageFilter, onChange: setLanguageFilter }}
-            >
-              <div className="flex items-center">
-                <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-              </div>
-            </FilterPanel>
+              day={{
+                value: dayFilter ?? "",
+                onChange: (v) => setDayFilter(v || null),
+                days: (settings?.activeDays && settings.activeDays.length > 0
+                  ? settings.activeDays
+                  : [...WEEKDAYS_DISPLAY]) as string[],
+              }}
+            ></FilterPanel>
             <Parkausweise
               positionenListe={positionenListe}
               mitarbeiterListe={mitarbeiterListe}
@@ -79,8 +82,8 @@ export default function ParkausweisePage() {
               searchTermPosition={searchTermPosition}
               searchTermMitarbeiter={searchTermMitarbeiter}
               viewMode={viewMode}
+              onViewModeChange={setViewMode}
               dayFilter={dayFilter}
-              onDayFilterChange={setDayFilter}
             />
           </div>
         ) : (
