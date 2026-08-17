@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
 import {
@@ -82,6 +88,20 @@ export default function ZeitstrahlPage() {
     if (saved === "true") setFilterFavorit(true);
   }, []);
   const [dayFilter, setDayFilter] = useState<string>("");
+  const scrollContainerRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [showNowButton, setShowNowButton] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("zeitstrahlZoomLevel");
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 3) return parsed;
+      }
+    }
+    return 1;
+  });
+  const [mobileDetail, setMobileDetail] = useState<ShiftItem | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
     () => {
@@ -134,6 +154,13 @@ export default function ZeitstrahlPage() {
   useEffect(() => {
     localStorage.setItem("zeitstrahlDayFilter", dayFilter);
   }, [dayFilter]);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -352,36 +379,46 @@ export default function ZeitstrahlPage() {
       settings?.activeDays && settings.activeDays.length > 0
         ? settings.activeDays
         : weekdays;
-    return days.map((day) => {
-      const dayItems = filteredItems.filter((i) => i.day === day);
-      const groups: {
-        positionName: string;
-        team: string;
-        items: ShiftItem[];
-      }[] = [];
-      dayItems.forEach((item) => {
-        let group = groups.find((g) => g.positionName === item.positionName);
-        if (!group) {
-          group = {
-            positionName: item.positionName,
-            team: item.team || "",
-            items: [],
-          };
-          groups.push(group);
-        }
-        group.items.push(item);
+    return days
+      .map((day) => {
+        const dayItems = filteredItems.filter((i) => i.day === day);
+        const groups: {
+          positionName: string;
+          team: string;
+          items: ShiftItem[];
+        }[] = [];
+        dayItems.forEach((item) => {
+          let group = groups.find((g) => g.positionName === item.positionName);
+          if (!group) {
+            group = {
+              positionName: item.positionName,
+              team: item.team || "",
+              items: [],
+            };
+            groups.push(group);
+          }
+          group.items.push(item);
+        });
+        groups.forEach((g) =>
+          g.items.sort((a, b) => a.vonMin - b.vonMin || a.bisMin - b.bisMin),
+        );
+        groups.sort(
+          (a, b) =>
+            a.team.localeCompare(b.team) ||
+            a.positionName.localeCompare(b.positionName),
+        );
+        return { day, items: dayItems, groups };
+      })
+      .filter((d) => {
+        if (!filterFavorit || !favoriteMitarbeiterId) return true;
+        return d.items.some((i) => i.mitarbeiterId === favoriteMitarbeiterId);
       });
-      groups.forEach((g) =>
-        g.items.sort((a, b) => a.vonMin - b.vonMin || a.bisMin - b.bisMin),
-      );
-      groups.sort(
-        (a, b) =>
-          a.team.localeCompare(b.team) ||
-          a.positionName.localeCompare(b.positionName),
-      );
-      return { day, items: dayItems, groups };
-    });
-  }, [filteredItems, settings?.activeDays]);
+  }, [
+    filteredItems,
+    settings?.activeDays,
+    filterFavorit,
+    favoriteMitarbeiterId,
+  ]);
 
   const visibleDays = useMemo(() => {
     if (!dayFilter) return daysData;
@@ -412,6 +449,56 @@ export default function ZeitstrahlPage() {
   const nowMin = currentTime.getHours() * 60 + currentTime.getMinutes();
   const nowPct = ((nowMin - range.startMin) / totalMin) * 100;
 
+  const getActiveScrollContainer = useCallback(() => {
+    if (dayFilter) return scrollContainerRefs.current.get(dayFilter) || null;
+    return scrollContainerRefs.current.get(currentDayName) || null;
+  }, [dayFilter, currentDayName]);
+
+  const scrollToNow = useCallback(() => {
+    if (!dayFilter) {
+      setDayFilter(currentDayName);
+      return;
+    }
+    const container = getActiveScrollContainer();
+    if (!container || nowPct < 0 || nowPct > 100) return;
+    const scrollTarget =
+      (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
+    container.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+  }, [nowPct, getActiveScrollContainer, dayFilter, currentDayName]);
+
+  const timelineMinWidth = isMobile ? 48 : 72;
+
+  useEffect(() => {
+    localStorage.setItem("zeitstrahlZoomLevel", String(zoomLevel));
+  }, [zoomLevel]);
+
+  useEffect(() => {
+    const container = getActiveScrollContainer();
+    if (!container || nowPct < 0 || nowPct > 100) return;
+    const timer = setTimeout(() => {
+      const scrollTarget =
+        (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
+      container.scrollLeft = Math.max(0, scrollTarget);
+    }, 200);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataLoaded, dayFilter]);
+
+  useEffect(() => {
+    const container = getActiveScrollContainer();
+    if (!container) return;
+    const handleScroll = () => {
+      const nowMarkerPos = (nowPct / 100) * container.scrollWidth;
+      const viewCenter = container.scrollLeft + container.clientWidth / 2;
+      setShowNowButton(
+        Math.abs(nowMarkerPos - viewCenter) > container.clientWidth / 3,
+      );
+    };
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [nowPct, filteredItems, dayFilter, getActiveScrollContainer]);
+
   const isItemActive = (item: ShiftItem, time: Date): boolean => {
     if (item.day !== currentDayName) return false;
     const now = time.getHours() * 60 + time.getMinutes();
@@ -437,6 +524,15 @@ export default function ZeitstrahlPage() {
     item: ShiftItem,
   ) => {
     e.stopPropagation();
+    if (isMobile) {
+      setMobileDetail((prev) =>
+        prev?.positionsId === item.positionsId &&
+        prev?.timeSlotKey === item.timeSlotKey
+          ? null
+          : item,
+      );
+      return;
+    }
     if (
       tooltip &&
       tooltip.item.positionsId === item.positionsId &&
@@ -490,20 +586,26 @@ export default function ZeitstrahlPage() {
           }
           title={tooltipText}
         >
-          <span
-            className={`text-md font-semibold truncate leading-tight ${
-              unassigned ? "text-error" : ""
-            }`}
-          >
-            {unassigned
-              ? "Offen"
-              : isFavorite
-                ? `${item.mitarbeiterName} ★`
-                : item.mitarbeiterName}
-          </span>
-          <span className="text-sm opacity-70 truncate leading-tight">
-            {item.von} - {item.bis}
-          </span>
+          <div className="flex items-center gap-1 min-w-0">
+            {isFavorite && (
+              <span
+                className="icon-[tabler--carambola] size-8 text-primary shrink-0"
+                title="Du"
+              />
+            )}
+            <div className="min-w-0 flex flex-col">
+              <span
+                className={`text-md font-semibold truncate leading-tight ${
+                  unassigned ? "text-error" : ""
+                }`}
+              >
+                {unassigned ? "Offen" : item.mitarbeiterName}
+              </span>
+              <span className="text-sm opacity-70 truncate leading-tight">
+                {item.von} - {item.bis}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -567,13 +669,18 @@ export default function ZeitstrahlPage() {
               {
                 label: "Offene Schichten",
                 checked: filterOffeneSchichten,
-                onChange: setFilterOffeneSchichten,
+                onChange: (v: boolean) => {
+                  setFilterOffeneSchichten(v);
+                  if (v) setFilterFavorit(false);
+                },
                 checkboxClassName: "checkbox checkbox-error bg-base-100",
               },
-            ]}
+            ].filter(
+              (cb) => !(filterFavorit && cb.label === "Offene Schichten"),
+            )}
           />
           {teamsWithItems.length > 0 && (
-            <div className="flex flex-wrap gap-3 py-2 print-hide">
+            <div className="flex flex-wrap gap-3 py-2 sticky top-0 z-20 bg-base-200 print-hide">
               {isAdmin && (
                 <button
                   className="btn btn-primary print-hide"
@@ -594,6 +701,7 @@ export default function ZeitstrahlPage() {
                         "zeitstrahlFilterFavorit",
                         String(next),
                       );
+                      if (next) setFilterOffeneSchichten(false);
                       return next;
                     })
                   }
@@ -632,11 +740,42 @@ export default function ZeitstrahlPage() {
                     ? "opacity-100 font-bold"
                     : "opacity-70 hover:opacity-100"
                 }`}
-                onClick={() => setFilterOffeneSchichten((prev) => !prev)}
+                onClick={() =>
+                  setFilterOffeneSchichten((prev) => {
+                    const next = !prev;
+                    if (next) setFilterFavorit(false);
+                    return next;
+                  })
+                }
               >
                 <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
                 Offen
               </button>
+              <div className="flex items-center gap-1 ml-auto">
+                {showNowButton && (
+                  <button
+                    onClick={scrollToNow}
+                    className="btn btn-primary btn-sm gap-1"
+                  >
+                    <span className="icon-[tabler--clock] size-4" />
+                    Jetzt
+                  </button>
+                )}
+                <button
+                  onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
+                  className="btn btn-circle btn-sm btn-outline bg-base-100"
+                  title="Verkleinern"
+                >
+                  <span className="icon-[tabler--minus] size-4" />
+                </button>
+                <button
+                  onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
+                  className="btn btn-circle btn-sm btn-outline bg-base-100"
+                  title="Vergrößern"
+                >
+                  <span className="icon-[tabler--plus] size-4" />
+                </button>
+              </div>
             </div>
           )}
 
@@ -663,10 +802,21 @@ export default function ZeitstrahlPage() {
                         {items.length === 1 ? "Schicht" : "Schichten"}
                       </span>
                     </div>
-                    <div className="overflow-x-auto print:overflow-visible">
-                      <div className="min-w-[72rem] print:min-w-0">
+                    <div
+                      ref={(el) => {
+                        if (el) scrollContainerRefs.current.set(day, el);
+                        else scrollContainerRefs.current.delete(day);
+                      }}
+                      className="overflow-x-auto print:overflow-visible relative max-w-full"
+                    >
+                      <div
+                        className="print:min-w-0"
+                        style={{
+                          minWidth: `${timelineMinWidth * zoomLevel}rem`,
+                        }}
+                      >
                         <div className="flex items-stretch">
-                          <div className="w-40 shrink-0"></div>
+                          <div className="w-28 md:w-40 shrink-0 sticky left-0 z-10 bg-base-100 border-r border-base-300"></div>
                           <div className="relative flex-1 h-7 border-b border-base-300">
                             {hourTicks.map((tick) => (
                               <div
@@ -698,7 +848,7 @@ export default function ZeitstrahlPage() {
                                 hasActive ? "bg-success/10 rounded-lg" : ""
                               }`}
                             >
-                              <div className="w-40 shrink-0 pr-1 py-1 flex flex-col justify-center overflow-hidden">
+                              <div className="w-28 md:w-40 shrink-0 sticky left-0 z-10 bg-base-100 pr-1 py-1 flex flex-col justify-center overflow-hidden border-r border-base-300">
                                 <span className="flex items-center gap-0.5 min-w-0">
                                   <span
                                     className="text-lg font-bold leading-tight truncate flex-1 min-w-0"
@@ -796,7 +946,7 @@ export default function ZeitstrahlPage() {
 
       {tooltip && (
         <div
-          className="fixed z-50 pointer-events-none print-hide"
+          className="fixed z-50 pointer-events-none print-hide hidden md:block"
           style={{
             left: tooltip.x,
             top: tooltip.y,
@@ -805,6 +955,70 @@ export default function ZeitstrahlPage() {
         >
           <div className="bg-base-content text-base-100 text-xs rounded-lg shadow-lg px-3 py-2 max-w-[240px] whitespace-pre-line text-left">
             {getTooltipText(tooltip.item)}
+          </div>
+        </div>
+      )}
+
+      {mobileDetail && (
+        <div
+          className="fixed inset-0 z-50 md:hidden print-hide flex flex-col justify-end"
+          onClick={() => setMobileDetail(null)}
+        >
+          <div className="absolute inset-0 bg-base-300/60" />
+          <div
+            className="relative bg-base-100 border-t border-base-300 shadow-2xl rounded-t-2xl p-5 pb-[max(2rem,env(safe-area-inset-bottom))] max-h-[80dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-1.5 bg-base-300 rounded-full mx-auto mb-4" />
+            <div className="flex items-center gap-2 mb-3">
+              <span
+                className="w-3 h-3 rounded-full shrink-0"
+                style={{
+                  backgroundColor: teamColorMap[mobileDetail.team] || "#000",
+                }}
+              />
+              <h3 className="text-lg font-bold truncate">
+                {mobileDetail.positionName}
+              </h3>
+              {mobileDetail.funk && <FunkIcon />}
+              {mobileDetail.sitzplatz && <ChairIcon />}
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <span className="text-base-content/60">Zeit</span>
+                <p className="font-semibold">
+                  {mobileDetail.von} - {mobileDetail.bis}
+                </p>
+              </div>
+              <div>
+                <span className="text-base-content/60">Tag</span>
+                <p className="font-semibold">{mobileDetail.day}</p>
+              </div>
+              <div>
+                <span className="text-base-content/60">Team</span>
+                <p className="font-semibold">{mobileDetail.team || "-"}</p>
+              </div>
+              <div>
+                <span className="text-base-content/60">Sprache</span>
+                <p className="font-semibold">{mobileDetail.language || "-"}</p>
+              </div>
+              <div className="col-span-2">
+                <span className="text-base-content/60">Mitarbeiter</span>
+                <p
+                  className={`font-semibold ${
+                    !mobileDetail.mitarbeiterName ? "text-error" : ""
+                  }`}
+                >
+                  {mobileDetail.mitarbeiterName || "Offen"}
+                </p>
+              </div>
+            </div>
+            <button
+              className="btn btn-outline btn-block mt-4"
+              onClick={() => setMobileDetail(null)}
+            >
+              Schließen
+            </button>
           </div>
         </div>
       )}

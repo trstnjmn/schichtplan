@@ -29,6 +29,7 @@ import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
 import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
 import AdminGate from "@/app/components/AdminGate";
+import MitarbeiterTooltip from "@/app/components/MitarbeiterTooltip";
 
 import {
   WEEKDAYS_DISPLAY as weekdays,
@@ -92,6 +93,24 @@ export default function ZuweisungsSeite() {
   const [filterOffeneSchichten, setFilterOffeneSchichten] = useState(false);
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [dayFilter, setDayFilter] = useState<string>("");
+  const scrollContainerRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [showNowButton, setShowNowButton] = useState(false);
+  const [hoveredMitarbeiter, setHoveredMitarbeiter] = useState<{
+    mitarbeiter: Mitarbeiter;
+    rect: DOMRect;
+  } | null>(null);
+  const [slotSearch, setSlotSearch] = useState("");
+  const [zoomLevel, setZoomLevel] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("schichtenZoomLevel");
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 3) return parsed;
+      }
+    }
+    return 1;
+  });
+  const [isMobile, setIsMobile] = useState(false);
 
   const [openSlot, setOpenSlot] = useState<{
     positionsId: string;
@@ -125,6 +144,13 @@ export default function ZuweisungsSeite() {
   const handleCloseAlertModal = useCallback(() => {
     setIsAlertModalOpen(false);
     setAlertMessage("");
+  }, []);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
   }, []);
 
   useEffect(() => {
@@ -252,9 +278,13 @@ export default function ZuweisungsSeite() {
             pos.tags
               ?.filter((tag) => activeDaysSet.has(tag.tag))
               .reduce((sum, tag) => sum + (tag.timeSlots?.length || 0), 0) || 0;
-          const assignedCount = Object.values(
+          const assignedCount = Object.entries(
             assignments[pos.positionsId] || {},
-          ).filter((d) => d?.mitarbeiterId).length;
+          ).filter(([key, d]) => {
+            if (!d?.mitarbeiterId) return false;
+            const day = key.split("-")[0];
+            return activeDaysSet.has(day);
+          }).length;
           offeneSchichtenMatch = assignedCount < totalTimeSlots;
         }
 
@@ -484,6 +514,57 @@ export default function ZuweisungsSeite() {
   const currentDayName = getDayName(currentTime);
   const nowMin = currentTime.getHours() * 60 + currentTime.getMinutes();
   const nowPct = ((nowMin - range.startMin) / totalMin) * 100;
+
+  const scrollToNow = useCallback(() => {
+    if (!dayFilter) {
+      setDayFilter(currentDayName);
+      return;
+    }
+    const container = dayFilter
+      ? scrollContainerRefs.current.get(dayFilter)
+      : scrollContainerRefs.current.get(currentDayName);
+    if (!container || nowPct < 0 || nowPct > 100) return;
+    const scrollTarget =
+      (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
+    container.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+  }, [nowPct, dayFilter, currentDayName]);
+
+  const timelineMinWidth = isMobile ? 48 : 72;
+
+  useEffect(() => {
+    localStorage.setItem("schichtenZoomLevel", String(zoomLevel));
+  }, [zoomLevel]);
+
+  useEffect(() => {
+    const container = dayFilter
+      ? scrollContainerRefs.current.get(dayFilter)
+      : scrollContainerRefs.current.get(currentDayName);
+    if (!container || nowPct < 0 || nowPct > 100) return;
+    const timer = setTimeout(() => {
+      const scrollTarget =
+        (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
+      container.scrollLeft = Math.max(0, scrollTarget);
+    }, 200);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataLoaded, dayFilter]);
+
+  useEffect(() => {
+    const container = dayFilter
+      ? scrollContainerRefs.current.get(dayFilter)
+      : scrollContainerRefs.current.get(currentDayName);
+    if (!container) return;
+    const handleScroll = () => {
+      const nowMarkerPos = (nowPct / 100) * container.scrollWidth;
+      const viewCenter = container.scrollLeft + container.clientWidth / 2;
+      setShowNowButton(
+        Math.abs(nowMarkerPos - viewCenter) > container.clientWidth / 3,
+      );
+    };
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [nowPct, filteredPositionen, dayFilter, currentDayName]);
 
   const isItemActive = (
     day: string,
@@ -842,6 +923,7 @@ export default function ZuweisungsSeite() {
       setOpenSlot(null);
       return;
     }
+
     const anchor = slotRefs.current[`${positionsId}-${timeSlotKey}`];
     if (anchor) {
       const rect = anchor.getBoundingClientRect();
@@ -856,6 +938,8 @@ export default function ZuweisungsSeite() {
       setPopoverPos({ x, y });
     }
     setOpenSlot({ positionsId, timeSlotKey, day });
+    setSlotSearch("");
+    setHoveredMitarbeiter(null);
   };
 
   const teamsWithItems = useMemo(() => {
@@ -931,7 +1015,7 @@ export default function ZuweisungsSeite() {
         />
 
         {teamsWithItems.length > 0 && (
-          <div className="flex flex-wrap gap-3 py-2">
+          <div className="flex flex-wrap gap-3 py-2 sticky top-0 z-20 bg-base-200 print-hide">
             <button className="btn btn-primary" onClick={handleOpenModal}>
               Neue Position hinzufügen
             </button>
@@ -977,11 +1061,36 @@ export default function ZuweisungsSeite() {
               <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
               Offen
             </button>
+            <div className="flex items-center gap-1 ml-auto">
+              {showNowButton && (
+                <button
+                  onClick={scrollToNow}
+                  className="btn btn-primary btn-sm gap-1"
+                >
+                  <span className="icon-[tabler--clock] size-4" />
+                  Jetzt
+                </button>
+              )}
+              <button
+                onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
+                className="btn btn-circle btn-sm btn-outline bg-base-100"
+                title="Verkleinern"
+              >
+                <span className="icon-[tabler--minus] size-4" />
+              </button>
+              <button
+                onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
+                className="btn btn-circle btn-sm btn-outline bg-base-100"
+                title="Vergrößern"
+              >
+                <span className="icon-[tabler--plus] size-4" />
+              </button>
+            </div>
           </div>
         )}
 
         {filteredPositionen.length > 0 ? (
-          <div>
+          <div className="max-w-full overflow-hidden">
             {visibleDays.map((day) => {
               const positionsWithSlots = filteredPositionen.filter((position) =>
                 position.tags?.some((tag) => tag.tag === day),
@@ -1009,10 +1118,21 @@ export default function ZuweisungsSeite() {
                       {slotCount} {slotCount === 1 ? "Schicht" : "Schichten"}
                     </span>
                   </div>
-                  <div className="overflow-x-auto">
-                    <div className="min-w-[72rem]">
+                  <div
+                    ref={(el) => {
+                      if (el) scrollContainerRefs.current.set(day, el);
+                      else scrollContainerRefs.current.delete(day);
+                    }}
+                    className="overflow-x-auto print:overflow-visible relative max-w-full"
+                  >
+                    <div
+                      className="print:min-w-0"
+                      style={{
+                        minWidth: `${timelineMinWidth * zoomLevel}rem`,
+                      }}
+                    >
                       <div className="flex items-stretch">
-                        <div className="w-40 shrink-0"></div>
+                        <div className="w-28 md:w-40 shrink-0 sticky left-0 z-10 bg-base-100 border-r border-base-300"></div>
                         <div className="relative flex-1 h-7 border-b border-base-300">
                           {hourTicks.map((tick) => (
                             <div
@@ -1039,7 +1159,7 @@ export default function ZuweisungsSeite() {
                             key={position.positionsId}
                             className="flex items-stretch mt-1.5"
                           >
-                            <div className="w-50 shrink-0 pr-2 py-1 flex flex-col justify-center overflow-hidden">
+                            <div className="w-36 md:w-50 shrink-0 sticky left-0 z-10 bg-base-100 pr-2 py-1 flex flex-col justify-center overflow-hidden border-r border-base-300">
                               <span className="flex items-center gap-0.5 min-w-0">
                                 <span
                                   className="text-lg font-bold leading-tight truncate flex-1 min-w-0"
@@ -1293,6 +1413,13 @@ export default function ZuweisungsSeite() {
             ];
             if (!position || !ts) return null;
             const available = getAvailableMitarbeiter(position, day, ts);
+            const filtered = slotSearch
+              ? available.filter((e) =>
+                  e.mitarbeiter.name
+                    .toLowerCase()
+                    .includes(slotSearch.toLowerCase()),
+                )
+              : available;
             const current =
               assignments[positionsId]?.[timeSlotKey]?.mitarbeiterId || "none";
             return (
@@ -1301,8 +1428,19 @@ export default function ZuweisungsSeite() {
                 className="fixed z-[100] w-[264px] max-h-80 overflow-y-auto bg-base-100 border border-base-300 rounded-lg shadow-xl"
                 style={{ left: popoverPos.x, top: popoverPos.y }}
               >
-                <div className="px-3 py-1.5 text-sm font-semibold border-b border-base-200 sticky top-0 bg-base-100">
+                <div className="px-3 py-1.5 text-sm font-semibold border-b border-base-200 sticky top-0 bg-base-100 z-10">
                   {position.position} · {day} · {ts.von}-{ts.bis}
+                </div>
+                <div className="px-2 py-1.5 border-b border-base-200 sticky top-8 bg-base-100 z-10">
+                  <input
+                    type="text"
+                    className="input input-bordered input-sm w-full"
+                    placeholder="Mitarbeiter suchen..."
+                    value={slotSearch}
+                    onChange={(e) => setSlotSearch(e.target.value)}
+                    autoFocus
+                    onKeyDown={(e) => e.stopPropagation()}
+                  />
                 </div>
                 <div
                   className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer text-sm ${
@@ -1315,10 +1453,10 @@ export default function ZuweisungsSeite() {
                 >
                   Keine Zuweisung
                 </div>
-                {available.map((entry) => (
+                {filtered.map((entry) => (
                   <div
                     key={entry.mitarbeiter.mitarbeiterId}
-                    className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 text-sm ${
+                    className={`relative px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 text-sm ${
                       current === entry.mitarbeiter.mitarbeiterId
                         ? "bg-primary/10 font-bold"
                         : ""
@@ -1331,6 +1469,13 @@ export default function ZuweisungsSeite() {
                       );
                       setOpenSlot(null);
                     }}
+                    onMouseEnter={(e) => {
+                      setHoveredMitarbeiter({
+                        mitarbeiter: entry.mitarbeiter,
+                        rect: e.currentTarget.getBoundingClientRect(),
+                      });
+                    }}
+                    onMouseLeave={() => setHoveredMitarbeiter(null)}
                   >
                     {entry.languageMismatch && (
                       <span className="text-warning">
@@ -1346,14 +1491,34 @@ export default function ZuweisungsSeite() {
                     )}
                   </div>
                 ))}
-                {available.length === 0 && (
+                {filtered.length === 0 && (
                   <div className="px-3 py-2 text-sm text-gray-500">
-                    Keine verfügbaren Mitarbeiter
+                    {slotSearch
+                      ? "Keine Treffer"
+                      : "Keine verfügbaren Mitarbeiter"}
                   </div>
                 )}
               </div>
             );
           })()}
+
+        {hoveredMitarbeiter && (
+          <div
+            className="fixed z-[200] pointer-events-none"
+            style={{
+              right: window.innerWidth - hoveredMitarbeiter.rect.left + 8,
+              top: hoveredMitarbeiter.rect.top,
+            }}
+          >
+            <div className="bg-base-100 border border-base-300 rounded-lg shadow-2xl">
+              <MitarbeiterTooltip
+                mitarbeiter={hoveredMitarbeiter.mitarbeiter}
+                positions={positionen}
+                assignments={assignments}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </AdminGate>
   );
