@@ -29,6 +29,7 @@ interface PositionenGruppeProps {
   dayFilter?: string;
   timeFilter?: string;
   activeDays?: string[];
+  filterFavoritPositions?: Set<string>;
 }
 
 const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
@@ -45,6 +46,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   dayFilter = "",
   timeFilter = "",
   activeDays,
+  filterFavoritPositions,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const currentTime = useTime();
@@ -175,6 +177,12 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
         );
 
     return dayFiltered.filter((p) => {
+      if (
+        filterFavoritPositions &&
+        p.positionsId &&
+        !filterFavoritPositions.has(p.positionsId)
+      )
+        return false;
       if (!timeFilter) return true;
       const [filterHours, filterMinutes] = timeFilter.split(":").map(Number);
       const filterTotal = filterHours * 60 + filterMinutes;
@@ -194,6 +202,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
     dayFilter,
     timeFilter,
     activeDays,
+    filterFavoritPositions,
   ]);
 
   const isCurrentTimeSlotActive = useCallback(

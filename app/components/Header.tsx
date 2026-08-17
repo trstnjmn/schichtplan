@@ -74,12 +74,6 @@ export default function Header() {
             Mitarbeiter
           </Link>
         )}
-        <Link
-          href="/uebersicht/schichten"
-          className={getLinkClasses("/uebersicht/schichten")}
-        >
-          Schichten
-        </Link>
         {isAdmin && (
           <Link
             href="/uebersicht/parkausweise"
@@ -215,13 +209,6 @@ export default function Header() {
               Schichtplanung
             </Link>
           )}
-          <Link
-            href="/uebersicht/schichten"
-            className={getLinkClasses("/uebersicht/schichten")}
-            onClick={closeDrawer}
-          >
-            Schichten
-          </Link>
           {isAdmin && (
             <Link
               href="/uebersicht/parkausweise"

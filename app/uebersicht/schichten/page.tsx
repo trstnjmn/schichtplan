@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import FilterPanel from "@/app/components/FilterPanel";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import ViewToggle from "@/app/components/ViewToggle";
@@ -9,7 +9,8 @@ import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 
 export default function SchichtenPage() {
-  const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
+  const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
+    useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermPositionen, setSearchTermPositionen] = useState<string>("");
@@ -22,6 +23,32 @@ export default function SchichtenPage() {
   const [viewMode, setViewMode] = useViewMode("viewMode:schichten");
   const [dayFilter, setDayFilter] = useState<string>("");
   const [timeFilter, setTimeFilter] = useState<string>("");
+  const [filterFavorit, setFilterFavorit] = useState(false);
+  const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("favoriteMitarbeiterIds");
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+          } catch {
+            // ignore
+          }
+        }
+      }
+      return "";
+    },
+  );
+
+  useEffect(() => {
+    const saved = localStorage.getItem("schichtenFilterFavorit");
+    if (saved === "true") setFilterFavorit(true);
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin) setFavoriteMitarbeiterId("");
+  }, [isAdmin]);
 
   const handleClearFilters = () => {
     setSearchTermPositionen("");
@@ -31,6 +58,8 @@ export default function SchichtenPage() {
     setFilterFunkPositionen(false);
     setFilterSitzplatzPositionen(false);
     setShowActiveOnly(false);
+    setFilterFavorit(false);
+    localStorage.removeItem("schichtenFilterFavorit");
     setDayFilter("");
     setTimeFilter("");
   };
@@ -66,6 +95,25 @@ export default function SchichtenPage() {
     setShowActiveOnly(checked);
     setShowUnassignedOnly(false);
   };
+
+  const filterFavoritPositions = useMemo(() => {
+    if (!filterFavorit || !favoriteMitarbeiterId) return undefined;
+    const set = new Set<string>();
+    positionenListe.forEach((pos) => {
+      if (!pos.assignments) return;
+      Object.values(pos.assignments).forEach((a) => {
+        if (
+          a &&
+          typeof a === "object" &&
+          "mitarbeiterId" in a &&
+          a.mitarbeiterId === favoriteMitarbeiterId
+        ) {
+          if (pos.positionsId) set.add(pos.positionsId);
+        }
+      });
+    });
+    return set;
+  }, [filterFavorit, favoriteMitarbeiterId, positionenListe]);
 
   if (!dataLoaded) {
     return (
@@ -132,10 +180,70 @@ export default function SchichtenPage() {
               },
             ]}
           >
-            <div className="flex items-center">
+            <div className="flex items-center gap-2">
+              {favoriteMitarbeiterId && (
+                <button
+                  className={`btn btn-sm ${filterFavorit ? "btn-accent" : "btn-outline"}`}
+                  onClick={() =>
+                    setFilterFavorit((prev) => {
+                      const next = !prev;
+                      localStorage.setItem(
+                        "schichtenFilterFavorit",
+                        String(next),
+                      );
+                      return next;
+                    })
+                  }
+                >
+                  {filterFavorit ? "Alle Schichten" : "Meine Schichten"}
+                </button>
+              )}
               <ViewToggle viewMode={viewMode} onChange={setViewMode} />
             </div>
           </FilterPanel>
+
+          {teams.length > 0 && (
+            <div className="flex flex-wrap gap-3 py-2">
+              {teams.map((t) => (
+                <button
+                  key={t.team}
+                  className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                    teamFilterPositionen === t.team
+                      ? "opacity-100 font-bold"
+                      : "opacity-70 hover:opacity-100"
+                  }`}
+                  onClick={() =>
+                    setTeamFilterPositionen((prev) =>
+                      prev === t.team ? "" : t.team,
+                    )
+                  }
+                >
+                  <span
+                    className={`w-3 h-3 rounded-full inline-block ${
+                      teamFilterPositionen === t.team
+                        ? "ring-2 ring-offset-1 ring-base-content/50"
+                        : ""
+                    }`}
+                    style={{ backgroundColor: t.color || "#000000" }}
+                  ></span>
+                  {t.team}
+                </button>
+              ))}
+              <button
+                className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
+                  showUnassignedOnly
+                    ? "opacity-100 font-bold"
+                    : "opacity-70 hover:opacity-100"
+                }`}
+                onClick={() =>
+                  handleShowUnassignedOnlyChange(!showUnassignedOnly)
+                }
+              >
+                <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
+                Offen
+              </button>
+            </div>
+          )}
 
           <PositionenGruppe
             type={showUnassignedOnly ? "unassigned" : "all"}
@@ -151,6 +259,7 @@ export default function SchichtenPage() {
             dayFilter={dayFilter}
             timeFilter={timeFilter}
             activeDays={settings?.activeDays}
+            filterFavoritPositions={filterFavoritPositions}
           />
         </div>
       ) : (
