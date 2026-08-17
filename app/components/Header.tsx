@@ -7,12 +7,14 @@ import { useEffect, useState } from "react";
 import { auth } from "@/app/lib/firebase";
 import { usePathname } from "next/navigation";
 import { useData } from "@/app/lib/DataProvider";
+import OnboardingModal from "@/app/components/OnboardingModal";
 
 export default function Header() {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -92,9 +94,11 @@ export default function Header() {
         >
           Statistik
         </Link>
-        <Link href="/settings" className={getLinkClasses("/settings")}>
-          Einstellungen
-        </Link>
+        {isAdmin && (
+          <Link href="/settings" className={getLinkClasses("/settings")}>
+            Einstellungen
+          </Link>
+        )}
         {(appActive || isAdmin) && links.length > 0 && (
           <div tabIndex={0} className="flex flex-wrap gap-4">
             {links.map((l, i) => (
@@ -127,6 +131,14 @@ export default function Header() {
         {naviLinks()}
 
         <div className="navbar-end items-center gap-4">
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost btn-circle"
+            title="Hilfe"
+            onClick={() => setShowOnboardingModal(true)}
+          >
+            <span className="icon-[tabler--help] size-5"></span>
+          </button>
           <div className="hidden md:inline-block">
             {!isAdmin && (
               <Link
@@ -259,6 +271,18 @@ export default function Header() {
           </div>
         </div>
         <div className="drawer-footer p-4">
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost btn-circle"
+            title="Hilfe"
+            onClick={() => {
+              closeDrawer();
+              setShowOnboardingModal(true);
+            }}
+          >
+            <span className="icon-[tabler--help] size-5"></span>
+            <span className="ml-1">Hilfe</span>
+          </button>
           {!isAdmin && (
             <Link
               className="text-base-content hover:text-primary"
@@ -277,6 +301,10 @@ export default function Header() {
           onClick={closeDrawer}
         ></div>
       )}
+      <OnboardingModal
+        isOpen={showOnboardingModal}
+        onClose={() => setShowOnboardingModal(false)}
+      />
     </>
   );
 }

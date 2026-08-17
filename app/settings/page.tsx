@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import AdminGate from "@/app/components/AdminGate";
 import TeamsList from "@/app/settings/TeamsList";
 import AppSettings from "@/app/settings/AppSettings";
 import BackupRestore from "@/app/components/BackupRestore";
@@ -177,152 +178,156 @@ export default function Settings() {
   };
 
   return (
-    <div className="p-4 bg-base-200">
-      <AppSettings />
-      <div className="divider my-4"></div>
-      <TeamsList />
-      <div className="divider my-4"></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-          <ImportPositionsCSVToFirebase />
-        </div>
-        <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-          <PositionExport positionenListe={positionenListe} />
-        </div>
+    <AdminGate>
+      <div className="p-4 bg-base-200">
+        <AppSettings />
+        <div className="divider my-4"></div>
+        <TeamsList />
+        <div className="divider my-4"></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+            <ImportPositionsCSVToFirebase />
+          </div>
+          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+            <PositionExport positionenListe={positionenListe} />
+          </div>
 
-        <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-          <div className="card-header p-0">
-            <h2 className="card-title">Alle Positionen löschen</h2>
-          </div>
-          <div className="card-body p-0">
-            <div className="divider my-0"></div>
-            <p>
-              WARNUNG: Diese Aktion löscht unwiderruflich alle Positionsdaten
-              aus der Datenbank. Stelle sicher, dass du ein Backup hast (z.B.
-              durch den Export oben)!
-            </p>
-            {deletePositionsSuccess && (
-              <p className="text-green-500 mt-2">
-                Alle Positionen erfolgreich gelöscht!
-              </p>
-            )}
-            {deletePositionsError && (
-              <p className="text-red-500 mt-2">
-                Fehler: {deletePositionsError}
-              </p>
-            )}
-          </div>
-          <div className="card-action flex-col flex gap-2">
-            <button
-              className="btn btn-error"
-              onClick={handleDeleteAllPositions}
-              disabled={deletingPositions}
-            >
-              {deletingPositions
-                ? "Lösche Positionen..."
-                : "Alle Positionen löschen"}
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="divider my-4"></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-          <ImportCSVToFirebase />
-        </div>
-        <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-          <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} />
-        </div>
-        <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-          <div className="card-header p-0">
-            <h2 className="card-title">Alle Zuweisungen löschen</h2>
-          </div>
-          <div className="card-body p-0">
-            <div className="divider my-0"></div>
-            <p>
-              WARNUNG: Diese Aktion löscht unwiderruflich alle
-              Mitarbeiter-Zuweisungen zu Positionen. Die Positionen und
-              Mitarbeiter selbst bleiben erhalten.
-            </p>
-            <div className="flex flex-row items-center gap-1">
-              <input
-                type="checkbox"
-                className="checkbox checkbox-primary bg-base-100"
-                checked={keepSitzplatzAssignments}
-                onChange={(e) => setKeepSitzplatzAssignments(e.target.checked)}
-              />
-              <span className="label-text">
-                Dauerpositionen behalten ihre Zuweisungen
-              </span>
+          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+            <div className="card-header p-0">
+              <h2 className="card-title">Alle Positionen löschen</h2>
             </div>
-            {deleteAssignmentsSuccess && (
-              <p className="text-green-500 mt-2">
-                {deleteAssignmentsMessage ||
-                  "Alle Zuweisungen erfolgreich gelöscht!"}
+            <div className="card-body p-0">
+              <div className="divider my-0"></div>
+              <p>
+                WARNUNG: Diese Aktion löscht unwiderruflich alle Positionsdaten
+                aus der Datenbank. Stelle sicher, dass du ein Backup hast (z.B.
+                durch den Export oben)!
               </p>
-            )}
-            {deleteAssignmentsError && (
-              <p className="text-red-500 mt-2">
-                Fehler: {deleteAssignmentsError}
-              </p>
-            )}
-          </div>
-          <div className="card-action flex-col flex gap-2">
-            <button
-              className="btn btn-warning"
-              onClick={handleDeleteAllAssignments}
-              disabled={deletingAssignments}
-            >
-              {deletingAssignments
-                ? "Lösche Zuweisungen..."
-                : "Alle Zuweisungen löschen"}
-            </button>
-          </div>
-        </div>
-        <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-          <div className="card-header p-0">
-            <h2 className="card-title">Alle Mitarbeiter löschen</h2>
-          </div>
-          <div className="card-body p-0">
-            <div className="divider my-0"></div>
-            <p>
-              WARNUNG: Diese Aktion löscht unwiderruflich alle Mitarbeiterdaten
-              aus der Datenbank. Stelle sicher, dass du ein Backup hast (z.B.
-              durch den Export oben)!
-            </p>
-            {deleteMitarbeiterSuccess && (
-              <p className="text-green-500 mt-2">
-                Alle Mitarbeiter erfolgreich gelöscht!
-              </p>
-            )}
-            {deleteMitarbeiterError && (
-              <p className="text-red-500 mt-2">
-                Fehler: {deleteMitarbeiterError}
-              </p>
-            )}
-            {mitarbeiterListe.length === 0 && (
-              <p className="text-gray-500 mt-2">
-                Lade Mitarbeiter für den Löschvorgang...
-              </p>
-            )}
-          </div>
-          <div className="card-action flex-col flex gap-2">
-            <button
-              className="btn btn-error"
-              onClick={handleDeleteAllMitarbeiter}
-              disabled={deletingMitarbeiter || mitarbeiterListe.length === 0}
-            >
-              {deletingMitarbeiter
-                ? "Lösche Mitarbeiter..."
-                : "Alle Mitarbeiter löschen"}
-            </button>
+              {deletePositionsSuccess && (
+                <p className="text-green-500 mt-2">
+                  Alle Positionen erfolgreich gelöscht!
+                </p>
+              )}
+              {deletePositionsError && (
+                <p className="text-red-500 mt-2">
+                  Fehler: {deletePositionsError}
+                </p>
+              )}
+            </div>
+            <div className="card-action flex-col flex gap-2">
+              <button
+                className="btn btn-error"
+                onClick={handleDeleteAllPositions}
+                disabled={deletingPositions}
+              >
+                {deletingPositions
+                  ? "Lösche Positionen..."
+                  : "Alle Positionen löschen"}
+              </button>
+            </div>
           </div>
         </div>
+        <div className="divider my-4"></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+            <ImportCSVToFirebase />
+          </div>
+          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+            <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} />
+          </div>
+          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+            <div className="card-header p-0">
+              <h2 className="card-title">Alle Zuweisungen löschen</h2>
+            </div>
+            <div className="card-body p-0">
+              <div className="divider my-0"></div>
+              <p>
+                WARNUNG: Diese Aktion löscht unwiderruflich alle
+                Mitarbeiter-Zuweisungen zu Positionen. Die Positionen und
+                Mitarbeiter selbst bleiben erhalten.
+              </p>
+              <div className="flex flex-row items-center gap-1">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-primary bg-base-100"
+                  checked={keepSitzplatzAssignments}
+                  onChange={(e) =>
+                    setKeepSitzplatzAssignments(e.target.checked)
+                  }
+                />
+                <span className="label-text">
+                  Dauerpositionen behalten ihre Zuweisungen
+                </span>
+              </div>
+              {deleteAssignmentsSuccess && (
+                <p className="text-green-500 mt-2">
+                  {deleteAssignmentsMessage ||
+                    "Alle Zuweisungen erfolgreich gelöscht!"}
+                </p>
+              )}
+              {deleteAssignmentsError && (
+                <p className="text-red-500 mt-2">
+                  Fehler: {deleteAssignmentsError}
+                </p>
+              )}
+            </div>
+            <div className="card-action flex-col flex gap-2">
+              <button
+                className="btn btn-warning"
+                onClick={handleDeleteAllAssignments}
+                disabled={deletingAssignments}
+              >
+                {deletingAssignments
+                  ? "Lösche Zuweisungen..."
+                  : "Alle Zuweisungen löschen"}
+              </button>
+            </div>
+          </div>
+          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
+            <div className="card-header p-0">
+              <h2 className="card-title">Alle Mitarbeiter löschen</h2>
+            </div>
+            <div className="card-body p-0">
+              <div className="divider my-0"></div>
+              <p>
+                WARNUNG: Diese Aktion löscht unwiderruflich alle
+                Mitarbeiterdaten aus der Datenbank. Stelle sicher, dass du ein
+                Backup hast (z.B. durch den Export oben)!
+              </p>
+              {deleteMitarbeiterSuccess && (
+                <p className="text-green-500 mt-2">
+                  Alle Mitarbeiter erfolgreich gelöscht!
+                </p>
+              )}
+              {deleteMitarbeiterError && (
+                <p className="text-red-500 mt-2">
+                  Fehler: {deleteMitarbeiterError}
+                </p>
+              )}
+              {mitarbeiterListe.length === 0 && (
+                <p className="text-gray-500 mt-2">
+                  Lade Mitarbeiter für den Löschvorgang...
+                </p>
+              )}
+            </div>
+            <div className="card-action flex-col flex gap-2">
+              <button
+                className="btn btn-error"
+                onClick={handleDeleteAllMitarbeiter}
+                disabled={deletingMitarbeiter || mitarbeiterListe.length === 0}
+              >
+                {deletingMitarbeiter
+                  ? "Lösche Mitarbeiter..."
+                  : "Alle Mitarbeiter löschen"}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="divider my-4"></div>
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 mb-4">
+          <BackupRestore />
+        </div>
       </div>
-      <div className="divider my-4"></div>
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 mb-4">
-        <BackupRestore />
-      </div>
-    </div>
+    </AdminGate>
   );
 }

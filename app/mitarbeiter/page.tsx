@@ -12,6 +12,7 @@ import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
 import ViewToggle from "@/app/components/ViewToggle";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { useData } from "@/app/lib/DataProvider";
+import AdminGate from "@/app/components/AdminGate";
 
 const ITEMS_PER_PAGE = 24;
 
@@ -207,68 +208,70 @@ export default function MitarbeiterSeite() {
   }
 
   return (
-    <div className="p-4 bg-base-200">
-      <FilterPanel
-        storageKey="filterPanel:mitarbeiter"
-        onClearFilters={handleClearFilters}
-        mitarbeiterSearch={{ value: searchTerm, onChange: setSearchTerm }}
-        team={{
-          value: teamFilterPositionen,
-          onChange: setTeamFilterPositionen,
-          showUnassigned: true,
-        }}
-        language={{
-          value: languageFilter,
-          onChange: setLanguageFilter,
-          showUnassigned: true,
-        }}
-        checkboxes={[
-          {
-            label: "Extraschicht",
-            checked: filterExtraschicht,
-            onChange: setFilterExtraschicht,
-            checkboxClassName: "checkbox checkbox-secondary bg-base-100",
-          },
-          {
-            label: "Funkpositionen",
-            checked: filterFunk,
-            onChange: setFilterFunk,
-            checkboxClassName: "checkbox checkbox-success bg-base-100",
-          },
-        ]}
-      >
-        <div className="flex items-center">
-          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-        </div>
-      </FilterPanel>
-      <button className="btn btn-primary" onClick={openModal}>
-        Mitarbeiter hinzufügen
-      </button>
-      <MitarbeiterListe
-        mitarbeiter={currentMitarbeiter}
-        handleEdit={handleEdit}
-        handleDelete={handleDelete}
-        viewMode={viewMode}
-      />
+    <AdminGate>
+      <div className="p-4 bg-base-200">
+        <FilterPanel
+          storageKey="filterPanel:mitarbeiter"
+          onClearFilters={handleClearFilters}
+          mitarbeiterSearch={{ value: searchTerm, onChange: setSearchTerm }}
+          team={{
+            value: teamFilterPositionen,
+            onChange: setTeamFilterPositionen,
+            showUnassigned: true,
+          }}
+          language={{
+            value: languageFilter,
+            onChange: setLanguageFilter,
+            showUnassigned: true,
+          }}
+          checkboxes={[
+            {
+              label: "Extraschicht",
+              checked: filterExtraschicht,
+              onChange: setFilterExtraschicht,
+              checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+            },
+            {
+              label: "Funkpositionen",
+              checked: filterFunk,
+              onChange: setFilterFunk,
+              checkboxClassName: "checkbox checkbox-success bg-base-100",
+            },
+          ]}
+        >
+          <div className="flex items-center">
+            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
+          </div>
+        </FilterPanel>
+        <button className="btn btn-primary" onClick={openModal}>
+          Mitarbeiter hinzufügen
+        </button>
+        <MitarbeiterListe
+          mitarbeiter={currentMitarbeiter}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+          viewMode={viewMode}
+        />
 
-      {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
-        <div className="mt-4 flex justify-center">
-          <Pagination
-            itemsPerPage={ITEMS_PER_PAGE}
-            totalItems={filteredMitarbeiter.length}
-            paginate={paginate}
-            currentPage={currentPage}
-          />
-        </div>
-      )}
+        {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
+          <div className="mt-4 flex justify-center">
+            <Pagination
+              itemsPerPage={ITEMS_PER_PAGE}
+              totalItems={filteredMitarbeiter.length}
+              paginate={paginate}
+              currentPage={currentPage}
+            />
+          </div>
+        )}
 
-      <AddEditMitarbeiterModal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        initialData={editingMitarbeiter}
-        onMitarbeiterAdded={handleMitarbeiterAdded}
-        onMitarbeiterUpdated={handleMitarbeiterUpdated}
-      />
-    </div>
+        <AddEditMitarbeiterModal
+          isOpen={isModalOpen}
+          onClose={closeModal}
+          initialData={editingMitarbeiter}
+          onMitarbeiterAdded={handleMitarbeiterAdded}
+          onMitarbeiterUpdated={handleMitarbeiterUpdated}
+        />
+      </div>
+    </AdminGate>
   );
 }

@@ -28,6 +28,7 @@ import { LanguagesIcon } from "@/app/components/Icons";
 import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
 import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
+import AdminGate from "@/app/components/AdminGate";
 
 import {
   WEEKDAYS_DISPLAY as weekdays,
@@ -880,457 +881,459 @@ export default function ZuweisungsSeite() {
   }
 
   return (
-    <div className="p-4 bg-base-200">
-      <FilterPanel
-        storageKey="filterPanel:schichten"
-        onClearFilters={handleClearFilters}
-        positionSearch={{ value: filter, onChange: setFilter }}
-        mitarbeiterSearch={{
-          value: filterMitarbeiter,
-          onChange: setFilterMitarbeiter,
-        }}
-        team={{
-          value: teamFilterPositionen,
-          onChange: setTeamFilterPositionen,
-          showUnassigned: true,
-        }}
-        language={{
-          value: languageFilter,
-          onChange: setLanguageFilter,
-          showUnassigned: true,
-        }}
-        day={{ value: dayFilter, onChange: setDayFilter, days: displayDays }}
-        checkboxes={[
-          {
-            label: "Funk",
-            checked: filterFunkPositionen,
-            onChange: setFilterFunkPositionen,
-            checkboxClassName: "checkbox checkbox-success bg-base-100",
-          },
-          {
-            label: "Älteste",
-            checked: filterElderPositionen,
-            onChange: setFilterElderPositionen,
-            checkboxClassName: "checkbox checkbox-primary bg-base-100",
-          },
-          {
-            label: "Dauerpositionen",
-            checked: filterSitzplatzPositionen,
-            onChange: setFilterSitzplatzPositionen,
-            checkboxClassName: "checkbox checkbox-secondary bg-base-100",
-          },
-          {
-            label: "Offene Schichten",
-            checked: filterOffeneSchichten,
-            onChange: setFilterOffeneSchichten,
-            checkboxClassName: "checkbox checkbox-error bg-base-100",
-          },
-        ]}
-      />
+    <AdminGate>
+      <div className="p-4 bg-base-200">
+        <FilterPanel
+          storageKey="filterPanel:schichten"
+          onClearFilters={handleClearFilters}
+          positionSearch={{ value: filter, onChange: setFilter }}
+          mitarbeiterSearch={{
+            value: filterMitarbeiter,
+            onChange: setFilterMitarbeiter,
+          }}
+          team={{
+            value: teamFilterPositionen,
+            onChange: setTeamFilterPositionen,
+            showUnassigned: true,
+          }}
+          language={{
+            value: languageFilter,
+            onChange: setLanguageFilter,
+            showUnassigned: true,
+          }}
+          day={{ value: dayFilter, onChange: setDayFilter, days: displayDays }}
+          checkboxes={[
+            {
+              label: "Funk",
+              checked: filterFunkPositionen,
+              onChange: setFilterFunkPositionen,
+              checkboxClassName: "checkbox checkbox-success bg-base-100",
+            },
+            {
+              label: "Älteste",
+              checked: filterElderPositionen,
+              onChange: setFilterElderPositionen,
+              checkboxClassName: "checkbox checkbox-primary bg-base-100",
+            },
+            {
+              label: "Dauerpositionen",
+              checked: filterSitzplatzPositionen,
+              onChange: setFilterSitzplatzPositionen,
+              checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+            },
+            {
+              label: "Offene Schichten",
+              checked: filterOffeneSchichten,
+              onChange: setFilterOffeneSchichten,
+              checkboxClassName: "checkbox checkbox-error bg-base-100",
+            },
+          ]}
+        />
 
-      {teamsWithItems.length > 0 && (
-        <div className="flex flex-wrap gap-3 py-2">
-          <button className="btn btn-primary" onClick={handleOpenModal}>
-            Neue Position hinzufügen
-          </button>
-          <RandomAssignmentButton
-            positionen={positionen}
-            mitarbeiterListe={mitarbeiterListe}
-            assignments={assignments}
-            setAssignmentsAction={setAssignments}
-            handleOpenAlertModalAction={handleOpenAlertModal}
-            languageFilter={languageFilter}
-          />
-          {teamsWithItems.map((team) => (
-            <span key={team} className="flex items-center gap-1">
-              <span
-                className="w-3 h-3 rounded-full inline-block"
-                style={{ backgroundColor: teamColorMap[team] }}
-              ></span>
-              {team}
+        {teamsWithItems.length > 0 && (
+          <div className="flex flex-wrap gap-3 py-2">
+            <button className="btn btn-primary" onClick={handleOpenModal}>
+              Neue Position hinzufügen
+            </button>
+            <RandomAssignmentButton
+              positionen={positionen}
+              mitarbeiterListe={mitarbeiterListe}
+              assignments={assignments}
+              setAssignmentsAction={setAssignments}
+              handleOpenAlertModalAction={handleOpenAlertModal}
+              languageFilter={languageFilter}
+            />
+            {teamsWithItems.map((team) => (
+              <span key={team} className="flex items-center gap-1">
+                <span
+                  className="w-3 h-3 rounded-full inline-block"
+                  style={{ backgroundColor: teamColorMap[team] }}
+                ></span>
+                {team}
+              </span>
+            ))}
+            <span className="flex items-center gap-1">
+              <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
+              Offen
             </span>
-          ))}
-          <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
-            Offen
-          </span>
-        </div>
-      )}
+          </div>
+        )}
 
-      {filteredPositionen.length > 0 ? (
-        <div>
-          {visibleDays.map((day) => {
-            const positionsWithSlots = filteredPositionen.filter((position) =>
-              position.tags?.some((tag) => tag.tag === day),
-            );
-            if (positionsWithSlots.length === 0) return null;
-            const slotCount = positionsWithSlots.reduce(
-              (sum, position) =>
-                sum +
-                (position.tags?.find((tag) => tag.tag === day)?.timeSlots
-                  ?.length || 0),
-              0,
-            );
-            return (
-              <div key={day} className="card bg-base-100 shadow-xl p-4 mb-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <h3 className="text-xl font-bold">
-                    {day}{" "}
-                    {day === currentDayName && (
-                      <span className="badge badge-success badge-sm ml-1">
-                        Heute
-                      </span>
-                    )}
-                  </h3>
-                  <span className="badge badge-neutral">
-                    {slotCount} {slotCount === 1 ? "Schicht" : "Schichten"}
-                  </span>
-                </div>
-                <div className="overflow-x-auto">
-                  <div className="min-w-[72rem]">
-                    <div className="flex items-stretch">
-                      <div className="w-40 shrink-0"></div>
-                      <div className="relative flex-1 h-7 border-b border-base-300">
-                        {hourTicks.map((tick) => (
-                          <div
-                            key={tick}
-                            className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center"
-                            style={{
-                              left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                            }}
-                          >
-                            <span className="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
-                              {formatTime(tick)}
-                            </span>
-                            <div className="w-px h-2 bg-base-300"></div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    {positionsWithSlots.map((position) => {
-                      const tag = position.tags?.find((t) => t.tag === day);
-                      const teamColor =
-                        teamColorMap[position.team] || "#000000";
-                      return (
-                        <div
-                          key={position.positionsId}
-                          className="flex items-stretch mt-1.5"
-                        >
-                          <div className="w-40 shrink-0 pr-2 py-1 flex flex-col justify-center overflow-hidden">
-                            <span className="flex items-center gap-0.5 min-w-0">
-                              <span
-                                className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
-                                title={position.position}
-                              >
-                                {position.position}
+        {filteredPositionen.length > 0 ? (
+          <div>
+            {visibleDays.map((day) => {
+              const positionsWithSlots = filteredPositionen.filter((position) =>
+                position.tags?.some((tag) => tag.tag === day),
+              );
+              if (positionsWithSlots.length === 0) return null;
+              const slotCount = positionsWithSlots.reduce(
+                (sum, position) =>
+                  sum +
+                  (position.tags?.find((tag) => tag.tag === day)?.timeSlots
+                    ?.length || 0),
+                0,
+              );
+              return (
+                <div key={day} className="card bg-base-100 shadow-xl p-4 mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 className="text-xl font-bold">
+                      {day}{" "}
+                      {day === currentDayName && (
+                        <span className="badge badge-success badge-sm ml-1">
+                          Heute
+                        </span>
+                      )}
+                    </h3>
+                    <span className="badge badge-neutral">
+                      {slotCount} {slotCount === 1 ? "Schicht" : "Schichten"}
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <div className="min-w-[72rem]">
+                      <div className="flex items-stretch">
+                        <div className="w-40 shrink-0"></div>
+                        <div className="relative flex-1 h-7 border-b border-base-300">
+                          {hourTicks.map((tick) => (
+                            <div
+                              key={tick}
+                              className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center"
+                              style={{
+                                left: `${((tick - range.startMin) / totalMin) * 100}%`,
+                              }}
+                            >
+                              <span className="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
+                                {formatTime(tick)}
                               </span>
-                              {(position.funk || position.sitzplatz) && (
-                                <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
-                                  {position.funk && <FunkIcon />}
-                                  {position.sitzplatz && <ChairIcon />}
+                              <div className="w-px h-2 bg-base-300"></div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      {positionsWithSlots.map((position) => {
+                        const tag = position.tags?.find((t) => t.tag === day);
+                        const teamColor =
+                          teamColorMap[position.team] || "#000000";
+                        return (
+                          <div
+                            key={position.positionsId}
+                            className="flex items-stretch mt-1.5"
+                          >
+                            <div className="w-40 shrink-0 pr-2 py-1 flex flex-col justify-center overflow-hidden">
+                              <span className="flex items-center gap-0.5 min-w-0">
+                                <span
+                                  className="text-xs font-bold leading-tight truncate flex-1 min-w-0"
+                                  title={position.position}
+                                >
+                                  {position.position}
+                                </span>
+                                {(position.funk || position.sitzplatz) && (
+                                  <span className="flex items-center gap-0.5 shrink-0 [&>span]:size-4!">
+                                    {position.funk && <FunkIcon />}
+                                    {position.sitzplatz && <ChairIcon />}
+                                  </span>
+                                )}
+                                <button
+                                  className="btn btn-text p-0 h-5 w-5 min-h-0"
+                                  title="Position bearbeiten"
+                                  onClick={() => handleEditPosition(position)}
+                                >
+                                  <EditIcon />
+                                </button>
+                                <button
+                                  className="btn btn-text p-0 h-5 w-5 min-h-0"
+                                  title="Position kopieren"
+                                  onClick={() => handleCopyPosition(position)}
+                                >
+                                  <ClipboardIcon />
+                                </button>
+                                <button
+                                  className="btn btn-text btn-error p-0 h-5 w-5 min-h-0"
+                                  title="Position löschen"
+                                  onClick={() => handleDeletePosition(position)}
+                                >
+                                  <TrashIcon />
+                                </button>
+                              </span>
+                              {(position.team || position.language) && (
+                                <span
+                                  className="text-sm leading-tight truncate opacity-70"
+                                  title={[
+                                    position.team && `Team: ${position.team}`,
+                                    position.language &&
+                                      `Sprache: ${position.language}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join("\n")}
+                                >
+                                  {position.team && (
+                                    <>
+                                      <span
+                                        className="inline-block w-2 h-2 rounded-full mr-1 align-middle"
+                                        style={{ backgroundColor: teamColor }}
+                                      ></span>
+                                      {position.team}
+                                    </>
+                                  )}
+                                  {position.team && position.language && (
+                                    <span className="mx-1">·</span>
+                                  )}
+                                  {position.language}
                                 </span>
                               )}
-                              <button
-                                className="btn btn-text p-0 h-5 w-5 min-h-0"
-                                title="Position bearbeiten"
-                                onClick={() => handleEditPosition(position)}
-                              >
-                                <EditIcon />
-                              </button>
-                              <button
-                                className="btn btn-text p-0 h-5 w-5 min-h-0"
-                                title="Position kopieren"
-                                onClick={() => handleCopyPosition(position)}
-                              >
-                                <ClipboardIcon />
-                              </button>
-                              <button
-                                className="btn btn-text btn-error p-0 h-5 w-5 min-h-0"
-                                title="Position löschen"
-                                onClick={() => handleDeletePosition(position)}
-                              >
-                                <TrashIcon />
-                              </button>
-                            </span>
-                            {(position.team || position.language) && (
-                              <span
-                                className="text-sm leading-tight truncate opacity-70"
-                                title={[
-                                  position.team && `Team: ${position.team}`,
-                                  position.language &&
-                                    `Sprache: ${position.language}`,
-                                ]
-                                  .filter(Boolean)
-                                  .join("\n")}
-                              >
-                                {position.team && (
-                                  <>
-                                    <span
-                                      className="inline-block w-2 h-2 rounded-full mr-1 align-middle"
-                                      style={{ backgroundColor: teamColor }}
-                                    ></span>
-                                    {position.team}
-                                  </>
-                                )}
-                                {position.team && position.language && (
-                                  <span className="mx-1">·</span>
-                                )}
-                                {position.language}
-                              </span>
-                            )}
-                          </div>
-                          <div className="relative flex-1 h-12">
-                            {hourTicks.map((tick) => (
-                              <div
-                                key={tick}
-                                className="absolute inset-y-0 w-px bg-base-200/60"
-                                style={{
-                                  left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                                }}
-                              ></div>
-                            ))}
-                            {day === currentDayName &&
-                              nowPct >= 0 &&
-                              nowPct <= 100 && (
+                            </div>
+                            <div className="relative flex-1 h-12">
+                              {hourTicks.map((tick) => (
                                 <div
-                                  className="absolute top-0 bottom-0 w-0.5 bg-error z-10"
-                                  style={{ left: `${nowPct}%` }}
-                                  title="Aktuelle Uhrzeit"
-                                ></div>
-                              )}
-                            {tag?.timeSlots?.map((ts, timeSlotIndex) => {
-                              const timeSlotKey = `${day}-${timeSlotIndex}`;
-                              const currentAssignmentDetails =
-                                assignments[position.positionsId as string]?.[
-                                  timeSlotKey
-                                ];
-                              const selectValue =
-                                currentAssignmentDetails?.mitarbeiterId ||
-                                "none";
-                              const assignedName =
-                                selectValue !== "none"
-                                  ? mitarbeiterNameMap[selectValue] || null
-                                  : null;
-                              const left =
-                                ((parseTime(ts.von) - range.startMin) /
-                                  totalMin) *
-                                100;
-                              const width = Math.max(
-                                ((parseTime(ts.bis) - parseTime(ts.von)) /
-                                  totalMin) *
-                                  100,
-                                1.5,
-                              );
-                              const unassigned = selectValue === "none";
-                              const active = isItemActive(
-                                day,
-                                parseTime(ts.von),
-                                parseTime(ts.bis),
-                              );
-                              const hatDoppelschicht =
-                                selectValue !== "none" &&
-                                (mitarbeiterSchichtenProTag[
-                                  `${selectValue}-${day}`
-                                ] || 0) > 1;
-
-                              return (
-                                <div
-                                  key={timeSlotKey}
-                                  ref={(el) => {
-                                    slotRefs.current[
-                                      `${position.positionsId}-${timeSlotKey}`
-                                    ] = el;
-                                  }}
-                                  className="absolute top-0.5 bottom-0.5 cursor-pointer"
+                                  key={tick}
+                                  className="absolute inset-y-0 w-px bg-base-200/60"
                                   style={{
-                                    left: `${left}%`,
-                                    width: `${width}%`,
+                                    left: `${((tick - range.startMin) / totalMin) * 100}%`,
                                   }}
-                                  onClick={(e) =>
-                                    handleToggleSlotDropdown(
-                                      e,
-                                      position.positionsId as string,
-                                      timeSlotKey,
-                                      day,
-                                    )
-                                  }
-                                >
+                                ></div>
+                              ))}
+                              {day === currentDayName &&
+                                nowPct >= 0 &&
+                                nowPct <= 100 && (
                                   <div
-                                    className={`h-full mx-1 rounded-md border px-1.5 flex items-center gap-1 overflow-hidden ${
-                                      unassigned
-                                        ? "border-dashed border-2"
-                                        : "border-solid"
-                                    } ${
-                                      hatDoppelschicht
-                                        ? "ring-4 ring-warning"
-                                        : ""
-                                    }`}
-                                    style={
-                                      {
-                                        backgroundColor: unassigned
-                                          ? "rgba(239, 68, 68, 0.12)"
-                                          : hexToRgba(teamColor, 0.25),
-                                        borderColor: unassigned
-                                          ? "#ef4444"
-                                          : "transparent",
-                                        borderLeft: `3px solid ${
-                                          unassigned ? "#ef4444" : teamColor
-                                        }`,
-                                        boxShadow: active
-                                          ? "0 0 0 2px #22c55e"
-                                          : undefined,
-                                      } as React.CSSProperties
+                                    className="absolute top-0 bottom-0 w-0.5 bg-error z-10"
+                                    style={{ left: `${nowPct}%` }}
+                                    title="Aktuelle Uhrzeit"
+                                  ></div>
+                                )}
+                              {tag?.timeSlots?.map((ts, timeSlotIndex) => {
+                                const timeSlotKey = `${day}-${timeSlotIndex}`;
+                                const currentAssignmentDetails =
+                                  assignments[position.positionsId as string]?.[
+                                    timeSlotKey
+                                  ];
+                                const selectValue =
+                                  currentAssignmentDetails?.mitarbeiterId ||
+                                  "none";
+                                const assignedName =
+                                  selectValue !== "none"
+                                    ? mitarbeiterNameMap[selectValue] || null
+                                    : null;
+                                const left =
+                                  ((parseTime(ts.von) - range.startMin) /
+                                    totalMin) *
+                                  100;
+                                const width = Math.max(
+                                  ((parseTime(ts.bis) - parseTime(ts.von)) /
+                                    totalMin) *
+                                    100,
+                                  1.5,
+                                );
+                                const unassigned = selectValue === "none";
+                                const active = isItemActive(
+                                  day,
+                                  parseTime(ts.von),
+                                  parseTime(ts.bis),
+                                );
+                                const hatDoppelschicht =
+                                  selectValue !== "none" &&
+                                  (mitarbeiterSchichtenProTag[
+                                    `${selectValue}-${day}`
+                                  ] || 0) > 1;
+
+                                return (
+                                  <div
+                                    key={timeSlotKey}
+                                    ref={(el) => {
+                                      slotRefs.current[
+                                        `${position.positionsId}-${timeSlotKey}`
+                                      ] = el;
+                                    }}
+                                    className="absolute top-0.5 bottom-0.5 cursor-pointer"
+                                    style={{
+                                      left: `${left}%`,
+                                      width: `${width}%`,
+                                    }}
+                                    onClick={(e) =>
+                                      handleToggleSlotDropdown(
+                                        e,
+                                        position.positionsId as string,
+                                        timeSlotKey,
+                                        day,
+                                      )
                                     }
-                                    title={`${position.position} · ${day} · ${ts.von}-${ts.bis}`}
                                   >
-                                    <span
-                                      className={`text-md font-semibold truncate leading-tight flex-1 ${
-                                        unassigned ? "text-error" : ""
-                                      }`}
-                                    >
-                                      {unassigned
-                                        ? "Offen"
-                                        : assignedName || "?"}
-                                    </span>
-                                    <span className="text-sm opacity-70 truncate leading-tight">
-                                      {ts.von} - {ts.bis}
-                                    </span>
-                                    <span
-                                      className={`shrink-0 ${
-                                        openSlot?.positionsId ===
-                                          position.positionsId &&
-                                        openSlot?.timeSlotKey === timeSlotKey
-                                          ? "rotate-180"
+                                    <div
+                                      className={`h-full mx-1 rounded-md border px-1.5 flex items-center gap-1 overflow-hidden ${
+                                        unassigned
+                                          ? "border-dashed border-2"
+                                          : "border-solid"
+                                      } ${
+                                        hatDoppelschicht
+                                          ? "ring-4 ring-warning"
                                           : ""
                                       }`}
+                                      style={
+                                        {
+                                          backgroundColor: unassigned
+                                            ? "rgba(239, 68, 68, 0.12)"
+                                            : hexToRgba(teamColor, 0.25),
+                                          borderColor: unassigned
+                                            ? "#ef4444"
+                                            : "transparent",
+                                          borderLeft: `3px solid ${
+                                            unassigned ? "#ef4444" : teamColor
+                                          }`,
+                                          boxShadow: active
+                                            ? "0 0 0 2px #22c55e"
+                                            : undefined,
+                                        } as React.CSSProperties
+                                      }
+                                      title={`${position.position} · ${day} · ${ts.von}-${ts.bis}`}
                                     >
-                                      <span className="icon-[tabler--chevron-down] size-4"></span>
-                                    </span>
+                                      <span
+                                        className={`text-md font-semibold truncate leading-tight flex-1 ${
+                                          unassigned ? "text-error" : ""
+                                        }`}
+                                      >
+                                        {unassigned
+                                          ? "Offen"
+                                          : assignedName || "?"}
+                                      </span>
+                                      <span className="text-sm opacity-70 truncate leading-tight">
+                                        {ts.von} - {ts.bis}
+                                      </span>
+                                      <span
+                                        className={`shrink-0 ${
+                                          openSlot?.positionsId ===
+                                            position.positionsId &&
+                                          openSlot?.timeSlotKey === timeSlotKey
+                                            ? "rotate-180"
+                                            : ""
+                                        }`}
+                                      >
+                                        <span className="icon-[tabler--chevron-down] size-4"></span>
+                                      </span>
+                                    </div>
                                   </div>
-                                </div>
-                              );
-                            })}
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="card bg-base-100 shadow-xl p-8 text-center">
+            <p>
+              {positionen.length === 0
+                ? "Noch keine Positionen vorhanden."
+                : "Keine passenden Positionen gefunden."}
+            </p>
+          </div>
+        )}
+
+        {isModalOpen && (
+          <AddPosition
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+            initialPosition={positionToEdit}
+            onPositionAdded={handlePositionAdded}
+            onPositionUpdated={handlePositionUpdated}
+            onPositionDeleted={() => {}}
+          />
+        )}
+
+        {isAlertModalOpen && (
+          <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
+            <div className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full">
+              <h3 className="font-bold text-lg mb-4">Hinweis</h3>
+              <p className="mb-4">{alertMessage}</p>
+              <div className="modal-action justify-end">
+                <button
+                  className="btn btn-primary"
+                  onClick={handleCloseAlertModal}
+                >
+                  Schließen
+                </button>
               </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="card bg-base-100 shadow-xl p-8 text-center">
-          <p>
-            {positionen.length === 0
-              ? "Noch keine Positionen vorhanden."
-              : "Keine passenden Positionen gefunden."}
-          </p>
-        </div>
-      )}
-
-      {isModalOpen && (
-        <AddPosition
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
-          initialPosition={positionToEdit}
-          onPositionAdded={handlePositionAdded}
-          onPositionUpdated={handlePositionUpdated}
-          onPositionDeleted={() => {}}
-        />
-      )}
-
-      {isAlertModalOpen && (
-        <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full">
-            <h3 className="font-bold text-lg mb-4">Hinweis</h3>
-            <p className="mb-4">{alertMessage}</p>
-            <div className="modal-action justify-end">
-              <button
-                className="btn btn-primary"
-                onClick={handleCloseAlertModal}
-              >
-                Schließen
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {openSlot &&
-        (() => {
-          const { positionsId, timeSlotKey, day } = openSlot;
-          const position = positionen.find(
-            (p) => p.positionsId === positionsId,
-          );
-          const tsIndex = parseInt(timeSlotKey.split("-")[1]);
-          const ts = position?.tags?.find((t) => t.tag === day)?.timeSlots?.[
-            tsIndex
-          ];
-          if (!position || !ts) return null;
-          const available = getAvailableMitarbeiter(position, day, ts);
-          const current =
-            assignments[positionsId]?.[timeSlotKey]?.mitarbeiterId || "none";
-          return (
-            <div
-              ref={popoverRef}
-              className="fixed z-[100] w-[264px] max-h-80 overflow-y-auto bg-base-100 border border-base-300 rounded-lg shadow-xl"
-              style={{ left: popoverPos.x, top: popoverPos.y }}
-            >
-              <div className="px-3 py-1.5 text-sm font-semibold border-b border-base-200 sticky top-0 bg-base-100">
-                {position.position} · {day} · {ts.von}-{ts.bis}
-              </div>
+        {openSlot &&
+          (() => {
+            const { positionsId, timeSlotKey, day } = openSlot;
+            const position = positionen.find(
+              (p) => p.positionsId === positionsId,
+            );
+            const tsIndex = parseInt(timeSlotKey.split("-")[1]);
+            const ts = position?.tags?.find((t) => t.tag === day)?.timeSlots?.[
+              tsIndex
+            ];
+            if (!position || !ts) return null;
+            const available = getAvailableMitarbeiter(position, day, ts);
+            const current =
+              assignments[positionsId]?.[timeSlotKey]?.mitarbeiterId || "none";
+            return (
               <div
-                className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer text-sm ${
-                  current === "none" ? "bg-primary/10 font-bold" : ""
-                }`}
-                onClick={() => {
-                  handleAssignmentChange(positionsId, timeSlotKey, "none");
-                  setOpenSlot(null);
-                }}
+                ref={popoverRef}
+                className="fixed z-[100] w-[264px] max-h-80 overflow-y-auto bg-base-100 border border-base-300 rounded-lg shadow-xl"
+                style={{ left: popoverPos.x, top: popoverPos.y }}
               >
-                Keine Zuweisung
-              </div>
-              {available.map((entry) => (
+                <div className="px-3 py-1.5 text-sm font-semibold border-b border-base-200 sticky top-0 bg-base-100">
+                  {position.position} · {day} · {ts.von}-{ts.bis}
+                </div>
                 <div
-                  key={entry.mitarbeiter.mitarbeiterId}
-                  className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 text-sm ${
-                    current === entry.mitarbeiter.mitarbeiterId
-                      ? "bg-primary/10 font-bold"
-                      : ""
+                  className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer text-sm ${
+                    current === "none" ? "bg-primary/10 font-bold" : ""
                   }`}
                   onClick={() => {
-                    handleAssignmentChange(
-                      positionsId,
-                      timeSlotKey,
-                      entry.mitarbeiter.mitarbeiterId || "",
-                    );
+                    handleAssignmentChange(positionsId, timeSlotKey, "none");
                     setOpenSlot(null);
                   }}
                 >
-                  {entry.languageMismatch && (
-                    <span className="text-warning">
-                      <LanguagesIcon />
-                    </span>
-                  )}
-                  {entry.mitarbeiter.name}
-                  {entry.assignedShiftsCount > 0 && (
-                    <span className="text-xs ml-auto">
-                      {entry.assignedShiftsCount} Schicht
-                      {entry.assignedShiftsCount !== 1 ? "en" : ""} heute
-                    </span>
-                  )}
+                  Keine Zuweisung
                 </div>
-              ))}
-              {available.length === 0 && (
-                <div className="px-3 py-2 text-sm text-gray-500">
-                  Keine verfügbaren Mitarbeiter
-                </div>
-              )}
-            </div>
-          );
-        })()}
-    </div>
+                {available.map((entry) => (
+                  <div
+                    key={entry.mitarbeiter.mitarbeiterId}
+                    className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 text-sm ${
+                      current === entry.mitarbeiter.mitarbeiterId
+                        ? "bg-primary/10 font-bold"
+                        : ""
+                    }`}
+                    onClick={() => {
+                      handleAssignmentChange(
+                        positionsId,
+                        timeSlotKey,
+                        entry.mitarbeiter.mitarbeiterId || "",
+                      );
+                      setOpenSlot(null);
+                    }}
+                  >
+                    {entry.languageMismatch && (
+                      <span className="text-warning">
+                        <LanguagesIcon />
+                      </span>
+                    )}
+                    {entry.mitarbeiter.name}
+                    {entry.assignedShiftsCount > 0 && (
+                      <span className="text-xs ml-auto">
+                        {entry.assignedShiftsCount} Schicht
+                        {entry.assignedShiftsCount !== 1 ? "en" : ""} heute
+                      </span>
+                    )}
+                  </div>
+                ))}
+                {available.length === 0 && (
+                  <div className="px-3 py-2 text-sm text-gray-500">
+                    Keine verfügbaren Mitarbeiter
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+      </div>
+    </AdminGate>
   );
 }

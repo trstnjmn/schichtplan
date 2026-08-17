@@ -10,9 +10,9 @@ import React, {
 import { Position, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
+import { auth } from "@/app/lib/firebase";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import RichTextContent from "@/app/components/RichTextContent";
-import OnboardingHint from "@/app/components/OnboardingHint";
 import MitarbeiterDropdown from "@/app/components/MitarbeiterDropdown";
 import { ChairIcon, ExtraSchichtIcon, FunkIcon } from "@/app/components/Icons";
 import {
@@ -33,7 +33,7 @@ export default function MeineSchichten() {
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
   const currentTime = useTime();
-  const [hintKey, setHintKey] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [selectedMitarbeiterId, setSelectedMitarbeiterId] = useState<string>(
     () => {
       if (typeof window !== "undefined") {
@@ -55,6 +55,12 @@ export default function MeineSchichten() {
   );
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return auth.onAuthStateChanged((user) => {
+      setIsAdmin(!!user);
+    });
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -164,6 +170,59 @@ export default function MeineSchichten() {
     });
     return grouped;
   }, [zuweisungen]);
+
+  const mitarbeiterNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    mitarbeiterListe.forEach((m) => {
+      if (m.mitarbeiterId) map[m.mitarbeiterId] = m.name;
+    });
+    return map;
+  }, [mitarbeiterListe]);
+
+  const parkausweisLimitMinutes = useMemo(() => {
+    const limit = settings?.parkausweisLimit || "08:30";
+    const [h, m] = limit.split(":").map(Number);
+    return h * 60 + m;
+  }, [settings?.parkausweisLimit]);
+
+  const positionDaySlots = useMemo(() => {
+    const map: Record<
+      string,
+      {
+        timeSlotKey: string;
+        von: string;
+        bis: string;
+        assigneeId: string | null;
+      }[]
+    > = {};
+    positionenListe.forEach((pos) => {
+      if (!pos.positionsId || !pos.tags) return;
+      pos.tags.forEach((dayTag) => {
+        const key = `${pos.positionsId}_${dayTag.tag}`;
+        if (!map[key]) map[key] = [];
+        dayTag.timeSlots.forEach((ts, idx) => {
+          const tsKey = `${dayTag.tag}-${idx}`;
+          const assignment = pos.assignments?.[tsKey];
+          const mid =
+            assignment &&
+            typeof assignment === "object" &&
+            "mitarbeiterId" in assignment
+              ? (assignment.mitarbeiterId as string)
+              : null;
+          map[key].push({
+            timeSlotKey: tsKey,
+            von: ts.von || "",
+            bis: ts.bis || "",
+            assigneeId: mid,
+          });
+        });
+      });
+    });
+    Object.values(map).forEach((slots) =>
+      slots.sort((a, b) => a.von.localeCompare(b.von)),
+    );
+    return map;
+  }, [positionenListe]);
 
   const isCurrentTimeSlotActive = useCallback(
     (zuweisung: Zuweisung, time: Date): boolean => {
@@ -293,53 +352,7 @@ export default function MeineSchichten() {
 
   return (
     <div className="p-4 bg-base-200">
-      <div className="flex flex-wrap items-center gap-4 mb-4">
-        <MitarbeiterDropdown
-          mitarbeiterListe={mitarbeiterListe}
-          value={selectedMitarbeiterId}
-          onChange={setSelectedMitarbeiterId}
-        />
-      </div>
-
-      <OnboardingHint
-        key={hintKey}
-        isAdmin={false}
-        title="Willkommen beim Schichtplan!"
-        hints={[
-          "Suche oben deinen Namen im Dropdown aus.",
-          "Deine Auswahl wird in deinem Browser gespeichert und bleibt erhalten.",
-          "Deine Schichten werden dir nach Tag geordnet angezeigt.",
-          "Klicke auf eine Schicht, um mehr Details zu erfahren.",
-          <>
-            <span
-              className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1"
-              role="alert"
-            >
-              Deine aktuelle Schicht wird grün hervorgehoben
-            </span>
-          </>,
-          <>
-            <span
-              className="bg-blue-200 rounded-lg text-black items-center p-2 py-0 px-1"
-              role="alert"
-            >
-              60 Minuten vor deiner Schicht wird deine nächste Schicht blau
-              hervorgehoben
-            </span>
-          </>,
-          <>
-            Das Icon: <FunkIcon /> bedeutet, dass dies eine Schicht mit
-            Funkgerät ist.
-          </>,
-          <>
-            Das Icon: <ChairIcon /> bedeutet, dass dies eine reservierte feste
-            Dauerposition ist.
-          </>,
-          "Unten siehst du die offenen Schichten deines Teams.",
-        ]}
-      />
-
-      {!settings?.active ? (
+      {!settings?.active && !isAdmin ? (
         <div className="flex justify-center items-center">
           <div className="alert alert-warning shadow-lg max-w-lg">
             <div className="text-center text-2xl p-8">
@@ -349,6 +362,14 @@ export default function MeineSchichten() {
         </div>
       ) : (
         <>
+          <div className="flex flex-wrap items-center gap-4 mb-4">
+            <MitarbeiterDropdown
+              mitarbeiterListe={mitarbeiterListe}
+              value={selectedMitarbeiterId}
+              onChange={setSelectedMitarbeiterId}
+            />
+          </div>
+
           {!selectedMitarbeiter && (
             <div className="card bg-base-100 shadow-xl p-8 text-center">
               <p className="text-lg">
@@ -443,6 +464,55 @@ export default function MeineSchichten() {
                                 zuweisung.timeSlotKey ===
                                   nextShiftData.timeSlotKey;
 
+                              const posDayKey = zuweisung.position?.positionsId
+                                ? `${zuweisung.position.positionsId}_${zuweisung.tag}`
+                                : null;
+                              const allSlots = posDayKey
+                                ? positionDaySlots[posDayKey] || []
+                                : [];
+                              const slotIdx = allSlots.findIndex(
+                                (s) => s.timeSlotKey === zuweisung.timeSlotKey,
+                              );
+                              const isFirstOnPosition =
+                                slotIdx === 0 && allSlots.length > 0;
+                              const isLastOnPosition =
+                                slotIdx === allSlots.length - 1 &&
+                                allSlots.length > 0;
+                              const prevSlot =
+                                slotIdx > 0 ? allSlots[slotIdx - 1] : null;
+                              const nextSlot =
+                                slotIdx >= 0 && slotIdx < allSlots.length - 1
+                                  ? allSlots[slotIdx + 1]
+                                  : null;
+
+                              const prevName = prevSlot?.assigneeId
+                                ? mitarbeiterNameMap[prevSlot.assigneeId] ||
+                                  null
+                                : null;
+                              const nextName = nextSlot?.assigneeId
+                                ? mitarbeiterNameMap[nextSlot.assigneeId] ||
+                                  null
+                                : null;
+
+                              const vonMinutes = (
+                                zuweisung.timeSlot.von || "00:00"
+                              )
+                                .split(":")
+                                .reduce(
+                                  (acc, v, i) =>
+                                    i === 0
+                                      ? acc + Number(v) * 60
+                                      : acc + Number(v),
+                                  0,
+                                );
+                              const hasParkausweis =
+                                isFirstOnPosition &&
+                                vonMinutes <= parkausweisLimitMinutes;
+
+                              const hasDetails =
+                                zuweisung.position?.details &&
+                                zuweisung.position.details !== "<p></p>";
+
                               return (
                                 <div key={zuweisung.timeSlotKey}>
                                   <div
@@ -483,6 +553,48 @@ export default function MeineSchichten() {
                                     </div>
                                   </div>
 
+                                  <div className="px-3 pb-2 flex flex-wrap gap-1.5 items-center">
+                                    {isFirstOnPosition && isLastOnPosition && (
+                                      <span className="badge badge-sm badge-primary">
+                                        Einzige Schicht
+                                      </span>
+                                    )}
+                                    {isFirstOnPosition && !isLastOnPosition && (
+                                      <span className="badge badge-sm badge-primary">
+                                        Erste Schicht
+                                      </span>
+                                    )}
+                                    {isLastOnPosition && !isFirstOnPosition && (
+                                      <span className="badge badge-sm badge-primary">
+                                        Letzte Schicht
+                                      </span>
+                                    )}
+                                    {hasParkausweis && (
+                                      <span className="badge badge-sm badge-secondary">
+                                        Parkausweis
+                                      </span>
+                                    )}
+                                    {hasDetails && (
+                                      <span className="badge badge-sm badge-accent">
+                                        Hinweis vorhanden
+                                      </span>
+                                    )}
+                                    {prevSlot && (
+                                      <span className="text-xs text-base-content/60">
+                                        {prevName
+                                          ? `Vorher: ${prevSlot.von}–${prevSlot.bis} (${prevName})`
+                                          : `Vorher: ${prevSlot.von}–${prevSlot.bis}`}
+                                      </span>
+                                    )}
+                                    {nextSlot && (
+                                      <span className="text-xs text-base-content/60">
+                                        {nextName
+                                          ? `Nachher: ${nextSlot.von}–${nextSlot.bis} (${nextName})`
+                                          : `Nachher: ${nextSlot.von}–${nextSlot.bis}`}
+                                      </span>
+                                    )}
+                                  </div>
+
                                   {openModalIndex === index && (
                                     <div
                                       className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
@@ -516,6 +628,49 @@ export default function MeineSchichten() {
                                               {zuweisung.timeSlot.von} -{" "}
                                               {zuweisung.timeSlot.bis} Uhr
                                             </p>
+                                            <div className="flex flex-wrap gap-1.5">
+                                              {isFirstOnPosition &&
+                                                isLastOnPosition && (
+                                                  <span className="badge badge-primary">
+                                                    Einzige Schicht
+                                                  </span>
+                                                )}
+                                              {isFirstOnPosition &&
+                                                !isLastOnPosition && (
+                                                  <span className="badge badge-primary">
+                                                    Erste Schicht
+                                                  </span>
+                                                )}
+                                              {isLastOnPosition &&
+                                                !isFirstOnPosition && (
+                                                  <span className="badge badge-primary">
+                                                    Letzte Schicht
+                                                  </span>
+                                                )}
+                                              {hasParkausweis && (
+                                                <span className="badge badge-secondary">
+                                                  Parkausweis
+                                                </span>
+                                              )}
+                                            </div>
+                                            {prevSlot && (
+                                              <p className="text-sm">
+                                                <span className="font-semibold">
+                                                  Schicht vorher:{" "}
+                                                </span>
+                                                {prevName || "Offen"} (
+                                                {prevSlot.von} – {prevSlot.bis})
+                                              </p>
+                                            )}
+                                            {nextSlot && (
+                                              <p className="text-sm">
+                                                <span className="font-semibold">
+                                                  Schicht nachher:{" "}
+                                                </span>
+                                                {nextName || "Offen"} (
+                                                {nextSlot.von} – {nextSlot.bis})
+                                              </p>
+                                            )}
                                             <p>
                                               <span className="font-bold">
                                                 Team:{" "}
@@ -715,26 +870,6 @@ export default function MeineSchichten() {
           )}
         </>
       )}
-
-      <div className="flex justify-center mt-2">
-        <button
-          className="btn btn-sm btn-ghost"
-          onClick={() => {
-            localStorage.removeItem("onboardingDismissed");
-            setHintKey((k) => k + 1);
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() =>
-                document.getElementById("onboarding-hint")?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "center",
-                }),
-              ),
-            );
-          }}
-        >
-          Hilfe anzeigen
-        </button>
-      </div>
     </div>
   );
 }
