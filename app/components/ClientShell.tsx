@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Header from "@/app/components/Header";
 import { DataProvider } from "@/app/lib/DataProvider";
+import { I18nProvider, useI18n } from "@/app/lib/i18n";
 import { doc, getDoc } from "firebase/firestore";
 import { db, auth } from "@/app/lib/firebase";
 import {
@@ -23,7 +24,7 @@ async function fetchAppPassword(): Promise<string> {
       return snap.data().appPassword || "";
     }
   } catch {
-    console.error("Fehler beim Laden des App-Passworts");
+    console.error("Error loading app password");
   }
   return "";
 }
@@ -38,11 +39,8 @@ function hashString(str: string): string {
   return hash.toString(36);
 }
 
-export default function ClientShell({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function ClientShellInner({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [password, setPassword] = useState("");
@@ -146,14 +144,14 @@ export default function ClientShell({
         localStorage.setItem(STORAGE_PW_HASH, hashString(appPassword));
       }
     } else {
-      setError("Falsches Passwort. Bitte versuche es erneut.");
+      setError(t("login.wrongPassword"));
       setPassword("");
     }
   };
 
   const handleAdminLogin = async () => {
     if (!adminEmail || !adminPassword) {
-      setAdminError("E-Mail und Passwort sind erforderlich.");
+      setAdminError(t("login.emailRequired"));
       return;
     }
     setAdminLoading(true);
@@ -172,7 +170,7 @@ export default function ClientShell({
       }
       window.location.href = "/schichten";
     } catch {
-      setAdminError("Firebase-Anmeldung fehlgeschlagen. Zugangsdaten prüfen.");
+      setAdminError(t("login.firebaseError"));
     } finally {
       setAdminLoading(false);
     }
@@ -206,7 +204,7 @@ export default function ClientShell({
                 setShowAdminLogin(false);
               }}
             >
-              Benutzer
+              {t("login.user")}
             </button>
             <button
               className={`flex-1 py-2 text-sm font-semibold transition-colors ${
@@ -216,25 +214,24 @@ export default function ClientShell({
               }`}
               onClick={() => setShowAdminLogin(true)}
             >
-              Admin
+              {t("login.admin")}
             </button>
           </div>
 
           {!showAdminLogin ? (
             <div className="card bg-base-100 shadow-xl p-4 min-h-[280px] flex flex-col rounded-t-none border border-base-300">
               <div className="card-header p-0">
-                <h2 className="card-title">Zugriff benötigt</h2>
+                <h2 className="card-title">{t("login.accessRequired")}</h2>
               </div>
               <div className="card-body p-0 flex-1 flex flex-col justify-center">
                 <div className="divider my-0"></div>
                 <div className="flex flex-col items-center gap-2 mt-4">
                   <p className="text-sm text-gray-500">
-                    Gib bitte das Passwort ein, welches du von deinem
-                    Hauptordner bekommen hast.
+                    {t("login.enterPassword")}
                   </p>
                   <input
                     type="password"
-                    placeholder="Passwort eingeben"
+                    placeholder={t("login.passwordPlaceholder")}
                     className="input input-bordered w-full text-center border"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -247,7 +244,7 @@ export default function ClientShell({
                     className="btn btn-accent w-full"
                     onClick={handleLogin}
                   >
-                    Anmelden
+                    {t("login.signIn")}
                   </button>
                 </div>
               </div>
@@ -255,7 +252,7 @@ export default function ClientShell({
           ) : (
             <div className="card bg-base-100 shadow-xl p-4 min-h-[280px] flex flex-col rounded-t-none border border-base-300">
               <div className="card-header p-0 flex justify-between items-center">
-                <h2 className="card-title">Admin Login</h2>
+                <h2 className="card-title">{t("login.adminLogin")}</h2>
                 <button
                   className="link link-primary text-xs"
                   onClick={() => {
@@ -267,25 +264,25 @@ export default function ClientShell({
                     setShowAdminLogin(false);
                   }}
                 >
-                  Zurück
+                  {t("common.back")}
                 </button>
               </div>
               <div className="card-body p-0 flex-1 flex flex-col justify-center">
                 <div className="divider my-0"></div>
                 <div className="flex flex-col items-center gap-2 mt-4">
                   <p className="text-sm text-gray-500">
-                    Melde dich mit deinen Firebase-Zugangsdaten an.
+                    {t("login.signInWithFirebase")}
                   </p>
                   <input
                     type="email"
-                    placeholder="E-Mail"
+                    placeholder={t("login.email")}
                     className="input input-bordered w-full text-center border"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
                   />
                   <input
                     type="password"
-                    placeholder="Passwort"
+                    placeholder={t("login.password")}
                     className="input input-bordered w-full text-center border"
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
@@ -300,7 +297,7 @@ export default function ClientShell({
                       checked={adminRememberMe}
                       onChange={(e) => setAdminRememberMe(e.target.checked)}
                     />
-                    <span className="text-sm">Angemeldet bleiben</span>
+                    <span className="text-sm">{t("login.rememberMe")}</span>
                   </div>
                   {adminError && (
                     <p className="text-error text-sm">{adminError}</p>
@@ -313,7 +310,7 @@ export default function ClientShell({
                     {adminLoading ? (
                       <span className="loading loading-spinner loading-sm"></span>
                     ) : (
-                      "Anmelden"
+                      t("login.signIn")
                     )}
                   </button>
                 </div>
@@ -330,5 +327,17 @@ export default function ClientShell({
       <Header />
       {children}
     </DataProvider>
+  );
+}
+
+export default function ClientShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <I18nProvider>
+      <ClientShellInner>{children}</ClientShellInner>
+    </I18nProvider>
   );
 }

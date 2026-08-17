@@ -5,6 +5,7 @@ import ClearFilterButton from "@/app/components/ClearFilterButton";
 import SearchInput from "@/app/components/SearchInput";
 import TeamFilter from "@/app/components/TeamFilter";
 import LanguageFilter from "@/app/components/LanguageFilter";
+import { useI18n } from "@/app/lib/i18n";
 
 export interface FilterSearchProps {
   value: string;
@@ -47,6 +48,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   checkboxes = [],
   children,
 }) => {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState<boolean>(false);
 
   useEffect(() => {
@@ -97,7 +99,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               id="filterPanel-position"
               searchTerm={positionSearch.value}
               setSearchTerm={positionSearch.onChange}
-              placeholder="Position suchen ..."
+              placeholder={t("filter.searchPositions")}
             />
           </div>
         )}
@@ -107,7 +109,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               id="filterPanel-mitarbeiter"
               searchTerm={mitarbeiterSearch.value}
               setSearchTerm={mitarbeiterSearch.onChange}
-              placeholder="Ordner suchen ..."
+              placeholder={t("filter.searchEmployees")}
             />
           </div>
         )}
@@ -117,7 +119,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               id="filterPanel-search"
               searchTerm={search.value}
               setSearchTerm={search.onChange}
-              placeholder={search.placeholder || "Suche"}
+              placeholder={search.placeholder || t("common.search")}
             />
           </div>
         )}
@@ -133,7 +135,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                 expanded ? "rotate-180" : ""
               }`}
             ></span>
-            Weitere Filter
+            {t("filter.moreFilters")}
             {activeFilterCount > 0 && (
               <span className="badge badge-primary badge-sm">
                 {activeFilterCount}
@@ -167,7 +169,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                 value={day.value}
                 onChange={(e) => day.onChange(e.target.value)}
               >
-                <option value="">Alle Tage</option>
+                <option value="">{t("filter.allDays")}</option>
                 {day.days.map((d) => (
                   <option key={d} value={d}>
                     {d}
@@ -183,7 +185,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                 className="input input-bordered w-full"
                 value={time.value}
                 onChange={(e) => time.onChange(e.target.value)}
-                aria-label="Nach Uhrzeit filtern"
+                aria-label={t("filter.filterByTime")}
               />
             </div>
           )}
