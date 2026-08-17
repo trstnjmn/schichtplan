@@ -533,7 +533,7 @@ export default function MeineSchichten() {
                                     <div>
                                       <div className="card-header flex items-center gap-2 w-full">
                                         <div>
-                                          <p className="card-title text-xl font-bold">
+                                          <p className="card-title text-xl font-semibold">
                                             {zuweisung.position?.position}
                                           </p>
                                           <p>
@@ -638,9 +638,19 @@ export default function MeineSchichten() {
                                           ref={modalRef}
                                         >
                                           <div className="modal-header">
-                                            <h1 className="modal-title">
-                                              {zuweisung.position?.position}
-                                            </h1>
+                                            <div>
+                                              <h1 className="modal-title">
+                                                {zuweisung.position?.position}
+                                              </h1>
+                                              <p className="text-xl">
+                                                <span className="font-semibold">
+                                                  {zuweisung.tag}:{" "}
+                                                </span>
+                                                {zuweisung.timeSlot.von} -{" "}
+                                                {zuweisung.timeSlot.bis} Uhr
+                                              </p>
+                                            </div>
+
                                             <button
                                               type="button"
                                               className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
@@ -652,15 +662,18 @@ export default function MeineSchichten() {
                                           </div>
                                           <div className="modal-body flex flex-col gap-2">
                                             <div className="flex flex-col gap-2">
-                                              <p>
-                                                <span className="font-bold">
-                                                  Zeit:{" "}
-                                                </span>
-                                                {zuweisung.tag}:{" "}
-                                                {zuweisung.timeSlot.von} -{" "}
-                                                {zuweisung.timeSlot.bis} Uhr
-                                              </p>
-                                              <div className="flex flex-wrap gap-2.5">
+                                              <div className="flex flex-wrap gap-2">
+                                                {zuweisung.position
+                                                  ?.sitzplatz && (
+                                                  <span className="badge badge-accent">
+                                                    Dauerposition
+                                                  </span>
+                                                )}
+                                                {zuweisung.position?.funk && (
+                                                  <span className="badge badge-success">
+                                                    Funk
+                                                  </span>
+                                                )}
                                                 {isFirstOnPosition &&
                                                   isLastOnPosition && (
                                                     <span className="badge badge-primary">
@@ -685,28 +698,8 @@ export default function MeineSchichten() {
                                                   </span>
                                                 )}
                                               </div>
-                                              {prevSlot && (
-                                                <p className="text-sm">
-                                                  <span className="font-semibold">
-                                                    Schicht vorher:{" "}
-                                                  </span>
-                                                  {prevName || "Offen"} (
-                                                  {prevSlot.von} –{" "}
-                                                  {prevSlot.bis})
-                                                </p>
-                                              )}
-                                              {nextSlot && (
-                                                <p className="text-sm">
-                                                  <span className="font-semibold">
-                                                    Schicht nachher:{" "}
-                                                  </span>
-                                                  {nextName || "Offen"} (
-                                                  {nextSlot.von} –{" "}
-                                                  {nextSlot.bis})
-                                                </p>
-                                              )}
                                               <p>
-                                                <span className="font-bold">
+                                                <span className="font-semibold">
                                                   Team:{" "}
                                                 </span>
                                                 {zuweisung.position?.team ||
@@ -714,7 +707,7 @@ export default function MeineSchichten() {
                                               </p>
                                               {zuweisung.position?.language && (
                                                 <p>
-                                                  <span className="font-bold">
+                                                  <span className="font-semibold">
                                                     Sprache:{" "}
                                                   </span>
                                                   {zuweisung.position?.language}
@@ -732,15 +725,15 @@ export default function MeineSchichten() {
                                               </div>
                                               {zuweisung.position
                                                 ?.wegweiser && (
-                                                <div className="flex flex-col">
-                                                  <p className="font-semibold">
-                                                    Wegweiser:
-                                                  </p>
+                                                <p className="flex gap-2">
+                                                  <span className="font-semibold">
+                                                    Wo:
+                                                  </span>
                                                   {renderDetailsWithLineBreaks(
                                                     zuweisung.position
                                                       ?.wegweiser,
                                                   )}
-                                                </div>
+                                                </p>
                                               )}
                                               {zuweisung.position?.details &&
                                                 zuweisung.position?.details !==
@@ -757,43 +750,6 @@ export default function MeineSchichten() {
                                                     />
                                                   </div>
                                                 )}
-                                              {(() => {
-                                                const positionTeam = teams.find(
-                                                  (t) =>
-                                                    t.team ===
-                                                    zuweisung.position?.team,
-                                                );
-                                                if (
-                                                  !positionTeam ||
-                                                  !positionTeam.links ||
-                                                  positionTeam.links.length ===
-                                                    0
-                                                )
-                                                  return null;
-                                                return (
-                                                  <div className="flex flex-col">
-                                                    <p className="font-semibold">
-                                                      Wichtige Links (
-                                                      {positionTeam.team}):
-                                                    </p>
-                                                    <div className="flex flex-col gap-2">
-                                                      {positionTeam.links.map(
-                                                        (link, linkIndex) => (
-                                                          <a
-                                                            key={linkIndex}
-                                                            href={link.link}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="link link-primary"
-                                                          >
-                                                            {link.title}
-                                                          </a>
-                                                        ),
-                                                      )}
-                                                    </div>
-                                                  </div>
-                                                );
-                                              })()}
                                             </div>
                                           </div>
                                           <div className="p-4 flex justify-end gap-2 shrink-0">
@@ -832,11 +788,11 @@ export default function MeineSchichten() {
 
                     <div className="card-body flex flex-col gap-2">
                       <p>
-                        <span className="font-bold">Team: </span>
+                        <span className="font-semibold">Team: </span>
                         <span>{selectedMitarbeiter.team || "-"}</span>
                       </p>
                       <p>
-                        <span className="font-bold">Sprachsektor: </span>
+                        <span className="font-semibold">Sprachsektor: </span>
                         <span>
                           {selectedMitarbeiter.languages?.join(", ") || "-"}
                         </span>
@@ -889,9 +845,9 @@ export default function MeineSchichten() {
                             ),
                           )}
                           <p>
-                            <span className="font-bold">Info: </span>Wenn deine
-                            verfügbaren Zeiten nicht stimmen sollten, dann melde
-                            dich bitte bei deinem Hauptordner.
+                            <span className="font-semibold">Info: </span>Wenn
+                            deine verfügbaren Zeiten nicht stimmen sollten, dann
+                            melde dich bitte bei deinem Hauptordner.
                           </p>
                         </div>
                       ) : (
@@ -910,9 +866,9 @@ export default function MeineSchichten() {
                     </div>
                     <div className="card-body">
                       <p>
-                        <span className="font-bold">Info: </span>Wenn du einer
-                        dieser Schichten übernehmen möchtest dann melde dich
-                        bitte bei deinem Hauptordner
+                        <span className="font-semibold">Info: </span>Wenn du
+                        einer dieser Schichten übernehmen möchtest dann melde
+                        dich bitte bei deinem Hauptordner
                       </p>
                       <OffeneSchichtenKarten
                         positionenListe={positionenListe}

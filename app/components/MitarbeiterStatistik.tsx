@@ -1,17 +1,16 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import { StatisticCard } from "@/app/components/StatisticCard";
-import TeamFilter from "@/app/components/TeamFilter";
-import LanguageFilter from "@/app/components/LanguageFilter";
-import ClearFilterButton from "@/app/components/ClearFilterButton";
 
 import { WEEKDAYS_DISPLAY as weekdaysDisplayOrder } from "@/app/lib/weekdays";
 
 interface MitarbeiterStatistikProps {
   mitarbeiterListe: Mitarbeiter[];
   positionenListe: Position[];
+  teamFilter: string;
+  languageFilter: string;
 }
 
 interface FlattenedShift {
@@ -31,26 +30,25 @@ interface FlattenedShift {
 const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   mitarbeiterListe,
   positionenListe,
+  teamFilter,
+  languageFilter,
 }) => {
-  const [teamFilter, setTeamFilter] = useState<string>("");
-  const [sprachFilter, setSprachFilter] = useState<string>("");
-
   const filteredPositionen = useMemo(() => {
     return positionenListe.filter((pos) => {
       if (teamFilter && pos.team !== teamFilter) return false;
-      if (sprachFilter && pos.language !== sprachFilter) return false;
+      if (languageFilter && pos.language !== languageFilter) return false;
       return true;
     });
-  }, [positionenListe, teamFilter, sprachFilter]);
+  }, [positionenListe, teamFilter, languageFilter]);
 
   const filteredMitarbeiter = useMemo(() => {
     return mitarbeiterListe.filter((m) => {
       if (teamFilter && m.team !== teamFilter) return false;
-      if (sprachFilter && !(m.languages || []).includes(sprachFilter))
+      if (languageFilter && !(m.languages || []).includes(languageFilter))
         return false;
       return true;
     });
-  }, [mitarbeiterListe, teamFilter, sprachFilter]);
+  }, [mitarbeiterListe, teamFilter, languageFilter]);
 
   const allFlattenedShifts = useMemo(() => {
     const shifts: FlattenedShift[] = [];
@@ -290,24 +288,6 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 mb-4 items-center">
-        <div className="col-span-2 md:col-span-1 flex flex-row gap-2">
-          <ClearFilterButton
-            onClick={() => {
-              setTeamFilter("");
-              setSprachFilter("");
-            }}
-          />
-          <TeamFilter
-            filterValue={teamFilter}
-            onChange={setTeamFilter}
-            showUnassigned
-          />
-        </div>
-
-        <LanguageFilter filterValue={sprachFilter} onChange={setSprachFilter} />
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Bedarf und Team-Statistiken */}
         <StatisticCard

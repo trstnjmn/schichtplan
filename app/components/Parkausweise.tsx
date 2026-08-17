@@ -7,6 +7,7 @@ import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 import SortableTh from "@/app/components/SortableTh";
+import ViewToggle from "@/app/components/ViewToggle";
 import {
   useSortable,
   compareText,
@@ -24,8 +25,8 @@ interface ShiftInstance {
 
 interface ParkausweiseProps extends PositionenTableProps {
   viewMode: "grid" | "list";
+  onViewModeChange: (mode: "grid" | "list") => void;
   dayFilter: string | null;
-  onDayFilterChange: (value: string | null) => void;
   searchTermPosition: string;
   searchTermMitarbeiter: string;
 }
@@ -38,8 +39,8 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   searchTermPosition,
   searchTermMitarbeiter,
   viewMode,
+  onViewModeChange,
   dayFilter,
-  onDayFilterChange,
 }) => {
   const { settings } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -343,31 +344,14 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-4">
-        <button
-          className={`btn ${dayFilter === null ? "btn-primary" : "btn-outline"}`}
-          onClick={() => onDayFilterChange(null)}
-        >
-          Alle Tage
-        </button>
-        {(settings?.activeDays && settings.activeDays.length > 0
-          ? settings.activeDays
-          : [...weekdaysOrder]
-        ).map((day) => (
-          <button
-            key={day}
-            className={`btn ${dayFilter === day ? "btn-primary" : "btn-outline"}`}
-            onClick={() => onDayFilterChange(day)}
-          >
-            {day}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        <ViewToggle viewMode={viewMode} onChange={onViewModeChange} />
         {isAdmin && (
           <button
-            className="btn btn-primary col-span-2"
+            className="btn btn-primary"
             onClick={() => downloadTable("tsv")}
           >
-            Als Tabelle herunterladen
+            Tabelle herunterladen
           </button>
         )}
       </div>
