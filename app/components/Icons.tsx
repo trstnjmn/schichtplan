@@ -112,14 +112,14 @@ export const ExportIcon = () => {
 
 export const HeartIcon = () => (
   <span
-    className="icon-[tabler--heart-filled] size-6 text-red-500"
+    className="icon-[tabler--heart-filled] size-5 text-red-500"
     title="Als Favorit markiert"
   ></span>
 );
 
 export const HeartIconOutline = () => (
   <span
-    className="icon-[tabler--heart] size-6 text-white"
+    className="icon-[tabler--heart] size-5 text-white"
     title="Als Favorit markieren"
   ></span>
 );

@@ -59,10 +59,10 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
   }, [isOpen]);
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-xs">
+    <div ref={containerRef} className="relative w-full">
       <button
         type="button"
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-base-300 bg-base-100 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+        className="flex w-full items-center justify-between gap-2 rounded-lg border border-base-300 bg-base-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
         onClick={() => {
           setIsOpen((o) => !o);
           setSearchTerm("");
@@ -88,7 +88,7 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
           </div>
           <ul role="listbox" className="max-h-60 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm opacity-60">
+              <li className="px-3 py-2 opacity-60">
                 Keine Mitarbeiter gefunden.
               </li>
             ) : (
@@ -98,7 +98,7 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
                     type="button"
                     role="option"
                     aria-selected={value === m.mitarbeiterId}
-                    className={`w-full px-3 py-2 text-left text-sm hover:bg-base-200 ${
+                    className={`w-full px-3 py-2 text-left hover:bg-base-200 ${
                       value === m.mitarbeiterId ? "bg-primary/10" : ""
                     }`}
                     onClick={() => {
