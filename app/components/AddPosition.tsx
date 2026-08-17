@@ -196,7 +196,7 @@ const AddPosition = ({
         <div className="modal-header">
           <h1 className="modal-title">
             {initialPosition?.positionsId
-              ? "Position bearbeiten"
+              ? `Position ${position} bearbeiten`
               : "Neue Position hinzufügen"}
           </h1>
           <button
@@ -214,133 +214,142 @@ const AddPosition = ({
             onSubmit={handleSubmit}
             className="needs-validation peer grid gap-4"
           >
-            <div>
-              <input
-                type="text"
-                id="position"
-                className="input"
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-                placeholder="Position Name"
-                required
-              />
-            </div>
-            <div>
-              <input
-                type="text"
-                id="wegweiser"
-                className="input"
-                value={wegweiser}
-                onChange={(e) => setWegweiser(e.target.value)}
-                placeholder="Wegweiser"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-8 gap-4">
-              <div>
-                <select
-                  className="select select-bordered"
-                  onChange={(e) => handleAddDay(e.target.value)}
-                  value=""
-                >
-                  <option value="">Tag hinzufügen ...</option>
-                  {allDays
-                    .filter((day) => !tags.some((t) => t.tag === day))
-                    .map((day) => (
-                      <option key={day} value={day}>
-                        {day}
-                      </option>
-                    ))}
-                </select>
-              </div>
-              <div>
-                <select
-                  id="team"
-                  className="select"
-                  value={team}
-                  onChange={(e) => setTeam(e.target.value)}
-                >
-                  <option value="">Team auswählen ...</option>
-                  {teams.map((team) => (
-                    <option key={team.teamId} value={team.team}>
-                      {team.team}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <select
-                  id="language"
-                  className="select"
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                >
-                  <option value="">Sprachsektor wählen</option>
-                  {availableLanguages.length > 0 ? (
-                    availableLanguages.map((lang) => (
-                      <option key={lang} value={lang}>
-                        {lang}
-                      </option>
-                    ))
-                  ) : (
-                    <option value="" disabled>
-                      Keine Sprachen in den App-Einstellungen definiert
-                    </option>
-                  )}
-                </select>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-success bg-base-100"
-                  checked={funk}
-                  onChange={(e) => setFunk(e.target.checked)}
-                />
-                <label className="label-text">Funk</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary bg-base-100"
-                  checked={elder}
-                  onChange={(e) => setElder(e.target.checked)}
-                />
-                <label className="label-text">Ältester</label>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-secondary bg-base-100"
-                  checked={sitzplatz}
-                  onChange={(e) => setSitzplatz(e.target.checked)}
-                />
-                <label className="label-text">Dauerposition</label>
-              </div>
-            </div>
-            <div>
-              {tags.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  {tags
-                    .sort(
-                      (a, b) => allDays.indexOf(a.tag) - allDays.indexOf(b.tag),
-                    )
-                    .map((tagWithTimeSlots) => (
-                      <ShiftDivisionEditor
-                        key={tagWithTimeSlots.tag}
-                        dayWithTimeSlots={tagWithTimeSlots}
-                        onUpdate={handleUpdateTags}
-                        onRemove={handleRemoveTag}
+            <div className="grid md:grid-cols-2 grid-cols-1 gap-2">
+              <div className="col-span-1">
+                <div className="flex flex-col gap-2">
+                  <div>
+                    <input
+                      type="text"
+                      id="position"
+                      className="input"
+                      value={position}
+                      onChange={(e) => setPosition(e.target.value)}
+                      placeholder="Position Name"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <select
+                      id="team"
+                      className="select"
+                      value={team}
+                      onChange={(e) => setTeam(e.target.value)}
+                    >
+                      <option value="">Team auswählen ...</option>
+                      {teams.map((team) => (
+                        <option key={team.teamId} value={team.team}>
+                          {team.team}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <select
+                      id="language"
+                      className="select"
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value)}
+                    >
+                      <option value="">Sprachsektor wählen</option>
+                      {availableLanguages.length > 0 ? (
+                        availableLanguages.map((lang) => (
+                          <option key={lang} value={lang}>
+                            {lang}
+                          </option>
+                        ))
+                      ) : (
+                        <option value="" disabled>
+                          Keine Sprachen in den App-Einstellungen definiert
+                        </option>
+                      )}
+                    </select>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-success bg-base-100"
+                        checked={funk}
+                        onChange={(e) => setFunk(e.target.checked)}
                       />
-                    ))}
+                      <label className="label-text">Funk</label>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-secondary bg-base-100"
+                        checked={sitzplatz}
+                        onChange={(e) => setSitzplatz(e.target.checked)}
+                      />
+                      <label className="label-text">Dauerposition</label>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-primary bg-base-100"
+                        checked={elder}
+                        onChange={(e) => setElder(e.target.checked)}
+                      />
+                      <label className="label-text">Ältestenposition</label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <input
+                      type="text"
+                      id="wegweiser"
+                      className="input"
+                      value={wegweiser}
+                      onChange={(e) => setWegweiser(e.target.value)}
+                      placeholder="Wegweiser"
+                    />
+                  </div>
+                  <div>
+                    <ClientTipTap
+                      initialContent={details}
+                      onContentChange={(newContent) => setDetails(newContent)}
+                      placeholder="Information zur Position eingeben..."
+                    />
+                  </div>
                 </div>
-              )}
+              </div>
+              <div className="col-span-1 flex flex-col gap-1">
+                <div>
+                  <select
+                    className="select select-bordered"
+                    onChange={(e) => handleAddDay(e.target.value)}
+                    value=""
+                  >
+                    <option value="">Tag hinzufügen ...</option>
+                    {allDays
+                      .filter((day) => !tags.some((t) => t.tag === day))
+                      .map((day) => (
+                        <option key={day} value={day}>
+                          {day}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                {tags.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    {tags
+                      .sort(
+                        (a, b) =>
+                          allDays.indexOf(a.tag) - allDays.indexOf(b.tag),
+                      )
+                      .map((tagWithTimeSlots) => (
+                        <ShiftDivisionEditor
+                          key={tagWithTimeSlots.tag}
+                          dayWithTimeSlots={tagWithTimeSlots}
+                          onUpdate={handleUpdateTags}
+                          onRemove={handleRemoveTag}
+                        />
+                      ))}
+                  </div>
+                )}
+              </div>
             </div>
-            <div>
-              <ClientTipTap
-                initialContent={details}
-                onContentChange={(newContent) => setDetails(newContent)}
-                placeholder="Information zur Position eingeben..."
-              />
-            </div>
+
             <div className="modal-footer  p-0 mt-4">
               <button type="button" className="btn" onClick={onClose}>
                 Abbrechen
