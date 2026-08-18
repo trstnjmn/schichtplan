@@ -14,12 +14,14 @@ import Pagination from "@/app/components/Pagination";
 import { useData } from "@/app/lib/DataProvider";
 import { auth } from "@/app/lib/firebase";
 import AdminGate from "@/app/components/AdminGate";
+import { useI18n } from "@/app/lib/i18n";
 
 const ITEMS_PER_PAGE = 24;
 const FAVORITES_STORAGE_KEY = "favoriteMitarbeiterIds";
 const LANGUAGE_FILTER_STORAGE_KEY = "selectedLanguage";
 
 export default function Home() {
+  const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -209,7 +211,7 @@ export default function Home() {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
-        <p className="ml-2">Daten werden geladen...</p>
+        <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
   }
@@ -225,7 +227,7 @@ export default function Home() {
               search={{
                 value: searchTermMitarbeiter,
                 onChange: setSearchTermMitarbeiter,
-                placeholder: "Suchen…",
+                placeholder: t("employeeCard.searchPlaceholder"),
               }}
               team={{
                 value: teamFilterPositionen,
@@ -239,7 +241,7 @@ export default function Home() {
               }}
               checkboxes={[
                 {
-                  label: "Offene Schichten",
+                  label: t("filter.openShifts"),
                   checked: openPositions,
                   onChange: setOpenPositions,
                   checkboxClassName: "checkbox checkbox-error bg-base-100",
@@ -247,7 +249,7 @@ export default function Home() {
                 ...(isAdmin
                   ? [
                       {
-                        label: "Funkpositionen",
+                        label: t("filter.funkPositions"),
                         checked: filterFunkMitarbeiter,
                         onChange: setFilterFunkMitarbeiter,
                         checkboxClassName:
@@ -326,7 +328,7 @@ export default function Home() {
               {currentNonFavoritedMitarbeiter.length === 0 &&
                 favoritedMitarbeiter.length === 0 && (
                   <p className="col-span-full text-center">
-                    Keine Mitarbeiter gefunden, die den Kriterien entsprechen.
+                    {t("employeeCard.noEmployees")}
                   </p>
                 )}
             </div>
@@ -345,7 +347,7 @@ export default function Home() {
           <div className="flex justify-center items-center h-screen">
             <div className="alert alert-warning shadow-lg max-w-lg m-8">
               <div className="text-center text-2xl p-8">
-                <span>Der Schichtplan wurde noch nicht freigegeben</span>
+                <span>{t("common.planNotReleased")}</span>
               </div>
             </div>
           </div>

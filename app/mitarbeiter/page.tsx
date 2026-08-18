@@ -13,10 +13,12 @@ import ViewToggle from "@/app/components/ViewToggle";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { useData } from "@/app/lib/DataProvider";
 import AdminGate from "@/app/components/AdminGate";
+import { useI18n } from "@/app/lib/i18n";
 
 const ITEMS_PER_PAGE = 24;
 
 export default function MitarbeiterSeite() {
+  const { t } = useI18n();
   const { mitarbeiterListe: mitarbeiter, dataLoaded } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterExtraschicht, setFilterExtraschicht] = useState(false);
@@ -147,7 +149,7 @@ export default function MitarbeiterSeite() {
   const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
     if (mitarbeiterToDelete?.mitarbeiterId) {
       const confirmDelete = window.confirm(
-        `Möchten du den Mitarbeiter "${mitarbeiterToDelete.name}" wirklich löschen?`,
+        t("employee.deleteConfirm", { name: mitarbeiterToDelete.name }),
       );
       if (confirmDelete) {
         try {
@@ -202,7 +204,7 @@ export default function MitarbeiterSeite() {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
-        <p className="ml-2">Daten werden geladen...</p>
+        <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
   }
@@ -226,13 +228,13 @@ export default function MitarbeiterSeite() {
           }}
           checkboxes={[
             {
-              label: "Extraschicht",
+              label: t("filter.extraShift"),
               checked: filterExtraschicht,
               onChange: setFilterExtraschicht,
               checkboxClassName: "checkbox checkbox-secondary bg-base-100",
             },
             {
-              label: "Funkpositionen",
+              label: t("filter.funkPositions"),
               checked: filterFunk,
               onChange: setFilterFunk,
               checkboxClassName: "checkbox checkbox-success bg-base-100",
@@ -242,7 +244,7 @@ export default function MitarbeiterSeite() {
         <div className="flex flex-warp gap-2 pb-4">
           <ViewToggle viewMode={viewMode} onChange={setViewMode} />
           <button className="btn btn-primary" onClick={openModal}>
-            Mitarbeiter hinzufügen
+            {t("employee.addEmployee")}
           </button>
         </div>
 

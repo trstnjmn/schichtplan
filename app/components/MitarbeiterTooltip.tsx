@@ -4,6 +4,7 @@ import React from "react";
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import { ExtraSchichtIcon, FunkIcon } from "@/app/components/Icons";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
+import { useI18n } from "@/app/lib/i18n";
 
 interface AssignedShift {
   position: string;
@@ -23,6 +24,7 @@ export default function MitarbeiterTooltip({
   positions,
   assignments,
 }: MitarbeiterTooltipProps) {
+  const { t } = useI18n();
   const assignedShifts: AssignedShift[] = [];
 
   positions.forEach((pos) => {
@@ -66,14 +68,16 @@ export default function MitarbeiterTooltip({
       </div>
       {mitarbeiter.team && (
         <div className="mt-2">
-          <span className="font-bold mr-1">Team:</span>
+          <span className="font-bold mr-1">{t("myShifts.team")}</span>
           {mitarbeiter?.team} / {mitarbeiter?.languages}
         </div>
       )}
       {mitarbeiter.verfuegbareSchichten &&
         mitarbeiter.verfuegbareSchichten.length > 0 && (
           <div className="mt-2 border-t border-base-300 pt-2">
-            <div className="font-bold text-lg mb-1">Verfügbare Zeiten:</div>
+            <div className="font-bold text-lg mb-1">
+              {t("tooltip.availableTimes")}
+            </div>
             {[...mitarbeiter.verfuegbareSchichten]
               .sort((a, b) => weekdays.indexOf(a.tag) - weekdays.indexOf(b.tag))
               .map(
@@ -93,7 +97,7 @@ export default function MitarbeiterTooltip({
       {assignedShifts.length > 0 && (
         <div className="mt-2 border-t border-base-300 pt-2">
           <h3 className="font-bold text-lg mb-1">
-            Zugewiesene Schichten ({assignedShifts.length}):
+            {t("tooltip.assignedShifts", { count: assignedShifts.length })}
           </h3>
           {assignedShifts.map((shift, i) => (
             <div key={i}>
@@ -105,13 +109,13 @@ export default function MitarbeiterTooltip({
       )}
       {mitarbeiter.details && (
         <div className="text-gray-500 mt-2 border-t border-base-300 pt-2">
-          <span className="font-bold mr-1">Info:</span>
+          <span className="font-bold mr-1">{t("tooltip.info")}</span>
           {mitarbeiter.details}
         </div>
       )}
       {assignedShifts.length === 0 && (
         <div className="mt-2 border-t border-base-300 pt-2 text-gray-400">
-          Keine Schichten zugewiesen
+          {t("tooltip.noShiftsAssigned")}
         </div>
       )}
     </div>

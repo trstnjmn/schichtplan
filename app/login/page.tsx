@@ -10,8 +10,10 @@ import {
 } from "@firebase/auth";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useI18n } from "@/app/lib/i18n";
 
 export default function Login() {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -42,9 +44,7 @@ export default function Login() {
       router.push("/schichten");
     } catch (error) {
       console.error("Fehler bei der Anmeldung:", error);
-      setLoginError(
-        "Fehler bei der Anmeldung. Bitte überprüfe deine Zugangsdaten.",
-      );
+      setLoginError(t("login.loginError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -55,7 +55,7 @@ export default function Login() {
       <div className="lg:w-1/5 md:w-1/3">
         <div className="card w-full shadow-xl bg-base-100 p-4">
           <div className="card-header p-0">
-            <h2 className="card-title">Anmelden</h2>
+            <h2 className="card-title">{t("login.signIn")}</h2>
           </div>
           <div className="card-body p-0">
             <div className="divider my-0"></div>
@@ -65,7 +65,7 @@ export default function Login() {
             >
               <div>
                 <label className="label-text" htmlFor="userEmail">
-                  Email
+                  {t("login.email")}
                 </label>
                 <input
                   id="userEmail"
@@ -83,7 +83,7 @@ export default function Login() {
               </div>
               <div>
                 <label className="label-text" htmlFor="userPassword">
-                  Passwort
+                  {t("login.password")}
                 </label>
                 <div className="input">
                   <input
@@ -91,7 +91,7 @@ export default function Login() {
                     type={showPassword ? "text" : "password"}
                     className="grow"
                     value={password}
-                    placeholder="Passwort eingeben"
+                    placeholder={t("login.passwordPlaceholder")}
                     required
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -118,7 +118,7 @@ export default function Login() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                 />
                 <label className="label-text" htmlFor="defaultCheckbox1">
-                  Angemeldet bleiben
+                  {t("login.rememberMe")}
                 </label>
               </div>
 
@@ -133,16 +133,16 @@ export default function Login() {
                   {isSubmitting ? (
                     <>
                       <span className="loading loading-spinner"></span>
-                      Wird angemeldet...
+                      {t("login.loggingIn")}
                     </>
                   ) : (
-                    "Anmelden"
+                    t("login.signIn")
                   )}
                 </button>
               </div>
             </form>
             <Link href="/uebersicht/zeitstrahl" className="text-primary mt-4">
-              zurück
+              {t("common.back")}
             </Link>
           </div>
         </div>

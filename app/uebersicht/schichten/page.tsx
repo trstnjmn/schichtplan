@@ -7,8 +7,10 @@ import ViewToggle from "@/app/components/ViewToggle";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 
 export default function SchichtenPage() {
+  const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -119,7 +121,7 @@ export default function SchichtenPage() {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
-        <p className="ml-2">Daten werden geladen...</p>
+        <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
   }
@@ -128,14 +130,14 @@ export default function SchichtenPage() {
     <>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
-          <h2 className="text-2xl font-bold mb-2">Übersicht Schichten</h2>
+          <h2 className="text-2xl font-bold mb-2">{t("overview.shifts")}</h2>
           <FilterPanel
             storageKey="filterPanel:uebersicht-schichten"
             onClearFilters={handleClearFilters}
             search={{
               value: searchTermPositionen,
               onChange: setSearchTermPositionen,
-              placeholder: "Suche",
+              placeholder: t("common.search"),
             }}
             team={{
               value: teamFilterPositionen,
@@ -155,25 +157,25 @@ export default function SchichtenPage() {
             time={{ value: timeFilter, onChange: setTimeFilter }}
             checkboxes={[
               {
-                label: "Offene Schichten",
+                label: t("filter.openShifts"),
                 checked: showUnassignedOnly,
                 onChange: handleShowUnassignedOnlyChange,
                 checkboxClassName: "checkbox checkbox-error bg-base-100",
               },
               {
-                label: "Aktuelle Schichten",
+                label: t("filter.currentShifts"),
                 checked: showActiveOnly,
                 onChange: handleShowActiveOnlyChange,
                 checkboxClassName: "checkbox checkbox-success bg-base-100",
               },
               {
-                label: "Funkpositionen",
+                label: t("filter.funkPositions"),
                 checked: filterFunkPositionen,
                 onChange: setFilterFunkPositionen,
                 checkboxClassName: "checkbox checkbox-success bg-base-100",
               },
               {
-                label: "Dauerpositionen",
+                label: t("filter.longShift"),
                 checked: filterSitzplatzPositionen,
                 onChange: setFilterSitzplatzPositionen,
                 checkboxClassName: "checkbox checkbox-secondary bg-base-100",
@@ -195,7 +197,9 @@ export default function SchichtenPage() {
                     })
                   }
                 >
-                  {filterFavorit ? "Alle Schichten" : "Meine Schichten"}
+                  {filterFavorit
+                    ? t("overview.allShifts")
+                    : t("overview.myShifts")}
                 </button>
               )}
               <ViewToggle viewMode={viewMode} onChange={setViewMode} />
@@ -240,7 +244,7 @@ export default function SchichtenPage() {
                 }
               >
                 <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
-                Offen
+                {t("common.open")}
               </button>
             </div>
           )}
@@ -266,7 +270,7 @@ export default function SchichtenPage() {
         <div className="flex justify-center items-center h-screen">
           <div className="alert alert-warning shadow-lg max-w-lg m-8">
             <div className="text-center text-2xl p-8">
-              <span>Der Schichtplan wurde noch nicht freigegeben</span>
+              <span>{t("common.planNotReleased")}</span>
             </div>
           </div>
         </div>

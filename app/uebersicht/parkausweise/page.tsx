@@ -8,8 +8,10 @@ import { WEEKDAYS_DISPLAY } from "@/app/lib/weekdays";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 import AdminGate from "@/app/components/AdminGate";
+import { useI18n } from "@/app/lib/i18n";
 
 export default function ParkausweisePage() {
+  const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
   const [isAdmin, setIsAdmin] = useState(false);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
@@ -38,7 +40,7 @@ export default function ParkausweisePage() {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
-        <p className="ml-2">Daten werden geladen...</p>
+        <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
   }
@@ -89,7 +91,7 @@ export default function ParkausweisePage() {
           <div className="flex justify-center items-center h-screen">
             <div className="alert alert-warning shadow-lg max-w-lg m-8">
               <div className="text-center text-2xl p-8">
-                <span>Der Schichtplan wurde noch nicht freigegeben</span>
+                <span>{t("common.planNotReleased")}</span>
               </div>
             </div>
           </div>

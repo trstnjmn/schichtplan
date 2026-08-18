@@ -6,6 +6,7 @@ import { addDoc, collection } from "firebase/firestore";
 import { useData } from "@/app/lib/DataProvider";
 import { DayWithTimeSlots } from "@/app/lib/types";
 import { parse } from "papaparse";
+import { useI18n } from "@/app/lib/i18n";
 
 interface MitarbeiterCSVRow {
   Vorname?: string;
@@ -35,6 +36,7 @@ const timeSlotTypeMapping: {
 };
 
 const ImportCSVToFirebase = () => {
+  const { t } = useI18n();
   const { teams } = useData();
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
@@ -61,7 +63,7 @@ const ImportCSVToFirebase = () => {
 
   const handleImport = async () => {
     if (!csvFile) {
-      setUploadError("Bitte wähle eine TSV-Datei aus.");
+      setUploadError(t("settings.import.selectFile"));
       return;
     }
 
@@ -75,7 +77,7 @@ const ImportCSVToFirebase = () => {
       reader.onload = async (e) => {
         if (!e.target?.result) {
           console.error("Fehler beim Lesen der Datei: Kein Ergebnis erhalten.");
-          setUploadError("Fehler beim Lesen der Datei.");
+          setUploadError(t("settings.import.readError"));
           setUploading(false);
           return;
         }
@@ -92,7 +94,7 @@ const ImportCSVToFirebase = () => {
             .map((err) => `${err.message} (Reihe: ${err.row || "N/A"})`)
             .join("; ");
           setUploadError(
-            `Fehler beim Lesen der TSV-Datei: ${errorMessages}. Prüfe das Format und die Spaltennamen.`,
+            t("settings.import.tsvParseError", { errors: errorMessages }),
           );
           setUploading(false);
           return;
@@ -101,9 +103,7 @@ const ImportCSVToFirebase = () => {
         const data = result.data.filter((row) => row.Vorname || row.Nachname);
 
         if (data.length === 0) {
-          setUploadError(
-            "Die TSV-Datei enthält keine gültigen Mitarbeiterdaten oder die Header sind falsch.",
-          );
+          setUploadError(t("settings.import.invalidData"));
           setUploading(false);
           return;
         }
@@ -221,24 +221,24 @@ const ImportCSVToFirebase = () => {
           setUploadSuccess(true);
           setUploadError(
             failedUploads > 0
-              ? `${failedUploads} Upload(s) fehlgeschlagen.`
+              ? t("settings.import.uploadFailed", { count: failedUploads })
               : null,
           );
         } else {
-          setUploadError("Keine Mitarbeiterdaten erfolgreich importiert.");
+          setUploadError(t("settings.import.noDataImported"));
         }
       };
 
       reader.onerror = () => {
         console.error("Fehler beim Lesen der Datei.");
-        setUploadError("Fehler beim Lesen der Datei.");
+        setUploadError(t("settings.import.readError"));
         setUploading(false);
       };
 
       reader.readAsText(csvFile);
     } catch (error: unknown) {
       console.error("Fehler beim Importieren in Firebase:", error);
-      setUploadError("Fehler beim Importieren der Daten.");
+      setUploadError(t("settings.import.importError"));
       setUploading(false);
     }
   };
@@ -246,23 +246,24 @@ const ImportCSVToFirebase = () => {
   return (
     <>
       <div className="card-header p-0">
-        <h2 className="card-title">Mitarbeiter per TSV importieren</h2>
+        <h2 className="card-title">{t("settings.import.mitarbeiterTitle")}</h2>
       </div>
       <div className="card-body p-0">
         <div className="divider my-0"></div>
-        <p>Importiere Mitarbeiter als TSV-Datei.</p>
+        <p>{t("settings.import.mitarbeiterDesc")}</p>
         {teams.length === 0 && !uploading && !uploadSuccess && (
           <p className="text-orange-500 mt-2">
-            Hinweis: Es wurden keine Teams in der Datenbank gefunden.
-            Mitarbeiter werden mit dem Teamnamen aus der TSV-Datei importiert,
-            aber es gibt keine entsprechenden Team-Dokumente in Firebase.
+            {t("settings.import.noTeamsWarning")}
           </p>
         )}
         {uploadSuccess && (
-          <p className="text-green-500">Daten erfolgreich importiert!</p>
+          <p className="text-green-500">{t("settings.import.success")}</p>
         )}
         {uploadError && (
-          <p className="text-red-500">Fehler beim Importieren: {uploadError}</p>
+          <p className="text-red-500">
+            {t("settings.import.importErrorPrefix")}
+            {uploadError}
+          </p>
         )}
       </div>
       <div className="card-action flex-col flex gap-2">
@@ -283,10 +284,10 @@ const ImportCSVToFirebase = () => {
           {uploading ? (
             <>
               <span className="loading loading-spinner loading-sm"></span>
-              Importiere...
+              {t("settings.import.importing")}
             </>
           ) : (
-            "Importieren"
+            t("settings.import.importButton")
           )}
         </button>
       </div>

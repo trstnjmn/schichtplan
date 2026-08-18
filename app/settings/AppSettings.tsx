@@ -15,10 +15,12 @@ import { AppSettings as AppSettingsType } from "@/app/lib/types";
 import { useRouter } from "next/navigation";
 import { TrashIcon, EditIcon } from "@/app/components/Icons";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
+import { useI18n } from "@/app/lib/i18n";
 
 const settingsDocId = "app_settings";
 
 export default function AppSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<AppSettingsType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [newLanguage, setNewLanguage] = useState("");
@@ -282,13 +284,15 @@ export default function AppSettings() {
   };
 
   if (isLoading) {
-    return <div className="text-center p-4">Lade Einstellungen...</div>;
+    return (
+      <div className="text-center p-4">{t("settings.loadingSettings")}</div>
+    );
   }
 
   if (!settings) {
     return (
       <div className="text-center p-4 text-error">
-        Fehler beim Laden der Einstellungen.
+        {t("error.loadingSettings")}
       </div>
     );
   }
@@ -296,11 +300,11 @@ export default function AppSettings() {
   const getStatusMessage = () => {
     switch (saveStatus) {
       case "saving":
-        return <span className="text-info">Speichert...</span>;
+        return <span className="text-info">{t("settings.saving")}</span>;
       case "saved":
-        return <span className="text-success">Gespeichert!</span>;
+        return <span className="text-success">{t("settings.saved")}</span>;
       case "error":
-        return <span className="text-error">Fehler!</span>;
+        return <span className="text-error">{t("common.error")}!</span>;
       default:
         return null;
     }
@@ -310,29 +314,23 @@ export default function AppSettings() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Allgemeine Einstellungen</h2>
+          <h2 className="card-title text-lg mb-4">{t("settings.appName")}</h2>
           <div className="flex items-center justify-between gap-2 mb-2">
-            <label className="label-text w-32">App-Name:</label>
             <input
               type="text"
               id="appName"
               name="appName"
-              className="input input-bordered w-full max-w-xs"
+              className="input input-bordered w-full"
               value={settings.appName}
               onChange={handleInputChange}
-              placeholder="Name der App"
+              placeholder={t("settings.appNamePlaceholder")}
             />
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <label className="label-text">Parkausweis-Limit:</label>
-            <input
-              type="time"
-              name="parkausweisLimit"
-              className="input input-bordered w-full max-w-[140px]"
-              value={settings.parkausweisLimit || "08:30"}
-              onChange={handleInputChange}
-            />
-          </div>
+          <div className="mt-2 text-sm">{getStatusMessage()}</div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">{t("settings.appName")}</h2>
           <div className="flex items-center gap-2 mb-2">
             <input
               type="checkbox"
@@ -341,32 +339,33 @@ export default function AppSettings() {
               checked={settings.active}
               onChange={handleInputChange}
             />
-            <label className="label-text">
-              App aktivieren (für alle Benutzer sichtbar)
-            </label>
+            <label className="label-text">{t("settings.activateApp")}</label>
           </div>
-          <div className="mt-2 text-sm">{getStatusMessage()}</div>
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Zugangs-Passwort</h2>
+          <h2 className="card-title text-lg mb-4">{t("settings.password")}</h2>
           <p className="text-sm text-gray-500 mb-3">
-            Das Passwort, das Benutzer beim Betreten der App eingeben müssen.
+            {t("settings.passwordDesc")}
           </p>
           <div className="flex items-center justify-between gap-2 mb-3">
-            <label className="label-text w-32">Passwort:</label>
+            <label className="label-text w-32">
+              {t("settings.passwordLabel")}
+            </label>
             <input
               type="text"
               name="appPassword"
               className="input input-bordered w-full max-w-xs font-mono"
               value={settings.appPassword || ""}
               onChange={handleInputChange}
-              placeholder="Passwort festlegen"
+              placeholder={t("settings.passwordPlaceholder")}
             />
           </div>
           {settings.appPassword && (
             <div className="mt-2">
-              <p className="text-sm text-gray-500 mb-1">Freigabe-Link:</p>
+              <p className="text-sm text-gray-500 mb-1">
+                {t("settings.shareLink")}
+              </p>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -386,25 +385,28 @@ export default function AppSettings() {
                     navigator.clipboard.writeText(url);
                   }}
                 >
-                  Kopieren
+                  {t("common.copy")}
                 </button>
               </div>
               <p className="text-xs text-gray-400 mt-1">
-                Wer diesen Link öffnet, wird direkt eingeloggt.
+                {t("settings.shareLinkDesc")}
               </p>
             </div>
           )}
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Aktiver Zeitraum</h2>
+          <h2 className="card-title text-lg mb-4">
+            {t("settings.activePeriod")}
+          </h2>
           <p className="text-sm text-gray-500 mb-3">
-            Nur innerhalb dieses Zeitraums werden aktive Schichten farbig
-            hervorgehoben.
+            {t("settings.activePeriodDesc")}
           </p>
           <div className="flex flex-wrap gap-4">
             <div className="flex flex-col gap-1">
-              <label className="label-text font-semibold">Von</label>
+              <label className="label-text font-semibold">
+                {t("settings.from")}
+              </label>
               <input
                 type="date"
                 className="input input-bordered"
@@ -417,7 +419,9 @@ export default function AppSettings() {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="label-text font-semibold">Bis</label>
+              <label className="label-text font-semibold">
+                {t("settings.to")}
+              </label>
               <input
                 type="date"
                 className="input input-bordered"
@@ -433,10 +437,25 @@ export default function AppSettings() {
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Aktive Tage</h2>
+          <h2 className="card-title text-lg mb-4">{t("settings.general")}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <label className="label-text">{t("settings.parkingLimit")}</label>
+            <input
+              type="time"
+              name="parkausweisLimit"
+              className="input input-bordered w-full max-w-[140px]"
+              value={settings.parkausweisLimit || "08:30"}
+              onChange={handleInputChange}
+            />
+          </div>
+        </div>
+
+        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
+          <h2 className="card-title text-lg mb-4">
+            {t("settings.activeDays")}
+          </h2>
           <p className="text-sm text-gray-500 mb-3">
-            Wähle aus, an welchen Tagen der Schichtplan angezeigt und aktiv sein
-            soll.
+            {t("settings.activeDaysDesc")}
           </p>
           <div className="flex flex-wrap gap-2">
             {weekdays.map((day) => (
@@ -468,7 +487,7 @@ export default function AppSettings() {
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Sprachen</h2>
+          <h2 className="card-title text-lg mb-4">{t("settings.languages")}</h2>
           <div className="flex flex-wrap gap-2 mb-4 items-center">
             <input
               type="text"
@@ -477,8 +496,8 @@ export default function AppSettings() {
               onChange={(e) => setNewLanguage(e.target.value)}
               placeholder={
                 editingLanguageIndex !== null
-                  ? "Sprache bearbeiten"
-                  : "Neue Sprache hinzufügen"
+                  ? t("settings.editLanguage")
+                  : t("settings.newLanguagePlaceholder")
               }
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -493,7 +512,9 @@ export default function AppSettings() {
                 className="btn btn-primary"
                 onClick={handleAddOrUpdateLanguage}
               >
-                {editingLanguageIndex !== null ? "Speichern" : "Hinzufügen"}
+                {editingLanguageIndex !== null
+                  ? t("common.save")
+                  : t("common.add")}
               </button>
               {editingLanguageIndex !== null && (
                 <button
@@ -501,7 +522,7 @@ export default function AppSettings() {
                   className="btn btn-ghost"
                   onClick={handleCancelEditLanguage}
                 >
-                  Abbrechen
+                  {t("common.cancel")}
                 </button>
               )}
             </div>
@@ -519,8 +540,8 @@ export default function AppSettings() {
                       type="button"
                       onClick={() => handleEditLanguage(index)}
                       className="btn btn-text btn-xs p-0"
-                      aria-label="Sprache bearbeiten"
-                      title="Sprache bearbeiten"
+                      aria-label={t("settings.editLanguage")}
+                      title={t("settings.editLanguage")}
                     >
                       <EditIcon />
                     </button>
@@ -528,8 +549,8 @@ export default function AppSettings() {
                       type="button"
                       onClick={() => handleRemoveLanguage(lang)}
                       className="btn btn-text text-error btn-xs p-0"
-                      aria-label="Sprache löschen"
-                      title="Sprache löschen"
+                      aria-label={t("settings.deleteLanguage")}
+                      title={t("settings.deleteLanguage")}
                     >
                       <TrashIcon />
                     </button>
@@ -538,21 +559,21 @@ export default function AppSettings() {
               ))
             ) : (
               <span className="text-sm text-gray-500 italic">
-                Noch keine Sprachen hinzugefügt.
+                {t("settings.noLanguages")}
               </span>
             )}
           </div>
         </div>
 
         <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">Links</h2>
+          <h2 className="card-title text-lg mb-4">{t("settings.links")}</h2>
           <div className="flex flex-wrap gap-2 mb-4 items-center">
             <input
               type="text"
               className="input input-bordered"
               value={newLinkTitle}
               onChange={(e) => setNewLinkTitle(e.target.value)}
-              placeholder="Titel"
+              placeholder={t("settings.titlePlaceholder")}
             />
             <input
               type="url"
@@ -573,7 +594,7 @@ export default function AppSettings() {
                 className="btn btn-primary"
                 onClick={handleAddOrUpdateLink}
               >
-                {editingLinkIndex !== null ? "Speichern" : "Hinzufügen"}
+                {editingLinkIndex !== null ? t("common.save") : t("common.add")}
               </button>
               {editingLinkIndex !== null && (
                 <button
@@ -581,7 +602,7 @@ export default function AppSettings() {
                   className="btn btn-ghost"
                   onClick={handleCancelEditLink}
                 >
-                  Abbrechen
+                  {t("common.cancel")}
                 </button>
               )}
             </div>
@@ -599,8 +620,8 @@ export default function AppSettings() {
                       type="button"
                       onClick={() => handleEditLink(index)}
                       className="btn btn-text btn-sm p-0"
-                      aria-label="Link bearbeiten"
-                      title="Link bearbeiten"
+                      aria-label={t("settings.editLink")}
+                      title={t("settings.editLink")}
                     >
                       <EditIcon />
                     </button>
@@ -608,8 +629,8 @@ export default function AppSettings() {
                       type="button"
                       onClick={() => handleRemoveLink(index)}
                       className="btn btn-text text-error btn-sm p-0"
-                      aria-label="Link löschen"
-                      title="Link löschen"
+                      aria-label={t("settings.deleteLink")}
+                      title={t("settings.deleteLink")}
                     >
                       <TrashIcon />
                     </button>
@@ -618,7 +639,7 @@ export default function AppSettings() {
               ))
             ) : (
               <span className="text-sm text-gray-500 italic">
-                Noch keine Links hinzugefügt.
+                {t("settings.noLinks")}
               </span>
             )}
           </div>

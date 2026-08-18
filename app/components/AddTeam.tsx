@@ -13,6 +13,7 @@ import {
   where,
 } from "firebase/firestore";
 import { TrashIcon } from "@/app/components/Icons";
+import { useI18n } from "@/app/lib/i18n";
 
 interface AddTeamProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ const AddTeam = ({
   onTeamAdded,
   onTeamUpdated,
 }: AddTeamProps) => {
+  const { t } = useI18n();
   const [teamName, setTeamName] = useState("");
   const [links, setLinks] = useState<Link[]>([]);
   const [newLinkTitle, setNewLinkTitle] = useState("");
@@ -151,8 +153,8 @@ const AddTeam = ({
         <div className="modal-header">
           <h1 className="modal-title">
             {initialData
-              ? `Team ${teamName} bearbeiten`
-              : "Neues Team hinzufügen"}
+              ? t("teams.editTitle", { name: teamName })
+              : t("teams.addTitle")}
           </h1>
           <button
             type="button"
@@ -171,7 +173,7 @@ const AddTeam = ({
           >
             <div>
               <label htmlFor="teamName" className="label-text">
-                Teamname:
+                {t("teams.nameLabel")}
               </label>
               <input
                 type="text"
@@ -179,13 +181,13 @@ const AddTeam = ({
                 className="input"
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
-                placeholder="Teamname eingeben"
+                placeholder={t("teams.namePlaceholder")}
                 required
               />
             </div>
             <div>
               <label htmlFor="color" className="label-text">
-                Teamfarbe:
+                {t("teams.colorLabel")}
               </label>
               <div className="flex gap-2 mt-2">
                 <input
@@ -193,20 +195,22 @@ const AddTeam = ({
                   className="w-32 h-10 cursor-pointer"
                   value={color || "#000000"}
                   onChange={(e) => setColor(e.target.value)}
-                  title="Farbe für Link wählen"
+                  title={t("teams.colorTitle")}
                 />
                 <input
                   type="text"
                   className="input"
                   value={color}
                   onChange={(e) => setColor(e.target.value)}
-                  placeholder="Farbe (z.B. #FF0000)"
+                  placeholder={t("teams.colorPlaceholder")}
                 />
               </div>
             </div>
 
             <div>
-              <label className="label-text">Wichtige Links:</label>
+              <label className="label-text">
+                {t("teams.importantLinksLabel")}
+              </label>
               {links.map((link, index) => (
                 <div
                   key={link.link + link.title + index}
@@ -235,21 +239,21 @@ const AddTeam = ({
                   className="input"
                   value={newLinkTitle}
                   onChange={(e) => setNewLinkTitle(e.target.value)}
-                  placeholder="Link-Titel"
+                  placeholder={t("teams.linkTitlePlaceholder")}
                 />
                 <input
                   type="url"
                   className="input"
                   value={newLinkUrl}
                   onChange={(e) => setNewLinkUrl(e.target.value)}
-                  placeholder="Link-URL"
+                  placeholder={t("teams.linkUrlPlaceholder")}
                 />
                 <button
                   type="button"
                   className="btn btn-accent"
                   onClick={handleAddLink}
                 >
-                  Link hinzufügen
+                  {t("teams.addLink")}
                 </button>
               </div>
             </div>
@@ -262,11 +266,11 @@ const AddTeam = ({
                   onClose();
                   setTeamName("");
                   setLinks([]);
-                  setNewLinkTitle(""); // Zustand zurücksetzen
-                  setNewLinkUrl(""); // Zustand zurücksetzen
+                  setNewLinkTitle("");
+                  setNewLinkUrl("");
                 }}
               >
-                Abbrechen
+                {t("common.cancel")}
               </button>
               <button
                 type="submit"
@@ -276,10 +280,10 @@ const AddTeam = ({
                 {isSubmitting ? (
                   <>
                     <span className="loading loading-spinner"></span>
-                    Speichern...
+                    {t("common.saving")}
                   </>
                 ) : (
-                  "Speichern"
+                  t("common.save")
                 )}
               </button>
             </div>
