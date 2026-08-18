@@ -7,15 +7,29 @@ export function useSortable() {
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   const toggleSort = useCallback((key: string) => {
-    setSortKey((prev) => {
-      if (prev === key) {
-        setSortDirection((dir) => (dir === "asc" ? "desc" : "asc"));
-      } else {
-        setSortDirection("asc");
+    setSortKey((prevKey) => {
+      if (prevKey === key) {
+        // Gleicher Key: Richtungswechsel auslösen
+        setSortDirection((prevDir) => (prevDir === "asc" ? "desc" : "asc"));
+        return key;
       }
+      // Neuer Key: Richtung auf "asc" zurücksetzen
+      setSortDirection("asc");
       return key;
     });
   }, []);
+
+  // Besser noch: Komplett ohne geschachtelte Setter-Aufrufe
+  /*
+    const toggleSort = useCallback((key: string) => {
+      if (sortKey === key) {
+        setSortDirection((dir) => (dir === "asc" ? "desc" : "asc"));
+      } else {
+        setSortKey(key);
+        setSortDirection("asc");
+      }
+    }, [sortKey]);
+    */
 
   const getSorted = useCallback(
     <T>(list: T[], compare: (a: T, b: T) => number): T[] => {

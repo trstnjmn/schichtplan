@@ -1064,7 +1064,7 @@ export default function ZuweisungsSeite() {
         />
 
         {teamsWithItems.length > 0 && (
-          <div className="flex flex-wrap gap-3 py-2 sticky top-0 z-20 bg-base-200 print-hide">
+          <div className="flex flex-wrap gap-3 py-2 sticky top-16 z-20 bg-base-200/95 backdrop-blur-sm print-hide">
             <button className="btn btn-primary" onClick={handleOpenModal}>
               {t("position.newPosition")}
             </button>
@@ -1175,7 +1175,7 @@ export default function ZuweisungsSeite() {
                       if (el) scrollContainerRefs.current.set(day, el);
                       else scrollContainerRefs.current.delete(day);
                     }}
-                    className="overflow-x-auto print:overflow-visible relative max-w-full"
+                    className="table-x-scroll print:overflow-visible relative max-w-full"
                     onMouseDown={(e) => {
                       if (e.button !== 1) return;
                       e.preventDefault();

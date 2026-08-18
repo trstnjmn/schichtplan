@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
 import { auth } from "@/app/lib/firebase";
@@ -17,6 +17,8 @@ export default function Header() {
   const [isLoading, setIsLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -25,6 +27,27 @@ export default function Header() {
       setIsLoading(false);
     });
     return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const update = () => {
+      document.documentElement.style.setProperty(
+        "--header-h",
+        `${el.getBoundingClientRect().height}px`,
+      );
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   const toggleDrawer = () => {
@@ -97,7 +120,14 @@ export default function Header() {
 
   return (
     <>
-      <nav className="navbar rounded-box shadow-base-300/20 shadow-sm items-center relative z-30">
+      <nav
+        ref={navRef}
+        className={`navbar items-center sticky top-0 z-30 transition-all duration-200 ${
+          scrolled
+            ? "bg-base-100/80 backdrop-blur-md shadow-sm"
+            : "bg-base-100 shadow-base-300/20 shadow-sm"
+        }`}
+      >
         <div className="navbar-start items-center">
           <Link
             className="link text-base-content hover:text-primary text-xl font-bold no-underline"
