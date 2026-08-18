@@ -14,7 +14,6 @@ import {
   getDocs,
 } from "firebase/firestore";
 import AddTeam from "@/app/components/AddTeam";
-import { EditIcon, TrashIcon } from "@/app/components/Icons";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function TeamsList() {
@@ -162,40 +161,50 @@ export default function TeamsList() {
           </div>
         ) : teams.length > 0 ? (
           teams.map((team) => (
-            <div key={team.teamId} className="card bg-base-100 shadow-xl p-4">
-              <div className="flex items-center justify-between gap-2 p-0">
-                <h2 className="card-title">
-                  <span className="font-base">{t("teams.teamLabel")}</span>
-                  {team.team}
-                </h2>
-                <div className="flex items-center gap-1">
-                  <button
-                    className="btn btn-text"
-                    aria-label={t("teams.editTeam")}
-                    title={t("teams.editTeam")}
-                    onClick={() => handleEdit(team)}
-                  >
-                    <EditIcon />
-                  </button>
-                  <button
-                    className="btn btn-text text-error"
-                    aria-label={t("teams.deleteTeam")}
-                    title={t("teams.deleteTeam")}
-                    onClick={() => handleDelete(team)}
-                  >
-                    <TrashIcon />
-                  </button>
+            <div
+              key={team.teamId}
+              className="card border-2"
+              style={{ borderColor: team.color || "#000000" }}
+            >
+              <div className="card-header">
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className="card-title">
+                    <span className="font-base">{t("teams.teamLabel")}</span>
+                    {team.team}
+                  </h5>
+                  <div className="flex items-center gap-1">
+                    <button
+                      className="btn btn-text p-1"
+                      aria-label={t("teams.editTeam")}
+                      title={t("teams.editTeam")}
+                      onClick={() => handleEdit(team)}
+                    >
+                      <span
+                        className="icon-[tabler--pencil] size-6"
+                        title={t("teams.editTeam")}
+                      ></span>
+                    </button>
+                    <button
+                      className="btn btn-text text-error p-1"
+                      aria-label={t("teams.deleteTeam")}
+                      title={t("teams.deleteTeam")}
+                      onClick={() => handleDelete(team)}
+                    >
+                      <span
+                        className="icon-[tabler--trash] size-6"
+                        title={t("teams.deleteTeam")}
+                      ></span>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div className="card-body p-0">
+              <div className="card-body">
                 <div
                   className="h-1 w-full rounded-lg"
                   style={{ backgroundColor: team.color || "#000000" }}
                 ></div>
                 <div>
-                  <p className="font-semibold text-sm mb-1">
-                    {t("teams.linksLabel")}
-                  </p>
+                  <p className="font-semibold mb-1">{t("teams.linksLabel")}</p>
                   {team.links && team.links.length > 0 ? (
                     <div className="flex flex-col gap-1">
                       {team.links.map((link, index) => (
@@ -207,7 +216,6 @@ export default function TeamsList() {
                           className="link link-hover link-primary truncate"
                           title={link.link}
                         >
-                          <span className="icon-[tabler--link] mr-1"></span>
                           {link.title}
                         </a>
                       ))}

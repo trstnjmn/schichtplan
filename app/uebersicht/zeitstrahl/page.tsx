@@ -685,13 +685,13 @@ export default function ZeitstrahlPage() {
                 label: t("filter.funk"),
                 checked: filterFunkPositionen,
                 onChange: setFilterFunkPositionen,
-                checkboxClassName: "checkbox checkbox-success bg-base-100",
+                checkboxClassName: "checkbox-success",
               },
               {
                 label: t("filter.longShift"),
                 checked: filterSitzplatzPositionen,
                 onChange: setFilterSitzplatzPositionen,
-                checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+                checkboxClassName: "checkbox-secondary",
               },
               {
                 label: t("filter.openShifts"),
@@ -700,7 +700,7 @@ export default function ZeitstrahlPage() {
                   setFilterOffeneSchichten(v);
                   if (v) setFilterFavorit(false);
                 },
-                checkboxClassName: "checkbox checkbox-error bg-base-100",
+                checkboxClassName: "checkbox-error",
               },
             ].filter(
               (cb) => !(filterFavorit && cb.label === t("filter.openShifts")),

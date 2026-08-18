@@ -244,7 +244,7 @@ export default function Home() {
                   label: t("filter.openShifts"),
                   checked: openPositions,
                   onChange: setOpenPositions,
-                  checkboxClassName: "checkbox checkbox-error bg-base-100",
+                  checkboxClassName: "checkbox-error",
                 },
                 ...(isAdmin
                   ? [
@@ -252,8 +252,7 @@ export default function Home() {
                         label: t("filter.funkPositions"),
                         checked: filterFunkMitarbeiter,
                         onChange: setFilterFunkMitarbeiter,
-                        checkboxClassName:
-                          "checkbox checkbox-success bg-base-100",
+                        checkboxClassName: "checkbox-success",
                       },
                     ]
                   : []),

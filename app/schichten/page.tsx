@@ -1040,25 +1040,25 @@ export default function ZuweisungsSeite() {
               label: t("filter.funk"),
               checked: filterFunkPositionen,
               onChange: setFilterFunkPositionen,
-              checkboxClassName: "checkbox checkbox-success bg-base-100",
+              checkboxClassName: "switch-success",
             },
             {
               label: t("filter.elder"),
               checked: filterElderPositionen,
               onChange: setFilterElderPositionen,
-              checkboxClassName: "checkbox checkbox-primary bg-base-100",
+              checkboxClassName: "switch-primary",
             },
             {
               label: t("filter.longShift"),
               checked: filterSitzplatzPositionen,
               onChange: setFilterSitzplatzPositionen,
-              checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+              checkboxClassName: "switch-secondary",
             },
             {
               label: t("filter.openShifts"),
               checked: filterOffeneSchichten,
               onChange: setFilterOffeneSchichten,
-              checkboxClassName: "checkbox checkbox-error bg-base-100",
+              checkboxClassName: "switch-error",
             },
           ]}
         />

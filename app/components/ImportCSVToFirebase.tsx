@@ -244,12 +244,11 @@ const ImportCSVToFirebase = () => {
   };
 
   return (
-    <>
-      <div className="card-header p-0">
+    <div className="card">
+      <div className="card-body">
         <h2 className="card-title">{t("settings.import.mitarbeiterTitle")}</h2>
       </div>
-      <div className="card-body p-0">
-        <div className="divider my-0"></div>
+      <div className="card-body">
         <p>{t("settings.import.mitarbeiterDesc")}</p>
         {teams.length === 0 && !uploading && !uploadSuccess && (
           <p className="text-orange-500 mt-2">
@@ -265,9 +264,7 @@ const ImportCSVToFirebase = () => {
             {uploadError}
           </p>
         )}
-      </div>
-      <div className="card-action flex-col flex gap-2">
-        <div>
+        <div className="card-actions flex flex-col gap-2">
           <input
             type="file"
             className="input"
@@ -275,23 +272,23 @@ const ImportCSVToFirebase = () => {
             accept=".csv, .tsv"
             onChange={handleFileChange}
           />
+          <button
+            className="btn btn-primary w-full"
+            onClick={handleImport}
+            disabled={uploading || !csvFile}
+          >
+            {uploading ? (
+              <>
+                <span className="loading loading-spinner loading-sm"></span>
+                {t("settings.import.importing")}
+              </>
+            ) : (
+              t("settings.import.importButton")
+            )}
+          </button>
         </div>
-        <button
-          className="btn btn-primary"
-          onClick={handleImport}
-          disabled={uploading || !csvFile}
-        >
-          {uploading ? (
-            <>
-              <span className="loading loading-spinner loading-sm"></span>
-              {t("settings.import.importing")}
-            </>
-          ) : (
-            t("settings.import.importButton")
-          )}
-        </button>
       </div>
-    </>
+    </div>
   );
 };
 

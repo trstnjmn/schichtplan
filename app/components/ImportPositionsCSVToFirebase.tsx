@@ -233,12 +233,11 @@ const ImportPositionsCSVToFirebase = () => {
   };
 
   return (
-    <>
-      <div className="card-header p-0">
+    <div className="card">
+      <div className="card-header">
         <h2 className="card-title">{t("settings.import.positionenTitle")}</h2>
       </div>
-      <div className="card-body p-0">
-        <div className="divider my-0"></div>
+      <div className="card-body">
         <p>{t("settings.import.positionenDesc")}</p>
         {!teams.length && !uploading && (
           <p className="text-red-500">{t("settings.import.loadingTeams")}</p>
@@ -255,9 +254,7 @@ const ImportPositionsCSVToFirebase = () => {
             {uploadError}
           </p>
         )}
-      </div>
-      <div className="card-action flex-col flex gap-2">
-        <div>
+        <div className="card-action flex flex-col gap-2">
           <input
             type="file"
             className="input w-full"
@@ -265,24 +262,24 @@ const ImportPositionsCSVToFirebase = () => {
             accept=".csv, .tsv"
             onChange={handleFileChange}
           />
+          <button
+            className="btn btn-primary"
+            onClick={handleImport}
+            disabled={uploading || !csvFile || teams.length === 0}
+          >
+            <span className="icon-[tabler--upload] size-4 shrink-0"></span>
+            {uploading ? (
+              <>
+                <span className="loading loading-spinner loading-sm"></span>
+                {t("settings.import.importing")}
+              </>
+            ) : (
+              t("settings.import.importButton")
+            )}
+          </button>
         </div>
-        <button
-          className="btn btn-primary"
-          onClick={handleImport}
-          disabled={uploading || !csvFile || teams.length === 0}
-        >
-          <span className="icon-[tabler--upload] size-4 shrink-0"></span>
-          {uploading ? (
-            <>
-              <span className="loading loading-spinner loading-sm"></span>
-              {t("settings.import.importing")}
-            </>
-          ) : (
-            t("settings.import.importButton")
-          )}
-        </button>
       </div>
-    </>
+    </div>
   );
 };
 
