@@ -60,7 +60,7 @@ export default function Header() {
 
   const getLinkClasses = (href: string) => {
     const isActive = href === pathname || (href === "/" && pathname === "/");
-    return `${isActive ? "text-primary font-bold" : ""}`;
+    return `btn btn-text btn-outline btn-primary ${isActive ? "text-primary font-bold" : ""}`;
   };
 
   const appActive = settings?.active || false;

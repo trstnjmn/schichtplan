@@ -571,35 +571,35 @@ export default function MeineSchichten() {
                                       <div className="card-body flex flex-col gap-2">
                                         <div className="flex flex-wrap gap-2.5 items-center">
                                           {zuweisung.position?.sitzplatz && (
-                                            <span className="badge badge-accent">
+                                            <span className="badge badge-lg badge-accent">
                                               {t("myShifts.longShift")}
                                             </span>
                                           )}
                                           {zuweisung.position?.funk && (
-                                            <span className="badge badge-success">
+                                            <span className="badge badge-lg badge-success">
                                               {t("filter.funk")}
                                             </span>
                                           )}
                                           {isFirstOnPosition &&
                                             isLastOnPosition && (
-                                              <span className="badge badge-primary">
+                                              <span className="badge badge-lg badge-primary">
                                                 {t("myShifts.soleShift")}
                                               </span>
                                             )}
                                           {isFirstOnPosition &&
                                             !isLastOnPosition && (
-                                              <span className="badge badge-primary">
+                                              <span className="badge badge-lg badge-primary">
                                                 {t("myShifts.firstShift")}
                                               </span>
                                             )}
                                           {isLastOnPosition &&
                                             !isFirstOnPosition && (
-                                              <span className="badge badge-primary">
+                                              <span className="badge badge-lg badge-primary">
                                                 {t("myShifts.lastShift")}
                                               </span>
                                             )}
                                           {hasParkausweis && (
-                                            <span className="badge badge-warning">
+                                            <span className="badge badge-lg badge-warning">
                                               {t("myShifts.parkingPass")}
                                             </span>
                                           )}
@@ -623,7 +623,7 @@ export default function MeineSchichten() {
                                         <div className="card-actions">
                                           <button
                                             type="button"
-                                            className="btn btn-sm btn-secondary w-full"
+                                            className="btn btn-secondary w-full"
                                             onClick={(e) => {
                                               e.stopPropagation();
                                               openModal(index);
@@ -674,35 +674,35 @@ export default function MeineSchichten() {
                                               <div className="flex flex-wrap gap-2">
                                                 {zuweisung.position
                                                   ?.sitzplatz && (
-                                                  <span className="badge badge-accent">
+                                                  <span className="badge badge-lg badge-accent">
                                                     {t("myShifts.longShift")}
                                                   </span>
                                                 )}
                                                 {zuweisung.position?.funk && (
-                                                  <span className="badge badge-success">
+                                                  <span className="badge badge-lg badge-success">
                                                     {t("filter.funk")}
                                                   </span>
                                                 )}
                                                 {isFirstOnPosition &&
                                                   isLastOnPosition && (
-                                                    <span className="badge badge-primary">
+                                                    <span className="badge badge-lg badge-primary">
                                                       {t("myShifts.soleShift")}
                                                     </span>
                                                   )}
                                                 {isFirstOnPosition &&
                                                   !isLastOnPosition && (
-                                                    <span className="badge badge-primary">
+                                                    <span className="badge badge-lg badge-primary">
                                                       {t("myShifts.firstShift")}
                                                     </span>
                                                   )}
                                                 {isLastOnPosition &&
                                                   !isFirstOnPosition && (
-                                                    <span className="badge badge-primary">
+                                                    <span className="badge badge-lg badge-primary">
                                                       {t("myShifts.lastShift")}
                                                     </span>
                                                   )}
                                                 {hasParkausweis && (
-                                                  <span className="badge badge-secondary">
+                                                  <span className="badge badge-lg badge-secondary">
                                                     {t("myShifts.parkingPass")}
                                                   </span>
                                                 )}
@@ -768,7 +768,7 @@ export default function MeineSchichten() {
                                           <div className="p-4 flex justify-end gap-2 shrink-0">
                                             <button
                                               type="button"
-                                              className="btn btn-secondary"
+                                              className="btn btn-ghost"
                                               onClick={closeModal}
                                             >
                                               {t("common.close")}
