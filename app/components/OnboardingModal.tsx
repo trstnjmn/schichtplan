@@ -47,12 +47,12 @@ export default function OnboardingModal({
     <>
       {t("onboarding.hint9Prefix")} <ChairIcon /> {t("onboarding.hint9Suffix")}
     </>,
-    t("onboarding.hint10"),
-    t("onboarding.hint10Suffix"),
-    t("onboarding.hint11"),
-    t("onboarding.hint12Prefix"),
     <>
-      {t("onboarding.hint13Prefix")}
+      {t("onboarding.hint10")} {t("onboarding.hint10Suffix")}
+    </>,
+    t("onboarding.hint11"),
+    <>
+      {t("onboarding.hint12Prefix")}{" "}
       <span className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1 ml-1">
         {t("onboarding.hint13Highlight")}
       </span>{" "}
