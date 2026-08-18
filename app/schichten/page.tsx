@@ -1207,7 +1207,7 @@ export default function ZuweisungsSeite() {
                                 left: `${((tick - range.startMin) / totalMin) * 100}%`,
                               }}
                             >
-                              <span className="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
+                              <span className="text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
                                 {formatTime(tick)}
                               </span>
                               <div className="w-px h-2 bg-base-300"></div>
@@ -1393,7 +1393,7 @@ export default function ZuweisungsSeite() {
                                       title={`${position.position} · ${day} · ${ts.von}-${ts.bis}`}
                                     >
                                       <span
-                                        className={`text-md font-semibold truncate leading-tight flex-1 ${
+                                        className={`font-semibold truncate leading-tight flex-1 ${
                                           unassigned ? "text-error" : ""
                                         }`}
                                       >
@@ -1401,7 +1401,7 @@ export default function ZuweisungsSeite() {
                                           ? t("common.open")
                                           : assignedName || "?"}
                                       </span>
-                                      <span className="text-sm opacity-70 truncate leading-tight">
+                                      <span className="opacity-70 truncate leading-tight">
                                         {ts.von} - {ts.bis}
                                       </span>
                                       <span
@@ -1491,16 +1491,24 @@ export default function ZuweisungsSeite() {
             return (
               <div
                 ref={popoverRef}
-                className="fixed z-[100] w-[264px] max-h-80 overflow-y-auto bg-base-100 border border-base-300 rounded-lg shadow-xl"
-                style={{ left: popoverPos.x, top: popoverPos.y }}
+                className={`fixed z-[100] w-100 max-h-80 overflow-y-auto bg-base-100 border border-base-300 rounded-lg shadow-xl ${
+                  isMobile
+                    ? "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[90vw]"
+                    : ""
+                }`}
+                style={
+                  isMobile
+                    ? undefined
+                    : { left: popoverPos.x, top: popoverPos.y }
+                }
               >
-                <div className="px-3 py-1.5 text-sm font-semibold border-b border-base-200 sticky top-0 bg-base-100 z-10">
+                <div className="px-3 py-2 font-semibold border-b border-base-200 sticky top-0 bg-base-100 z-10">
                   {position.position} · {day} · {ts.von}-{ts.bis}
                 </div>
                 <div className="px-2 py-1.5 border-b border-base-200 sticky top-8 bg-base-100 z-10">
                   <input
                     type="text"
-                    className="input input-bordered input-sm w-full"
+                    className="input input-bordered w-full"
                     placeholder={t("planning.employeeSearch")}
                     value={slotSearch}
                     onChange={(e) => setSlotSearch(e.target.value)}
@@ -1509,7 +1517,7 @@ export default function ZuweisungsSeite() {
                   />
                 </div>
                 <div
-                  className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer text-sm ${
+                  className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer ${
                     current === "none" ? "bg-primary/10 font-bold" : ""
                   }`}
                   onClick={() => {
@@ -1522,7 +1530,7 @@ export default function ZuweisungsSeite() {
                 {filtered.map((entry) => (
                   <div
                     key={entry.mitarbeiter.mitarbeiterId}
-                    className={`relative px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 text-sm select-none ${
+                    className={`relative px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 select-none ${
                       current === entry.mitarbeiter.mitarbeiterId
                         ? "bg-primary/10 font-bold"
                         : ""
@@ -1585,18 +1593,18 @@ export default function ZuweisungsSeite() {
                     )}
                     {entry.mitarbeiter.name}
                     {entry.assignedShiftsCount > 0 && (
-                      <span className="text-xs ml-auto">
-                        {entry.assignedShiftsCount}{" "}
+                      <span className="ml-auto">
+                        ({entry.assignedShiftsCount}{" "}
                         {entry.assignedShiftsCount !== 1
                           ? t("shift.plural")
                           : t("shift.singular")}{" "}
-                        {t("common.today")}
+                        {t("common.today")})
                       </span>
                     )}
                   </div>
                 ))}
                 {filtered.length === 0 && (
-                  <div className="px-3 py-2 text-sm text-gray-500">
+                  <div className="px-3 py-2 text-gray-500">
                     {slotSearch
                       ? t("planning.noResults")
                       : t("planning.noShiftsAssignable")}
