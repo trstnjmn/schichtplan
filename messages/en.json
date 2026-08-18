@@ -393,8 +393,8 @@
     "hint9Suffix": "position.",
     "hint10": "Activate \"Open Shifts\" to see which shifts are not yet assigned.",
     "hint10Suffix": "If you'd like to take over an open shift, please contact your head warden",
-    "hint11": "Go to Overview / Shifts to see all shifts at a glance.",
-    "hint12Prefix": "In Overview / Shifts you can see",
+    "hint11": "Go to the Timeline to see all shifts at a glance.",
+    "hint12Prefix": "In the Timeline you can see",
     "hint13Prefix": "",
     "hint13Highlight": "Current shifts highlighted in color",
     "hint13Suffix": "– so you can immediately see who is currently on duty."
