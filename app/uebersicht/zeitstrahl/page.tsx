@@ -1068,7 +1068,7 @@ export default function ZeitstrahlPage() {
               </div>
             </div>
             <button
-              className="btn btn-outline btn-block mt-4"
+              className="btn btn-ghost mt-4"
               onClick={() => setMobileDetail(null)}
             >
               {t("common.close")}
