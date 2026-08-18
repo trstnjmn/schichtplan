@@ -311,271 +311,359 @@ export default function AppSettings() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">{t("settings.appName")}</h2>
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <input
-              type="text"
-              id="appName"
-              name="appName"
-              className="input input-bordered w-full"
-              value={settings.appName}
-              onChange={handleInputChange}
-              placeholder={t("settings.appNamePlaceholder")}
-            />
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.appName")}</h5>
           </div>
-          <div className="mt-2 text-sm">{getStatusMessage()}</div>
-        </div>
-
-        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">
-            {t("settings.activePeriod")}
-          </h2>
-          <p className="text-sm text-gray-500 mb-3">
-            {t("settings.activePeriodDesc")}
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <div className="flex flex-col gap-1">
-              <label className="label-text font-semibold">
-                {t("settings.from")}
-              </label>
+          <div className="card-body">
+            <p className="text-base-content/60">{t("settings.appNameDesc")}</p>
+            <div className="flex items-center gap-2 mb-2">
               <input
-                type="date"
-                className="input input-bordered"
-                value={settings.startDate || ""}
-                onChange={(e) =>
-                  setSettings((prev) =>
-                    prev ? { ...prev, startDate: e.target.value } : prev,
-                  )
-                }
+                type="text"
+                id="appName"
+                name="appName"
+                className="input input-bordered w-full"
+                value={settings.appName}
+                onChange={handleInputChange}
+                placeholder={t("settings.appNamePlaceholder")}
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <label className="label-text font-semibold">
-                {t("settings.to")}
-              </label>
+            <div className="flex items-center gap-2">
               <input
-                type="date"
-                className="input input-bordered"
-                value={settings.endDate || ""}
-                onChange={(e) =>
-                  setSettings((prev) =>
-                    prev ? { ...prev, endDate: e.target.value } : prev,
-                  )
-                }
+                type="checkbox"
+                name="active"
+                className="switch switch-primary"
+                checked={settings.active}
+                onChange={handleInputChange}
               />
+              <p>{t("settings.activateApp")}</p>
             </div>
+          </div>
+          <div className="card-footer">
+            <div>{getStatusMessage()}</div>
           </div>
         </div>
 
-        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">{t("settings.general")}</h2>
-          <div className="flex items-center justify-between gap-2">
-            <label className="label-text">{t("settings.parkingLimit")}</label>
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.password")}</h5>
+          </div>
+          <div className="card-body">
+            <p className="text-base-content/60">{t("settings.passwordDesc")}</p>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                name="appPassword"
+                className="input input-bordered w-full font-mono"
+                value={settings.appPassword || ""}
+                onChange={handleInputChange}
+                placeholder={t("settings.passwordPlaceholder")}
+              />
+            </div>
+            {settings.appPassword && (
+              <div className="mt-2">
+                <p>{t("settings.shareLink")}</p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    className="input input-bordered w-full font-mono"
+                    value={
+                      typeof window !== "undefined"
+                        ? `${window.location.origin}?password=${encodeURIComponent(settings.appPassword)}`
+                        : ""
+                    }
+                    onClick={(e) => (e.target as HTMLInputElement).select()}
+                  />
+                  <button
+                    className="btn btn-ghost"
+                    onClick={() => {
+                      const url = `${window.location.origin}?password=${encodeURIComponent(settings.appPassword || "")}`;
+                      navigator.clipboard.writeText(url);
+                    }}
+                  >
+                    {t("common.copy")}
+                  </button>
+                </div>
+                <p className=" text-base-content/60 mt-1">
+                  {t("settings.shareLinkDesc")}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.parkingLimit")}</h5>
+          </div>
+          <div className="card-body flex flex-col gap-2">
+            <p className="text-base-content/60">
+              {t("settings.parkingLimitDesc")}
+            </p>
             <input
               type="time"
               name="parkausweisLimit"
               className="input input-bordered w-full max-w-[140px]"
-              value={settings.parkausweisLimit || "08:30"}
+              value={settings.parkausweisLimit || "08:01"}
               onChange={handleInputChange}
             />
           </div>
         </div>
-
-        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">
-            {t("settings.activeDays")}
-          </h2>
-          <p className="text-sm text-gray-500 mb-3">
-            {t("settings.activeDaysDesc")}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {weekdays.map((day) => (
-              <label
-                key={day}
-                className={`badge badge-lg cursor-pointer select-none ${
-                  settings.activeDays.includes(day)
-                    ? "badge-primary"
-                    : "badge-outline"
-                }`}
-              >
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.activePeriod")}</h5>
+          </div>
+          <div className="card-body">
+            <p className=" text-base-content/60 mb-3">
+              {t("settings.activePeriodDesc")}
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <div className="flex flex-col gap-1">
+                <label className="label-text font-semibold">
+                  {t("settings.from")}
+                </label>
                 <input
-                  type="checkbox"
-                  className="hidden"
-                  checked={settings.activeDays.includes(day)}
-                  onChange={(e) => {
-                    const newDays = e.target.checked
-                      ? [...settings.activeDays, day]
-                      : settings.activeDays.filter((d) => d !== day);
+                  type="date"
+                  className="input input-bordered"
+                  value={settings.startDate || ""}
+                  onChange={(e) =>
                     setSettings((prev) =>
-                      prev ? { ...prev, activeDays: newDays } : prev,
-                    );
-                  }}
+                      prev ? { ...prev, startDate: e.target.value } : prev,
+                    )
+                  }
                 />
-                {day}
-              </label>
-            ))}
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="label-text font-semibold">
+                  {t("settings.to")}
+                </label>
+                <input
+                  type="date"
+                  className="input input-bordered"
+                  value={settings.endDate || ""}
+                  onChange={(e) =>
+                    setSettings((prev) =>
+                      prev ? { ...prev, endDate: e.target.value } : prev,
+                    )
+                  }
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">{t("settings.languages")}</h2>
-          <div className="flex flex-wrap gap-2 mb-4 items-center">
-            <input
-              type="text"
-              className="input input-bordered"
-              value={newLanguage}
-              onChange={(e) => setNewLanguage(e.target.value)}
-              placeholder={
-                editingLanguageIndex !== null
-                  ? t("settings.editLanguage")
-                  : t("settings.newLanguagePlaceholder")
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddOrUpdateLanguage();
-                }
-              }}
-            />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleAddOrUpdateLanguage}
-              >
-                {editingLanguageIndex !== null
-                  ? t("common.save")
-                  : t("common.add")}
-              </button>
-              {editingLanguageIndex !== null && (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={handleCancelEditLanguage}
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.activeDays")}</h5>
+          </div>
+          <div className="card-body">
+            <p className=" text-base-content/60 mb-3">
+              {t("settings.activeDaysDesc")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {weekdays.map((day) => (
+                <label
+                  key={day}
+                  className={`badge badge-xl cursor-pointer select-none ${
+                    settings.activeDays.includes(day)
+                      ? "badge-primary"
+                      : "badge-outline"
+                  }`}
                 >
-                  {t("common.cancel")}
-                </button>
-              )}
+                  <input
+                    type="checkbox"
+                    className="hidden"
+                    checked={settings.activeDays.includes(day)}
+                    onChange={(e) => {
+                      const newDays = e.target.checked
+                        ? [...settings.activeDays, day]
+                        : settings.activeDays.filter((d) => d !== day);
+                      setSettings((prev) =>
+                        prev ? { ...prev, activeDays: newDays } : prev,
+                      );
+                    }}
+                  />
+                  {day}
+                </label>
+              ))}
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {settings.languages.length > 0 ? (
-              settings.languages.map((lang, index) => (
-                <div
-                  key={index}
-                  className="badge badge-lg badge-outline gap-2 p-4"
+        </div>
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.languages")}</h5>
+          </div>
+          <div className="card-body">
+            <p className=" text-base-content/60 mb-3">
+              {t("settings.languagesDesc")}
+            </p>
+            <div className="flex flex-wrap gap-2 mb-3 items-center">
+              <input
+                type="text"
+                className="input input-bordered"
+                value={newLanguage}
+                onChange={(e) => setNewLanguage(e.target.value)}
+                placeholder={
+                  editingLanguageIndex !== null
+                    ? t("settings.editLanguage")
+                    : t("settings.newLanguagePlaceholder")
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddOrUpdateLanguage();
+                  }
+                }}
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-primary w-full"
+                  onClick={handleAddOrUpdateLanguage}
                 >
-                  <span>{lang}</span>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleEditLanguage(index)}
-                      className="btn btn-text btn-xs p-0"
-                      aria-label={t("settings.editLanguage")}
-                      title={t("settings.editLanguage")}
-                    >
-                      <EditIcon />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveLanguage(lang)}
-                      className="btn btn-text text-error btn-xs p-0"
-                      aria-label={t("settings.deleteLanguage")}
-                      title={t("settings.deleteLanguage")}
-                    >
-                      <TrashIcon />
-                    </button>
+                  {editingLanguageIndex !== null
+                    ? t("common.save")
+                    : t("common.add")}
+                </button>
+                {editingLanguageIndex !== null && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost w-full"
+                    onClick={handleCancelEditLanguage}
+                  >
+                    {t("common.cancel")}
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {settings.languages.length > 0 ? (
+                settings.languages.map((lang, index) => (
+                  <div
+                    key={index}
+                    className="badge badge-xl badge-outline gap-2 p-4"
+                  >
+                    <span>{lang}</span>
+                    <div className="flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleEditLanguage(index)}
+                        className="btn btn-text btn-xs p-0"
+                        aria-label={t("settings.editLanguage")}
+                        title={t("settings.editLanguage")}
+                      >
+                        <EditIcon />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveLanguage(lang)}
+                        className="btn btn-text text-error btn-xs p-0"
+                        aria-label={t("settings.deleteLanguage")}
+                        title={t("settings.deleteLanguage")}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
-            ) : (
-              <span className="text-sm text-gray-500 italic">
-                {t("settings.noLanguages")}
-              </span>
-            )}
+                ))
+              ) : (
+                <span className="text-gray-500 italic">
+                  {t("settings.noLanguages")}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="card bg-base-100 shadow-md p-4 rounded-lg">
-          <h2 className="card-title text-lg mb-4">{t("settings.links")}</h2>
-          <div className="flex flex-wrap gap-2 mb-4 items-center">
-            <input
-              type="text"
-              className="input input-bordered"
-              value={newLinkTitle}
-              onChange={(e) => setNewLinkTitle(e.target.value)}
-              placeholder={t("settings.titlePlaceholder")}
-            />
-            <input
-              type="url"
-              className="input input-bordered"
-              value={newLinkUrl}
-              onChange={(e) => setNewLinkUrl(e.target.value)}
-              placeholder="https://..."
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddOrUpdateLink();
-                }
-              }}
-            />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleAddOrUpdateLink}
-              >
-                {editingLinkIndex !== null ? t("common.save") : t("common.add")}
-              </button>
-              {editingLinkIndex !== null && (
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.links")}</h5>
+          </div>
+          <div className="card-body">
+            <p className="text-base-content/60 mb-3">
+              {t("settings.linksDesc")}
+            </p>
+            <div className="flex flex-wrap gap-2 mb-3 items-center">
+              <input
+                type="text"
+                className="input input-bordered"
+                value={newLinkTitle}
+                onChange={(e) => setNewLinkTitle(e.target.value)}
+                placeholder={t("settings.titlePlaceholder")}
+              />
+              <input
+                type="url"
+                className="input input-bordered"
+                value={newLinkUrl}
+                onChange={(e) => setNewLinkUrl(e.target.value)}
+                placeholder="https://..."
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddOrUpdateLink();
+                  }
+                }}
+              />
+              <div className="flex gap-2">
                 <button
                   type="button"
-                  className="btn btn-ghost"
-                  onClick={handleCancelEditLink}
+                  className="btn btn-primary w-full"
+                  onClick={handleAddOrUpdateLink}
                 >
-                  {t("common.cancel")}
+                  {editingLinkIndex !== null
+                    ? t("common.save")
+                    : t("common.add")}
                 </button>
+                {editingLinkIndex !== null && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost w-full"
+                    onClick={handleCancelEditLink}
+                  >
+                    {t("common.cancel")}
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              {settings.links.length > 0 ? (
+                settings.links.map((l, index) => (
+                  <div
+                    key={index}
+                    className="badge badge-xl badge-outline gap-2 p-4"
+                  >
+                    {l.title}
+                    <div className="flex gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleEditLink(index)}
+                        className="btn btn-text btn-sm p-0"
+                        aria-label={t("settings.editLink")}
+                        title={t("settings.editLink")}
+                      >
+                        <EditIcon />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveLink(index)}
+                        className="btn btn-text text-error btn-sm p-0"
+                        aria-label={t("settings.deleteLink")}
+                        title={t("settings.deleteLink")}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <span className=" text-gray-500 italic">
+                  {t("settings.noLinks")}
+                </span>
               )}
             </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            {settings.links.length > 0 ? (
-              settings.links.map((l, index) => (
-                <div
-                  key={index}
-                  className="badge badge-lg badge-outline gap-2 p-4"
-                >
-                  {l.title}
-                  <div className="flex gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleEditLink(index)}
-                      className="btn btn-text btn-sm p-0"
-                      aria-label={t("settings.editLink")}
-                      title={t("settings.editLink")}
-                    >
-                      <EditIcon />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveLink(index)}
-                      className="btn btn-text text-error btn-sm p-0"
-                      aria-label={t("settings.deleteLink")}
-                      title={t("settings.deleteLink")}
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <span className="text-sm text-gray-500 italic">
-                {t("settings.noLinks")}
-              </span>
-            )}
           </div>
         </div>
       </div>

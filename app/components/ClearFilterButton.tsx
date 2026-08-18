@@ -18,12 +18,12 @@ const ClearFilterButton: React.FC<ClearFilterButtonProps> = ({
   return (
     <div className="flex flex-warp items-center">
       <button
-        className="btn btn-outline btn-sm"
+        className="btn btn-outline"
         onClick={onClick}
         title={label}
         aria-label={label}
       >
-        <span className="icon-[tabler--x] size-5"></span>
+        <span className="icon-[tabler--x] size-6"></span>
       </button>
     </div>
   );

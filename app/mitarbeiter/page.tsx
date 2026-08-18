@@ -231,13 +231,13 @@ export default function MitarbeiterSeite() {
               label: t("filter.extraShift"),
               checked: filterExtraschicht,
               onChange: setFilterExtraschicht,
-              checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+              checkboxClassName: "checkbox-secondary",
             },
             {
               label: t("filter.funkPositions"),
               checked: filterFunk,
               onChange: setFilterFunk,
-              checkboxClassName: "checkbox checkbox-success bg-base-100",
+              checkboxClassName: "checkbox-success",
             },
           ]}
         ></FilterPanel>

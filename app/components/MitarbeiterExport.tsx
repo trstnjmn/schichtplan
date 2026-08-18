@@ -107,24 +107,23 @@ const MitarbeiterExport: React.FC<MitarbeiterExportProps> = ({
   }, [mitarbeiterListe]);
 
   return (
-    <>
-      <div className="card-header p-0">
+    <div className="card">
+      <div className="card-header">
         <h2 className="card-title">{t("settings.export.mitarbeiterTitle")}</h2>
       </div>
-      <div className="card-body p-0">
-        <div className="divider my-0"></div>
+      <div className="card-body">
         <p>{t("settings.export.mitarbeiterDesc")}</p>
+        <div className="card-action">
+          <button
+            className="btn btn-primary w-full"
+            onClick={downloadMitarbeiterTable}
+            disabled={mitarbeiterListe.length === 0}
+          >
+            {t("settings.export.mitarbeiterButton")}
+          </button>
+        </div>
       </div>
-      <div className="card-action flex-col flex gap-2">
-        <button
-          className="btn btn-primary"
-          onClick={downloadMitarbeiterTable}
-          disabled={mitarbeiterListe.length === 0}
-        >
-          {t("settings.export.mitarbeiterButton")}
-        </button>
-      </div>
-    </>
+    </div>
   );
 };
 

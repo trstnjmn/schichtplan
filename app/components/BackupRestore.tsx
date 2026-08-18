@@ -207,12 +207,11 @@ const BackupRestore: React.FC = () => {
 
   return (
     <>
-      <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-        <div className="card-header p-0">
-          <h2 className="card-title">{t("settings.backup.createTitle")}</h2>
+      <div className="card">
+        <div className="card-header">
+          <h5 className="card-title">{t("settings.backup.createTitle")}</h5>
         </div>
-        <div className="card-body p-0">
-          <div className="divider my-0"></div>
+        <div className="card-body">
           <p>{t("settings.backup.createDesc")}</p>
           {backupStatus.type !== "idle" && (
             <p
@@ -222,9 +221,9 @@ const BackupRestore: React.FC = () => {
             </p>
           )}
         </div>
-        <div className="card-action flex-col flex gap-2">
+        <div className="card-footer">
           <button
-            className="btn btn-primary"
+            className="btn btn-primary w-full"
             onClick={handleBackup}
             disabled={backupStatus.type === "loading"}
           >
@@ -240,12 +239,11 @@ const BackupRestore: React.FC = () => {
         </div>
       </div>
 
-      <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-        <div className="card-header p-0">
-          <h2 className="card-title">{t("settings.backup.restoreTitle")}</h2>
+      <div className="card">
+        <div className="card-header">
+          <h5 className="card-title">{t("settings.backup.restoreTitle")}</h5>
         </div>
-        <div className="card-body p-0">
-          <div className="divider my-0"></div>
+        <div className="card-body">
           <p>{t("settings.backup.restoreDesc")}</p>
           {restoreStatus.type !== "idle" && (
             <p
@@ -254,18 +252,16 @@ const BackupRestore: React.FC = () => {
               {restoreStatus.message}
             </p>
           )}
+          <input
+            type="file"
+            accept=".json"
+            className="input w-full"
+            onChange={handleFileChange}
+          />
         </div>
-        <div className="card-action flex-col flex gap-2">
-          <div>
-            <input
-              type="file"
-              accept=".json"
-              className="input w-full"
-              onChange={handleFileChange}
-            />
-          </div>
+        <div className="card-footer">
           <button
-            className="btn btn-warning"
+            className="btn btn-warning w-full"
             onClick={handleRestore}
             disabled={
               !restoreFile || isRestoring || backupStatus.type === "loading"

@@ -160,25 +160,25 @@ export default function SchichtenPage() {
                 label: t("filter.openShifts"),
                 checked: showUnassignedOnly,
                 onChange: handleShowUnassignedOnlyChange,
-                checkboxClassName: "checkbox checkbox-error bg-base-100",
+                checkboxClassName: "checkbox-error",
               },
               {
                 label: t("filter.currentShifts"),
                 checked: showActiveOnly,
                 onChange: handleShowActiveOnlyChange,
-                checkboxClassName: "checkbox checkbox-success bg-base-100",
+                checkboxClassName: "checkbox-success",
               },
               {
                 label: t("filter.funkPositions"),
                 checked: filterFunkPositionen,
                 onChange: setFilterFunkPositionen,
-                checkboxClassName: "checkbox checkbox-success bg-base-100",
+                checkboxClassName: "checkbox-success",
               },
               {
                 label: t("filter.longShift"),
                 checked: filterSitzplatzPositionen,
                 onChange: setFilterSitzplatzPositionen,
-                checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+                checkboxClassName: "checkbox-secondary",
               },
             ]}
           >

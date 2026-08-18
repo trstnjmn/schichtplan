@@ -126,7 +126,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
         {hasExtended && (
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline"
             onClick={toggleExpanded}
             aria-expanded={expanded}
           >
@@ -190,10 +190,13 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
             </div>
           )}
           {checkboxes.map((cb) => (
-            <label key={cb.label} className="flex items-center gap-1">
+            <label
+              key={cb.label}
+              className="flex flex-row mb-1.5 items-center gap-2"
+            >
               <input
                 type="checkbox"
-                className={cb.checkboxClassName || "checkbox bg-base-100"}
+                className={`checkbox bg-base-100 ${cb.checkboxClassName}`}
                 checked={cb.checked}
                 onChange={(e) => cb.onChange(e.target.checked)}
               />
