@@ -8,6 +8,7 @@ import SortableTh from "@/app/components/SortableTh";
 import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
 import { useSortable, compareText } from "@/app/lib/useSortable";
+import { useI18n } from "@/app/lib/i18n";
 
 const ITEMS_PER_PAGE = 16;
 import {
@@ -48,6 +49,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
   activeDays,
   filterFavoritPositions,
 }) => {
+  const { t } = useI18n();
   const [currentPage, setCurrentPage] = useState(1);
   const currentTime = useTime();
   const { teams, settings } = useData();
@@ -392,11 +394,13 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
                             return offeneAnzahl === 0 ? (
                               <div className="badge badge-success">
-                                Alle zugewiesen
+                                {t("position.allAssigned")}
                               </div>
                             ) : (
                               <div className="badge badge-error">
-                                {offeneAnzahl} Schichten offen
+                                {t("position.openShifts", {
+                                  count: offeneAnzahl,
+                                })}
                               </div>
                             );
                           })()}
@@ -432,7 +436,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                               <p>
                                 {zugewiesenAnName || (
                                   <span className="badge badge-outline badge-error">
-                                    Nicht zugewiesen
+                                    {t("filter.unassigned")}
                                   </span>
                                 )}
                               </p>
@@ -446,7 +450,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
               ) : (
                 <tr>
                   <td colSpan={1} className="text-center py-4">
-                    Keine Positionen gefunden, die den Filtern entsprechen.
+                    {t("overview.noPositionsFound")}
                   </td>
                 </tr>
               )}
@@ -459,42 +463,42 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
             <thead>
               <tr>
                 <SortableTh
-                  label="Position"
+                  label={t("position.position")}
                   sortKey="position"
                   currentSortKey={sortKey}
                   sortDirection={sortDirection}
                   onSort={toggleSort}
                 />
                 <SortableTh
-                  label="Tag"
+                  label={t("position.day")}
                   sortKey="tag"
                   currentSortKey={sortKey}
                   sortDirection={sortDirection}
                   onSort={toggleSort}
                 />
                 <SortableTh
-                  label="Zeit"
+                  label={t("position.time")}
                   sortKey="zeit"
                   currentSortKey={sortKey}
                   sortDirection={sortDirection}
                   onSort={toggleSort}
                 />
                 <SortableTh
-                  label="Team"
+                  label={t("position.team")}
                   sortKey="team"
                   currentSortKey={sortKey}
                   sortDirection={sortDirection}
                   onSort={toggleSort}
                 />
                 <SortableTh
-                  label="Sprache"
+                  label={t("position.language")}
                   sortKey="language"
                   currentSortKey={sortKey}
                   sortDirection={sortDirection}
                   onSort={toggleSort}
                 />
                 <SortableTh
-                  label="Zugewiesen"
+                  label={t("position.assigned")}
                   sortKey="zugewiesen"
                   currentSortKey={sortKey}
                   sortDirection={sortDirection}
@@ -527,7 +531,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
                       <td>
                         {zugewiesenAnName || (
                           <span className="badge badge-outline badge-error">
-                            Nicht zugewiesen
+                            {t("filter.unassigned")}
                           </span>
                         )}
                       </td>
@@ -537,7 +541,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
               ) : (
                 <tr>
                   <td colSpan={6} className="text-center py-4">
-                    Keine Positionen gefunden, die den Filtern entsprechen.
+                    {t("overview.noPositionsFound")}
                   </td>
                 </tr>
               )}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { db } from "@/app/lib/firebase";
 import {
   doc,
@@ -17,6 +17,7 @@ import {
   AssignmentDetails,
 } from "@/app/lib/types";
 import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
+import { useI18n } from "@/app/lib/i18n";
 
 interface AddEditMitarbeiterModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ const AddEditMitarbeiterModal = ({
   onMitarbeiterAdded,
   onMitarbeiterUpdated,
 }: AddEditMitarbeiterModalProps) => {
+  const { t } = useI18n();
   const { teams, settings } = useData();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [name, setName] = useState("");
@@ -46,22 +48,7 @@ const AddEditMitarbeiterModal = ({
   const [team, setTeam] = useState("");
   const [languages, setLanguages] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (initialData) {
-      setName(initialData.name);
-      setExtraschicht(initialData.extraschicht);
-      setFunk(initialData.funk);
-      setElder(initialData.elder);
-      setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
-      setDetails(initialData.details);
-      setTeam(initialData.team);
-      setLanguages(initialData.languages || []);
-    } else {
-      resetForm();
-    }
-  }, [initialData, isOpen]);
-
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setName("");
     setExtraschicht(false);
     setFunk(false);
@@ -76,7 +63,22 @@ const AddEditMitarbeiterModal = ({
     setDetails("");
     setTeam("");
     setLanguages([]);
-  };
+  }, [settings]);
+
+  useEffect(() => {
+    if (initialData) {
+      setName(initialData.name);
+      setExtraschicht(initialData.extraschicht);
+      setFunk(initialData.funk);
+      setElder(initialData.elder);
+      setVerfuegbareSchichten(initialData.verfuegbareSchichten || []);
+      setDetails(initialData.details);
+      setTeam(initialData.team);
+      setLanguages(initialData.languages || []);
+    } else {
+      resetForm();
+    }
+  }, [initialData, isOpen, resetForm]);
 
   const handleAddDay = (day: string) => {
     if (day && !verfuegbareSchichten.some((t) => t.tag === day)) {
@@ -212,7 +214,9 @@ const AddEditMitarbeiterModal = ({
 
         if (removedEntries.length > 0) {
           window.alert(
-            `Die Verfügbarkeit wurde geändert. Folgende Zuweisungen wurden entfernt, da sie nicht mehr gültig sind:\n- ${removedEntries.join("\n- ")}`,
+            t("employee.availabilityChanged", {
+              entries: removedEntries.join("\n- "),
+            }),
           );
         }
 
@@ -228,7 +232,7 @@ const AddEditMitarbeiterModal = ({
       onClose();
       resetForm();
     } catch (error) {
-      window.alert("Fehler beim Hinzufügen / Aktualisieren des Mitarbeiters:");
+      window.alert(t("employee.saveError"));
       console.error(
         "Fehler beim Hinzufügen / Aktualisieren des Mitarbeiters:",
         error,
@@ -252,8 +256,8 @@ const AddEditMitarbeiterModal = ({
         <div className="modal-header">
           <h1 className="modal-title">
             {initialData
-              ? `${name} bearbeiten`
-              : "Neuen Mitarbeiter hinzufügen"}
+              ? t("employee.editEmployee", { name })
+              : t("employee.newEmployee")}
           </h1>
           <button
             type="button"
@@ -280,7 +284,7 @@ const AddEditMitarbeiterModal = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    placeholder="Name"
+                    placeholder={t("employee.name")}
                   />
                   <select
                     id="team"
@@ -288,7 +292,7 @@ const AddEditMitarbeiterModal = ({
                     value={team}
                     onChange={(e) => setTeam(e.target.value)}
                   >
-                    <option value="">Team auswählen ...</option>
+                    <option value="">{t("employee.selectTeam")}</option>
                     {teams.map((team) => (
                       <option key={team.teamId} value={team.team}>
                         {team.team}
@@ -313,7 +317,7 @@ const AddEditMitarbeiterModal = ({
                       ))
                     ) : (
                       <div className="text-sm text-gray-500">
-                        Keine Sprachen in den App-Einstellungen definiert.
+                        {t("employee.noLanguagesDefined")}
                       </div>
                     )}
                   </div>
@@ -324,7 +328,9 @@ const AddEditMitarbeiterModal = ({
                       checked={extraschicht}
                       onChange={(e) => setExtraschicht(e.target.checked)}
                     />
-                    <label className="label-text">Extraschicht</label>
+                    <label className="label-text">
+                      {t("employee.extraShift")}
+                    </label>
                   </div>
                   <div className="flex items-center gap-1">
                     <input
@@ -333,7 +339,9 @@ const AddEditMitarbeiterModal = ({
                       checked={funk}
                       onChange={(e) => setFunk(e.target.checked)}
                     />
-                    <label className="label-text">Funkposition</label>
+                    <label className="label-text">
+                      {t("employee.funkPosition")}
+                    </label>
                   </div>
                   <div className="flex items-center gap-1">
                     <input
@@ -342,11 +350,11 @@ const AddEditMitarbeiterModal = ({
                       checked={elder}
                       onChange={(e) => setElder(e.target.checked)}
                     />
-                    <label className="label-text">Ältester</label>
+                    <label className="label-text">{t("employee.elder")}</label>
                   </div>
                   <textarea
                     id="details"
-                    placeholder="Details"
+                    placeholder={t("employee.details")}
                     className="textarea"
                     rows={3}
                     value={details}
@@ -360,7 +368,7 @@ const AddEditMitarbeiterModal = ({
                   onChange={(e) => handleAddDay(e.target.value)}
                   value=""
                 >
-                  <option value="">Tag hinzufügen ...</option>
+                  <option value="">{t("employee.addDay")}</option>
                   {weekdays
                     .filter(
                       (day) => !verfuegbareSchichten.some((t) => t.tag === day),
@@ -396,7 +404,7 @@ const AddEditMitarbeiterModal = ({
 
             <div className="modal-footer  p-0 mt-4">
               <button type="button" className="btn" onClick={onClose}>
-                Abbrechen
+                {t("common.cancel")}
               </button>
               <button
                 type="submit"
@@ -406,12 +414,12 @@ const AddEditMitarbeiterModal = ({
                 {isSubmitting ? (
                   <>
                     <span className="loading loading-spinner"></span>
-                    {initialData ? "Speichern..." : "Hinzufügen..."}
+                    {initialData ? t("common.saving") : t("common.adding")}
                   </>
                 ) : initialData ? (
-                  "Speichern"
+                  t("common.save")
                 ) : (
-                  "Hinzufügen"
+                  t("common.add")
                 )}
               </button>
             </div>

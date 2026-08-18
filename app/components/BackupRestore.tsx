@@ -10,6 +10,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DocData = Record<string, any>;
@@ -21,10 +22,20 @@ interface BackupData {
   settings: DocData | null;
 }
 
+type StatusType = "idle" | "loading" | "success" | "error" | "info";
+
+interface Status {
+  type: StatusType;
+  message: string;
+}
+
+const IDLE_STATUS: Status = { type: "idle", message: "" };
+
 const BackupRestore: React.FC = () => {
   const { settings } = useData();
-  const [backupStatus, setBackupStatus] = useState<string>("");
-  const [restoreStatus, setRestoreStatus] = useState<string>("");
+  const { t } = useI18n();
+  const [backupStatus, setBackupStatus] = useState<Status>(IDLE_STATUS);
+  const [restoreStatus, setRestoreStatus] = useState<Status>(IDLE_STATUS);
   const [restoreFile, setRestoreFile] = useState<File | null>(null);
   const [isRestoring, setIsRestoring] = useState(false);
 
@@ -32,16 +43,19 @@ const BackupRestore: React.FC = () => {
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (isRestoring || backupStatus === "Erstelle Backup...") {
+      if (isRestoring || backupStatus.type === "loading") {
         e.preventDefault();
       }
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [isRestoring, backupStatus]);
+  }, [isRestoring, backupStatus.type]);
 
   const handleBackup = async () => {
-    setBackupStatus("Erstelle Backup...");
+    setBackupStatus({
+      type: "loading",
+      message: t("settings.backup.creating"),
+    });
     try {
       const collections = ["mitarbeiter", "position", "team"] as const;
       const backupData: BackupData = {
@@ -84,34 +98,42 @@ const BackupRestore: React.FC = () => {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      setBackupStatus(`Backup gespeichert: ${filename}`);
+      setBackupStatus({
+        type: "success",
+        message: t("settings.backup.success", { filename }),
+      });
     } catch (error) {
       console.error("Fehler beim Backup:", error);
-      setBackupStatus("Fehler beim Backup: " + (error as Error).message);
+      setBackupStatus({
+        type: "error",
+        message: t("settings.backup.error") + (error as Error).message,
+      });
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
     setRestoreFile(file);
-    setRestoreStatus("");
+    setRestoreStatus(IDLE_STATUS);
   };
 
   const handleRestore = async () => {
     if (!restoreFile) {
-      setRestoreStatus("Bitte wähle eine Backup-Datei aus.");
+      setRestoreStatus({
+        type: "info",
+        message: t("settings.backup.selectFile"),
+      });
       return;
     }
 
-    const confirmed = window.confirm(
-      "Achtung! Die Wiederherstellung überschreibt ALLE vorhandenen Daten " +
-        "in den Collections 'mitarbeiter', 'position', 'team' und 'settings'.\n\n" +
-        "Fortfahren?",
-    );
+    const confirmed = window.confirm(t("settings.backup.restoreWarning"));
     if (!confirmed) return;
 
     setIsRestoring(true);
-    setRestoreStatus("Stelle Daten wieder her...");
+    setRestoreStatus({
+      type: "loading",
+      message: t("settings.backup.restoring"),
+    });
 
     try {
       const text = await restoreFile.text();
@@ -119,9 +141,7 @@ const BackupRestore: React.FC = () => {
       const data: Record<string, any> = JSON.parse(text);
 
       if (!data.mitarbeiter || !data.position || !data.team) {
-        throw new Error(
-          "Ungültige Backup-Datei: Erwarte 'mitarbeiter', 'position', 'team'.",
-        );
+        throw new Error(t("settings.backup.invalidFile"));
       }
 
       const collections = ["mitarbeiter", "position", "team"] as const;
@@ -148,101 +168,112 @@ const BackupRestore: React.FC = () => {
         await setDoc(settingsRef, settingsData);
       }
 
-      setRestoreStatus(
-        `Wiederherstellung abgeschlossen: ${data.mitarbeiter.length} Mitarbeiter, ` +
-          `${data.position.length} Positionen, ${data.team.length} Teams, ` +
-          `${data.settings ? "1" : "0"} Einstellungen.`,
-      );
+      setRestoreStatus({
+        type: "success",
+        message: t("settings.backup.restoreSuccess", {
+          mitarbeiter: data.mitarbeiter.length,
+          positionen: data.position.length,
+          teams: data.team.length,
+          settingsCount: data.settings ? "1" : "0",
+        }),
+      });
       setRestoreFile(null);
     } catch (error) {
       console.error("Fehler bei der Wiederherstellung:", error);
-      setRestoreStatus("Fehler: " + (error as Error).message);
+      setRestoreStatus({
+        type: "error",
+        message: t("settings.backup.restoreError") + (error as Error).message,
+      });
     } finally {
       setIsRestoring(false);
     }
   };
 
+  const backupStatusColor: Record<StatusType, string> = {
+    idle: "",
+    loading: "",
+    success: "text-success",
+    error: "text-error",
+    info: "text-info",
+  };
+
+  const restoreStatusColor: Record<StatusType, string> = {
+    idle: "",
+    loading: "",
+    success: "text-success",
+    error: "text-error",
+    info: "text-info",
+  };
+
   return (
     <>
-      <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-        <div className="card-header p-0">
-          <h2 className="card-title">Backup erstellen</h2>
+      <div className="card">
+        <div className="card-header">
+          <h5 className="card-title">{t("settings.backup.createTitle")}</h5>
         </div>
-        <div className="card-body p-0">
-          <div className="divider my-0"></div>
-          <p>
-            Erstelle ein vollständiges Backup aller Daten (Mitarbeiter,
-            Positionen, Teams, Einstellungen).
-          </p>
-          {backupStatus && (
+        <div className="card-body">
+          <p>{t("settings.backup.createDesc")}</p>
+          {backupStatus.type !== "idle" && (
             <p
-              className={`mt-2 text-sm ${backupStatus.startsWith("Fehler") ? "text-error" : "text-success"}`}
+              className={`mt-2 text-sm ${backupStatusColor[backupStatus.type]}`}
             >
-              {backupStatus}
+              {backupStatus.message}
             </p>
           )}
         </div>
-        <div className="card-action flex-col flex gap-2">
+        <div className="card-footer">
           <button
-            className="btn btn-primary"
+            className="btn btn-primary w-full"
             onClick={handleBackup}
-            disabled={backupStatus === "Erstelle Backup..."}
+            disabled={backupStatus.type === "loading"}
           >
-            {backupStatus === "Erstelle Backup..." ? (
+            {backupStatus.type === "loading" ? (
               <>
                 <span className="loading loading-spinner loading-sm"></span>
-                Backup läuft...
+                {t("settings.backup.running")}
               </>
             ) : (
-              "Backup erstellen"
+              t("settings.backup.createTitle")
             )}
           </button>
         </div>
       </div>
 
-      <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-        <div className="card-header p-0">
-          <h2 className="card-title">Wiederherstellung</h2>
+      <div className="card">
+        <div className="card-header">
+          <h5 className="card-title">{t("settings.backup.restoreTitle")}</h5>
         </div>
-        <div className="card-body p-0">
-          <div className="divider my-0"></div>
-          <p>
-            Stelle ein früheres Backup wieder her. Alle aktuellen Daten werden
-            überschrieben.
-          </p>
-          {restoreStatus && (
+        <div className="card-body">
+          <p>{t("settings.backup.restoreDesc")}</p>
+          {restoreStatus.type !== "idle" && (
             <p
-              className={`mt-2 text-sm ${restoreStatus.startsWith("Fehler") ? "text-error" : restoreStatus.startsWith("Bitte") ? "text-info" : "text-success"}`}
+              className={`mt-2 text-sm ${restoreStatusColor[restoreStatus.type]}`}
             >
-              {restoreStatus}
+              {restoreStatus.message}
             </p>
           )}
+          <input
+            type="file"
+            accept=".json"
+            className="input w-full"
+            onChange={handleFileChange}
+          />
         </div>
-        <div className="card-action flex-col flex gap-2">
-          <div>
-            <input
-              type="file"
-              accept=".json"
-              className="input w-full"
-              onChange={handleFileChange}
-            />
-          </div>
+        <div className="card-footer">
           <button
-            className="btn btn-warning"
+            className="btn btn-warning w-full"
             onClick={handleRestore}
             disabled={
-              !restoreFile ||
-              isRestoring ||
-              backupStatus === "Erstelle Backup..."
+              !restoreFile || isRestoring || backupStatus.type === "loading"
             }
           >
             {isRestoring ? (
               <>
                 <span className="loading loading-spinner loading-sm"></span>
-                Stelle wieder her...
+                {t("settings.backup.restoringButton")}
               </>
             ) : (
-              "Wiederherstellen"
+              t("settings.backup.restoreButton")
             )}
           </button>
         </div>

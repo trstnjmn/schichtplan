@@ -2,6 +2,7 @@
 
 import React, { useCallback } from "react";
 import { Position, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
+import { useI18n } from "@/app/lib/i18n";
 
 interface PositionExportProps {
   positionenListe?: Position[];
@@ -26,6 +27,7 @@ const wrapAndEscapeForTsv = (value: string | undefined): string => {
 };
 
 const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
+  const { t } = useI18n();
   const downloadPositionsTable = useCallback(() => {
     const currentPositionenListe = positionenListe || [];
 
@@ -103,27 +105,23 @@ const PositionExport: React.FC<PositionExportProps> = ({ positionenListe }) => {
   const isDisabled = (positionenListe || []).length === 0;
 
   return (
-    <>
-      <div className="card-header p-0">
-        <h2 className="card-title">Positionen exportieren</h2>
+    <div className="card">
+      <div className="card-header">
+        <h2 className="card-title">{t("settings.export.positionenTitle")}</h2>
       </div>
-      <div className="card-body p-0">
-        <div className="divider my-0"></div>
-        <p>
-          Lade alle vorhandenen Positionen als TSV-Datei herunter. Die Datei
-          kann später wieder importiert werden.
-        </p>
+      <div className="card-body">
+        <p>{t("settings.export.positionenDesc")}</p>
+        <div className="card-actions">
+          <button
+            className="btn btn-primary w-full"
+            onClick={downloadPositionsTable}
+            disabled={isDisabled}
+          >
+            {t("settings.export.positionenButton")}
+          </button>
+        </div>
       </div>
-      <div className="card-action flex-col flex gap-2">
-        <button
-          className="btn btn-primary"
-          onClick={downloadPositionsTable}
-          disabled={isDisabled}
-        >
-          Positionen exportieren
-        </button>
-      </div>
-    </>
+    </div>
   );
 };
 

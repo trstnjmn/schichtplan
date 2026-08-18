@@ -14,6 +14,7 @@ import { db } from "@/app/lib/firebase";
 import { Position, Teams, DayWithTimeSlots } from "@/app/lib/types";
 import ShiftDivisionEditor from "@/app/components/ShiftDivisionEditor";
 import ClientTipTap from "@/app/components/ClientTipTap";
+import { useI18n } from "@/app/lib/i18n";
 
 interface PositionModalProbs {
   isOpen: boolean;
@@ -32,6 +33,7 @@ const AddPosition = ({
   onPositionUpdated,
   onPositionDeleted,
 }: PositionModalProbs) => {
+  const { t } = useI18n();
   const [position, setPosition] = useState("");
   const [tags, setTags] = useState<DayWithTimeSlots[]>([]);
   const [funk, setFunk] = useState(false);
@@ -144,7 +146,7 @@ const AddPosition = ({
       }
       onClose();
     } catch (error) {
-      window.alert("Fehler beim Hinzufügen/Aktualisieren der Position");
+      window.alert(t("position.saveError"));
       console.error(
         "Fehler beim Hinzufügen/Aktualisieren der Position:",
         error,
@@ -166,7 +168,7 @@ const AddPosition = ({
         onPositionDeleted?.(initialPosition.positionsId);
         onClose();
       } catch (error) {
-        window.alert("Fehler beim Löschen der Position");
+        window.alert(t("position.deleteError"));
         console.error("Fehler beim Löschen der Position:", error);
       }
     }
@@ -192,8 +194,8 @@ const AddPosition = ({
         <div className="modal-header">
           <h1 className="modal-title">
             {initialPosition?.positionsId
-              ? `Position ${position} bearbeiten`
-              : "Neue Position hinzufügen"}
+              ? t("position.editPosition", { name: position })
+              : t("position.newPosition")}
           </h1>
           <button
             type="button"
@@ -220,7 +222,7 @@ const AddPosition = ({
                       className="input"
                       value={position}
                       onChange={(e) => setPosition(e.target.value)}
-                      placeholder="Position Name"
+                      placeholder={t("position.positionName")}
                       required
                     />
                   </div>
@@ -231,7 +233,7 @@ const AddPosition = ({
                       value={team}
                       onChange={(e) => setTeam(e.target.value)}
                     >
-                      <option value="">Team auswählen ...</option>
+                      <option value="">{t("position.selectTeam")}</option>
                       {teams.map((team) => (
                         <option key={team.teamId} value={team.team}>
                           {team.team}
@@ -246,7 +248,7 @@ const AddPosition = ({
                       value={language}
                       onChange={(e) => setLanguage(e.target.value)}
                     >
-                      <option value="">Sprachsektor wählen</option>
+                      <option value="">{t("position.selectLanguage")}</option>
                       {availableLanguages.length > 0 ? (
                         availableLanguages.map((lang) => (
                           <option key={lang} value={lang}>
@@ -255,7 +257,7 @@ const AddPosition = ({
                         ))
                       ) : (
                         <option value="" disabled>
-                          Keine Sprachen in den App-Einstellungen definiert
+                          {t("position.noLanguagesDefined")}
                         </option>
                       )}
                     </select>
@@ -268,7 +270,7 @@ const AddPosition = ({
                         checked={funk}
                         onChange={(e) => setFunk(e.target.checked)}
                       />
-                      <label className="label-text">Funk</label>
+                      <label className="label-text">{t("position.funk")}</label>
                     </div>
                     <div className="flex items-center gap-1">
                       <input
@@ -277,7 +279,9 @@ const AddPosition = ({
                         checked={sitzplatz}
                         onChange={(e) => setSitzplatz(e.target.checked)}
                       />
-                      <label className="label-text">Dauerposition</label>
+                      <label className="label-text">
+                        {t("position.longShift")}
+                      </label>
                     </div>
                     <div className="flex items-center gap-1">
                       <input
@@ -286,7 +290,9 @@ const AddPosition = ({
                         checked={elder}
                         onChange={(e) => setElder(e.target.checked)}
                       />
-                      <label className="label-text">Ältestenposition</label>
+                      <label className="label-text">
+                        {t("position.elderPosition")}
+                      </label>
                     </div>
                   </div>
 
@@ -297,14 +303,14 @@ const AddPosition = ({
                       className="input"
                       value={wegweiser}
                       onChange={(e) => setWegweiser(e.target.value)}
-                      placeholder="Wegweiser"
+                      placeholder={t("position.wegweiser")}
                     />
                   </div>
                   <div>
                     <ClientTipTap
                       initialContent={details}
                       onContentChange={(newContent) => setDetails(newContent)}
-                      placeholder="Information zur Position eingeben..."
+                      placeholder={t("position.detailsPlaceholder")}
                     />
                   </div>
                 </div>
@@ -316,7 +322,7 @@ const AddPosition = ({
                     onChange={(e) => handleAddDay(e.target.value)}
                     value=""
                   >
-                    <option value="">Tag hinzufügen ...</option>
+                    <option value="">{t("position.addDay")}</option>
                     {allDays
                       .filter((day) => !tags.some((t) => t.tag === day))
                       .map((day) => (
@@ -348,7 +354,7 @@ const AddPosition = ({
 
             <div className="modal-footer  p-0 mt-4">
               <button type="button" className="btn" onClick={onClose}>
-                Abbrechen
+                {t("common.cancel")}
               </button>
               {initialPosition?.positionsId && (
                 <button
@@ -356,7 +362,7 @@ const AddPosition = ({
                   className="btn btn-error"
                   onClick={handleDelete}
                 >
-                  Löschen
+                  {t("common.delete")}
                 </button>
               )}
               <button
@@ -368,13 +374,13 @@ const AddPosition = ({
                   <>
                     <span className="loading loading-spinner"></span>
                     {initialPosition?.positionsId
-                      ? "Speichern..."
-                      : "Hinzufügen..."}
+                      ? t("common.saving")
+                      : t("common.adding")}
                   </>
                 ) : initialPosition?.positionsId ? (
-                  "Speichern"
+                  t("common.save")
                 ) : (
-                  "Hinzufügen"
+                  t("common.add")
                 )}
               </button>
             </div>

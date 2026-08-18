@@ -12,8 +12,10 @@ import PositionExport from "@/app/components/PositionExport";
 import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 
 export default function Settings() {
+  const { t } = useI18n();
   const { mitarbeiterListe, positionenListe } = useData();
   const [deletingMitarbeiter, setDeletingMitarbeiter] = useState(false);
   const [deleteMitarbeiterError, setDeleteMitarbeiterError] = useState<
@@ -42,8 +44,7 @@ export default function Settings() {
 
   const handleDeleteAllMitarbeiter = async () => {
     const confirmation = window.confirm(
-      "Bist du sicher, dass du ALLE Mitarbeiter unwiderruflich löschen möchten?\n" +
-        "Diese Aktion kann NICHT rückgängig gemacht werden!",
+      t("settings.deleteAllEmployeesConfirm"),
     );
 
     if (!confirmation) {
@@ -81,7 +82,7 @@ export default function Settings() {
     } catch (error) {
       console.error("Fehler beim Löschen aller Mitarbeiter:", error);
       setDeleteMitarbeiterError(
-        "Fehler beim Löschen der Mitarbeiter: " + (error as Error).message,
+        t("common.error") + ": " + (error as Error).message,
       );
     } finally {
       setDeletingMitarbeiter(false);
@@ -91,9 +92,13 @@ export default function Settings() {
   const handleDeleteAllAssignments = async () => {
     const confirmation = window.confirm(
       (keepSitzplatzAssignments
-        ? "Bist du sicher, dass du ALLE Zuweisungen löschen möchtest?\nDauerpositionen behalten ihre Zuweisungen.\n\n"
-        : "Bist du sicher, dass du ALLE Zuweisungen unwiderruflich löschen möchtest?\n") +
-        "Dies entfernt nur die Zuweisungen, nicht die Positionen oder Mitarbeiter selbst.",
+        ? t("settings.deleteAllAssignmentsConfirm") +
+          "\n" +
+          t("settings.keepLongShifts") +
+          "\n\n"
+        : t("settings.deleteAllAssignmentsConfirm") + "\n") +
+        t("settings.deleteAllAssignmentsConfirm") +
+        "\n",
     );
 
     if (!confirmation) {
@@ -125,17 +130,15 @@ export default function Settings() {
 
       if (skippedCount > 0) {
         setDeleteAssignmentsSuccess(true);
-        setDeleteAssignmentsMessage(
-          `${skippedCount} Dauerposition-Zuweisung(en) wurden behalten.`,
-        );
+        setDeleteAssignmentsMessage(t("settings.deleteAllAssignmentsConfirm"));
       } else {
         setDeleteAssignmentsSuccess(true);
-        setDeleteAssignmentsMessage("Alle Zuweisungen erfolgreich gelöscht!");
+        setDeleteAssignmentsMessage(t("settings.deleteAllAssignmentsConfirm"));
       }
     } catch (error) {
       console.error("Fehler beim Löschen aller Zuweisungen:", error);
       setDeleteAssignmentsError(
-        "Fehler beim Löschen der Zuweisungen: " + (error as Error).message,
+        t("common.error") + ": " + (error as Error).message,
       );
     } finally {
       setDeletingAssignments(false);
@@ -144,8 +147,7 @@ export default function Settings() {
 
   const handleDeleteAllPositions = async () => {
     const confirmation = window.confirm(
-      "Bist du sicher, dass du ALLE Positionen unwiderruflich löschen möchten?\n" +
-        "Diese Aktion kann NICHT rückgängig gemacht werden!",
+      t("settings.deleteAllPositionsConfirm"),
     );
 
     if (!confirmation) {
@@ -170,7 +172,7 @@ export default function Settings() {
     } catch (error) {
       console.error("Fehler beim Löschen aller Positionen:", error);
       setDeletePositionsError(
-        "Fehler beim Löschen der Positionen: " + (error as Error).message,
+        t("common.error") + ": " + (error as Error).message,
       );
     } finally {
       setDeletingPositions(false);
@@ -179,154 +181,169 @@ export default function Settings() {
 
   return (
     <AdminGate>
-      <div className="p-4 bg-base-200">
-        <AppSettings />
-        <div className="divider my-4"></div>
-        <TeamsList />
-        <div className="divider my-4"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-            <ImportPositionsCSVToFirebase />
-          </div>
-          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-            <PositionExport positionenListe={positionenListe} />
-          </div>
+      <div className="p-4 bg-base-200 space-y-8">
+        <section>
+          <h2 className="text-2xl font-bold mb-3">
+            {t("settings.sectionGeneral")}
+          </h2>
+          <AppSettings />
+        </section>
 
-          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-            <div className="card-header p-0">
-              <h2 className="card-title">Alle Positionen löschen</h2>
-            </div>
-            <div className="card-body p-0">
-              <div className="divider my-0"></div>
-              <p>
-                WARNUNG: Diese Aktion löscht unwiderruflich alle Positionsdaten
-                aus der Datenbank. Stelle sicher, dass du ein Backup hast (z.B.
-                durch den Export oben)!
-              </p>
-              {deletePositionsSuccess && (
-                <p className="text-green-500 mt-2">
-                  Alle Positionen erfolgreich gelöscht!
-                </p>
-              )}
-              {deletePositionsError && (
-                <p className="text-red-500 mt-2">
-                  Fehler: {deletePositionsError}
-                </p>
-              )}
-            </div>
-            <div className="card-action flex-col flex gap-2">
-              <button
-                className="btn btn-error"
-                onClick={handleDeleteAllPositions}
-                disabled={deletingPositions}
-              >
-                {deletingPositions
-                  ? "Lösche Positionen..."
-                  : "Alle Positionen löschen"}
-              </button>
-            </div>
-          </div>
-        </div>
-        <div className="divider my-4"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-            <ImportCSVToFirebase />
-          </div>
-          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-            <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} />
-          </div>
-          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-            <div className="card-header p-0">
-              <h2 className="card-title">Alle Zuweisungen löschen</h2>
-            </div>
-            <div className="card-body p-0">
-              <div className="divider my-0"></div>
-              <p>
-                WARNUNG: Diese Aktion löscht unwiderruflich alle
-                Mitarbeiter-Zuweisungen zu Positionen. Die Positionen und
-                Mitarbeiter selbst bleiben erhalten.
-              </p>
-              <div className="flex flex-row items-center gap-1">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary bg-base-100"
-                  checked={keepSitzplatzAssignments}
-                  onChange={(e) =>
-                    setKeepSitzplatzAssignments(e.target.checked)
-                  }
-                />
-                <span className="label-text">
-                  Dauerpositionen behalten ihre Zuweisungen
-                </span>
+        <section>
+          <h2 className="text-2xl font-bold mb-3">
+            {t("settings.sectionTeams")}
+          </h2>
+          <TeamsList />
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-bold mb-3">
+            {t("settings.sectionPositions")}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <ImportPositionsCSVToFirebase />
+            <PositionExport positionenListe={positionenListe} />
+            <div className="card">
+              <div className="card-header">
+                <h5 className="card-title">
+                  {t("settings.deleteAllPositions")}
+                </h5>
               </div>
-              {deleteAssignmentsSuccess && (
-                <p className="text-green-500 mt-2">
-                  {deleteAssignmentsMessage ||
-                    "Alle Zuweisungen erfolgreich gelöscht!"}
+              <div className="card-body">
+                <p className="text-sm text-base-content/60">
+                  {t("settings.deletePositionsWarning")}
                 </p>
-              )}
-              {deleteAssignmentsError && (
-                <p className="text-red-500 mt-2">
-                  Fehler: {deleteAssignmentsError}
-                </p>
-              )}
-            </div>
-            <div className="card-action flex-col flex gap-2">
-              <button
-                className="btn btn-warning"
-                onClick={handleDeleteAllAssignments}
-                disabled={deletingAssignments}
-              >
-                {deletingAssignments
-                  ? "Lösche Zuweisungen..."
-                  : "Alle Zuweisungen löschen"}
-              </button>
-            </div>
-          </div>
-          <div className="card flex flex-col gap-4 p-4 rounded-lg shadow-lg bg-base-100">
-            <div className="card-header p-0">
-              <h2 className="card-title">Alle Mitarbeiter löschen</h2>
-            </div>
-            <div className="card-body p-0">
-              <div className="divider my-0"></div>
-              <p>
-                WARNUNG: Diese Aktion löscht unwiderruflich alle
-                Mitarbeiterdaten aus der Datenbank. Stelle sicher, dass du ein
-                Backup hast (z.B. durch den Export oben)!
-              </p>
-              {deleteMitarbeiterSuccess && (
-                <p className="text-green-500 mt-2">
-                  Alle Mitarbeiter erfolgreich gelöscht!
-                </p>
-              )}
-              {deleteMitarbeiterError && (
-                <p className="text-red-500 mt-2">
-                  Fehler: {deleteMitarbeiterError}
-                </p>
-              )}
-              {mitarbeiterListe.length === 0 && (
-                <p className="text-gray-500 mt-2">
-                  Lade Mitarbeiter für den Löschvorgang...
-                </p>
-              )}
-            </div>
-            <div className="card-action flex-col flex gap-2">
-              <button
-                className="btn btn-error"
-                onClick={handleDeleteAllMitarbeiter}
-                disabled={deletingMitarbeiter || mitarbeiterListe.length === 0}
-              >
-                {deletingMitarbeiter
-                  ? "Lösche Mitarbeiter..."
-                  : "Alle Mitarbeiter löschen"}
-              </button>
+                {deletePositionsSuccess && (
+                  <p className="text-green-500 mt-2">
+                    {t("settings.allPositionsDeleted")}
+                  </p>
+                )}
+                {deletePositionsError && (
+                  <p className="text-red-500 mt-2">
+                    {t("common.error")}: {deletePositionsError}
+                  </p>
+                )}
+                <div className="card-action">
+                  <button
+                    className="btn btn-error w-full"
+                    onClick={handleDeleteAllPositions}
+                    disabled={deletingPositions}
+                  >
+                    {deletingPositions
+                      ? t("settings.deletingPositions")
+                      : t("settings.deleteAllPositions")}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="divider my-4"></div>
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 mb-4">
-          <BackupRestore />
-        </div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-bold mb-3">
+            {t("settings.sectionEmployees")}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <ImportCSVToFirebase />
+            <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} />
+            <div className="card">
+              <div className="card-header">
+                <h5 className="card-title">
+                  {t("settings.deleteAllAssignments")}
+                </h5>
+              </div>
+              <div className="card-body">
+                <p className="text-sm text-base-content/60">
+                  {t("settings.deleteAssignmentsWarning")}
+                </p>
+                <div className="flex flex-row items-center gap-1">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-primary bg-base-100"
+                    checked={keepSitzplatzAssignments}
+                    onChange={(e) =>
+                      setKeepSitzplatzAssignments(e.target.checked)
+                    }
+                  />
+                  <span className="label-text">
+                    {t("settings.keepLongShifts")}
+                  </span>
+                </div>
+                {deleteAssignmentsSuccess && (
+                  <p className="text-green-500 mt-2">
+                    {deleteAssignmentsMessage ||
+                      t("settings.allAssignmentsDeleted")}
+                  </p>
+                )}
+                {deleteAssignmentsError && (
+                  <p className="text-red-500 mt-2">
+                    {t("common.error")}: {deleteAssignmentsError}
+                  </p>
+                )}
+              </div>
+              <div className="card-footer">
+                <button
+                  className="btn btn-warning w-full"
+                  onClick={handleDeleteAllAssignments}
+                  disabled={deletingAssignments}
+                >
+                  {deletingAssignments
+                    ? t("settings.deletingAssignments")
+                    : t("settings.deleteAllAssignments")}
+                </button>
+              </div>
+            </div>
+            <div className="card">
+              <div className="card-header">
+                <h5 className="card-title">
+                  {t("settings.deleteAllEmployees")}
+                </h5>
+              </div>
+              <div className="card-body">
+                <p className="text-sm text-base-content/60">
+                  {t("settings.deleteEmployeesWarning")}
+                </p>
+                {deleteMitarbeiterSuccess && (
+                  <p className="text-green-500 mt-2">
+                    {t("settings.allEmployeesDeleted")}
+                  </p>
+                )}
+                {deleteMitarbeiterError && (
+                  <p className="text-red-500 mt-2">
+                    {t("common.error")}: {deleteMitarbeiterError}
+                  </p>
+                )}
+                {mitarbeiterListe.length === 0 && (
+                  <p className="text-gray-500 mt-2">
+                    {t("settings.loadingEmployees")}
+                  </p>
+                )}
+              </div>
+              <div className="card-footer">
+                <button
+                  className="btn btn-error w-full"
+                  onClick={handleDeleteAllMitarbeiter}
+                  disabled={
+                    deletingMitarbeiter || mitarbeiterListe.length === 0
+                  }
+                >
+                  {deletingMitarbeiter
+                    ? t("settings.deletingEmployees")
+                    : t("settings.deleteAllEmployees")}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-bold mb-3">
+            {t("settings.sectionSecurity")}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <BackupRestore />
+          </div>
+        </section>
       </div>
     </AdminGate>
   );

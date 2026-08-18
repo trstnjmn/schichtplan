@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { Mitarbeiter, Position, AssignmentDetails } from "@/app/lib/types";
 import { StatisticCard } from "@/app/components/StatisticCard";
+import { useI18n } from "@/app/lib/i18n";
 
 import { WEEKDAYS_DISPLAY as weekdaysDisplayOrder } from "@/app/lib/weekdays";
 
@@ -33,6 +34,8 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   teamFilter,
   languageFilter,
 }) => {
+  const { t } = useI18n();
+
   const filteredPositionen = useMemo(() => {
     return positionenListe.filter((pos) => {
       if (teamFilter && pos.team !== teamFilter) return false;
@@ -291,45 +294,52 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Bedarf und Team-Statistiken */}
         <StatisticCard
-          title={`Bedarf an Ordner: ${totalMitarbeiterBedarf}`}
+          title={t("statistik.demand", { count: totalMitarbeiterBedarf })}
           value={Object.entries(mitarbeiterBedarfProTeam)
             .filter(([, anzahl]) => anzahl > 0)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
               <div key={team} className="stat-value text-red-500">
-                <strong>{team || "Nicht zugewiesen"}:</strong> {anzahl}
+                <strong>{team || t("statistik.notAssigned")}:</strong> {anzahl}
               </div>
             ))}
         />
         <StatisticCard
-          title={`Anzahl Ordner: ${mitarbeiterStats.totalMitarbeiter}`}
+          title={t("statistik.employeeCount", {
+            count: mitarbeiterStats.totalMitarbeiter,
+          })}
           value={Object.entries(mitarbeiterStats.mitarbeiterProTeam)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
               <div key={team} className="stat-value">
-                <strong>{team || "Nicht zugewiesen"}:</strong> {anzahl}
+                <strong>{team || t("statistik.notAssigned")}:</strong> {anzahl}
               </div>
             ))}
         />
         <StatisticCard
-          title={`Anzahl Positionen: ${positionStats.totalPositionen}`}
+          title={t("statistik.positionCount", {
+            count: positionStats.totalPositionen,
+          })}
           value={Object.entries(positionStats.positionenProTeam)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
               <div key={team} className="stat-value">
-                <strong>{team || "Nicht zugewiesen"}:</strong> {anzahl}
+                <strong>{team || t("statistik.notAssigned")}:</strong> {anzahl}
               </div>
             ))}
         />
         <StatisticCard
-          title={`Schichten: ${allFlattenedShifts.length} (${unassignedFlattenedShifts.length} offen)`}
+          title={t("statistik.shiftsTotal", {
+            total: allFlattenedShifts.length,
+            open: unassignedFlattenedShifts.length,
+          })}
           value={Object.entries(schichtenProTeam)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, { total, offen }]) => (
               <div key={team} className="stat-value">
                 <strong>{team}:</strong> {total}{" "}
                 <span className={offen > 0 ? "text-red-500" : ""}>
-                  ({offen} offen)
+                  ({offen} {t("statistik.open")})
                 </span>
               </div>
             ))}
@@ -337,30 +347,30 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
         <StatisticCard
-          title="Funk"
+          title={t("statistik.funk")}
           value={
             <div className="stat-value">
               <p>
-                <strong>Positionen mit Funk: </strong>
+                <strong>{t("statistik.positionsFunk")} </strong>
                 {anzahlEindeutigerFunkPositionen}
               </p>
               <p>
-                <strong>Ordner mit Funk: </strong>
+                <strong>{t("statistik.employeesFunk")} </strong>
                 {mitarbeiterStats.mitarbeiterMitFunkMitarbeiter}
               </p>
             </div>
           }
         />
         <StatisticCard
-          title="Sonstiges"
+          title={t("statistik.misc")}
           value={
             <div className="stat-value">
               <p>
-                <strong>Durchschn Schicht pro Ordner: </strong>
+                <strong>{t("statistik.avgShiftsPerEmployee")} </strong>
                 {averageShiftsPerAssignedMitarbeiter.toFixed(2)}
               </p>
               <p>
-                <strong>Ordner mit Extraschicht: </strong>
+                <strong>{t("statistik.employeesExtraShift")} </strong>
                 {mitarbeiterStats.mitarbeiterMitExtraschicht}
               </p>
             </div>
@@ -372,7 +382,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         <details className="card bg-base-100 shadow-xl p-4 group">
           <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
             <h2 className="card-title flex justify-center">
-              Doppelschichten
+              {t("statistik.doubleShifts")}
               {mitarbeiterMitMehrerenSchichtenProTag.length > 0 && (
                 <span className="badge badge-warning ml-2">
                   {mitarbeiterMitMehrerenSchichtenProTag.length}
@@ -387,17 +397,17 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
             <div className="divider my-0"></div>
             {mitarbeiterMitMehrerenSchichtenProTag.length === 0 ? (
               <p className="text-green-500 stat-value mt-2">
-                Keine Mitarbeiter mit Doppelschichten
+                {t("statistik.noDoubleShifts")}
               </p>
             ) : (
               <div className="overflow-x-auto w-full">
                 <table className="table-striped table w-full">
                   <thead>
                     <tr>
-                      <th>Mitarbeiter</th>
-                      <th>Tag</th>
-                      <th>Schichten</th>
-                      <th>Position</th>
+                      <th>{t("statistik.employee")}</th>
+                      <th>{t("statistik.day")}</th>
+                      <th>{t("statistik.shifts")}</th>
+                      <th>{t("statistik.position")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -435,7 +445,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
 
         <div className="card bg-base-100 shadow-xl p-4">
           <div className="card-header p-0">
-            <h2 className="card-title">Schichten pro Wochentag</h2>
+            <h2 className="card-title">{t("statistik.shiftsPerWeekday")}</h2>
           </div>
           <div className="card-body p-0">
             <div className="divider my-0"></div>
@@ -443,10 +453,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
               <table className="table-striped table w-full">
                 <thead>
                   <tr>
-                    <th>Wochentag</th>
-                    <th>Gesamt</th>
-                    <th>Zugewiesen</th>
-                    <th>Offen</th>
+                    <th>{t("statistik.weekday")}</th>
+                    <th>{t("statistik.total")}</th>
+                    <th>{t("statistik.assigned")}</th>
+                    <th>{t("statistik.open")}</th>
                   </tr>
                 </thead>
                 <tbody>

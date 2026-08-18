@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { PlusIcon, TrashIcon } from "@/app/components/Icons";
 
@@ -17,8 +17,9 @@ const parseTime = (t: string): number => {
 };
 
 const formatTime = (minutes: number): string => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
+  const rounded = Math.round(minutes);
+  const h = Math.floor(rounded / 60);
+  const m = rounded % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 };
 
@@ -34,6 +35,24 @@ const ShiftDivisionEditor = ({
   const von = dayWithTimeSlots.von ?? "";
   const bis = dayWithTimeSlots.bis ?? "";
   const teile = dayWithTimeSlots.teile ?? 1;
+
+  useEffect(() => {
+    const slots = dayWithTimeSlots.timeSlots;
+    if (slots.length > 0) {
+      const firstVon = slots[0].von;
+      const lastBis = slots[slots.length - 1].bis;
+      const count = slots.length;
+      if (von !== firstVon || bis !== lastBis || teile !== count) {
+        onUpdate({
+          ...dayWithTimeSlots,
+          von: firstVon,
+          bis: lastBis,
+          teile: count,
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dayWithTimeSlots.timeSlots.length]);
 
   const vonMin = parseTime(von);
   const bisMin = parseTime(bis);
