@@ -83,7 +83,7 @@ export default function OnboardingModal({
           </ul>
         </div>
         <div className="flex justify-end">
-          <button className="btn btn-sm btn-ghost mt-4" onClick={handleDismiss}>
+          <button className="btn btn-ghost mt-4" onClick={handleDismiss}>
             {t("common.close")}
           </button>
         </div>

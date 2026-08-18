@@ -1,33 +1,81 @@
 @import "tailwindcss";
-@plugin "flyonui";
-@plugin "@iconify/tailwind4";
+@plugin "flyonui" {
+  themes: light --default, dark --prefersdark;
+}
 @plugin "@iconify/tailwind4";
 @import "flyonui/src/vendor/flatpickr.css";
 
-:root {
+[data-theme="jworg"] {
+  color-scheme: light;
+  --color-primary: #4a6da7;
+  --color-primary-content: #ffffff;
+  --color-secondary: #224680;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ffcd5c;
+  --color-accent-content: #292929;
+  --color-neutral: #292929;
+  --color-neutral-content: #ffffff;
+  --color-info: #4a6da7;
+  --color-info-content: #ffffff;
+  --color-success: #40842a;
+  --color-success-content: #ffffff;
+  --color-warning: #d68f00;
+  --color-warning-content: #292929;
+  --color-error: #a71d01;
+  --color-error-content: #ffffff;
+  --color-base-100: #ffffff;
+  --color-base-200: #f1f1f1;
+  --color-base-300: #d8d8d8;
+  --color-base-content: #292929;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #292929;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="jworg"] {
+    color-scheme: dark;
+    --color-primary: #9fb9e3;
+    --color-primary-content: #0a224b;
+    --color-secondary: #6385bf;
+    --color-secondary-content: #ffffff;
+    --color-accent: #ffcd5c;
+    --color-accent-content: #292929;
+    --color-neutral: #c0c0c0;
+    --color-neutral-content: #292929;
+    --color-info: #9fb9e3;
+    --color-info-content: #0a224b;
+    --color-success: #9cd36e;
+    --color-success-content: #292929;
+    --color-warning: #ffcd5c;
+    --color-warning-content: #292929;
+    --color-error: #f57b62;
+    --color-error-content: #292929;
+    --color-base-100: #121212;
+    --color-base-200: #292929;
+    --color-base-300: #3c3c3c;
+    --color-base-content: #ffffff;
+    --background: #121212;
+    --foreground: #ffffff;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-noto-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-noto-sans), Arial, Helvetica, sans-serif;
   min-height: 100dvh;
+}
+
+@utility table-x-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 @utility scrollbar-hide {
