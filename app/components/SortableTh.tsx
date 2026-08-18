@@ -18,13 +18,13 @@ const SortableTh: React.FC<SortableThProps> = ({
   currentSortKey,
   sortDirection,
   onSort,
-  className,
+  className = "",
 }) => {
   const isActive = currentSortKey === sortKey;
+
   return (
     <th
-      className={`cursor-pointer select-none ${className || ""}`}
-      onClick={() => onSort(sortKey)}
+      className={`select-none ${className}`}
       aria-sort={
         isActive
           ? sortDirection === "asc"
@@ -33,12 +33,16 @@ const SortableTh: React.FC<SortableThProps> = ({
           : "none"
       }
     >
-      <span className="inline-flex items-center gap-1">
-        {label}
-        <span className="text-xs opacity-70">
+      <button
+        type="button"
+        className="inline-flex items-center gap-1 cursor-pointer w-full text-left font-inherit focus:outline-none"
+        onClick={() => onSort(sortKey)}
+      >
+        <span>{label}</span>
+        <span className="text-xs opacity-70" aria-hidden="true">
           {isActive ? (sortDirection === "asc" ? "▲" : "▼") : "⇅"}
         </span>
-      </span>
+      </button>
     </th>
   );
 };
