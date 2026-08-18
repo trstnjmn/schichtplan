@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { Position } from "@/app/lib/types";
 import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
+import { useI18n } from "@/app/lib/i18n";
 
 interface OffeneSchichtenKartenProps {
   positionenListe: Position[];
@@ -20,6 +21,8 @@ const OffeneSchichtenKarten: React.FC<OffeneSchichtenKartenProps> = ({
   positionenListe,
   team,
 }) => {
+  const { t } = useI18n();
+
   const offeneSchichten = useMemo<OffeneSchicht[]>(() => {
     const result: OffeneSchicht[] = [];
 
@@ -57,7 +60,7 @@ const OffeneSchichtenKarten: React.FC<OffeneSchichtenKartenProps> = ({
   }, [positionenListe, team]);
 
   if (offeneSchichten.length === 0) {
-    return <p>Keine offenen Schichten.</p>;
+    return <p>{t("openShifts.noOpenShifts")}</p>;
   }
 
   return (

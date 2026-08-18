@@ -6,6 +6,7 @@ import { addDoc, collection } from "firebase/firestore";
 import { useData } from "@/app/lib/DataProvider";
 import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { parse } from "papaparse";
+import { useI18n } from "@/app/lib/i18n";
 
 interface PositionCSVRow {
   Position?: string;
@@ -23,7 +24,6 @@ interface PositionCSVRow {
   Sonntag_Slots?: string;
 }
 
-// Mapping von Schichttyp-Strings zu Zeit-Slots und ganztägig-Status (bleibt zur Definition von "ganztägig")
 const timeSlotTypeMapping: {
   [key: string]: { von: string; bis: string; ganztagig?: boolean };
 } = {
@@ -35,6 +35,7 @@ const timeSlotTypeMapping: {
 };
 
 const ImportPositionsCSVToFirebase = () => {
+  const { t } = useI18n();
   const { teams } = useData();
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
@@ -44,7 +45,7 @@ const ImportPositionsCSVToFirebase = () => {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {
       setCsvFile(event.target.files[0]);
-      setUploadSuccess(false); // Reset messages on new file selection
+      setUploadSuccess(false);
       setUploadError(null);
     }
   };
@@ -61,7 +62,7 @@ const ImportPositionsCSVToFirebase = () => {
 
   const handleImport = async () => {
     if (!csvFile) {
-      setUploadError("Bitte wähle eine TSV-Datei aus.");
+      setUploadError(t("settings.import.selectFile"));
       return;
     }
 
@@ -74,8 +75,8 @@ const ImportPositionsCSVToFirebase = () => {
 
       reader.onload = async (e) => {
         if (!e.target?.result) {
-          console.error("Fehler beim Lesen der Datei: Kein Ergebnis erhalten.");
-          setUploadError("Fehler beim Lesen der Datei.");
+          console.error("File read error: No result received.");
+          setUploadError(t("settings.import.readError"));
           setUploading(false);
           return;
         }
@@ -87,31 +88,27 @@ const ImportPositionsCSVToFirebase = () => {
         });
 
         if (result.errors && result.errors.length > 0) {
-          console.error("Fehler beim Parsen der TSV-Datei:", result.errors);
+          console.error("TSV parse errors:", result.errors);
           const errorMessages = result.errors
             .map((err) => `${err.message} (Reihe: ${err.row || "N/A"})`)
             .join("; ");
           setUploadError(
-            `Fehler beim Lesen der TSV-Datei: ${errorMessages}. Prüfe das Format und die Spaltennamen.`,
+            t("settings.import.tsvParseError", { errors: errorMessages }),
           );
           setUploading(false);
           return;
         }
 
-        const data = result.data.filter((row) => row.Position); // Filtert leere Zeilen
+        const data = result.data.filter((row) => row.Position);
 
         if (data.length === 0) {
-          setUploadError(
-            "Die TSV-Datei enthält keine gültigen Positionsdaten oder die Header sind falsch.",
-          );
+          setUploadError(t("settings.import.invalidPositionData"));
           setUploading(false);
           return;
         }
 
         if (teams.length === 0) {
-          setUploadError(
-            "Es sind keine Teams in der Datenbank vorhanden. Bitte füge zuerst Teams hinzu, um Positionen zuzuordnen.",
-          );
+          setUploadError(t("settings.import.noTeamsInDb"));
           setUploading(false);
           return;
         }
@@ -213,54 +210,51 @@ const ImportPositionsCSVToFirebase = () => {
           setUploadSuccess(true);
           setUploadError(
             failedUploads > 0
-              ? `${failedUploads} Upload(s) fehlgeschlagen.`
+              ? t("settings.import.uploadFailed", { count: failedUploads })
               : null,
           );
         } else {
-          setUploadError("Keine Positionsdaten erfolgreich importiert.");
+          setUploadError(t("settings.import.noDataImported"));
         }
       };
 
       reader.onerror = () => {
-        console.error("Fehler beim Lesen der Datei.");
-        setUploadError("Fehler beim Lesen der Datei.");
+        console.error("File read error.");
+        setUploadError(t("settings.import.readError"));
         setUploading(false);
       };
 
       reader.readAsText(csvFile);
     } catch (error: unknown) {
-      console.error("Fehler beim Importieren in Firebase:", error);
-      setUploadError("Fehler beim Importieren der Daten.");
+      console.error("Import error:", error);
+      setUploadError(t("settings.import.importError"));
       setUploading(false);
     }
   };
 
   return (
-    <>
-      <div className="card-header p-0">
-        <h2 className="card-title">Positionen per TSV importieren</h2>
+    <div className="card">
+      <div className="card-header">
+        <h2 className="card-title">{t("settings.import.positionenTitle")}</h2>
       </div>
-      <div className="card-body p-0">
-        <div className="divider my-0"></div>
-        <p>Importiere Positionen als TSV-Datei.</p>
+      <div className="card-body">
+        <p>{t("settings.import.positionenDesc")}</p>
         {!teams.length && !uploading && (
-          <p className="text-red-500">Lade Teams...</p>
+          <p className="text-red-500">{t("settings.import.loadingTeams")}</p>
         )}
         {teams.length === 0 && !uploading && !uploadError && (
-          <p className="text-red-500">
-            Keine Teams in der Datenbank gefunden. Bitte füge zuerst Teams
-            hinzu.
-          </p>
+          <p className="text-red-500">{t("settings.import.noTeamsWarning")}</p>
         )}
         {uploadSuccess && (
-          <p className="text-green-500">Daten erfolgreich importiert!</p>
+          <p className="text-green-500">{t("settings.import.success")}</p>
         )}
         {uploadError && (
-          <p className="text-red-500">Fehler beim Importieren: {uploadError}</p>
+          <p className="text-red-500">
+            {t("settings.import.importErrorPrefix")}
+            {uploadError}
+          </p>
         )}
-      </div>
-      <div className="card-action flex-col flex gap-2">
-        <div>
+        <div className="card-action flex flex-col gap-2">
           <input
             type="file"
             className="input w-full"
@@ -268,24 +262,24 @@ const ImportPositionsCSVToFirebase = () => {
             accept=".csv, .tsv"
             onChange={handleFileChange}
           />
+          <button
+            className="btn btn-primary"
+            onClick={handleImport}
+            disabled={uploading || !csvFile || teams.length === 0}
+          >
+            <span className="icon-[tabler--upload] size-4 shrink-0"></span>
+            {uploading ? (
+              <>
+                <span className="loading loading-spinner loading-sm"></span>
+                {t("settings.import.importing")}
+              </>
+            ) : (
+              t("settings.import.importButton")
+            )}
+          </button>
         </div>
-        <button
-          className="btn btn-primary"
-          onClick={handleImport}
-          disabled={uploading || !csvFile || teams.length === 0}
-        >
-          <span className="icon-[tabler--upload] size-4 shrink-0"></span>
-          {uploading ? (
-            <>
-              <span className="loading loading-spinner loading-sm"></span>
-              Importiere...
-            </>
-          ) : (
-            "Importieren"
-          )}
-        </button>
       </div>
-    </>
+    </div>
   );
 };
 

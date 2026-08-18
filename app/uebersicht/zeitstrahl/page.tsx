@@ -685,13 +685,13 @@ export default function ZeitstrahlPage() {
                 label: t("filter.funk"),
                 checked: filterFunkPositionen,
                 onChange: setFilterFunkPositionen,
-                checkboxClassName: "checkbox checkbox-success bg-base-100",
+                checkboxClassName: "checkbox-success",
               },
               {
                 label: t("filter.longShift"),
                 checked: filterSitzplatzPositionen,
                 onChange: setFilterSitzplatzPositionen,
-                checkboxClassName: "checkbox checkbox-secondary bg-base-100",
+                checkboxClassName: "checkbox-secondary",
               },
               {
                 label: t("filter.openShifts"),
@@ -700,7 +700,7 @@ export default function ZeitstrahlPage() {
                   setFilterOffeneSchichten(v);
                   if (v) setFilterFavorit(false);
                 },
-                checkboxClassName: "checkbox checkbox-error bg-base-100",
+                checkboxClassName: "checkbox-error",
               },
             ].filter(
               (cb) => !(filterFavorit && cb.label === t("filter.openShifts")),
@@ -828,7 +828,9 @@ export default function ZeitstrahlPage() {
                       </h3>
                       <span className="badge badge-neutral">
                         {items.length}{" "}
-                        {items.length === 1 ? "Schicht" : "Schichten"}
+                        {items.length === 1
+                          ? t("shift.singular")
+                          : t("shift.plural")}
                       </span>
                     </div>
                     <div
@@ -1027,25 +1029,35 @@ export default function ZeitstrahlPage() {
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-base-content/60">Zeit</span>
+                <span className="text-base-content/60">
+                  {t("position.time")}
+                </span>
                 <p className="font-semibold">
                   {mobileDetail.von} - {mobileDetail.bis}
                 </p>
               </div>
               <div>
-                <span className="text-base-content/60">Tag</span>
+                <span className="text-base-content/60">
+                  {t("position.day")}
+                </span>
                 <p className="font-semibold">{mobileDetail.day}</p>
               </div>
               <div>
-                <span className="text-base-content/60">Team</span>
+                <span className="text-base-content/60">
+                  {t("position.team")}
+                </span>
                 <p className="font-semibold">{mobileDetail.team || "-"}</p>
               </div>
               <div>
-                <span className="text-base-content/60">Sprache</span>
+                <span className="text-base-content/60">
+                  {t("position.language")}
+                </span>
                 <p className="font-semibold">{mobileDetail.language || "-"}</p>
               </div>
               <div className="col-span-2">
-                <span className="text-base-content/60">Mitarbeiter</span>
+                <span className="text-base-content/60">
+                  {t("statistik.employee")}
+                </span>
                 <p
                   className={`font-semibold ${
                     !mobileDetail.mitarbeiterName ? "text-error" : ""
