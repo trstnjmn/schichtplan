@@ -1,20 +1,20 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 export type SortDirection = "asc" | "desc";
 
 export function useSortable() {
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const prevKeyRef = useRef<string | null>(null);
 
   const toggleSort = useCallback((key: string) => {
-    setSortKey((prev) => {
-      if (prev === key) {
-        setSortDirection((dir) => (dir === "asc" ? "desc" : "asc"));
-      } else {
-        setSortDirection("asc");
-      }
-      return key;
-    });
+    if (prevKeyRef.current === key) {
+      setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortDirection("asc");
+      setSortKey(key);
+    }
+    prevKeyRef.current = key;
   }, []);
 
   const getSorted = useCallback(
