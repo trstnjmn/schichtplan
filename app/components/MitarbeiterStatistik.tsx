@@ -400,7 +400,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
                 {t("statistik.noDoubleShifts")}
               </p>
             ) : (
-              <div className="overflow-x-auto w-full">
+              <div className="table-x-scroll w-full">
                 <table className="table-striped table w-full">
                   <thead>
                     <tr>
@@ -449,7 +449,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
           </div>
           <div className="card-body p-0">
             <div className="divider my-0"></div>
-            <div className="overflow-x-auto w-full">
+            <div className="table-x-scroll w-full">
               <table className="table-striped table w-full">
                 <thead>
                   <tr>
