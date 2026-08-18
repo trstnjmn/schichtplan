@@ -71,30 +71,12 @@ export default function Header() {
             {t("nav.planning")}
           </Link>
         )}
-        {isAdmin && (
-          <Link href="/mitarbeiter" className={getLinkClasses("/mitarbeiter")}>
-            {t("nav.employees")}
-          </Link>
-        )}
-        {isAdmin && (
-          <Link
-            href="/uebersicht/parkausweise"
-            className={getLinkClasses("/uebersicht/parkausweise")}
-          >
-            {t("nav.parkingPasses")}
-          </Link>
-        )}
         <Link
           href="/uebersicht/statistik"
           className={getLinkClasses("/uebersicht/statistik")}
         >
           {t("nav.statistics")}
         </Link>
-        {isAdmin && (
-          <Link href="/settings" className={getLinkClasses("/settings")}>
-            {t("nav.settings")}
-          </Link>
-        )}
         {(appActive || isAdmin) && links.length > 0 && (
           <div tabIndex={0} className="flex flex-wrap gap-4 items-center">
             {links.map((l, i) => (
@@ -126,40 +108,20 @@ export default function Header() {
         </div>
         {naviLinks()}
 
-        <div className="navbar-end items-center gap-4">
-          <LanguageSwitcher />
+        <div className="navbar-end items-center gap-2">
           <button
             type="button"
-            className="btn btn-secondary btn-circle btn-soft btn-outline"
+            className="btn btn-secondary btn-soft btn-outline p-1"
             title={t("nav.help")}
             onClick={() => setShowOnboardingModal(true)}
           >
             <span className="icon-[tabler--help] size-8"></span>
           </button>
-          <div className="hidden md:inline-flex items-center">
-            {!isAdmin && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-circle btn-soft btn-outline"
-                onClick={() => {
-                  localStorage.removeItem("isAuthenticated");
-                  window.location.href = "/?admin=1";
-                }}
-              >
-                <span className="icon-[tabler--login] size-8"></span>
-              </button>
-            )}
-            {isAdmin && (
-              <div>
-                <LogoutButton />
-              </div>
-            )}
-          </div>
-
-          <div className="inline-flex md:hidden items-center">
+          <LanguageSwitcher />
+          <div className="inline-flex  items-center">
             <button
               type="button"
-              className="btn btn-secondary btn-soft btn-circle btn-outline"
+              className="btn btn-secondary btn-soft btn-outline p-1"
               aria-label={t("nav.openNav")}
               aria-expanded={isDrawerOpen}
               onClick={toggleDrawer}
@@ -242,26 +204,24 @@ export default function Header() {
               ))}
             </div>
           )}
-          <div className="flex flex-col gap-2 mt-8">
-            {isAdmin && (
-              <Link
-                href="/mitarbeiter"
-                className={getLinkClasses("/mitarbeiter")}
-                onClick={closeDrawer}
-              >
-                {t("nav.employees")}
-              </Link>
-            )}
-            {isAdmin && (
-              <Link
-                href="/settings"
-                className={getLinkClasses("/settings")}
-                onClick={closeDrawer}
-              >
-                {t("nav.settings")}
-              </Link>
-            )}
-          </div>
+          {isAdmin && (
+            <Link
+              href="/mitarbeiter"
+              className={getLinkClasses("/mitarbeiter")}
+              onClick={closeDrawer}
+            >
+              {t("nav.employees")}
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              href="/settings"
+              className={getLinkClasses("/settings")}
+              onClick={closeDrawer}
+            >
+              {t("nav.settings")}
+            </Link>
+          )}
         </div>
         <div className="drawer-footer absolute end-3 bottom-5">
           {!isAdmin && (

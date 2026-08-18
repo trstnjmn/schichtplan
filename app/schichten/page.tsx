@@ -596,7 +596,7 @@ export default function ZuweisungsSeite() {
         );
 
         if (!position || !mitarbeiter) {
-          handleOpenAlertModal("Position oder Mitarbeiter nicht gefunden.");
+          handleOpenAlertModal(t("common.positionOrEmployeeNotFound"));
           return;
         }
 
@@ -607,9 +607,7 @@ export default function ZuweisungsSeite() {
         ];
 
         if (!ts) {
-          handleOpenAlertModal(
-            "Der Zeitslot existiert nicht mehr in dieser Position.",
-          );
+          handleOpenAlertModal(t("planning.timeslotNotExist"));
           return;
         }
 
@@ -619,7 +617,9 @@ export default function ZuweisungsSeite() {
 
         if (!matchesCriteria) {
           handleOpenAlertModal(
-            `"${mitarbeiter.name}" erfüllt nicht mehr die Kriterien für diese Position.`,
+            t("planning.employeeDoesNotMeetCriteria", {
+              name: mitarbeiter.name,
+            }),
           );
           return;
         }
@@ -643,7 +643,12 @@ export default function ZuweisungsSeite() {
 
         if (!fits) {
           handleOpenAlertModal(
-            `"${mitarbeiter.name}" hat keine Verfügbarkeit für ${day} ${ts.von}-${ts.bis}.`,
+            t("planning.noAvailability", {
+              name: mitarbeiter.name,
+              day,
+              start: ts.von,
+              end: ts.bis,
+            }),
           );
           return;
         }
@@ -686,7 +691,7 @@ export default function ZuweisungsSeite() {
       });
     } catch (error) {
       console.error("Fehler beim Speichern der Zuweisung:", error);
-      handleOpenAlertModal("Fehler beim Speichern der Zuweisung.");
+      handleOpenAlertModal(t("planning.saveError"));
     }
   };
 
@@ -733,7 +738,7 @@ export default function ZuweisungsSeite() {
         });
       } catch (error) {
         console.error("Fehler beim Löschen der Position:", error);
-        handleOpenAlertModal("Fehler beim Löschen der Position");
+        handleOpenAlertModal(t("planning.deletePositionError"));
       }
     }
   };
@@ -879,7 +884,9 @@ export default function ZuweisungsSeite() {
               }));
 
               handleOpenAlertModal(
-                `Die Position wurde geändert. Folgende Zuweisungen wurden entfernt, da sie nicht mehr gültig sind:\n- ${uniqueRemoved.join("\n- ")}`,
+                t("planning.assignmentsRemoved", {
+                  names: uniqueRemoved.join("\n- "),
+                }),
               );
             }
           }
@@ -1152,12 +1159,15 @@ export default function ZuweisungsSeite() {
                       {day}{" "}
                       {day === currentDayName && (
                         <span className="badge badge-success badge-sm ml-1">
-                          Heute
+                          {t("common.today")}
                         </span>
                       )}
                     </h3>
                     <span className="badge badge-neutral">
-                      {slotCount} {slotCount === 1 ? "Schicht" : "Schichten"}
+                      {slotCount}{" "}
+                      {slotCount === 1
+                        ? t("shift.singular")
+                        : t("shift.plural")}
                     </span>
                   </div>
                   <div
@@ -1230,21 +1240,21 @@ export default function ZuweisungsSeite() {
                                 )}
                                 <button
                                   className="btn btn-text p-0 h-5 w-5 min-h-0"
-                                  title="Position bearbeiten"
+                                  title={t("position.edit")}
                                   onClick={() => handleEditPosition(position)}
                                 >
                                   <EditIcon />
                                 </button>
                                 <button
                                   className="btn btn-text p-0 h-5 w-5 min-h-0"
-                                  title="Position kopieren"
+                                  title={t("position.copy")}
                                   onClick={() => handleCopyPosition(position)}
                                 >
                                   <ClipboardIcon />
                                 </button>
                                 <button
                                   className="btn btn-text btn-error p-0 h-5 w-5 min-h-0"
-                                  title="Position löschen"
+                                  title={t("position.delete")}
                                   onClick={() => handleDeletePosition(position)}
                                 >
                                   <TrashIcon />
@@ -1254,9 +1264,10 @@ export default function ZuweisungsSeite() {
                                 <span
                                   className="leading-tight truncate opacity-70"
                                   title={[
-                                    position.team && `Team: ${position.team}`,
+                                    position.team &&
+                                      `${t("position.team")}: ${position.team}`,
                                     position.language &&
-                                      `Sprache: ${position.language}`,
+                                      `${t("position.language")}: ${position.language}`,
                                   ]
                                     .filter(Boolean)
                                     .join("\n")}
@@ -1442,14 +1453,14 @@ export default function ZuweisungsSeite() {
         {isAlertModalOpen && (
           <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
             <div className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full">
-              <h3 className="font-bold text-lg mb-4">Hinweis</h3>
+              <h3 className="font-bold text-lg mb-4">{t("common.notice")}</h3>
               <p className="mb-4">{alertMessage}</p>
               <div className="modal-action justify-end">
                 <button
                   className="btn btn-primary"
                   onClick={handleCloseAlertModal}
                 >
-                  Schließen
+                  {t("common.close")}
                 </button>
               </div>
             </div>
@@ -1506,7 +1517,7 @@ export default function ZuweisungsSeite() {
                     setOpenSlot(null);
                   }}
                 >
-                  Keine Zuweisung
+                  {t("filter.unassigned")}
                 </div>
                 {filtered.map((entry) => (
                   <div
@@ -1575,8 +1586,11 @@ export default function ZuweisungsSeite() {
                     {entry.mitarbeiter.name}
                     {entry.assignedShiftsCount > 0 && (
                       <span className="text-xs ml-auto">
-                        {entry.assignedShiftsCount} Schicht
-                        {entry.assignedShiftsCount !== 1 ? "en" : ""} heute
+                        {entry.assignedShiftsCount}{" "}
+                        {entry.assignedShiftsCount !== 1
+                          ? t("shift.plural")
+                          : t("shift.singular")}{" "}
+                        {t("common.today")}
                       </span>
                     )}
                   </div>
@@ -1584,8 +1598,8 @@ export default function ZuweisungsSeite() {
                 {filtered.length === 0 && (
                   <div className="px-3 py-2 text-sm text-gray-500">
                     {slotSearch
-                      ? "Keine Treffer"
-                      : "Keine verfügbaren Mitarbeiter"}
+                      ? t("planning.noResults")
+                      : t("planning.noShiftsAssignable")}
                   </div>
                 )}
               </div>

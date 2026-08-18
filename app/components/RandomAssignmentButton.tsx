@@ -10,6 +10,7 @@ import {
   TimeSlot,
 } from "@/app/lib/types";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
+import { useI18n } from "@/app/lib/i18n";
 
 const MAX_SHIFTS_PER_DAY = 2;
 const MAX_SHIFTS_IN_3_DAYS = 4;
@@ -76,6 +77,7 @@ export default function RandomAssignmentButton({
   handleOpenAlertModalAction,
   languageFilter = "",
 }: RandomAssignmentButtonProps) {
+  const { t } = useI18n();
   const [isLoading, setIsLoading] = useState(false);
 
   // Which employees already work which positions (across all days)
@@ -109,9 +111,7 @@ export default function RandomAssignmentButton({
   }, [mitarbeiterListe]);
 
   const handleRandomAssignment = useCallback(async () => {
-    const confirmation = window.confirm(
-      "Bist du sicher, dass du alle Mitarbeiter automatisch zuweisen möchtest?",
-    );
+    const confirmation = window.confirm(t("randomAssign.confirm"));
 
     if (!confirmation) {
       return;
@@ -197,7 +197,7 @@ export default function RandomAssignmentButton({
     });
 
     if (allSlots.length === 0) {
-      handleOpenAlertModalAction("Keine offenen Schichten gefunden.");
+      handleOpenAlertModalAction(t("randomAssign.noOpenShifts"));
       return;
     }
 
@@ -478,9 +478,7 @@ export default function RandomAssignmentButton({
     }
 
     if (assignmentsMade.length === 0) {
-      handleOpenAlertModalAction(
-        "Es konnten keine Schichten zugewiesen werden. Alle passenden Mitarbeiter sind bereits ausgelastet oder es gibt keine passenden Kandidaten.",
-      );
+      handleOpenAlertModalAction(t("randomAssign.noShiftsAssignable"));
       setIsLoading(false);
       return;
     }
@@ -505,11 +503,11 @@ export default function RandomAssignmentButton({
         return newState;
       });
       handleOpenAlertModalAction(
-        `${assignmentsMade.length} Schichte(n) erfolgreich zugewiesen. Mitarbeiter wurden bevorzugt an Positionen gesetzt, die sie bereits besetzen.`,
+        t("randomAssign.assignedSuccess", { count: assignmentsMade.length }),
       );
     } catch (error) {
       console.error("Fehler bei der zufälligen Zuweisung (Batch):", error);
-      handleOpenAlertModalAction("Fehler bei der zufälligen Zuweisung.");
+      handleOpenAlertModalAction(t("randomAssign.assignError"));
       setIsLoading(false);
     } finally {
       setIsLoading(false);
@@ -523,13 +521,14 @@ export default function RandomAssignmentButton({
     handleOpenAlertModalAction,
     setAssignmentsAction,
     languageFilter,
+    t,
   ]);
 
   return (
     <button
       className="btn btn-secondary"
       onClick={handleRandomAssignment}
-      aria-label="Schichten automatisch zuweisen"
+      aria-label={t("planning.autoAssignLabel")}
     >
       {isLoading ? (
         <>
@@ -538,10 +537,10 @@ export default function RandomAssignmentButton({
             role="status"
             aria-hidden="true"
           ></span>
-          <span>Weise zu...</span>
+          <span>{t("planning.autoAssigning")}</span>
         </>
       ) : (
-        "Automatisch zuweisen"
+        t("planning.autoAssign")
       )}
     </button>
   );
