@@ -1,97 +1,55 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChairIcon, FunkIcon } from "@/app/components/Icons";
-
-const STORAGE_KEY = "onboardingDismissed";
 
 interface OnboardingHintProps {
   isAdmin: boolean;
-  title?: string;
-  hints?: React.ReactNode[];
+  pageKey: string;
+  title: string;
+  hints: React.ReactNode[];
 }
 
 export default function OnboardingHint({
   isAdmin,
-  title = "Willkommen im Schichtplan!",
+  pageKey,
+  title,
   hints,
 }: OnboardingHintProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const dismissed = localStorage.getItem(STORAGE_KEY);
+    if (isAdmin) return;
+    const dismissed = localStorage.getItem(`onboardingDismissed:${pageKey}`);
     if (!dismissed) {
       setVisible(true);
     }
-  }, []);
+  }, [isAdmin, pageKey]);
 
   const handleDismiss = () => {
-    localStorage.setItem(STORAGE_KEY, "true");
+    localStorage.setItem(`onboardingDismissed:${pageKey}`, "true");
     setVisible(false);
   };
 
   if (!visible || isAdmin) return null;
 
-  const defaultHints = [
-    "Du kannst deinen Namen über die Suche schnell finden.",
-    "Du kannst nach Teams und Sprachsektoren filtern. Die gesetzten Filter bleiben gespeichert.",
-    "Markiere deine Karte als Favorit (Herz).",
-    "Deine aktuelle und nächste Schicht werden farblich in der favorisierten Karte hervorgehoben.",
-    <>
-      <span
-        className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1"
-        role="alert"
-      >
-        Deine aktuelle Schicht wir grün hervorgehoben
-      </span>
-    </>,
-    <>
-      <span
-        className="bg-blue-200 rounded-lg text-black items-center p-2 py-0 px-1"
-        role="alert"
-      >
-        60 Minuten vor deiner Schicht wird die deine nächste Schicht blau
-        hervorgehoben
-      </span>
-    </>,
-    "Klicke auf eine Schicht in deiner Karte, um mehr Details zu erfahren.",
-    <>
-      Das Icon: <FunkIcon /> bedeutet, dass dies eine Schicht mit Funkgerät ist.
-    </>,
-    <>
-      Das Icon: <ChairIcon /> bedeutet, dass dies eine reservierte feste
-      Dauerposition ist.
-    </>,
-    "Aktiviere „Offene Schichten“, um zu sehen, welche Schichten noch nicht vergeben sind.",
-    "Möchtest du eine Offene Schicht übernehmen, dann spreche deine Hauptordner an",
-    "Wechsle zur Übersicht / Schichten, um alle Schichten auf einen Blick zu sehen.",
-    <>
-      In der Übersicht / Schichten siehst du
-      <span className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1 ml-1">
-        aktuelle Schichten farblich hervorgehoben
-      </span>{" "}
-      – so erkennst du sofort, wer gerade im Dienst ist.
-    </>,
-  ];
-
-  const hintList = hints || defaultHints;
-
   return (
-    <div id="onboarding-hint" className="card p-4 shadow-lg mb-4 bg-base-100">
-      <div className="flex-1">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-bold text-2xl">{title}</h2>
-          <ul className="list-disc list-inside text-xl space-y-1">
-            {hintList.map((hint, i) => (
-              <li key={i}>{hint}</li>
-            ))}
-          </ul>
+    <div className="card bg-base-100 shadow-lg mb-4">
+      <div className="card-body p-4">
+        <div className="flex items-center justify-between">
+          <h3 className="card-title text-lg">{title}</h3>
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs"
+            onClick={handleDismiss}
+          >
+            <span className="icon-[tabler--x] size-4"></span>
+          </button>
         </div>
-      </div>
-      <div className="flex justify-end">
-        <button className="btn btn-sm btn-ghost mt-4" onClick={handleDismiss}>
-          Schließen
-        </button>
+        <ul className="list-disc list-inside text-sm space-y-0.5 text-base-content/80">
+          {hints.map((hint, i) => (
+            <li key={i}>{hint}</li>
+          ))}
+        </ul>
       </div>
     </div>
   );

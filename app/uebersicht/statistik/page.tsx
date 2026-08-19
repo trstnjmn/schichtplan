@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
 import FilterPanel from "@/app/components/FilterPanel";
+import OnboardingHint from "@/app/components/OnboardingHint";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
 import { useI18n } from "@/app/lib/i18n";
@@ -48,6 +49,16 @@ export default function StatistikPage() {
               showUnassigned: true,
             }}
             language={{ value: languageFilter, onChange: setLanguageFilter }}
+          />
+          <OnboardingHint
+            isAdmin={isAdmin}
+            pageKey="uebersicht-statistik"
+            title={t("onboarding.statistikTitle")}
+            hints={[
+              t("onboarding.statistikHint1"),
+              t("onboarding.statistikHint2"),
+              t("onboarding.statistikHint3"),
+            ]}
           />
           <MitarbeiterStatistik
             mitarbeiterListe={mitarbeiterListe}

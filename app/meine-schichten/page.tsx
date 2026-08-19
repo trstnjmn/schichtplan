@@ -15,6 +15,7 @@ import { auth } from "@/app/lib/firebase";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import RichTextContent from "@/app/components/RichTextContent";
 import MitarbeiterDropdown from "@/app/components/MitarbeiterDropdown";
+import OnboardingHint from "@/app/components/OnboardingHint";
 import { FunkIcon } from "@/app/components/Icons";
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
@@ -371,6 +372,42 @@ export default function MeineSchichten() {
               onChange={setSelectedMitarbeiterId}
             />
           </div>
+
+          <OnboardingHint
+            isAdmin={isAdmin}
+            pageKey="meine-schichten"
+            title={t("onboarding.myShiftsTitle")}
+            hints={[
+              t("onboarding.myShiftsHint1"),
+              <>
+                {t("onboarding.myShiftsHint2")}
+                <span className="bg-green-200 rounded-lg text-black px-1">
+                  {t("onboarding.myShiftsHint2Highlight")}
+                </span>
+                {t("onboarding.myShiftsHint2Suffix")}
+              </>,
+              <>
+                {t("onboarding.myShiftsHint3")}
+                <span className="bg-blue-200 rounded-lg text-black px-1">
+                  {t("onboarding.myShiftsHint3Highlight")}
+                </span>
+                {t("onboarding.myShiftsHint3Suffix")}
+              </>,
+              t("onboarding.myShiftsHint4"),
+              <>
+                {t("onboarding.myShiftsHint5Prefix")}{" "}
+                <span className="icon-[tabler--headset] size-5 align-middle text-success"></span>{" "}
+                {t("onboarding.myShiftsHint5Middle")}
+              </>,
+              <>
+                {t("onboarding.myShiftsHint6Prefix")}{" "}
+                <span className="icon-[tabler--armchair] size-5 align-middle text-grey"></span>{" "}
+                {t("onboarding.myShiftsHint6Middle")}
+              </>,
+              t("onboarding.myShiftsHint7"),
+              t("onboarding.myShiftsHint8"),
+            ]}
+          />
 
           {!selectedMitarbeiter && (
             <div className="card bg-base-100 shadow-lg p-4 text-center">
