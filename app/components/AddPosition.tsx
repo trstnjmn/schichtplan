@@ -190,7 +190,7 @@ const AddPosition = ({
 
   return (
     <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-      <div className="modal-content">
+      <div className="modal-content max-h-11/12">
         <div className="modal-header">
           <h1 className="modal-title">
             {initialPosition?.positionsId
