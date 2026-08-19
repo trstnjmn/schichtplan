@@ -139,16 +139,14 @@ export default function Header() {
         {naviLinks()}
 
         <div className="navbar-end items-center gap-2">
-          {!isAdmin && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-soft btn-outline p-1"
-              title={t("nav.help")}
-              onClick={() => setShowOnboardingModal(true)}
-            >
-              <span className="icon-[tabler--help] size-8"></span>
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn btn-secondary btn-soft btn-outline p-1"
+            title={t("nav.help")}
+            onClick={() => setShowOnboardingModal(true)}
+          >
+            <span className="icon-[tabler--help] size-8"></span>
+          </button>
           <LanguageSwitcher />
           <div className="inline-flex  items-center">
             <button
