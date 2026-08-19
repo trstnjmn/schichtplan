@@ -20,44 +20,30 @@ export default function OnboardingModal({
   if (!isOpen) return null;
 
   const defaultHints = [
-    t("onboarding.hint1"),
-    t("onboarding.hint2"),
-    t("onboarding.hint3"),
-    t("onboarding.hint4"),
+    t("onboarding.myShiftsHint1"),
     <>
-      <span
-        className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1"
-        role="alert"
-      >
-        {t("onboarding.hint5")}
-      </span>
+      {t("onboarding.myShiftsHint2")}
+      <span>{t("onboarding.myShiftsHint2Highlight")}</span>
+      {t("onboarding.myShiftsHint2Suffix")}
     </>,
     <>
-      <span
-        className="bg-blue-200 rounded-lg text-black items-center p-2 py-0 px-1"
-        role="alert"
-      >
-        {t("onboarding.hint6")}
-      </span>
+      {t("onboarding.myShiftsHint3")}
+      <span>{t("onboarding.myShiftsHint3Highlight")}</span>
+      {t("onboarding.myShiftsHint3Suffix")}
     </>,
-    t("onboarding.hint7"),
+    t("onboarding.myShiftsHint4"),
     <>
-      {t("onboarding.hint8Prefix")} <FunkIcon /> {t("onboarding.hint8Suffix")}
+      {t("onboarding.myShiftsHint5Prefix")} <FunkIcon />{" "}
+      {t("onboarding.myShiftsHint5Middle")}
     </>,
     <>
-      {t("onboarding.hint9Prefix")} <ChairIcon /> {t("onboarding.hint9Suffix")}
+      {t("onboarding.myShiftsHint6Prefix")} <ChairIcon />{" "}
+      {t("onboarding.myShiftsHint6Middle")}
     </>,
-    <>
-      {t("onboarding.hint10")} {t("onboarding.hint10Suffix")}
-    </>,
-    t("onboarding.hint11"),
-    <>
-      {t("onboarding.hint12Prefix")}{" "}
-      <span className="bg-green-200 rounded-lg text-black items-center p-2 py-0 px-1 ml-1">
-        {t("onboarding.hint13Highlight")}
-      </span>{" "}
-      {t("onboarding.hint13Suffix")}
-    </>,
+    t("onboarding.myShiftsHint7"),
+    t("onboarding.myShiftsHint8"),
+    t("onboarding.zeitstrahlHint1"),
+    t("onboarding.zeitstrahlHint2"),
   ];
 
   const handleDismiss = () => {

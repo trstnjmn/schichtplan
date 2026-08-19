@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import FilterPanel from "@/app/components/FilterPanel";
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import ViewToggle from "@/app/components/ViewToggle";
+import OnboardingHint from "@/app/components/OnboardingHint";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
@@ -131,6 +132,18 @@ export default function SchichtenPage() {
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">{t("overview.shifts")}</h2>
+          <OnboardingHint
+            isAdmin={isAdmin}
+            pageKey="uebersicht-schichten"
+            title={t("onboarding.schichtenTitle")}
+            hints={[
+              t("onboarding.schichtenHint1"),
+              t("onboarding.schichtenHint2"),
+              t("onboarding.schichtenHint3"),
+              t("onboarding.schichtenHint4"),
+              t("onboarding.schichtenHint5"),
+            ]}
+          />
           <FilterPanel
             storageKey="filterPanel:uebersicht-schichten"
             onClearFilters={handleClearFilters}

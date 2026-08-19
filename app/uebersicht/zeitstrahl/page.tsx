@@ -16,6 +16,7 @@ import {
 import { useTime } from "@/app/lib/useTime";
 import FilterPanel from "@/app/components/FilterPanel";
 import { FunkIcon, ChairIcon, ExportIcon } from "@/app/components/Icons";
+import OnboardingHint from "@/app/components/OnboardingHint";
 import { useI18n } from "@/app/lib/i18n";
 
 interface ShiftItem {
@@ -706,6 +707,21 @@ export default function ZeitstrahlPage() {
               (cb) => !(filterFavorit && cb.label === t("filter.openShifts")),
             )}
           />
+
+          <OnboardingHint
+            isAdmin={isAdmin}
+            pageKey="uebersicht-zeitstrahl"
+            title={t("onboarding.zeitstrahlTitle")}
+            hints={[
+              t("onboarding.zeitstrahlHint1"),
+              t("onboarding.zeitstrahlHint2"),
+              t("onboarding.zeitstrahlHint3"),
+              t("onboarding.zeitstrahlHint4"),
+              t("onboarding.zeitstrahlHint5"),
+              t("onboarding.zeitstrahlHint6"),
+            ]}
+          />
+
           {teamsWithItems.length > 0 && (
             <div className="flex flex-wrap gap-3 py-2 sticky top-16 z-20 bg-base-200/95 backdrop-blur-sm print-hide">
               {isAdmin && (
