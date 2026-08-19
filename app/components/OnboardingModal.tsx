@@ -23,16 +23,12 @@ export default function OnboardingModal({
     t("onboarding.myShiftsHint1"),
     <>
       {t("onboarding.myShiftsHint2")}
-      <span className="bg-green-200 rounded-lg text-black px-1">
-        {t("onboarding.myShiftsHint2Highlight")}
-      </span>
+      <span>{t("onboarding.myShiftsHint2Highlight")}</span>
       {t("onboarding.myShiftsHint2Suffix")}
     </>,
     <>
       {t("onboarding.myShiftsHint3")}
-      <span className="bg-blue-200 rounded-lg text-black px-1">
-        {t("onboarding.myShiftsHint3Highlight")}
-      </span>
+      <span>{t("onboarding.myShiftsHint3Highlight")}</span>
       {t("onboarding.myShiftsHint3Suffix")}
     </>,
     t("onboarding.myShiftsHint4"),
