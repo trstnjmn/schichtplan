@@ -34,12 +34,12 @@ export default function MeineSchichtenBadges({
       {funk && (
         <span className="badge badge-lg badge-success">{t("filter.funk")}</span>
       )}
-      {isFirstShiftOfDay && !isLastShiftOfDay && (
+      {isFirstShiftOfDay && (
         <span className="badge badge-lg badge-primary">
           {t("myShifts.firstShift")}
         </span>
       )}
-      {isLastShiftOfDay && !isFirstShiftOfDay && (
+      {isLastShiftOfDay && (
         <span className="badge badge-lg badge-primary">
           {t("myShifts.lastShift")}
         </span>
