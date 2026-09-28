@@ -111,8 +111,8 @@
     "note": "Note:",
     "noShiftsAssigned": "No shifts assigned.",
     "noTimesRecorded": "No times on record.",
-    "infoTimesWrong": "Info: If your available times are incorrect, please contact your head warden.",
-    "infoTakeOver": "Info: If you would like to take over one of these shifts, please contact your head warden",
+    "infoTimesWrong": "If your available times are incorrect, please contact your head warden.",
+    "infoTakeOver": "If you would like to take over one of these shifts, please contact your head warden",
     "teamLabel": "Team:",
     "languageSector": "Language sector:",
     "links": "Links:"
