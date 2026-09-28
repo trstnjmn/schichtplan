@@ -16,6 +16,7 @@ import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import RichTextContent from "@/app/components/RichTextContent";
 import MitarbeiterDropdown from "@/app/components/MitarbeiterDropdown";
 import OnboardingHint from "@/app/components/OnboardingHint";
+import MeineSchichtenBadges from "@/app/components/MeineSchichtenBadges";
 import { FunkIcon } from "@/app/components/Icons";
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
@@ -172,6 +173,22 @@ export default function MeineSchichten() {
       group.zuweisungen.push(z);
     });
     return grouped;
+  }, [zuweisungen]);
+
+  const dayShiftExtremes = useMemo(() => {
+    const map: Record<string, { firstVon: string; lastBis: string }> = {};
+    zuweisungen.forEach((z) => {
+      const von = z.timeSlot.von || "00:00";
+      const bis = z.timeSlot.bis || "00:00";
+      const current = map[z.tag];
+      if (!current) {
+        map[z.tag] = { firstVon: von, lastBis: bis };
+      } else {
+        if (von < current.firstVon) current.firstVon = von;
+        if (bis > current.lastBis) current.lastBis = bis;
+      }
+    });
+    return map;
   }, [zuweisungen]);
 
   const mitarbeiterNameMap = useMemo(() => {
@@ -532,6 +549,19 @@ export default function MeineSchichten() {
                                 const isLastOnPosition =
                                   slotIdx === allSlots.length - 1 &&
                                   allSlots.length > 0;
+
+                                const dayExtremes =
+                                  dayShiftExtremes[zuweisung.tag];
+                                const isFirstShiftOfDay =
+                                  !!dayExtremes &&
+                                  dayExtremes.firstVon ===
+                                    (zuweisung.timeSlot.von || "00:00");
+                                const isLastShiftOfDay =
+                                  !!dayExtremes &&
+                                  dayExtremes.lastBis ===
+                                    (zuweisung.timeSlot.bis || "00:00");
+                                const hasOpenEnd =
+                                  zuweisung.position?.openEnd === true;
                                 const prevSlot =
                                   slotIdx > 0 ? allSlots[slotIdx - 1] : null;
                                 const nextSlot =
@@ -606,46 +636,17 @@ export default function MeineSchichten() {
                                         </div>
                                       </div>
                                       <div className="card-body flex flex-col gap-2">
-                                        <div className="flex flex-wrap gap-2.5 items-center">
-                                          {zuweisung.position?.sitzplatz && (
-                                            <span className="badge badge-lg badge-accent">
-                                              {t("myShifts.longShift")}
-                                            </span>
-                                          )}
-                                          {zuweisung.position?.funk && (
-                                            <span className="badge badge-lg badge-success">
-                                              {t("filter.funk")}
-                                            </span>
-                                          )}
-                                          {isFirstOnPosition &&
-                                            isLastOnPosition && (
-                                              <span className="badge badge-lg badge-primary">
-                                                {t("myShifts.soleShift")}
-                                              </span>
-                                            )}
-                                          {isFirstOnPosition &&
-                                            !isLastOnPosition && (
-                                              <span className="badge badge-lg badge-primary">
-                                                {t("myShifts.firstShift")}
-                                              </span>
-                                            )}
-                                          {isLastOnPosition &&
-                                            !isFirstOnPosition && (
-                                              <span className="badge badge-lg badge-primary">
-                                                {t("myShifts.lastShift")}
-                                              </span>
-                                            )}
-                                          {isLastOnPosition && (
-                                            <span className="badge badge-lg badge-primary">
-                                              {t("myShifts.noHandover")}
-                                            </span>
-                                          )}
-                                          {hasParkausweis && (
-                                            <span className="badge badge-lg badge-warning">
-                                              {t("myShifts.parkingPass")}
-                                            </span>
-                                          )}
-                                        </div>
+                                        <MeineSchichtenBadges
+                                          sitzplatz={
+                                            zuweisung.position?.sitzplatz
+                                          }
+                                          funk={zuweisung.position?.funk}
+                                          hasOpenEnd={hasOpenEnd}
+                                          isFirstShiftOfDay={isFirstShiftOfDay}
+                                          isLastShiftOfDay={isLastShiftOfDay}
+                                          isLastOnPosition={isLastOnPosition}
+                                          hasParkausweis={hasParkausweis}
+                                        />
                                         <div className="flex flex-wrap gap-2.5 items-center">
                                           {prevSlot && (
                                             <span className="text-sm text-base-content/60">
@@ -713,47 +714,23 @@ export default function MeineSchichten() {
                                           </div>
                                           <div className="modal-body flex flex-col gap-2">
                                             <div className="flex flex-col gap-2">
-                                              <div className="flex flex-wrap gap-2">
-                                                {zuweisung.position
-                                                  ?.sitzplatz && (
-                                                  <span className="badge badge-lg badge-accent">
-                                                    {t("myShifts.longShift")}
-                                                  </span>
-                                                )}
-                                                {zuweisung.position?.funk && (
-                                                  <span className="badge badge-lg badge-success">
-                                                    {t("filter.funk")}
-                                                  </span>
-                                                )}
-                                                {isFirstOnPosition &&
-                                                  isLastOnPosition && (
-                                                    <span className="badge badge-lg badge-primary">
-                                                      {t("myShifts.soleShift")}
-                                                    </span>
-                                                  )}
-                                                {isFirstOnPosition &&
-                                                  !isLastOnPosition && (
-                                                    <span className="badge badge-lg badge-primary">
-                                                      {t("myShifts.firstShift")}
-                                                    </span>
-                                                  )}
-                                                {isLastOnPosition &&
-                                                  !isFirstOnPosition && (
-                                                    <span className="badge badge-lg badge-primary">
-                                                      {t("myShifts.lastShift")}
-                                                    </span>
-                                                  )}
-                                                {isLastOnPosition && (
-                                                  <span className="badge badge-lg badge-ghost">
-                                                    {t("myShifts.noHandover")}
-                                                  </span>
-                                                )}
-                                                {hasParkausweis && (
-                                                  <span className="badge badge-lg badge-secondary">
-                                                    {t("myShifts.parkingPass")}
-                                                  </span>
-                                                )}
-                                              </div>
+                                              <MeineSchichtenBadges
+                                                sitzplatz={
+                                                  zuweisung.position?.sitzplatz
+                                                }
+                                                funk={zuweisung.position?.funk}
+                                                hasOpenEnd={hasOpenEnd}
+                                                isFirstShiftOfDay={
+                                                  isFirstShiftOfDay
+                                                }
+                                                isLastShiftOfDay={
+                                                  isLastShiftOfDay
+                                                }
+                                                isLastOnPosition={
+                                                  isLastOnPosition
+                                                }
+                                                hasParkausweis={hasParkausweis}
+                                              />
                                               <p>
                                                 <span className="font-semibold">
                                                   {t("myShifts.team")}{" "}

@@ -5,6 +5,7 @@ export interface Position {
   funk: boolean;
   elder: boolean;
   sitzplatz: boolean;
+  openEnd?: boolean;
   details: string;
   team: string;
   mitarbeiter: string;
