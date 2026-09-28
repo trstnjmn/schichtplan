@@ -76,7 +76,7 @@ export default function Header() {
       );
 
     return (
-      <div className="navbar-center flex-row gap-4 items-center hidden md:flex">
+      <div className="navbar-center flex-row gap-1 items-center hidden lg:flex">
         <Link
           href="/meine-schichten"
           className={getLinkClasses("/meine-schichten")}
@@ -101,7 +101,10 @@ export default function Header() {
           {t("nav.statistics")}
         </Link>
         {(appActive || isAdmin) && links.length > 0 && (
-          <div tabIndex={0} className="flex flex-wrap gap-4 items-center">
+          <div
+            tabIndex={0}
+            className="flex-wrap gap-1 items-center hidden lg:flex"
+          >
             {links.map((l, i) => (
               <a
                 key={i}
@@ -138,7 +141,7 @@ export default function Header() {
         </div>
         {naviLinks()}
 
-        <div className="navbar-end items-center gap-2">
+        <div className="navbar-end items-center gap-1">
           <button
             type="button"
             className="btn btn-secondary btn-soft btn-outline p-1"
@@ -173,7 +176,7 @@ export default function Header() {
         <div className="drawer-header flex items-center justify-between p-4">
           <button
             type="button"
-            className="btn btn-text btn-circle absolute end-3 top-3"
+            className="btn btn-text absolute end-3 top-3"
             aria-label={t("nav.closeNav")}
             onClick={closeDrawer}
           >
@@ -257,7 +260,7 @@ export default function Header() {
           {!isAdmin && (
             <button
               type="button"
-              className="btn btn-secondary btn-circle btn-soft btn-outline"
+              className="btn btn-secondary btn-text"
               onClick={() => {
                 localStorage.removeItem("isAuthenticated");
                 closeDrawer();

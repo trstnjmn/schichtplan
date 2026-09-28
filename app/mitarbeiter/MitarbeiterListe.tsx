@@ -186,7 +186,7 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
         </div>
       ) : (
         <div className="overflow-x-auto mb-4">
-          <table className="table table-striped table-zebra">
+          <table className="table table-striped table-zebra text-lg">
             <thead>
               <tr>
                 <SortableTh
