@@ -27,33 +27,33 @@ export default function MeineSchichtenBadges({
   return (
     <div className="flex flex-wrap gap-2.5 items-center">
       {sitzplatz && (
-        <span className="badge badge-lg badge-accent">
+        <span className="badge badge-lg badge-secondary">
           {t("myShifts.longShift")}
         </span>
       )}
       {funk && (
         <span className="badge badge-lg badge-success">{t("filter.funk")}</span>
       )}
-      {isFirstShiftOfDay && !isLastShiftOfDay && (
+      {isFirstShiftOfDay && (
         <span className="badge badge-lg badge-primary">
           {t("myShifts.firstShift")}
         </span>
       )}
-      {isLastShiftOfDay && !isFirstShiftOfDay && (
+      {isLastShiftOfDay && (
         <span className="badge badge-lg badge-primary">
           {t("myShifts.lastShift")}
         </span>
       )}
       {isLastOnPosition && hasOpenEnd && (
         <span
-          className="badge badge-lg badge-warning"
+          className="badge badge-lg badge-accent"
           title={t("myShifts.openEndHint")}
         >
           {t("myShifts.openEnd")}
         </span>
       )}
       {isLastOnPosition && !hasOpenEnd && (
-        <span className="badge badge-lg badge-warning">
+        <span className="badge badge-lg badge-accent">
           {t("myShifts.noHandover")}
         </span>
       )}

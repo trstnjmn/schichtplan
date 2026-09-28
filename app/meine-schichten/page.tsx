@@ -175,22 +175,6 @@ export default function MeineSchichten() {
     return grouped;
   }, [zuweisungen]);
 
-  const dayShiftExtremes = useMemo(() => {
-    const map: Record<string, { firstVon: string; lastBis: string }> = {};
-    zuweisungen.forEach((z) => {
-      const von = z.timeSlot.von || "00:00";
-      const bis = z.timeSlot.bis || "00:00";
-      const current = map[z.tag];
-      if (!current) {
-        map[z.tag] = { firstVon: von, lastBis: bis };
-      } else {
-        if (von < current.firstVon) current.firstVon = von;
-        if (bis > current.lastBis) current.lastBis = bis;
-      }
-    });
-    return map;
-  }, [zuweisungen]);
-
   const mitarbeiterNameMap = useMemo(() => {
     const map: Record<string, string> = {};
     mitarbeiterListe.forEach((m) => {
@@ -550,16 +534,10 @@ export default function MeineSchichten() {
                                   slotIdx === allSlots.length - 1 &&
                                   allSlots.length > 0;
 
-                                const dayExtremes =
-                                  dayShiftExtremes[zuweisung.tag];
-                                const isFirstShiftOfDay =
-                                  !!dayExtremes &&
-                                  dayExtremes.firstVon ===
-                                    (zuweisung.timeSlot.von || "00:00");
-                                const isLastShiftOfDay =
-                                  !!dayExtremes &&
-                                  dayExtremes.lastBis ===
-                                    (zuweisung.timeSlot.bis || "00:00");
+                                // Erste/letzte Schicht bezieht sich auf die
+                                // Schichten der Position an diesem Tag
+                                const isFirstShiftOfDay = isFirstOnPosition;
+                                const isLastShiftOfDay = isLastOnPosition;
                                 const hasOpenEnd =
                                   zuweisung.position?.openEnd === true;
                                 const prevSlot =
