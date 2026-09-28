@@ -635,6 +635,11 @@ export default function MeineSchichten() {
                                                 {t("myShifts.lastShift")}
                                               </span>
                                             )}
+                                          {isLastOnPosition && (
+                                            <span className="badge badge-lg badge-primary">
+                                              {t("myShifts.noHandover")}
+                                            </span>
+                                          )}
                                           {hasParkausweis && (
                                             <span className="badge badge-lg badge-warning">
                                               {t("myShifts.parkingPass")}
@@ -738,6 +743,11 @@ export default function MeineSchichten() {
                                                       {t("myShifts.lastShift")}
                                                     </span>
                                                   )}
+                                                {isLastOnPosition && (
+                                                  <span className="badge badge-lg badge-ghost">
+                                                    {t("myShifts.noHandover")}
+                                                  </span>
+                                                )}
                                                 {hasParkausweis && (
                                                   <span className="badge badge-lg badge-secondary">
                                                     {t("myShifts.parkingPass")}
