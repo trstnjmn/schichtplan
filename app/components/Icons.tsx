@@ -4,7 +4,7 @@ export const FunkIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--headset] size-5 text-success"
+        className="icon-[tabler--headset] size-6 text-success"
         title="Funk"
       ></span>
     </>
@@ -15,7 +15,7 @@ export const ExtraSchichtIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--clock-plus] size-5"
+        className="icon-[tabler--clock-plus] size-6"
         title="Extraschicht"
       ></span>
     </>
@@ -24,7 +24,7 @@ export const ExtraSchichtIcon = () => {
 export const InfoIcon = () => {
   return (
     <>
-      <span className="icon-[tabler--info-circle] size-5" title="Info"></span>
+      <span className="icon-[tabler--info-circle] size-6" title="Info"></span>
     </>
   );
 };
@@ -33,7 +33,7 @@ export const LanguagesIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--language] size-5 text-grey"
+        className="icon-[tabler--language] size-6 text-grey"
         title="Andere Sprache"
       ></span>
     </>
@@ -44,7 +44,7 @@ export const ChairIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--armchair] size-5 text-grey"
+        className="icon-[tabler--armchair] size-6 text-grey"
         title="Dauerposition"
       ></span>
     </>
@@ -54,7 +54,7 @@ export const ChairIcon = () => {
 export const EditIcon = () => {
   return (
     <>
-      <span className="icon-[tabler--pencil] size-5" title="Bearbeiten"></span>
+      <span className="icon-[tabler--pencil] size-6" title="Bearbeiten"></span>
     </>
   );
 };
@@ -63,7 +63,7 @@ export const ClipboardIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--clipboard-data] size-5"
+        className="icon-[tabler--clipboard-data] size-6"
         title="Kopieren"
       ></span>
     </>
@@ -73,7 +73,7 @@ export const ClipboardIcon = () => {
 export const TrashIcon = () => {
   return (
     <>
-      <span className="icon-[tabler--trash] size-5" title="Löschen"></span>
+      <span className="icon-[tabler--trash] size-6" title="Löschen"></span>
     </>
   );
 };
@@ -81,7 +81,7 @@ export const PlusIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--plus] size-5 p-0"
+        className="icon-[tabler--plus] size-6 p-0"
         title="Hinzufügen"
       ></span>
     </>
@@ -92,7 +92,7 @@ export const PrintIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--printer] size-5"
+        className="icon-[tabler--printer] size-6"
         title="Drucken / PDF exportieren"
       ></span>
     </>
@@ -103,7 +103,7 @@ export const ExportIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--file-export] size-5"
+        className="icon-[tabler--file-export] size-6"
         title="Als eine große Seite exportieren"
       ></span>
     </>
@@ -112,14 +112,14 @@ export const ExportIcon = () => {
 
 export const HeartIcon = () => (
   <span
-    className="icon-[tabler--heart-filled] size-5 text-red-500"
+    className="icon-[tabler--heart-filled] size-6 text-red-500"
     title="Als Favorit markiert"
   ></span>
 );
 
 export const HeartIconOutline = () => (
   <span
-    className="icon-[tabler--heart] size-5 text-white"
+    className="icon-[tabler--heart] size-6 text-white"
     title="Als Favorit markieren"
   ></span>
 );
