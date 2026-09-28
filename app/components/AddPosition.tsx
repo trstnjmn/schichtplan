@@ -39,6 +39,7 @@ const AddPosition = ({
   const [funk, setFunk] = useState(false);
   const [elder, setElder] = useState(false);
   const [sitzplatz, setSitzplatz] = useState(false);
+  const [openEnd, setOpenEnd] = useState(false);
   const [details, setDetails] = useState("");
   const [team, setTeam] = useState("");
   const [mitarbeiter, setMitarbeiter] = useState("");
@@ -68,6 +69,7 @@ const AddPosition = ({
       setFunk(initialPosition.funk ?? false);
       setElder(initialPosition.elder ?? false);
       setSitzplatz(initialPosition.sitzplatz ?? false);
+      setOpenEnd(initialPosition.openEnd ?? false);
       setDetails(initialPosition.details ?? "");
       setTeam(initialPosition.team ?? "");
       setMitarbeiter(initialPosition.mitarbeiter ?? "");
@@ -77,6 +79,7 @@ const AddPosition = ({
       setFunk(false);
       setElder(false);
       setSitzplatz(false);
+      setOpenEnd(false);
       setDetails("");
       setTeam("");
       setMitarbeiter("");
@@ -116,6 +119,7 @@ const AddPosition = ({
       funk,
       elder,
       sitzplatz,
+      openEnd,
       details,
       team,
       mitarbeiter: mitarbeiter,
@@ -281,6 +285,17 @@ const AddPosition = ({
                       />
                       <label className="label-text">
                         {t("position.longShift")}
+                      </label>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-warning bg-base-100"
+                        checked={openEnd}
+                        onChange={(e) => setOpenEnd(e.target.checked)}
+                      />
+                      <label className="label-text">
+                        {t("position.openEnd")}
                       </label>
                     </div>
                     <div className="flex items-center gap-1">
