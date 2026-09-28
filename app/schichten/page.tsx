@@ -1225,35 +1225,38 @@ export default function ZuweisungsSeite() {
                             className="flex items-stretch mt-1.5"
                           >
                             <div className="w-36 md:w-50 shrink-0 sticky left-0 z-10 bg-base-100 pr-2 py-1 flex flex-col justify-center overflow-hidden border-r border-base-300">
-                              <span className="flex items-center gap-0.5 min-w-0">
-                                <span
-                                  className="text-lg font-bold leading-tight truncate flex-1 min-w-0"
-                                  title={position.position}
-                                >
-                                  {position.position}
-                                </span>
-                                {(position.funk || position.sitzplatz) && (
-                                  <span className="flex items-center gap-1">
-                                    {position.funk && <FunkIcon />}
-                                    {position.sitzplatz && <ChairIcon />}
+                              <span className="flex items-center gap-0.5">
+                                <div className="flex flex-row flex-1 gap-1">
+                                  <span
+                                    className="text-lg font-bold"
+                                    title={position.position}
+                                  >
+                                    {position.position}
                                   </span>
-                                )}
+                                  {(position.funk || position.sitzplatz) && (
+                                    <span className="flex items-center">
+                                      {position.funk && <FunkIcon />}
+                                      {position.sitzplatz && <ChairIcon />}
+                                    </span>
+                                  )}
+                                </div>
+
                                 <button
-                                  className="btn btn-text p-0 h-5 w-5 min-h-0"
+                                  className="btn btn-text p-0"
                                   title={t("position.edit")}
                                   onClick={() => handleEditPosition(position)}
                                 >
                                   <EditIcon />
                                 </button>
                                 <button
-                                  className="btn btn-text p-0 h-5 w-5 min-h-0"
+                                  className="btn btn-text p-0"
                                   title={t("position.copy")}
                                   onClick={() => handleCopyPosition(position)}
                                 >
                                   <ClipboardIcon />
                                 </button>
                                 <button
-                                  className="btn btn-text btn-error p-0 h-5 w-5 min-h-0"
+                                  className="btn btn-text btn-error p-0"
                                   title={t("position.delete")}
                                   onClick={() => handleDeletePosition(position)}
                                 >
