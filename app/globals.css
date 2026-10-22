@@ -5,6 +5,12 @@
 @plugin "@iconify/tailwind4";
 @import "flyonui/src/vendor/flatpickr.css";
 
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 [data-theme="jworg"] {
   color-scheme: light;
   --color-primary: #4a6da7;
