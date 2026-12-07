@@ -1,5 +1,5 @@
-import { collection, onSnapshot, query } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { onSnapshot, query } from "firebase/firestore";
+import { positionCollection } from "@/app/lib/firestorePaths";
 import {
   AssignmentDetails,
   DayWithTimeSlots,
@@ -81,10 +81,11 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
 };
 
 export default function getPositions(
+  tenantId: string,
   callback: (positionen: Position[]) => void,
 ): () => void {
-  const positionCollectionRef = collection(db, "position");
-  const positionQuery = query(positionCollectionRef);
+  if (!tenantId) return () => {};
+  const positionQuery = query(positionCollection(tenantId));
 
   const unsubscribe = onSnapshot(
     positionQuery,

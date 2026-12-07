@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import MitarbeiterStatistik from "@/app/components/MitarbeiterStatistik";
 import FilterPanel from "@/app/components/FilterPanel";
 import OnboardingHint from "@/app/components/OnboardingHint";
-import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function StatistikPage() {
   const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useTenant();
   const [teamFilter, setTeamFilter] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
 
@@ -19,13 +19,6 @@ export default function StatistikPage() {
     setTeamFilter("");
     setLanguageFilter("");
   };
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-    return unsubscribe;
-  }, []);
 
   if (!dataLoaded) {
     return (

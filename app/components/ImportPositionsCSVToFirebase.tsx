@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { db } from "@/app/lib/firebase";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc } from "firebase/firestore";
+import { positionCollection } from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { parse } from "papaparse";
@@ -36,6 +37,7 @@ const timeSlotTypeMapping: {
 
 const ImportPositionsCSVToFirebase = () => {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const { teams } = useData();
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
@@ -113,7 +115,12 @@ const ImportPositionsCSVToFirebase = () => {
           return;
         }
 
-        const positionCollection = collection(db, "position");
+        if (!tenantId) {
+          setUploadError(t("common.error"));
+          setUploading(false);
+          return;
+        }
+        const positionCol = positionCollection(tenantId);
         let successfulUploads = 0;
         let failedUploads = 0;
 
@@ -185,7 +192,7 @@ const ImportPositionsCSVToFirebase = () => {
           const teamFromCSV = row.Team ? row.Team.trim() : "";
 
           try {
-            await addDoc(positionCollection, {
+            await addDoc(positionCol, {
               position: positionName,
               tags: positionTags,
               funk: row.Funk ? row.Funk.toLowerCase() === "ja" : false,

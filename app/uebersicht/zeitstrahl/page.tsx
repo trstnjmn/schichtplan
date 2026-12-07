@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { useData } from "@/app/lib/DataProvider";
-import { auth } from "@/app/lib/firebase";
+import { useTenant } from "@/app/lib/TenantProvider";
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
   GET_DAY_TO_INDEX,
@@ -73,7 +73,7 @@ export default function ZeitstrahlPage() {
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
   const currentTime = useTime();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useTenant();
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [teamFilterInitialized, setTeamFilterInitialized] = useState(false);
   const [languageFilter, setLanguageFilter] = useState<string>("");
@@ -167,13 +167,6 @@ export default function ZeitstrahlPage() {
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-    return unsubscribe;
   }, []);
 
   useEffect(() => {

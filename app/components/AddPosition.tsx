@@ -3,14 +3,12 @@
 import React, { useEffect, useState } from "react";
 import getTeams from "@/app/lib/getTeams";
 import getAppSettings from "@/app/lib/getAppSettings";
+import { addDoc, deleteDoc, updateDoc } from "firebase/firestore";
 import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  updateDoc,
-} from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+  positionCollection,
+  positionDoc,
+} from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { Position, Teams, DayWithTimeSlots } from "@/app/lib/types";
 import ShiftDivisionEditor from "@/app/components/ShiftDivisionEditor";
 import ClientTipTap from "@/app/components/ClientTipTap";
@@ -34,6 +32,7 @@ const AddPosition = ({
   onPositionDeleted,
 }: PositionModalProbs) => {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const [position, setPosition] = useState("");
   const [tags, setTags] = useState<DayWithTimeSlots[]>([]);
   const [funk, setFunk] = useState(false);
@@ -90,11 +89,13 @@ const AddPosition = ({
   }, [initialPosition, isOpen, activeDays]);
 
   useEffect(() => {
-    getTeams((fetchedTeams) => {
+    if (!tenantId) return;
+
+    const unsubTeams = getTeams(tenantId, (fetchedTeams) => {
       setTeams(fetchedTeams);
     });
 
-    getAppSettings((settings) => {
+    const unsubSettings = getAppSettings(tenantId, (settings) => {
       if (settings) {
         setAvailableLanguages(settings.languages || []);
         if (settings.activeDays && settings.activeDays.length > 0) {
@@ -102,7 +103,12 @@ const AddPosition = ({
         }
       }
     });
-  }, []);
+
+    return () => {
+      unsubTeams();
+      unsubSettings();
+    };
+  }, [tenantId]);
 
   const handleRemoveTag = (dayToRemove: string) => {
     setTags(tags.filter((t) => t.tag !== dayToRemove));
@@ -129,10 +135,11 @@ const AddPosition = ({
     };
 
     try {
+      if (!tenantId) throw new Error("Kein Tenant ausgewählt.");
+
       if (initialPosition?.positionsId) {
-        const positionsDocRef = doc(
-          db,
-          "position",
+        const positionsDocRef = positionDoc(
+          tenantId,
           initialPosition.positionsId,
         );
         await updateDoc(positionsDocRef, positionsDataToSave);
@@ -141,9 +148,8 @@ const AddPosition = ({
           ...positionsDataToSave,
         });
       } else {
-        const mitarbeiterCollectionRef = collection(db, "position");
         const docRef = await addDoc(
-          mitarbeiterCollectionRef,
+          positionCollection(tenantId),
           positionsDataToSave,
         );
         onPositionAdded?.({ positionsId: docRef.id, ...positionsDataToSave });
@@ -163,9 +169,9 @@ const AddPosition = ({
   const handleDelete = async () => {
     if (initialPosition?.positionsId) {
       try {
-        const positionsDocRef = doc(
-          db,
-          "position",
+        if (!tenantId) return;
+        const positionsDocRef = positionDoc(
+          tenantId,
           initialPosition.positionsId,
         );
         await deleteDoc(positionsDocRef);

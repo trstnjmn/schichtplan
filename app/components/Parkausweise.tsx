@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useCallback, useMemo } from "react";
 import { Position, PositionenTableProps } from "@/app/lib/types";
-import { auth } from "@/app/lib/firebase";
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { updateDoc } from "firebase/firestore";
+import { positionDoc } from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import SortableTh from "@/app/components/SortableTh";
 import ViewToggle from "@/app/components/ViewToggle";
@@ -42,16 +42,9 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   onViewModeChange,
   dayFilter,
 }) => {
+  const { tenantId, isAdmin } = useTenant();
   const { settings } = useData();
-  const [isAdmin, setIsAdmin] = useState(false);
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-    return () => unsubscribe();
-  }, []);
 
   const getMinutesOfDay = (timeString: string): number => {
     if (!timeString) return 9999; // Fallback für ungültige Daten
@@ -235,7 +228,8 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
     async (position: Position, timeSlotKey: string, isChecked: boolean) => {
       try {
         if (!position.positionsId) return;
-        const positionDocRef = doc(db, "position", position.positionsId);
+        if (!tenantId) return;
+        const positionDocRef = positionDoc(tenantId, position.positionsId);
         const existingDetails = position.assignments?.[timeSlotKey];
         await updateDoc(positionDocRef, {
           [`assignments.${timeSlotKey}`]: {
@@ -254,14 +248,15 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
         );
       }
     },
-    [],
+    [tenantId],
   );
 
   const handleParkausweisErhaltenToggle = useCallback(
     async (position: Position, timeSlotKey: string, isChecked: boolean) => {
       try {
         if (!position.positionsId) return;
-        const positionDocRef = doc(db, "position", position.positionsId);
+        if (!tenantId) return;
+        const positionDocRef = positionDoc(tenantId, position.positionsId);
         const existingDetails = position.assignments?.[timeSlotKey];
         await updateDoc(positionDocRef, {
           [`assignments.${timeSlotKey}`]: {
@@ -281,7 +276,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
         );
       }
     },
-    [],
+    [tenantId],
   );
 
   const downloadTable = (format: "csv" | "tsv") => {

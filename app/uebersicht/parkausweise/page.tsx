@@ -1,19 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Parkausweise from "@/app/components/Parkausweise";
 import FilterPanel from "@/app/components/FilterPanel";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { WEEKDAYS_DISPLAY } from "@/app/lib/weekdays";
-import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
+import { useTenant } from "@/app/lib/TenantProvider";
 import AdminGate from "@/app/components/AdminGate";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function ParkausweisePage() {
   const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useTenant();
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [searchTermPosition, setSearchTermPosition] = useState<string>("");
@@ -29,12 +29,6 @@ export default function ParkausweisePage() {
     setSearchTermMitarbeiter("");
     setDayFilter(null);
   };
-
-  useEffect(() => {
-    return auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-  }, []);
 
   if (!dataLoaded) {
     return (
