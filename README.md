@@ -1,4 +1,4 @@
-# Schichtplan – Dienstplan-App für den Service-Department
+# Schichtplan – Dienstplan-App für Ordnungsdienst bei den Kongressen der Zeugen Jehovas
 
 Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** für den Service-Department bei Veranstaltungen (z. B. Kongresse der Zeugen Jehovas).
 
