@@ -9,9 +9,9 @@ import React, {
 } from "react";
 import { Position, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
 import { useTime } from "@/app/lib/useTime";
-import { auth } from "@/app/lib/firebase";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import RichTextContent from "@/app/components/RichTextContent";
 import MitarbeiterDropdown from "@/app/components/MitarbeiterDropdown";
@@ -37,7 +37,7 @@ export default function MeineSchichten() {
     useData();
   const { t } = useI18n();
   const currentTime = useTime();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useTenant();
   const [selectedMitarbeiterId, setSelectedMitarbeiterId] = useState<string>(
     () => {
       if (typeof window !== "undefined") {
@@ -59,12 +59,6 @@ export default function MeineSchichten() {
   );
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    return auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {

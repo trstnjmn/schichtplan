@@ -2,11 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { Teams, Link } from "@/app/lib/types";
-import { db, auth } from "@/app/lib/firebase";
+import { db } from "@/app/lib/firebase";
 import {
-  doc,
   addDoc,
-  collection,
   writeBatch,
   getDocs,
   query,
@@ -14,6 +12,13 @@ import {
 } from "firebase/firestore";
 import { TrashIcon } from "@/app/components/Icons";
 import { useI18n } from "@/app/lib/i18n";
+import { useTenant } from "@/app/lib/TenantProvider";
+import {
+  mitarbeiterCollection,
+  positionCollection,
+  teamCollection,
+  teamDoc,
+} from "@/app/lib/firestorePaths";
 
 interface AddTeamProps {
   isOpen: boolean;
@@ -31,6 +36,7 @@ const AddTeam = ({
   onTeamUpdated,
 }: AddTeamProps) => {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const [teamName, setTeamName] = useState("");
   const [links, setLinks] = useState<Link[]>([]);
   const [newLinkTitle, setNewLinkTitle] = useState("");
@@ -82,47 +88,42 @@ const AddTeam = ({
       return;
     }
 
-    const userId = auth.currentUser?.uid;
-    if (!db || !userId) {
-      console.error(
-        "Benutzer ist nicht authentifiziert oder Firestore-Datenbank nicht verfügbar.",
-      );
+    if (!tenantId) {
+      console.error("Kein Tenant ausgewählt.");
       return;
     }
 
-    const teamsCollectionRef = collection(db, "team");
+    const teamsCollectionRef = teamCollection(tenantId);
 
     try {
       const teamDataToSave = { team: teamName, links: links, color: color };
 
       if (initialData) {
-        const teamDocRef = doc(teamsCollectionRef, initialData.teamId);
         const batch = writeBatch(db);
 
-        batch.update(teamDocRef, teamDataToSave);
+        batch.update(
+          teamDoc(tenantId, initialData.teamId),
+          teamDataToSave,
+        );
 
-        const mitarbeiterCollectionRef = collection(db, "mitarbeiter");
+        const mitarbeiterCol = mitarbeiterCollection(tenantId);
         const mitarbeiterQuery = query(
-          mitarbeiterCollectionRef,
+          mitarbeiterCol,
           where("team", "==", initialData.team),
         );
         const mitarbeiterSnapshot = await getDocs(mitarbeiterQuery);
         mitarbeiterSnapshot.docs.forEach((mitarbeiterDoc) => {
-          batch.update(doc(mitarbeiterCollectionRef, mitarbeiterDoc.id), {
-            team: teamName,
-          });
+          batch.update(mitarbeiterDoc.ref, { team: teamName });
         });
 
-        const positionCollectionRef = collection(db, "position");
+        const positionCol = positionCollection(tenantId);
         const positionQuery = query(
-          positionCollectionRef,
+          positionCol,
           where("team", "==", initialData.team),
         );
         const positionSnapshot = await getDocs(positionQuery);
         positionSnapshot.docs.forEach((positionDoc) => {
-          batch.update(doc(positionCollectionRef, positionDoc.id), {
-            team: teamName,
-          });
+          batch.update(positionDoc.ref, { team: teamName });
         });
 
         await batch.commit();

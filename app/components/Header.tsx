@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import LogoutButton from "@/app/lib/LogoutButton";
 import Link from "next/link";
-import { auth } from "@/app/lib/firebase";
 import { usePathname } from "next/navigation";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import { useI18n } from "@/app/lib/i18n";
 import OnboardingModal from "@/app/components/OnboardingModal";
@@ -12,8 +12,8 @@ import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 
 export default function Header() {
   const { settings } = useData();
+  const { tenantId, isAdmin, isSysAdminAccount, ready } = useTenant();
   const { t } = useI18n();
-  const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
@@ -22,12 +22,8 @@ export default function Header() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-      setIsLoading(false);
-    });
-    return unsubscribe;
-  }, []);
+    if (ready) setIsLoading(false);
+  }, [ready]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -131,17 +127,37 @@ export default function Header() {
             : "bg-base-100 shadow-base-300/20 shadow-sm"
         }`}
       >
-        <div className="navbar-start items-center">
+        <div className="navbar-start items-center gap-2">
           <Link
             className="link text-base-content hover:text-primary text-xl font-bold no-underline"
-            href="/meine-schichten"
+            href={isSysAdminAccount ? "/sysadmin" : "/meine-schichten"}
           >
-            {appName}
+            {appName || (isSysAdminAccount ? t("sysadmin.title") : "")}
           </Link>
+          {isSysAdminAccount && (
+            <span
+              className="badge badge-ghost badge-sm font-mono"
+              title={t("sysadmin.tenant")}
+            >
+              {tenantId || t("sysadmin.allInstances")}
+            </span>
+          )}
         </div>
         {naviLinks()}
 
         <div className="navbar-end items-center gap-1">
+          {isSysAdminAccount && (
+            <Link
+              href="/sysadmin"
+              className={`btn btn-secondary btn-soft btn-outline gap-1 ${
+                pathname === "/sysadmin" ? "text-primary font-bold" : ""
+              }`}
+              title={t("nav.sysadmin")}
+            >
+              <span className="icon-[tabler--settings-cog] size-6"></span>
+              <span className="hidden sm:inline">{t("nav.sysadmin")}</span>
+            </Link>
+          )}
           <button
             type="button"
             className="btn btn-secondary btn-soft btn-outline p-1"
@@ -223,6 +239,15 @@ export default function Header() {
           >
             {t("nav.statistics")}
           </Link>
+          {isSysAdminAccount && (
+            <Link
+              href="/sysadmin"
+              className={getLinkClasses("/sysadmin")}
+              onClick={closeDrawer}
+            >
+              {t("nav.sysadmin")}
+            </Link>
+          )}
           {(appActive || isAdmin) && links.length > 0 && (
             <div tabIndex={0} className="flex flex-col gap-2">
               {links.map((l, i) => (

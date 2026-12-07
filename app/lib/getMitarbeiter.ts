@@ -1,16 +1,14 @@
 import {
-  collection,
   onSnapshot,
   query,
   orderBy,
   DocumentData,
 } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { mitarbeiterCollection } from "@/app/lib/firestorePaths";
 import { Mitarbeiter, DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 
 // Helper function to adapt Firestore data to Mitarbeiter interface
 const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
-  // Ensure verfuegbareSchichten is an array of DayWithTimeSlots
   let verfuegbareSchichten: DayWithTimeSlots[] = [];
   if (Array.isArray(data.verfuegbareSchichten)) {
     verfuegbareSchichten = data.verfuegbareSchichten.map(
@@ -27,7 +25,6 @@ const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
     );
   }
 
-  // Ensure languages is an array of strings
   let languages: string[] = [];
   if (Array.isArray(data.languages)) {
     languages = data.languages.filter(() => true);
@@ -39,39 +36,39 @@ const adaptMitarbeiterData = (data: DocumentData, id: string): Mitarbeiter => {
     extraschicht: data.extraschicht || false,
     funk: data.funk || false,
     elder: data.elder || false,
-    verfuegbareSchichten: verfuegbareSchichten,
+    verfuegbareSchichten,
     details: data.details || "",
     team: data.team || "",
-    languages: languages,
+    languages,
   };
 };
 
 export default function getMitarbeiter(
+  tenantId: string,
   callback: (mitarbeiter: Mitarbeiter[]) => void,
 ): () => void {
-  const mitarbeiterCollectionRef = collection(db, "mitarbeiter");
-  const mitarbeiterQuery = query(mitarbeiterCollectionRef, orderBy("name"));
+  if (!tenantId) return () => {};
+  const mitarbeiterQuery = query(
+    mitarbeiterCollection(tenantId),
+    orderBy("name"),
+  );
 
-  const unsubscribe = onSnapshot(
+  return onSnapshot(
     mitarbeiterQuery,
     (snapshot) => {
       if (snapshot.empty) {
         callback([]);
         return;
       }
-
-      const fetchedMitarbeiter: Mitarbeiter[] = snapshot.docs.map((doc) => {
-        const data = doc.data();
-        return adaptMitarbeiterData(data, doc.id);
-      });
-
-      callback(fetchedMitarbeiter);
+      callback(
+        snapshot.docs.map((doc) =>
+          adaptMitarbeiterData(doc.data(), doc.id),
+        ),
+      );
     },
     (_err) => {
       console.error("Fehler beim Laden der Mitarbeiterdaten: " + _err.message);
       callback([]);
     },
   );
-
-  return unsubscribe;
 }

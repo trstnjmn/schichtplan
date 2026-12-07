@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { db } from "@/app/lib/firebase";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc } from "firebase/firestore";
+import { mitarbeiterCollection } from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import { DayWithTimeSlots } from "@/app/lib/types";
 import { parse } from "papaparse";
@@ -37,6 +38,7 @@ const timeSlotTypeMapping: {
 
 const ImportCSVToFirebase = () => {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const { teams } = useData();
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
@@ -114,7 +116,12 @@ const ImportCSVToFirebase = () => {
           );
         }
 
-        const mitarbeiterCollection = collection(db, "mitarbeiter");
+        if (!tenantId) {
+          setUploadError(t("common.error"));
+          setUploading(false);
+          return;
+        }
+        const mitarbeiterCol = mitarbeiterCollection(tenantId);
         let successfulUploads = 0;
         let failedUploads = 0;
 
@@ -195,7 +202,7 @@ const ImportCSVToFirebase = () => {
             : [];
 
           try {
-            await addDoc(mitarbeiterCollection, {
+            await addDoc(mitarbeiterCol, {
               name: name,
               extraschicht: row.extraschicht
                 ? row.extraschicht.toLowerCase() === "ja"
