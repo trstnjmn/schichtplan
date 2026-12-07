@@ -32,7 +32,7 @@ export default function LanguageSwitcher() {
   return (
     <div
       ref={dropdownRef}
-      className={`dropdown dropdown-bottom dropdown-end ${isOpen ? "dropdown-open" : ""}`}
+      className={`dropdown dropdown-bottom dropdown-end dropdown-toggle ${isOpen ? "dropdown-open" : ""}`}
     >
       <button
         type="button"
