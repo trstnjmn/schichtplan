@@ -62,6 +62,8 @@ export default function Header() {
   const appActive = settings?.active || false;
   const links = settings?.links || [];
   const appName = settings?.appName || "";
+  // Sysadmins ohne geöffnete Instanz sehen nur die Systemverwaltung.
+  const showTenantNav = !isSysAdminAccount || Boolean(tenantId);
 
   const naviLinks = () => {
     if (isLoading)
@@ -70,6 +72,8 @@ export default function Header() {
           <span className="loading loading-spinner loading-sm"></span>
         </div>
       );
+
+    if (!showTenantNav) return null;
 
     return (
       <div className="navbar-center flex-row gap-1 items-center hidden lg:flex">
@@ -200,45 +204,49 @@ export default function Header() {
           </button>
         </div>
         <div className="p-4 flex flex-col gap-2">
-          <Link
-            href="/meine-schichten"
-            className={getLinkClasses("/meine-schichten")}
-            onClick={closeDrawer}
-          >
-            {t("nav.myShifts")}
-          </Link>
-          <Link
-            href="/uebersicht/zeitstrahl"
-            className={getLinkClasses("/uebersicht/zeitstrahl")}
-            onClick={closeDrawer}
-          >
-            {t("nav.timeline")}
-          </Link>
-          {isAdmin && (
-            <Link
-              href="/schichten"
-              className={getLinkClasses("/schichten")}
-              onClick={closeDrawer}
-            >
-              {t("nav.planning")}
-            </Link>
+          {showTenantNav && (
+            <>
+              <Link
+                href="/meine-schichten"
+                className={getLinkClasses("/meine-schichten")}
+                onClick={closeDrawer}
+              >
+                {t("nav.myShifts")}
+              </Link>
+              <Link
+                href="/uebersicht/zeitstrahl"
+                className={getLinkClasses("/uebersicht/zeitstrahl")}
+                onClick={closeDrawer}
+              >
+                {t("nav.timeline")}
+              </Link>
+              {isAdmin && (
+                <Link
+                  href="/schichten"
+                  className={getLinkClasses("/schichten")}
+                  onClick={closeDrawer}
+                >
+                  {t("nav.planning")}
+                </Link>
+              )}
+              {isAdmin && (
+                <Link
+                  href="/uebersicht/parkausweise"
+                  className={getLinkClasses("/uebersicht/parkausweise")}
+                  onClick={closeDrawer}
+                >
+                  {t("nav.parkingPasses")}
+                </Link>
+              )}
+              <Link
+                href="/uebersicht/statistik"
+                className={getLinkClasses("/uebersicht/statistik")}
+                onClick={closeDrawer}
+              >
+                {t("nav.statistics")}
+              </Link>
+            </>
           )}
-          {isAdmin && (
-            <Link
-              href="/uebersicht/parkausweise"
-              className={getLinkClasses("/uebersicht/parkausweise")}
-              onClick={closeDrawer}
-            >
-              {t("nav.parkingPasses")}
-            </Link>
-          )}
-          <Link
-            href="/uebersicht/statistik"
-            className={getLinkClasses("/uebersicht/statistik")}
-            onClick={closeDrawer}
-          >
-            {t("nav.statistics")}
-          </Link>
           {isSysAdminAccount && (
             <Link
               href="/sysadmin"
@@ -248,7 +256,7 @@ export default function Header() {
               {t("nav.sysadmin")}
             </Link>
           )}
-          {(appActive || isAdmin) && links.length > 0 && (
+          {showTenantNav && (appActive || isAdmin) && links.length > 0 && (
             <div tabIndex={0} className="flex flex-col gap-2">
               {links.map((l, i) => (
                 <a
@@ -262,7 +270,7 @@ export default function Header() {
               ))}
             </div>
           )}
-          {isAdmin && (
+          {showTenantNav && isAdmin && (
             <Link
               href="/mitarbeiter"
               className={getLinkClasses("/mitarbeiter")}
@@ -271,7 +279,7 @@ export default function Header() {
               {t("nav.employees")}
             </Link>
           )}
-          {isAdmin && (
+          {showTenantNav && isAdmin && (
             <Link
               href="/settings"
               className={getLinkClasses("/settings")}
