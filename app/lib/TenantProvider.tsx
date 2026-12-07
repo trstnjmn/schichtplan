@@ -144,7 +144,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       isSysAdminAccount: userRecord?.role === "sysadmin",
       setGuestTenant,
     }),
-    [uid, tenantId, role, ready, setGuestTenant],
+    [uid, tenantId, role, ready, userRecord?.role, setGuestTenant],
   );
 
   return (
