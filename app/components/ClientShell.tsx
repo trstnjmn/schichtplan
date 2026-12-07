@@ -125,11 +125,16 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
 
   // Sysadmin ohne geöffneten Tenant direkt zum Dashboard schicken.
   useEffect(() => {
+    const sysadminRoutes = ["/sysadmin", "/migration", "/admin-registrieren"];
+    const hasTenantParam =
+      typeof window !== "undefined" &&
+      Boolean(new URLSearchParams(window.location.search).get("tenant"));
     if (
       ready &&
       isSysAdmin &&
       !tenantId &&
-      ["/", "/meine-schichten", "/schichten"].includes(pathname)
+      !hasTenantParam &&
+      !sysadminRoutes.includes(pathname)
     ) {
       router.replace("/sysadmin");
     }
@@ -253,9 +258,7 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                 <div className="text-error text-sm mb-2">
                   <p>{t("login.notInvited")}</p>
                   {isDevMode() && (
-                    <p className="font-mono text-xs mt-1">
-                      UID: {uid}
-                    </p>
+                    <p className="font-mono text-xs mt-1">UID: {uid}</p>
                   )}
                 </div>
               )}
@@ -282,7 +285,10 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                     }}
                   />
                   {error && <p className="text-error text-sm">{error}</p>}
-                  <button className="btn btn-accent w-full" onClick={handleLogin}>
+                  <button
+                    className="btn btn-accent w-full"
+                    onClick={handleLogin}
+                  >
                     {t("login.signIn")}
                   </button>
                 </div>
