@@ -5,6 +5,8 @@ import { db } from "@/app/lib/firebase";
 
 export const SETTINGS_DOC_ID = "app_settings";
 
+export const tenantDoc = (tenantId: string) => doc(db, "tenants", tenantId);
+
 export const mitarbeiterCollection = (tenantId: string) =>
   collection(db, "tenants", tenantId, "mitarbeiter");
 
@@ -22,6 +24,9 @@ export const settingsDoc = (tenantId: string) =>
 
 // Öffentlich lesbar, damit Gäste den Passwort-Hash prüfen können.
 // Enthält bewusst KEINEN Klartext.
+export const publicCollection = (tenantId: string) =>
+  collection(db, "tenants", tenantId, "public");
+
 export const publicAccessDoc = (tenantId: string) =>
   doc(db, "tenants", tenantId, "public", "access");
 
