@@ -131,46 +131,45 @@ export default function Header() {
             : "bg-base-100 shadow-base-300/20 shadow-sm"
         }`}
       >
-        <div className="navbar-start items-center gap-2">
+        <div className="navbar-start items-center gap-4">
           <Link
             className="link text-base-content hover:text-primary text-xl font-bold no-underline"
             href={isSysAdminAccount ? "/sysadmin" : "/meine-schichten"}
           >
             {appName || (isSysAdminAccount ? t("sysadmin.title") : "")}
           </Link>
-          {isSysAdminAccount && (
+          {isSysAdminAccount && tenantId && (
             <span
-              className="badge badge-ghost badge-sm font-mono"
+              className="text-secondary text-lg hidden md:inline-flex"
               title={t("sysadmin.tenant")}
             >
-              {tenantId || t("sysadmin.allInstances")}
+              ID: {tenantId}
             </span>
           )}
         </div>
         {naviLinks()}
 
-        <div className="navbar-end items-center gap-1">
-          {isSysAdminAccount && (
-            <Link
-              href="/sysadmin"
-              className={`btn btn-secondary btn-soft btn-outline gap-1 ${
-                pathname === "/sysadmin" ? "text-primary font-bold" : ""
-              }`}
-              title={t("nav.sysadmin")}
-            >
-              <span className="icon-[tabler--settings-cog] size-6"></span>
-              <span className="hidden sm:inline">{t("nav.sysadmin")}</span>
-            </Link>
-          )}
+        <div className="navbar-end items-center">
           <button
             type="button"
-            className="btn btn-secondary btn-soft btn-outline p-1"
+            className="btn btn-secondary btn-soft btn-outline p-1 mr-2"
             title={t("nav.help")}
             onClick={() => setShowOnboardingModal(true)}
           >
             <span className="icon-[tabler--help] size-8"></span>
           </button>
           <LanguageSwitcher />
+          {isSysAdminAccount && (
+            <Link
+              href="/sysadmin"
+              className={`btn btn-secondary btn-soft btn-outline p-1 hidden md:inline-flex ${
+                pathname === "/sysadmin" ? "text-primary font-bold" : ""
+              }`}
+              title={t("nav.sysadmin")}
+            >
+              <span className="icon-[tabler--settings-cog] size-8"></span>
+            </Link>
+          )}
           <div className="inline-flex  items-center">
             <button
               type="button"
@@ -247,15 +246,6 @@ export default function Header() {
               </Link>
             </>
           )}
-          {isSysAdminAccount && (
-            <Link
-              href="/sysadmin"
-              className={getLinkClasses("/sysadmin")}
-              onClick={closeDrawer}
-            >
-              {t("nav.sysadmin")}
-            </Link>
-          )}
           {showTenantNav && (appActive || isAdmin) && links.length > 0 && (
             <div tabIndex={0} className="flex flex-col gap-2">
               {links.map((l, i) => (
@@ -286,6 +276,15 @@ export default function Header() {
               onClick={closeDrawer}
             >
               {t("nav.settings")}
+            </Link>
+          )}
+          {isSysAdminAccount && (
+            <Link
+              href="/sysadmin"
+              className={getLinkClasses("/sysadmin")}
+              onClick={closeDrawer}
+            >
+              {t("nav.sysadmin")}
             </Link>
           )}
         </div>
