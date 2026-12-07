@@ -1,17 +1,19 @@
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { onSnapshot } from "firebase/firestore";
+import { settingsDoc } from "@/app/lib/firestorePaths";
 import { AppSettings } from "@/app/lib/types";
 import { WEEKDAYS_DISPLAY as allDays } from "@/app/lib/weekdays";
 
-const settingsDocId = "app_settings";
-
 export default function getAppSettings(
+  tenantId: string,
   callback: (settings: AppSettings | null) => void,
-) {
-  const settingsDocRef = doc(db, "settings", settingsDocId);
+): () => void {
+  if (!tenantId) {
+    callback(null);
+    return () => {};
+  }
 
   return onSnapshot(
-    settingsDocRef,
+    settingsDoc(tenantId),
     (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
@@ -34,12 +36,12 @@ export default function getAppSettings(
           ),
           startDate: data.startDate || "",
           endDate: data.endDate || "",
+          appPasswordHash: data.appPasswordHash || "",
           appPassword: data.appPassword || "",
         };
 
         callback(settingsData);
       } else {
-        console.warn("App-Einstellungen Dokument nicht gefunden.");
         callback(null);
       }
     },

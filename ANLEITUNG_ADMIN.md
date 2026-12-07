@@ -1,6 +1,8 @@
 # Administrator-Anleitung – Schichtplan
 
-Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Admin hast du Zugriff auf alle Verwaltungsfunktionen.
+Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Admin hast du Zugriff auf alle Verwaltungsfunktionen deiner eigenen Instanz.
+
+> **Mehrere Instanzen:** Jeder Admin hat seine eigenen Teams, Mitarbeiter und Positionen. Ein **Sysadmin** verwaltet unter `/sysadmin` alle Instanzen, legt neue an und verschickt Einladungen. Ein Admin-Konto entsteht ausschließlich über einen Einladungscode (`/admin-registrieren?code=...`). Mitarbeiter ohne Firebase-Konto melden sich mit dem Zugangscode der Instanz und dem von dir gesetzten Passwort an.
 
 ---
 

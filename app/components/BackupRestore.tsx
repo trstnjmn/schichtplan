@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  collection,
-  getDocs,
-  writeBatch,
-  doc,
-  setDoc,
-} from "firebase/firestore";
+import { doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
+import {
+  mitarbeiterCollection,
+  positionCollection,
+  settingsDoc,
+  teamCollection,
+} from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import { useI18n } from "@/app/lib/i18n";
 
@@ -32,6 +33,7 @@ interface Status {
 const IDLE_STATUS: Status = { type: "idle", message: "" };
 
 const BackupRestore: React.FC = () => {
+  const { tenantId } = useTenant();
   const { settings } = useData();
   const { t } = useI18n();
   const [backupStatus, setBackupStatus] = useState<Status>(IDLE_STATUS);
@@ -57,7 +59,12 @@ const BackupRestore: React.FC = () => {
       message: t("settings.backup.creating"),
     });
     try {
-      const collections = ["mitarbeiter", "position", "team"] as const;
+      if (!tenantId) throw new Error("Kein Tenant ausgewählt.");
+      const columns = {
+        mitarbeiter: mitarbeiterCollection(tenantId),
+        position: positionCollection(tenantId),
+        team: teamCollection(tenantId),
+      };
       const backupData: BackupData = {
         mitarbeiter: [],
         position: [],
@@ -65,20 +72,20 @@ const BackupRestore: React.FC = () => {
         settings: null,
       };
 
-      for (const colName of collections) {
-        const colRef = collection(db, colName);
-        const snapshot = await getDocs(colRef);
+      for (const colName of ["mitarbeiter", "position", "team"] as const) {
+        const snapshot = await getDocs(columns[colName]);
         backupData[colName] = snapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         }));
       }
 
-      const settingsRef = collection(db, "settings");
-      const settingsSnapshot = await getDocs(settingsRef);
-      if (!settingsSnapshot.empty) {
-        const settingsDoc = settingsSnapshot.docs[0];
-        backupData.settings = { id: settingsDoc.id, ...settingsDoc.data() };
+      const settingsSnapshot = await getDoc(settingsDoc(tenantId));
+      if (settingsSnapshot.exists()) {
+        backupData.settings = {
+          id: settingsSnapshot.id,
+          ...settingsSnapshot.data(),
+        };
       }
 
       const now = new Date();
@@ -136,6 +143,7 @@ const BackupRestore: React.FC = () => {
     });
 
     try {
+      if (!tenantId) throw new Error("Kein Tenant ausgewählt.");
       const text = await restoreFile.text();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const data: Record<string, any> = JSON.parse(text);
@@ -144,10 +152,14 @@ const BackupRestore: React.FC = () => {
         throw new Error(t("settings.backup.invalidFile"));
       }
 
-      const collections = ["mitarbeiter", "position", "team"] as const;
+      const columns = {
+        mitarbeiter: mitarbeiterCollection(tenantId),
+        position: positionCollection(tenantId),
+        team: teamCollection(tenantId),
+      };
 
-      for (const colName of collections) {
-        const colRef = collection(db, colName);
+      for (const colName of ["mitarbeiter", "position", "team"] as const) {
+        const colRef = columns[colName];
         const existing = await getDocs(colRef);
 
         const batch = writeBatch(db);
@@ -156,16 +168,14 @@ const BackupRestore: React.FC = () => {
         }
         for (const item of data[colName]) {
           const { id, ...rest } = item;
-          const docRef = doc(colRef, id);
-          batch.set(docRef, rest);
+          batch.set(doc(colRef, id), rest);
         }
         await batch.commit();
       }
 
       if (data.settings) {
-        const { id, ...settingsData } = data.settings;
-        const settingsRef = doc(db, "settings", id);
-        await setDoc(settingsRef, settingsData);
+        const { id: _id, ...settingsData } = data.settings;
+        await setDoc(settingsDoc(tenantId), settingsData);
       }
 
       setRestoreStatus({

@@ -1,27 +1,35 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { db, auth } from "@/app/lib/firebase";
+import { db } from "@/app/lib/firebase";
 import {
-  doc,
+  deleteField,
   onSnapshot,
-  updateDoc,
   setDoc,
-  collection,
   getDocs,
   writeBatch,
 } from "firebase/firestore";
 import { AppSettings as AppSettingsType } from "@/app/lib/types";
-import { useRouter } from "next/navigation";
 import { TrashIcon, EditIcon } from "@/app/components/Icons";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 import { useI18n } from "@/app/lib/i18n";
-
-const settingsDocId = "app_settings";
+import { useTenant } from "@/app/lib/TenantProvider";
+import {
+  mitarbeiterCollection,
+  positionCollection,
+  publicAccessDoc,
+  settingsDoc,
+} from "@/app/lib/firestorePaths";
+import { defaultAppSettings } from "@/app/lib/defaultSettings";
+import { sha256Hex } from "@/app/lib/password";
 
 export default function AppSettings() {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const [settings, setSettings] = useState<AppSettingsType | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
   const [isLoading, setIsLoading] = useState(true);
   const [newLanguage, setNewLanguage] = useState("");
   const [editingLanguageIndex, setEditingLanguageIndex] = useState<
@@ -34,22 +42,13 @@ export default function AppSettings() {
     "idle" | "saving" | "saved" | "error"
   >("idle");
 
-  const router = useRouter();
   const isInitialLoad = useRef(true);
 
   useEffect(() => {
-    const unsubscribeAuth = auth.onAuthStateChanged((user) => {
-      if (!user) {
-        router.push("/login");
-      }
-    });
-    return () => unsubscribeAuth();
-  }, [router]);
+    if (!tenantId) return;
+    isInitialLoad.current = true;
 
-  useEffect(() => {
-    if (!db) return;
-
-    const settingsDocRef = doc(db, "settings", settingsDocId);
+    const settingsDocRef = settingsDoc(tenantId);
 
     const unsubscribe = onSnapshot(
       settingsDocRef,
@@ -72,20 +71,11 @@ export default function AppSettings() {
             ),
             startDate: data.startDate ?? "",
             endDate: data.endDate ?? "",
+            appPasswordHash: data.appPasswordHash ?? "",
             appPassword: data.appPassword ?? "",
           });
         } else {
-          const defaultSettings = {
-            active: true,
-            appName: "Meine App",
-            languages: [],
-            links: [],
-            parkausweisLimit: "08:30",
-            activeDays: [...weekdays],
-            startDate: "",
-            endDate: "",
-            appPassword: "",
-          };
+          const defaultSettings = defaultAppSettings();
           setDoc(settingsDocRef, defaultSettings).catch(console.error);
           setSettings(defaultSettings);
         }
@@ -98,7 +88,35 @@ export default function AppSettings() {
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [tenantId]);
+
+  useEffect(() => {
+    if (settings?.appPassword && !newPassword) {
+      setNewPassword(settings.appPassword);
+    }
+  }, [settings?.appPassword, newPassword]);
+
+  const handleRemovePassword = async () => {
+    if (!tenantId) return;
+    try {
+      await setDoc(
+        settingsDoc(tenantId),
+        {
+          appPassword: deleteField(),
+          appPasswordHash: deleteField(),
+        },
+        { merge: true },
+      );
+      await setDoc(publicAccessDoc(tenantId), {
+        appPasswordHash: deleteField(),
+      });
+      setNewPassword("");
+      setPasswordError("");
+    } catch (error) {
+      console.error("Fehler beim Entfernen des Passworts:", error);
+      setPasswordError((error as Error).message);
+    }
+  };
 
   useEffect(() => {
     if (isInitialLoad.current) {
@@ -106,25 +124,27 @@ export default function AppSettings() {
       return;
     }
 
-    if (!settings || !db) return;
+    if (!settings || !tenantId) return;
 
     const handleSave = async () => {
       setSaveStatus("saving");
-      const settingsDocRef = doc(db, "settings", settingsDocId);
       try {
-        await updateDoc(settingsDocRef, {
-          appName: settings.appName,
-          active: settings.active,
-          languages: settings.languages,
-          links: settings.links,
-          parkausweisLimit: settings.parkausweisLimit,
-          activeDays: settings.activeDays.sort(
-            (a, b) => weekdays.indexOf(a) - weekdays.indexOf(b),
-          ),
-          startDate: settings.startDate,
-          endDate: settings.endDate,
-          appPassword: settings.appPassword || "",
-        });
+        await setDoc(
+          settingsDoc(tenantId),
+          {
+            appName: settings.appName,
+            active: settings.active,
+            languages: settings.languages,
+            links: settings.links,
+            parkausweisLimit: settings.parkausweisLimit,
+            activeDays: settings.activeDays.sort(
+              (a, b) => weekdays.indexOf(a) - weekdays.indexOf(b),
+            ),
+            startDate: settings.startDate,
+            endDate: settings.endDate,
+          },
+          { merge: true },
+        );
         setSaveStatus("saved");
       } catch (error) {
         console.error("Fehler beim Speichern der Einstellungen:", error);
@@ -134,7 +154,7 @@ export default function AppSettings() {
 
     const timeoutId = setTimeout(handleSave, 1000);
     return () => clearTimeout(timeoutId);
-  }, [settings]);
+  }, [settings, tenantId]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -147,12 +167,39 @@ export default function AppSettings() {
     });
   };
 
+  const handleSavePassword = async () => {
+    if (!tenantId) return;
+    try {
+      const password = newPassword || settings?.appPassword || "";
+      const hash = password ? await sha256Hex(password) : "";
+      await setDoc(
+        settingsDoc(tenantId),
+        {
+          appPassword: password || deleteField(),
+          appPasswordHash: hash || deleteField(),
+        },
+        { merge: true },
+      );
+      // Nur der Hash ist öffentlich lesbar (für den Gäste-Login).
+      await setDoc(publicAccessDoc(tenantId), {
+        appPasswordHash: hash || deleteField(),
+      });
+      setNewPassword("");
+      setPasswordError("");
+    } catch (error) {
+      console.error("Fehler beim Speichern des Passworts:", error);
+      setPasswordError((error as Error).message);
+    }
+  };
+
   const cascadeLanguageUpdate = async (oldLang: string, newLang?: string) => {
-    if (!db) return;
+    if (!tenantId) return;
     try {
       const batch = writeBatch(db);
 
-      const mitarbeiterSnap = await getDocs(collection(db, "mitarbeiter"));
+      const mitarbeiterSnap = await getDocs(
+        mitarbeiterCollection(tenantId),
+      );
       mitarbeiterSnap.docs.forEach((doc) => {
         const langs: string[] = doc.data().languages || [];
         if (langs.includes(oldLang)) {
@@ -163,7 +210,7 @@ export default function AppSettings() {
         }
       });
 
-      const positionSnap = await getDocs(collection(db, "position"));
+      const positionSnap = await getDocs(positionCollection(tenantId));
       positionSnap.docs.forEach((doc) => {
         if (doc.data().language === oldLang) {
           batch.update(doc.ref, { language: newLang || "" });
@@ -310,6 +357,10 @@ export default function AppSettings() {
     }
   };
 
+  const shareLink = settings.appPassword
+    ? `${window.location.origin}?tenant=${encodeURIComponent(tenantId || "")}&password=${encodeURIComponent(settings.appPassword)}`
+    : "";
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -352,46 +403,86 @@ export default function AppSettings() {
           </div>
           <div className="card-body">
             <p className="text-base-content/60">{t("settings.passwordDesc")}</p>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                name="appPassword"
-                className="input input-bordered w-full font-mono"
-                value={settings.appPassword || ""}
-                onChange={handleInputChange}
-                placeholder={t("settings.passwordPlaceholder")}
-              />
-            </div>
-            {settings.appPassword && (
-              <div className="mt-2">
-                <p>{t("settings.shareLink")}</p>
+            <div className="mt-2 p-2 rounded bg-base-200 space-y-2">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm">
+                    {t("settings.instanceLabel")}
+                    <code className="font-mono text-sm">{tenantId}</code>
+                  </p>
+                  <p className="text-sm">
+                    {t("settings.currentPassword")}{" "}
+                    <code className="font-mono">
+                      {settings.appPassword || t("common.none")}
+                    </code>
+                  </p>
+                </div>
+                <button
+                  className="btn btn-ghost btn-xs"
+                  disabled={!settings.appPassword}
+                  onClick={() =>
+                    navigator.clipboard.writeText(
+                      `${t("settings.instanceLabel")} ${tenantId}\n${t("settings.currentPassword")} ${settings.appPassword}`,
+                    )
+                  }
+                >
+                  {t("settings.copyCredentials")}
+                </button>
+              </div>
+              <div>
+                <p className="text-sm">{t("settings.shareLink")}</p>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     readOnly
                     className="input input-bordered w-full font-mono"
-                    value={
-                      typeof window !== "undefined"
-                        ? `${window.location.origin}?password=${encodeURIComponent(settings.appPassword)}`
-                        : ""
-                    }
+                    value={shareLink}
+                    placeholder={t("common.none")}
                     onClick={(e) => (e.target as HTMLInputElement).select()}
                   />
                   <button
                     className="btn btn-ghost"
-                    onClick={() => {
-                      const url = `${window.location.origin}?password=${encodeURIComponent(settings.appPassword || "")}`;
-                      navigator.clipboard.writeText(url);
-                    }}
+                    disabled={!shareLink}
+                    onClick={() => navigator.clipboard.writeText(shareLink)}
                   >
                     {t("common.copy")}
                   </button>
                 </div>
-                <p className=" text-base-content/60 mt-1">
-                  {t("settings.shareLinkDesc")}
-                </p>
               </div>
+            </div>
+
+            <div className="flex items-center gap-2 mt-3">
+              <input
+                type="text"
+                name="newPassword"
+                className="input input-bordered w-full font-mono"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder={t("settings.passwordPlaceholder")}
+              />
+              <button
+                className="btn btn-primary"
+                onClick={handleSavePassword}
+                disabled={!newPassword}
+              >
+                {t("common.save")}
+              </button>
+              {settings.appPassword && (
+                <button
+                  className="btn btn-error btn-outline"
+                  onClick={handleRemovePassword}
+                >
+                  {t("settings.removePassword")}
+                </button>
+              )}
+            </div>
+            {passwordError && (
+              <p className="text-error text-sm mt-2">{passwordError}</p>
             )}
+
+            <p className="text-base-content/60 mt-1 text-sm">
+              {settings.appPasswordHash ? t("settings.passwordSetHint") : ""}
+            </p>
           </div>
         </div>
 

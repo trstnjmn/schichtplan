@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
-import { writeBatch, doc } from "firebase/firestore";
+import { writeBatch } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
+import { positionDoc } from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import {
   Mitarbeiter,
   Position,
@@ -78,6 +80,7 @@ export default function RandomAssignmentButton({
   languageFilter = "",
 }: RandomAssignmentButtonProps) {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const [isLoading, setIsLoading] = useState(false);
 
   // Which employees already work which positions (across all days)
@@ -484,12 +487,18 @@ export default function RandomAssignmentButton({
     }
 
     // Batch write
+    if (!tenantId) {
+      setIsLoading(false);
+      return;
+    }
     const batch = writeBatch(db);
     const updatedPositions = new Set<string>();
 
     assignmentsMade.forEach(({ posId }) => {
       const posAssignments = workingAssignments[posId] || {};
-      batch.update(doc(db, "position", posId), { assignments: posAssignments });
+      batch.update(positionDoc(tenantId, posId), {
+        assignments: posAssignments,
+      });
       updatedPositions.add(posId);
     });
 
@@ -521,6 +530,7 @@ export default function RandomAssignmentButton({
     handleOpenAlertModalAction,
     setAssignmentsAction,
     languageFilter,
+    tenantId,
     t,
   ]);
 

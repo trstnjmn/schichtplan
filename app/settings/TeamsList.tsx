@@ -2,54 +2,33 @@
 
 import React, { useState, useEffect } from "react";
 import { Teams as TeamType } from "@/app/lib/types";
-import { db, auth } from "@/app/lib/firebase";
-import { useRouter } from "next/navigation";
+import { db } from "@/app/lib/firebase";
+import { onSnapshot, query, writeBatch, where, getDocs } from "firebase/firestore";
 import {
-  doc,
-  collection,
-  onSnapshot,
-  query,
-  writeBatch,
-  where,
-  getDocs,
-} from "firebase/firestore";
+  mitarbeiterCollection,
+  positionCollection,
+  teamCollection,
+  teamDoc,
+} from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import AddTeam from "@/app/components/AddTeam";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function TeamsList() {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const [teams, setTeams] = useState<TeamType[]>([]);
   const [teamsLoading, setTeamsLoading] = useState(true);
   const [editingTeam, setEditingTeam] = useState<TeamType | undefined>(
     undefined,
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-
-  const router = useRouter();
 
   useEffect(() => {
-    auth.onAuthStateChanged((user) => {
-      if (!user) {
-        router.push("/login");
-      } else {
-        setCurrentUserId(user.uid);
-      }
-    });
+    if (!tenantId) return;
+    setTeamsLoading(true);
 
-    return;
-  }, [router]);
-
-  useEffect(() => {
-    if (!db || !currentUserId) {
-      console.warn(
-        "Firestore DB oder Benutzer-ID nicht verfügbar. Teams können nicht geladen werden.",
-      );
-      return;
-    }
-
-    const teamsCollectionRef = collection(db, "team");
-    const q = query(teamsCollectionRef);
+    const q = query(teamCollection(tenantId));
 
     const unsubscribe = onSnapshot(
       q,
@@ -74,7 +53,7 @@ export default function TeamsList() {
     );
 
     return () => unsubscribe();
-  }, [currentUserId]);
+  }, [tenantId]);
 
   const openModal = () => {
     setEditingTeam(undefined);
@@ -92,10 +71,7 @@ export default function TeamsList() {
   };
 
   const handleDelete = async (teamToDelete: TeamType) => {
-    if (!db) {
-      console.error("Firestore DB nicht verfügbar für das Löschen von Teams.");
-      return;
-    }
+    if (!tenantId) return;
 
     if (teamToDelete?.teamId) {
       if (
@@ -104,12 +80,11 @@ export default function TeamsList() {
         try {
           const batch = writeBatch(db);
 
-          const teamDocRef = doc(db, "team", teamToDelete.teamId);
-          batch.delete(teamDocRef);
+          batch.delete(teamDoc(tenantId, teamToDelete.teamId));
 
           const mitarbeiterSnap = await getDocs(
             query(
-              collection(db, "mitarbeiter"),
+              mitarbeiterCollection(tenantId),
               where("team", "==", teamToDelete.team),
             ),
           );
@@ -119,7 +94,7 @@ export default function TeamsList() {
 
           const positionSnap = await getDocs(
             query(
-              collection(db, "position"),
+              positionCollection(tenantId),
               where("team", "==", teamToDelete.team),
             ),
           );

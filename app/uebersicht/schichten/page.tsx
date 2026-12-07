@@ -6,15 +6,15 @@ import PositionenGruppe from "@/app/components/PositionenGruppe";
 import ViewToggle from "@/app/components/ViewToggle";
 import OnboardingHint from "@/app/components/OnboardingHint";
 import { useViewMode } from "@/app/lib/useViewMode";
-import { auth } from "@/app/lib/firebase";
 import { useData } from "@/app/lib/DataProvider";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function SchichtenPage() {
   const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useTenant();
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermPositionen, setSearchTermPositionen] = useState<string>("");
   const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
@@ -66,13 +66,6 @@ export default function SchichtenPage() {
     setDayFilter("");
     setTimeFilter("");
   };
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-    return unsubscribe;
-  }, []);
 
   useEffect(() => {
     if (dataLoaded) {
