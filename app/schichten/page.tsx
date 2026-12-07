@@ -744,159 +744,161 @@ export default function ZuweisungsSeite() {
   };
 
   const handlePositionUpdated = (updatedPosition: Position) => {
-    setPositionen((prev) => {
-      const oldPosition = prev.find(
-        (p) => p.positionsId === updatedPosition.positionsId,
-      );
-      if (oldPosition) {
-        const propsChanged =
-          oldPosition.team !== updatedPosition.team ||
-          oldPosition.funk !== updatedPosition.funk ||
-          JSON.stringify(oldPosition.tags) !==
-            JSON.stringify(updatedPosition.tags);
+      setPositionen((prev) => {
+        const oldPosition = prev.find(
+          (p) => p.positionsId === updatedPosition.positionsId,
+        );
 
-        if (propsChanged && updatedPosition.positionsId) {
-          const currentAssignments =
-            assignmentsRef.current[updatedPosition.positionsId];
-          if (currentAssignments) {
-            const updatedAssignments: Record<string, AssignmentDetails> = {};
-            const removedEntries: string[] = [];
+        if (oldPosition) {
+          const propsChanged =
+            oldPosition.team !== updatedPosition.team ||
+            oldPosition.funk !== updatedPosition.funk ||
+            JSON.stringify(oldPosition.tags) !==
+              JSON.stringify(updatedPosition.tags);
 
-            Object.entries(currentAssignments).forEach(
-              ([timeSlotKey, details]) => {
-                if (!details?.mitarbeiterId) return;
-                const mitarbeiter = mitarbeiterListe.find(
-                  (m) => m.mitarbeiterId === details.mitarbeiterId,
-                );
-                if (!mitarbeiter) {
-                  removedEntries.push(details.mitarbeiterId);
-                  return;
-                }
+          if (propsChanged && updatedPosition.positionsId) {
+            const currentAssignments =
+              assignmentsRef.current[updatedPosition.positionsId];
+            if (currentAssignments) {
+              const updatedAssignments: Record<string, AssignmentDetails> = {};
+              const removedEntries: string[] = [];
 
-                const matchesCriteria =
-                  (!updatedPosition.team ||
-                    mitarbeiter.team === updatedPosition.team) &&
-                  (!updatedPosition.funk || mitarbeiter.funk);
-
-                if (!matchesCriteria) {
-                  removedEntries.push(mitarbeiter.name);
-                  return;
-                }
-
-                const [day] = timeSlotKey.split("-");
-                const tag = updatedPosition.tags?.find((t) => t.tag === day);
-                const tsIndex = parseInt(timeSlotKey.split("-")[1]);
-                const ts = tag?.timeSlots?.[tsIndex];
-                if (ts) {
-                  const mitarbeiterDay = mitarbeiter.verfuegbareSchichten?.find(
-                    (d) => d.tag === day,
+              Object.entries(currentAssignments).forEach(
+                ([timeSlotKey, details]) => {
+                  if (!details?.mitarbeiterId) return;
+                  const mitarbeiter = mitarbeiterListe.find(
+                    (m) => m.mitarbeiterId === details.mitarbeiterId,
                   );
-                  const slotStart =
-                    parseInt(ts.von.split(":")[0]) * 60 +
-                    parseInt(ts.von.split(":")[1]);
-                  const slotEnd =
-                    parseInt(ts.bis.split(":")[0]) * 60 +
-                    parseInt(ts.bis.split(":")[1]);
-                  const fitsInAvailability = mitarbeiterDay?.timeSlots?.some(
-                    (avTs) => {
-                      const avStart =
-                        parseInt(avTs.von.split(":")[0]) * 60 +
-                        parseInt(avTs.von.split(":")[1]);
-                      const avEnd =
-                        parseInt(avTs.bis.split(":")[0]) * 60 +
-                        parseInt(avTs.bis.split(":")[1]);
-                      return slotStart >= avStart && slotEnd <= avEnd;
-                    },
-                  );
-                  if (!fitsInAvailability) {
+                  if (!mitarbeiter) {
+                    removedEntries.push(details.mitarbeiterId);
+                    return;
+                  }
+
+                  const matchesCriteria =
+                    (!updatedPosition.team ||
+                      mitarbeiter.team === updatedPosition.team) &&
+                    (!updatedPosition.funk || mitarbeiter.funk);
+
+                  if (!matchesCriteria) {
                     removedEntries.push(mitarbeiter.name);
                     return;
                   }
-                }
-                if (ts) {
-                  let hasOverlap = false;
-                  prev.forEach((p) => {
-                    if (
-                      p.positionsId !== updatedPosition.positionsId &&
-                      p.positionsId
-                    ) {
-                      const otherAssignments =
-                        assignmentsRef.current[p.positionsId] || {};
-                      Object.entries(otherAssignments).forEach(
-                        ([otherKey, otherDetails]) => {
-                          if (
-                            otherDetails?.mitarbeiterId ===
-                              mitarbeiter.mitarbeiterId &&
-                            otherKey.startsWith(day)
-                          ) {
-                            const otherTag = p.tags?.find((t) => t.tag === day);
-                            const otherTsIndex = parseInt(
-                              otherKey.split("-")[1],
-                            );
-                            const otherTs = otherTag?.timeSlots?.[otherTsIndex];
-                            if (otherTs) {
-                              const posStart =
-                                parseInt(ts.von.split(":")[0]) * 60 +
-                                parseInt(ts.von.split(":")[1]);
-                              const posEnd =
-                                parseInt(ts.bis.split(":")[0]) * 60 +
-                                parseInt(ts.bis.split(":")[1]);
-                              const otherStart =
-                                parseInt(otherTs.von.split(":")[0]) * 60 +
-                                parseInt(otherTs.von.split(":")[1]);
-                              const otherEnd =
-                                parseInt(otherTs.bis.split(":")[0]) * 60 +
-                                parseInt(otherTs.bis.split(":")[1]);
-                              if (otherEnd > posStart && otherStart < posEnd) {
-                                hasOverlap = true;
+
+                  const [day] = timeSlotKey.split("-");
+                  const tag = updatedPosition.tags?.find((t) => t.tag === day);
+                  const tsIndex = parseInt(timeSlotKey.split("-")[1]);
+                  const ts = tag?.timeSlots?.[tsIndex];
+                  if (ts) {
+                    const mitarbeiterDay = mitarbeiter.verfuegbareSchichten?.find(
+                      (d) => d.tag === day,
+                    );
+                    const slotStart =
+                      parseInt(ts.von.split(":")[0]) * 60 +
+                      parseInt(ts.von.split(":")[1]);
+                    const slotEnd =
+                      parseInt(ts.bis.split(":")[0]) * 60 +
+                      parseInt(ts.bis.split(":")[1]);
+                    const fitsInAvailability = mitarbeiterDay?.timeSlots?.some(
+                      (avTs) => {
+                        const avStart =
+                          parseInt(avTs.von.split(":")[0]) * 60 +
+                          parseInt(avTs.von.split(":")[1]);
+                        const avEnd =
+                          parseInt(avTs.bis.split(":")[0]) * 60 +
+                          parseInt(avTs.bis.split(":")[1]);
+                        return slotStart >= avStart && slotEnd <= avEnd;
+                      },
+                    );
+                    if (!fitsInAvailability) {
+                      removedEntries.push(mitarbeiter.name);
+                      return;
+                    }
+                  }
+                  if (ts) {
+                    let hasOverlap = false;
+                    prev.forEach((p) => {
+                      if (
+                        p.positionsId !== updatedPosition.positionsId &&
+                        p.positionsId
+                      ) {
+                        const otherAssignments =
+                          assignmentsRef.current[p.positionsId] || {};
+                        Object.entries(otherAssignments).forEach(
+                          ([otherKey, otherDetails]) => {
+                            if (
+                              otherDetails?.mitarbeiterId ===
+                                mitarbeiter.mitarbeiterId &&
+                              otherKey.startsWith(day)
+                            ) {
+                              const otherTag = p.tags?.find((t) => t.tag === day);
+                              const otherTsIndex = parseInt(
+                                otherKey.split("-")[1],
+                              );
+                              const otherTs = otherTag?.timeSlots?.[otherTsIndex];
+                              if (otherTs) {
+                                const posStart =
+                                  parseInt(ts.von.split(":")[0]) * 60 +
+                                  parseInt(ts.von.split(":")[1]);
+                                const posEnd =
+                                  parseInt(ts.bis.split(":")[0]) * 60 +
+                                  parseInt(ts.bis.split(":")[1]);
+                                const otherStart =
+                                  parseInt(otherTs.von.split(":")[0]) * 60 +
+                                  parseInt(otherTs.von.split(":")[1]);
+                                const otherEnd =
+                                  parseInt(otherTs.bis.split(":")[0]) * 60 +
+                                  parseInt(otherTs.bis.split(":")[1]);
+                                if (otherEnd > posStart && otherStart < posEnd) {
+                                  hasOverlap = true;
+                                }
                               }
                             }
-                          }
-                        },
-                      );
+                          },
+                        );
+                      }
+                    });
+
+                    if (hasOverlap) {
+                      removedEntries.push(mitarbeiter.name);
+                      return;
                     }
-                  });
-
-                  if (hasOverlap) {
-                    removedEntries.push(mitarbeiter.name);
-                    return;
                   }
-                }
 
-                updatedAssignments[timeSlotKey] = details;
-              },
-            );
-
-            if (removedEntries.length > 0) {
-              const uniqueRemoved = [...new Set(removedEntries)];
-              const positionDocRef = doc(
-                db,
-                "position",
-                updatedPosition.positionsId,
+                  updatedAssignments[timeSlotKey] = details;
+                },
               );
-              updateDoc(positionDocRef, {
-                assignments: updatedAssignments,
-              }).catch(console.error);
 
-              setAssignments((prev) => ({
-                ...prev,
-                [updatedPosition.positionsId!]: updatedAssignments,
-              }));
+              if (removedEntries.length > 0) {
+                const uniqueRemoved = [...new Set(removedEntries)];
+                const positionDocRef = doc(
+                  db,
+                  "position",
+                  updatedPosition.positionsId,
+                );
+                updateDoc(positionDocRef, {
+                  assignments: updatedAssignments,
+                }).catch(console.error);
 
-              handleOpenAlertModal(
-                t("planning.assignmentsRemoved", {
-                  names: uniqueRemoved.join("\n- "),
-                }),
-              );
+                setAssignments((prevAssignments) => ({
+                  ...prevAssignments,
+                  [updatedPosition.positionsId!]: updatedAssignments,
+                }));
+
+                handleOpenAlertModal(
+                  t("planning.assignmentsRemoved", {
+                    names: uniqueRemoved.join("\n- "),
+                  }),
+                );
+              }
             }
           }
         }
-      }
-      return prev.map((p) =>
-        p.positionsId === updatedPosition.positionsId ? updatedPosition : p,
-      );
-    });
-    setIsModalOpen(false);
+
+     return prev.map((p) =>
+          p.positionsId === updatedPosition.positionsId ? updatedPosition : p,
+        );
+      });
+      setIsModalOpen(false);
   };
 
   const handlePositionAdded = () => {
