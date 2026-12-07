@@ -6,12 +6,17 @@ import Link from "next/link";
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
+  DocumentReference,
   getDoc,
   getDocs,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
+  where,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import {
@@ -20,10 +25,16 @@ import {
   mitarbeiterCollection,
   positionCollection,
   publicAccessDoc,
+  publicCollection,
+  settingsCollection,
   settingsDoc,
   teamCollection,
+  tenantDoc,
+  userDoc,
+  usersCollection,
 } from "@/app/lib/firestorePaths";
 import { defaultAppSettings } from "@/app/lib/defaultSettings";
+import { sha256Hex } from "@/app/lib/password";
 import { AdminInvite, TenantUser } from "@/app/lib/types";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
@@ -31,10 +42,29 @@ import { useI18n } from "@/app/lib/i18n";
 interface TenantRow {
   id: string;
   appName: string;
+  active: boolean;
+  hasPassword: boolean;
   mitarbeiter: number;
   positionen: number;
   teams: number;
   admins: string[];
+}
+
+interface TenantAdmin {
+  uid: string;
+  email: string;
+}
+
+const BATCH_DELETE_LIMIT = 450;
+
+async function deleteDocsInBatches(refs: DocumentReference[]) {
+  for (let i = 0; i < refs.length; i += BATCH_DELETE_LIMIT) {
+    const batch = writeBatch(db);
+    for (const ref of refs.slice(i, i + BATCH_DELETE_LIMIT)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
 }
 
 export default function SysadminDashboard() {
@@ -43,7 +73,7 @@ export default function SysadminDashboard() {
   const { ready, isSysAdmin } = useTenant();
 
   const [tenants, setTenants] = useState<TenantRow[]>([]);
-  const [users, setUsers] = useState<TenantUser[]>([]);
+  const [users, setUsers] = useState<(TenantUser & { uid: string })[]>([]);
   const [invites, setInvites] = useState<(AdminInvite & { code: string })[]>(
     [],
   );
@@ -51,6 +81,11 @@ export default function SysadminDashboard() {
 
   const [newTenantName, setNewTenantName] = useState("");
   const [newTenantEmail, setNewTenantEmail] = useState("");
+  const [editingTenant, setEditingTenant] = useState<TenantRow | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editActive, setEditActive] = useState(true);
+  const [editPassword, setEditPassword] = useState("");
+  const [clearPassword, setClearPassword] = useState(false);
   const [inviteTenant, setInviteTenant] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,19 +101,30 @@ export default function SysadminDashboard() {
 
     const unsubTenants = onSnapshot(collection(db, "tenants"), async (snap) => {
       const rows: TenantRow[] = [];
-      for (const tenantDoc of snap.docs) {
-        const [settingsSnap, mitarbeiterSnap, positionSnap, teamSnap] =
-          await Promise.all([
-            getDoc(settingsDoc(tenantDoc.id)),
-            getDocs(mitarbeiterCollection(tenantDoc.id)),
-            getDocs(positionCollection(tenantDoc.id)),
-            getDocs(teamCollection(tenantDoc.id)),
-          ]);
+      for (const tenantSnap of snap.docs) {
+        const [
+          settingsSnap,
+          publicSnap,
+          mitarbeiterSnap,
+          positionSnap,
+          teamSnap,
+        ] = await Promise.all([
+          getDoc(settingsDoc(tenantSnap.id)),
+          getDoc(publicAccessDoc(tenantSnap.id)),
+          getDocs(mitarbeiterCollection(tenantSnap.id)),
+          getDocs(positionCollection(tenantSnap.id)),
+          getDocs(teamCollection(tenantSnap.id)),
+        ]);
         rows.push({
-          id: tenantDoc.id,
+          id: tenantSnap.id,
           appName: settingsSnap.exists()
-            ? settingsSnap.data().appName || tenantDoc.id
-            : tenantDoc.id,
+            ? settingsSnap.data().appName || tenantSnap.id
+            : (tenantSnap.data().appName as string) || tenantSnap.id,
+          active: settingsSnap.exists()
+            ? settingsSnap.data().active !== false
+            : true,
+          hasPassword:
+            publicSnap.exists() && Boolean(publicSnap.data().appPasswordHash),
           mitarbeiter: mitarbeiterSnap.size,
           positionen: positionSnap.size,
           teams: teamSnap.size,
@@ -91,7 +137,7 @@ export default function SysadminDashboard() {
 
     const unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
       setUsers(
-        snap.docs.map((d) => ({ ...(d.data() as TenantUser) })),
+        snap.docs.map((d) => ({ uid: d.id, ...(d.data() as TenantUser) })),
       );
     });
 
@@ -112,10 +158,10 @@ export default function SysadminDashboard() {
   }, [isSysAdmin]);
 
   const adminsByTenant = useMemo(() => {
-    const map: Record<string, string[]> = {};
+    const map: Record<string, TenantAdmin[]> = {};
     users.forEach((u) => {
       if (u.role === "admin" && u.tenantId) {
-        (map[u.tenantId] ||= []).push(u.email);
+        (map[u.tenantId] ||= []).push({ uid: u.uid, email: u.email });
       }
     });
     return map;
@@ -203,6 +249,152 @@ export default function SysadminDashboard() {
     }
   };
 
+  const openEditTenant = (tenant: TenantRow) => {
+    setEditingTenant(tenant);
+    setEditName(tenant.appName);
+    setEditActive(tenant.active);
+    setEditPassword("");
+    setClearPassword(false);
+  };
+
+  const handleSaveTenant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTenant || !editName.trim()) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const trimmedName = editName.trim();
+      const settingsUpdate: Record<string, unknown> = {
+        appName: trimmedName,
+        active: editActive,
+      };
+      let nextHasPassword = editingTenant.hasPassword;
+
+      if (clearPassword) {
+        settingsUpdate.appPassword = deleteField();
+        settingsUpdate.appPasswordHash = deleteField();
+        await setDoc(publicAccessDoc(editingTenant.id), {
+          appPasswordHash: "",
+        });
+        nextHasPassword = false;
+      } else if (editPassword) {
+        const hash = await sha256Hex(editPassword);
+        settingsUpdate.appPassword = deleteField();
+        settingsUpdate.appPasswordHash = hash;
+        await setDoc(publicAccessDoc(editingTenant.id), {
+          appPasswordHash: hash,
+        });
+        nextHasPassword = true;
+      }
+
+      await setDoc(settingsDoc(editingTenant.id), settingsUpdate, {
+        merge: true,
+      });
+      await setDoc(
+        tenantDoc(editingTenant.id),
+        { appName: trimmedName, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+
+      setTenants((prev) =>
+        prev.map((row) =>
+          row.id === editingTenant.id
+            ? {
+                ...row,
+                appName: trimmedName,
+                active: editActive,
+                hasPassword: nextHasPassword,
+              }
+            : row,
+        ),
+      );
+      setEditingTenant(null);
+      setMessage(t("sysadmin.tenantUpdated"));
+    } catch (error) {
+      console.error(error);
+      setMessage(t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveAdmin = async (admin: TenantAdmin) => {
+    if (
+      !window.confirm(t("sysadmin.removeAdminConfirm", { email: admin.email }))
+    ) {
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      await deleteDoc(userDoc(admin.uid));
+      setMessage(t("sysadmin.adminRemoved"));
+    } catch (error) {
+      console.error(error);
+      setMessage(t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteTenant = async (tenant: TenantRow) => {
+    if (
+      !window.confirm(
+        t("sysadmin.deleteTenantConfirm", {
+          name: tenant.appName,
+          id: tenant.id,
+        }),
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      const [
+        mitarbeiterSnap,
+        positionSnap,
+        teamSnap,
+        settingsSnap,
+        publicSnap,
+        invitesSnap,
+        usersSnap,
+      ] = await Promise.all([
+        getDocs(mitarbeiterCollection(tenant.id)),
+        getDocs(positionCollection(tenant.id)),
+        getDocs(teamCollection(tenant.id)),
+        getDocs(settingsCollection(tenant.id)),
+        getDocs(publicCollection(tenant.id)),
+        getDocs(query(invitesCollection(), where("tenantId", "==", tenant.id))),
+        getDocs(query(usersCollection(), where("tenantId", "==", tenant.id))),
+      ]);
+
+      const refsToDelete: DocumentReference[] = [
+        ...mitarbeiterSnap.docs.map((d) => d.ref),
+        ...positionSnap.docs.map((d) => d.ref),
+        ...teamSnap.docs.map((d) => d.ref),
+        ...settingsSnap.docs.map((d) => d.ref),
+        ...publicSnap.docs.map((d) => d.ref),
+        ...invitesSnap.docs.map((d) => d.ref),
+        // Sysadmin-Konten niemals mitlöschen, selbst wenn tenantId gesetzt ist.
+        ...usersSnap.docs
+          .filter((d) => d.data().role !== "sysadmin")
+          .map((d) => d.ref),
+      ];
+
+      await deleteDocsInBatches(refsToDelete);
+      await deleteDoc(tenantDoc(tenant.id));
+
+      if (inviteTenant === tenant.id) setInviteTenant("");
+      setMessage(t("sysadmin.tenantDeleted"));
+    } catch (error) {
+      console.error(error);
+      setMessage(t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!ready || (!isSysAdmin && !loading)) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -238,19 +430,46 @@ export default function SysadminDashboard() {
               <tbody>
                 {tenants.map((tenant) => (
                   <tr key={tenant.id}>
-                    <td className="font-semibold">{tenant.appName}</td>
+                    <td className="font-semibold">
+                      <span>{tenant.appName}</span>
+                      {!tenant.active && (
+                        <span className="badge badge-warning badge-sm ml-2">
+                          {t("sysadmin.inactive")}
+                        </span>
+                      )}
+                    </td>
                     <td className="font-mono text-xs">{tenant.id}</td>
                     <td>{tenant.mitarbeiter}</td>
                     <td>{tenant.positionen}</td>
                     <td>{tenant.teams}</td>
-                    <td>{(adminsByTenant[tenant.id] || []).join(", ") || "–"}</td>
                     <td>
-                      <Link
-                        className="btn btn-sm btn-primary"
-                        href={`/?tenant=${encodeURIComponent(tenant.id)}`}
-                      >
-                        {t("sysadmin.open")}
-                      </Link>
+                      {(adminsByTenant[tenant.id] || [])
+                        .map((a) => a.email)
+                        .join(", ") || "–"}
+                    </td>
+                    <td>
+                      <div className="flex gap-2">
+                        <Link
+                          className="btn btn-sm btn-primary"
+                          href={`/?tenant=${encodeURIComponent(tenant.id)}`}
+                        >
+                          {t("sysadmin.open")}
+                        </Link>
+                        <button
+                          className="btn btn-sm btn-secondary"
+                          onClick={() => openEditTenant(tenant)}
+                          disabled={busy}
+                        >
+                          {t("common.edit")}
+                        </button>
+                        <button
+                          className="btn btn-sm btn-error"
+                          onClick={() => handleDeleteTenant(tenant)}
+                          disabled={busy}
+                        >
+                          {t("common.delete")}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -342,9 +561,7 @@ export default function SysadminDashboard() {
       {message && <p className="text-info">{message}</p>}
 
       <section>
-        <h2 className="text-xl font-semibold mb-3">
-          {t("sysadmin.invites")}
-        </h2>
+        <h2 className="text-xl font-semibold mb-3">{t("sysadmin.invites")}</h2>
         <div className="overflow-x-auto">
           <table className="table table-zebra w-full">
             <thead>
@@ -397,6 +614,125 @@ export default function SysadminDashboard() {
           {t("sysadmin.migration")}
         </Link>
       </section>
+
+      {editingTenant && (
+        <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
+          <div className="card bg-base-100 shadow-xl w-full max-w-lg">
+            <form className="card-body gap-4" onSubmit={handleSaveTenant}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="card-title">{t("sysadmin.editTenant")}</h2>
+                  <p className="font-mono text-xs text-base-content/60">
+                    {editingTenant.id}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-circle btn-sm"
+                  aria-label={t("common.close")}
+                  onClick={() => setEditingTenant(null)}
+                  disabled={busy}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <label className="form-control w-full">
+                <span className="label-text mb-1">{t("sysadmin.name")}</span>
+                <input
+                  className="input input-bordered w-full"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  required
+                />
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="checkbox"
+                  checked={editActive}
+                  onChange={(e) => setEditActive(e.target.checked)}
+                />
+                <span className="text-sm">{t("sysadmin.active")}</span>
+              </label>
+
+              <div className="form-control w-full">
+                <span className="label-text mb-1">
+                  {t("sysadmin.passwordOptional")}
+                </span>
+                <input
+                  type="password"
+                  className="input input-bordered w-full"
+                  value={editPassword}
+                  disabled={clearPassword}
+                  onChange={(e) => setEditPassword(e.target.value)}
+                  placeholder={t("login.passwordPlaceholder")}
+                />
+                {editingTenant.hasPassword && (
+                  <label className="flex items-center gap-2 mt-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-sm"
+                      checked={clearPassword}
+                      onChange={(e) => setClearPassword(e.target.checked)}
+                    />
+                    <span className="text-sm">
+                      {t("sysadmin.clearPassword")}
+                    </span>
+                  </label>
+                )}
+              </div>
+
+              <div>
+                <p className="label-text mb-2">{t("sysadmin.admins")}</p>
+                {(adminsByTenant[editingTenant.id] || []).length === 0 ? (
+                  <p className="text-sm text-base-content/60">
+                    {t("common.none")}
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {(adminsByTenant[editingTenant.id] || []).map((admin) => (
+                      <li
+                        key={admin.uid}
+                        className="flex items-center justify-between gap-2 rounded bg-base-200 px-3 py-2 text-sm"
+                      >
+                        <span className="truncate">{admin.email}</span>
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-error"
+                          onClick={() => handleRemoveAdmin(admin)}
+                          disabled={busy}
+                        >
+                          {t("common.delete")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="card-actions justify-end pt-2">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setEditingTenant(null)}
+                  disabled={busy}
+                >
+                  {t("common.cancel")}
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={busy || !editName.trim()}
+                >
+                  {busy ? t("common.saving") : t("common.save")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
