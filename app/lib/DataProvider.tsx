@@ -13,6 +13,7 @@ import getMitarbeiter from "@/app/lib/getMitarbeiter";
 import getPositions from "@/app/lib/getPositions";
 import getTeams from "@/app/lib/getTeams";
 import getAppSettings from "@/app/lib/getAppSettings";
+import { useTenant } from "@/app/lib/TenantProvider";
 
 interface DataContextValue {
   mitarbeiterListe: Mitarbeiter[];
@@ -25,6 +26,7 @@ interface DataContextValue {
 const DataContext = createContext<DataContextValue | null>(null);
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
+  const { tenantId, ready } = useTenant();
   const [mitarbeiterListe, setMitarbeiterListe] = useState<Mitarbeiter[]>([]);
   const [positionenListe, setPositionenListe] = useState<Position[]>([]);
   const [teams, setTeams] = useState<Teams[]>([]);
@@ -38,43 +40,53 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     settings: false,
   });
 
-  const markLoaded = (source: keyof typeof loadState.current) => {
+  useEffect(() => {
+    // Tenant-Wechsel: alte Daten sofort verwerfen und neu abonnieren.
+    setMitarbeiterListe([]);
+    setPositionenListe([]);
+    setTeams([]);
+    setSettings(null);
+    setDataLoaded(false);
     loadState.current = {
-      ...loadState.current,
-      [source]: true,
+      mitarbeiter: false,
+      positionen: false,
+      teams: false,
+      settings: false,
     };
 
-    if (Object.values(loadState.current).every(Boolean)) {
+    if (!ready) return;
+    if (!tenantId) {
+      // z. B. Sysadmin ohne geöffneten Tenant: keine Daten zu laden.
       setDataLoaded(true);
+      return;
     }
-  };
 
-  useEffect(() => {
-    const fallbackTimer = window.setTimeout(() => {
-      setDataLoaded(true);
-    }, 5000);
+    const markLoaded = (source: keyof typeof loadState.current) => {
+      loadState.current = { ...loadState.current, [source]: true };
+      if (Object.values(loadState.current).every(Boolean)) {
+        setDataLoaded(true);
+      }
+    };
 
-    const unsubMitarbeiter = getMitarbeiter((mitarbeiter) => {
-      mitarbeiter.sort((a, b) => {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      });
+    const fallbackTimer = window.setTimeout(() => setDataLoaded(true), 5000);
+
+    const unsubMitarbeiter = getMitarbeiter(tenantId, (mitarbeiter) => {
+      mitarbeiter.sort((a, b) => a.name.localeCompare(b.name));
       setMitarbeiterListe(mitarbeiter);
       markLoaded("mitarbeiter");
     });
 
-    const unsubPositionen = getPositions((positionen) => {
+    const unsubPositionen = getPositions(tenantId, (positionen) => {
       setPositionenListe(positionen);
       markLoaded("positionen");
     });
 
-    const unsubTeams = getTeams((teams) => {
-      setTeams(teams);
+    const unsubTeams = getTeams(tenantId, (nextTeams) => {
+      setTeams(nextTeams);
       markLoaded("teams");
     });
 
-    const unsubSettings = getAppSettings((data) => {
+    const unsubSettings = getAppSettings(tenantId, (data) => {
       setSettings(data);
       markLoaded("settings");
     });
@@ -86,7 +98,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       unsubTeams();
       unsubSettings();
     };
-  }, []);
+  }, [tenantId, ready]);
 
   const value = useMemo(
     () => ({ mitarbeiterListe, positionenListe, teams, settings, dataLoaded }),

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Position, Mitarbeiter } from "@/app/lib/types";
-import { auth } from "@/app/lib/firebase";
+import { useTenant } from "@/app/lib/TenantProvider";
 
 interface SitzplatzUebersichtProps {
   positionenListe: Position[];
@@ -15,14 +15,7 @@ const SitzplatzUebersicht: React.FC<SitzplatzUebersichtProps> = ({
   mitarbeiterListe,
   teamFilterPositionen,
 }) => {
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-    return () => unsubscribe();
-  }, []);
+  const { isAdmin } = useTenant();
 
   const mitarbeiterMap = useMemo(() => {
     const map = new Map<string, string>();

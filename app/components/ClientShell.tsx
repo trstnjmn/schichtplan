@@ -1,151 +1,168 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Header from "@/app/components/Header";
 import { DataProvider } from "@/app/lib/DataProvider";
 import { I18nProvider, useI18n } from "@/app/lib/i18n";
-import { doc, getDoc } from "firebase/firestore";
-import { db, auth } from "@/app/lib/firebase";
+import { TenantProvider, useTenant } from "@/app/lib/TenantProvider";
+import { getDoc } from "firebase/firestore";
+import { publicAccessDoc } from "@/app/lib/firestorePaths";
+import { auth } from "@/app/lib/firebase";
 import {
   signInWithEmailAndPassword,
   browserLocalPersistence,
   browserSessionPersistence,
   setPersistence,
+  signOut,
 } from "firebase/auth";
+import { usePathname, useRouter } from "next/navigation";
+import { matchesPassword, sha256Hex } from "@/app/lib/password";
+import DevAutoLogin from "@/app/components/DevAutoLogin";
+import DevUserSwitcher from "@/app/components/DevUserSwitcher";
+import { isDevMode } from "@/app/lib/devAccounts";
 
-const SETTINGS_DOC_ID = "app_settings";
-const STORAGE_AUTH = "isAuthenticated";
-const STORAGE_PW_HASH = "appPasswordHash";
+const authKey = (tenantId: string) => `schichtplan_auth_${tenantId}`;
+const hashKey = (tenantId: string) => `schichtplan_hash_${tenantId}`;
 
-async function fetchAppPassword(): Promise<string> {
-  try {
-    const snap = await getDoc(doc(db, "settings", SETTINGS_DOC_ID));
-    if (snap.exists()) {
-      return snap.data().appPassword || "";
-    }
-  } catch {
-    console.error("Error loading app password");
-  }
-  return "";
-}
-
-function hashString(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash |= 0;
-  }
-  return hash.toString(36);
+function remember(tenantId: string, hash: string) {
+  localStorage.setItem(authKey(tenantId), "true");
+  localStorage.setItem(hashKey(tenantId), hash);
 }
 
 function ClientShellInner({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { uid, tenantId, ready, isAdmin, isSysAdmin, setGuestTenant } =
+    useTenant();
+
+  const [authReady, setAuthReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [tenantInput, setTenantInput] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [appPassword, setAppPassword] = useState<string | null>(null);
 
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
+  const [adminRememberMe, setAdminRememberMe] = useState(false);
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState("");
-  const [adminRememberMe, setAdminRememberMe] = useState(false);
 
+  // URL-Parameter auslesen (?tenant=...&password=...&admin=1).
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAdmin(!!user);
-    });
-    return unsubscribe;
-  }, []);
+    const params = new URLSearchParams(window.location.search);
+    const tenantParam = params.get("tenant");
+    if (tenantParam) {
+      setTenantInput(tenantParam);
+      setGuestTenant(tenantParam);
+    }
+    const pwParam = params.get("password") || params.get("pw");
+    if (pwParam) setPassword(pwParam);
+    setShowAdminLogin(params.get("admin") === "1");
+  }, [setGuestTenant, pathname]);
 
+  // Login-Status für den aktuellen Tenant prüfen.
   useEffect(() => {
-    async function init() {
-      if (typeof window === "undefined") return;
+    if (!ready) return;
+    let cancelled = false;
 
-      const storedAuth = localStorage.getItem(STORAGE_AUTH);
-      const storedHash = localStorage.getItem(STORAGE_PW_HASH);
-      const fw = await fetchAppPassword();
-
-      setAppPassword(fw);
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlPw = urlParams.get("password") || urlParams.get("pw");
-      const openAdminTab = urlParams.get("admin") === "1";
-
-      if (openAdminTab) {
-        setShowAdminLogin(true);
-        const url = new URL(window.location.href);
-        url.searchParams.delete("admin");
-        window.history.replaceState({}, "", url.toString());
-      }
-
-      if (urlPw && fw && urlPw === fw) {
+    const check = async () => {
+      if (isAdmin) {
         setIsAuthenticated(true);
-        localStorage.setItem(STORAGE_AUTH, "true");
-        localStorage.setItem(STORAGE_PW_HASH, hashString(fw));
-        const url = new URL(window.location.href);
-        url.searchParams.delete("password");
-        url.searchParams.delete("pw");
-        window.history.replaceState({}, "", url.toString());
-        setLoading(false);
+        setAuthReady(true);
+        return;
+      }
+      if (!tenantId) {
+        setIsAuthenticated(false);
+        setAuthReady(true);
         return;
       }
 
-      if (storedAuth === "true") {
-        if (fw && storedHash !== hashString(fw)) {
-          localStorage.removeItem(STORAGE_AUTH);
-          localStorage.removeItem(STORAGE_PW_HASH);
-          setLoading(false);
+      try {
+        const snap = await getDoc(publicAccessDoc(tenantId));
+        const hash = snap.exists() ? snap.data().appPasswordHash || "" : "";
+        if (cancelled) return;
+
+        if (!hash) {
+          // Kein Passwort gesetzt: Instanz ist öffentlich lesbar.
+          setIsAuthenticated(true);
+          setAuthReady(true);
           return;
         }
-        setIsAuthenticated(true);
-        setLoading(false);
-        return;
-      }
 
-      if (!fw) {
-        setIsAuthenticated(true);
-        setLoading(false);
-        return;
-      }
-
-      setLoading(false);
-    }
-
-    init();
-  }, []);
-
-  useEffect(() => {
-    if (isAdmin && appPassword !== null && !isAuthenticated) {
-      setIsAuthenticated(true);
-      if (typeof window !== "undefined") {
-        localStorage.setItem(STORAGE_AUTH, "true");
-        if (appPassword) {
-          localStorage.setItem(STORAGE_PW_HASH, hashString(appPassword));
+        const params = new URLSearchParams(window.location.search);
+        const urlPw = params.get("password") || params.get("pw");
+        if (urlPw && (await sha256Hex(urlPw)) === hash) {
+          remember(tenantId, hash);
+          setIsAuthenticated(true);
+          const url = new URL(window.location.href);
+          url.searchParams.delete("password");
+          url.searchParams.delete("pw");
+          window.history.replaceState({}, "", url.toString());
+          setAuthReady(true);
+          return;
         }
-      }
-    }
-  }, [isAdmin, appPassword, isAuthenticated]);
 
-  const handleLogin = () => {
-    if (!appPassword) {
-      setIsAuthenticated(true);
+        if (
+          localStorage.getItem(authKey(tenantId)) === "true" &&
+          localStorage.getItem(hashKey(tenantId)) === hash
+        ) {
+          setIsAuthenticated(true);
+        }
+      } catch (error) {
+        console.error("Fehler beim Prüfen des Zugangs:", error);
+      } finally {
+        if (!cancelled) setAuthReady(true);
+      }
+    };
+
+    check();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, tenantId, isAdmin]);
+
+  // Sysadmin ohne geöffneten Tenant direkt zum Dashboard schicken.
+  useEffect(() => {
+    if (
+      ready &&
+      isSysAdmin &&
+      !tenantId &&
+      ["/", "/meine-schichten", "/schichten"].includes(pathname)
+    ) {
+      router.replace("/sysadmin");
+    }
+  }, [ready, isSysAdmin, tenantId, pathname, router]);
+
+  const handleLogin = async () => {
+    setError("");
+    const tid = tenantInput.trim();
+    if (!tid) {
+      setError(t("login.tenantRequired"));
       return;
     }
-    if (password === appPassword) {
-      setIsAuthenticated(true);
-      setError("");
-      if (typeof window !== "undefined") {
-        localStorage.setItem(STORAGE_AUTH, "true");
-        localStorage.setItem(STORAGE_PW_HASH, hashString(appPassword));
+    try {
+      const snap = await getDoc(publicAccessDoc(tid));
+      if (!snap.exists()) {
+        setError(t("login.tenantNotFound"));
+        return;
       }
-    } else {
-      setError(t("login.wrongPassword"));
-      setPassword("");
+      const hash = snap.data().appPasswordHash || "";
+      if (!(await matchesPassword(password, hash))) {
+        setError(t("login.wrongPassword"));
+        return;
+      }
+      remember(tid, hash);
+      setGuestTenant(tid);
+      setIsAuthenticated(true);
+      const url = new URL(window.location.href);
+      url.searchParams.set("tenant", tid);
+      url.searchParams.delete("password");
+      url.searchParams.delete("pw");
+      window.history.replaceState({}, "", url.toString());
+    } catch {
+      setError(t("common.error"));
     }
   };
 
@@ -162,12 +179,6 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
         : browserSessionPersistence;
       await setPersistence(auth, persistence);
       await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-      if (typeof window !== "undefined") {
-        localStorage.setItem(STORAGE_AUTH, "true");
-        if (appPassword) {
-          localStorage.setItem(STORAGE_PW_HASH, hashString(appPassword));
-        }
-      }
       window.location.href = "/schichten";
     } catch {
       setAdminError(t("login.firebaseError"));
@@ -176,7 +187,20 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     }
   };
 
-  if (loading) {
+  const handleLogout = async () => {
+    if (uid) await signOut(auth);
+    if (tenantId) {
+      localStorage.removeItem(authKey(tenantId));
+      localStorage.removeItem(hashKey(tenantId));
+    }
+    setIsAuthenticated(false);
+    setGuestTenant(null);
+    setTenantInput("");
+    setPassword("");
+    window.location.href = "/";
+  };
+
+  if (!authReady) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
@@ -184,7 +208,11 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isAuthenticated) {
+  // Die Registrierungsseite muss auch ohne freigeschaltetes Konto erreichbar sein.
+  const showRegistration = pathname === "/admin-registrieren";
+
+  if (!isAuthenticated && !showRegistration) {
+    const notInvited = !!uid && ready && !tenantId;
     return (
       <div className="fixed inset-0 bg-base-200 flex items-center justify-center z-50 p-4">
         <div className="lg:w-1/5 md:w-1/3">
@@ -195,14 +223,7 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                   ? "bg-primary text-primary-content"
                   : "bg-base-100 text-base-content hover:bg-base-200"
               }`}
-              onClick={() => {
-                if (localStorage.getItem(STORAGE_PW_HASH)) {
-                  localStorage.setItem(STORAGE_AUTH, "true");
-                  setIsAuthenticated(true);
-                  return;
-                }
-                setShowAdminLogin(false);
-              }}
+              onClick={() => setShowAdminLogin(false)}
             >
               {t("login.user")}
             </button>
@@ -218,21 +239,42 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
-          {!showAdminLogin ? (
-            <div className="card bg-base-100 shadow-xl p-4 min-h-[280px] flex flex-col rounded-t-none border border-base-300">
-              <div className="card-header p-0">
-                <h2 className="card-title">{t("login.accessRequired")}</h2>
-              </div>
-              <div className="card-body p-0 flex-1 flex flex-col justify-center">
-                <div className="divider my-0"></div>
+          <div className="card bg-base-100 shadow-xl p-4 min-h-[280px] flex flex-col rounded-t-none border border-base-300">
+            <div className="card-header p-0">
+              <h2 className="card-title">
+                {showAdminLogin
+                  ? t("login.adminLogin")
+                  : t("login.accessRequired")}
+              </h2>
+            </div>
+            <div className="card-body p-0 flex-1 flex flex-col justify-center">
+              <div className="divider my-0"></div>
+              {notInvited && (
+                <div className="text-error text-sm mb-2">
+                  <p>{t("login.notInvited")}</p>
+                  {isDevMode() && (
+                    <p className="font-mono text-xs mt-1">
+                      UID: {uid}
+                    </p>
+                  )}
+                </div>
+              )}
+              {!showAdminLogin ? (
                 <div className="flex flex-col items-center gap-2 mt-4">
                   <p className="text-sm text-gray-500">
                     {t("login.enterPassword")}
                   </p>
                   <input
+                    type="text"
+                    className="input input-bordered w-full text-center"
+                    placeholder={t("login.tenantPlaceholder")}
+                    value={tenantInput}
+                    onChange={(e) => setTenantInput(e.target.value)}
+                  />
+                  <input
                     type="password"
+                    className="input input-bordered w-full text-center"
                     placeholder={t("login.passwordPlaceholder")}
-                    className="input input-bordered w-full text-center border"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={(e) => {
@@ -240,50 +282,26 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                     }}
                   />
                   {error && <p className="text-error text-sm">{error}</p>}
-                  <button
-                    className="btn btn-accent w-full"
-                    onClick={handleLogin}
-                  >
+                  <button className="btn btn-accent w-full" onClick={handleLogin}>
                     {t("login.signIn")}
                   </button>
                 </div>
-              </div>
-            </div>
-          ) : (
-            <div className="card bg-base-100 shadow-xl p-4 min-h-[280px] flex flex-col rounded-t-none border border-base-300">
-              <div className="card-header p-0 flex justify-between items-center">
-                <h2 className="card-title">{t("login.adminLogin")}</h2>
-                <button
-                  className="link link-primary text-xs"
-                  onClick={() => {
-                    if (localStorage.getItem(STORAGE_PW_HASH)) {
-                      localStorage.setItem(STORAGE_AUTH, "true");
-                      setIsAuthenticated(true);
-                      return;
-                    }
-                    setShowAdminLogin(false);
-                  }}
-                >
-                  {t("common.back")}
-                </button>
-              </div>
-              <div className="card-body p-0 flex-1 flex flex-col justify-center">
-                <div className="divider my-0"></div>
+              ) : (
                 <div className="flex flex-col items-center gap-2 mt-4">
                   <p className="text-sm text-gray-500">
                     {t("login.signInWithFirebase")}
                   </p>
                   <input
                     type="email"
+                    className="input input-bordered w-full text-center"
                     placeholder={t("login.email")}
-                    className="input input-bordered w-full text-center border"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
                   />
                   <input
                     type="password"
+                    className="input input-bordered w-full text-center"
                     placeholder={t("login.password")}
-                    className="input input-bordered w-full text-center border"
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     onKeyDown={(e) => {
@@ -313,10 +331,16 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                       t("login.signIn")
                     )}
                   </button>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={handleLogout}
+                  >
+                    {t("nav.logout")}
+                  </button>
                 </div>
-              </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
     );
@@ -337,7 +361,11 @@ export default function ClientShell({
 }) {
   return (
     <I18nProvider>
-      <ClientShellInner>{children}</ClientShellInner>
+      <TenantProvider>
+        <DevAutoLogin />
+        <ClientShellInner>{children}</ClientShellInner>
+        <DevUserSwitcher />
+      </TenantProvider>
     </I18nProvider>
   );
 }

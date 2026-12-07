@@ -12,7 +12,7 @@ import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersich
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import Pagination from "@/app/components/Pagination";
 import { useData } from "@/app/lib/DataProvider";
-import { auth } from "@/app/lib/firebase";
+import { useTenant } from "@/app/lib/TenantProvider";
 import AdminGate from "@/app/components/AdminGate";
 import { useI18n } from "@/app/lib/i18n";
 
@@ -24,7 +24,7 @@ export default function Home() {
   const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useTenant();
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
     useState<string>("");
@@ -60,23 +60,18 @@ export default function Home() {
   }, [languageFilter]);
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      const admin = !!user;
-      isAdminRef.current = admin;
-      setIsAdmin(admin);
-      if (!admin && typeof window !== "undefined") {
-        const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
-        if (stored) {
-          try {
-            setFavoriteMitarbeiterIds(JSON.parse(stored));
-          } catch {
-            // ignore
-          }
+    isAdminRef.current = isAdmin;
+    if (!isAdmin && typeof window !== "undefined") {
+      const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (stored) {
+        try {
+          setFavoriteMitarbeiterIds(JSON.parse(stored));
+        } catch {
+          // ignore
         }
       }
-    });
-    return unsubscribe;
-  }, []);
+    }
+  }, [isAdmin]);
 
   useEffect(() => {
     if (isAdmin) {

@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { db } from "@/app/lib/firebase";
+import { addDoc, updateDoc, getDocs } from "firebase/firestore";
 import {
-  doc,
-  addDoc,
-  updateDoc,
-  collection,
-  getDocs,
-} from "firebase/firestore";
+  mitarbeiterCollection,
+  mitarbeiterDoc,
+  positionCollection,
+  positionDoc,
+} from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
 import {
@@ -35,6 +35,7 @@ const AddEditMitarbeiterModal = ({
   onMitarbeiterUpdated,
 }: AddEditMitarbeiterModalProps) => {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const { teams, settings } = useData();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [name, setName] = useState("");
@@ -125,17 +126,18 @@ const AddEditMitarbeiterModal = ({
     };
 
     try {
+      if (!tenantId) throw new Error("Kein Tenant ausgewählt.");
+
       if (initialData?.mitarbeiterId) {
-        const mitarbeiterDocRef = doc(
-          db,
-          "mitarbeiter",
+        const mitarbeiterDocRef = mitarbeiterDoc(
+          tenantId,
           initialData.mitarbeiterId,
         );
 
         await updateDoc(mitarbeiterDocRef, mitarbeiterData);
 
         const removedEntries: string[] = [];
-        const positionsSnap = await getDocs(collection(db, "position"));
+        const positionsSnap = await getDocs(positionCollection(tenantId));
 
         for (const posDoc of positionsSnap.docs) {
           const posData = posDoc.data();
@@ -207,7 +209,7 @@ const AddEditMitarbeiterModal = ({
           }
 
           if (hasChanges) {
-            const posDocRef = doc(db, "position", posDoc.id);
+            const posDocRef = positionDoc(tenantId, posDoc.id);
             await updateDoc(posDocRef, { assignments: updatedAssignments });
           }
         }
@@ -225,8 +227,10 @@ const AddEditMitarbeiterModal = ({
           ...mitarbeiterData,
         });
       } else {
-        const mitarbeiterCollectionRef = collection(db, "mitarbeiter");
-        const docRef = await addDoc(mitarbeiterCollectionRef, mitarbeiterData);
+        const docRef = await addDoc(
+          mitarbeiterCollection(tenantId),
+          mitarbeiterData,
+        );
         onMitarbeiterAdded({ mitarbeiterId: docRef.id, ...mitarbeiterData });
       }
       onClose();
