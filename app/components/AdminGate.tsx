@@ -1,34 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { auth } from "@/app/lib/firebase";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useTenant } from "@/app/lib/TenantProvider";
 
 export default function AdminGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { ready, isAdmin } = useTenant();
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      if (user) {
-        setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
-        router.replace("/meine-schichten");
-      }
-    });
-    return unsubscribe;
-  }, [router]);
+    if (ready && !isAdmin) {
+      router.replace("/");
+    }
+  }, [ready, isAdmin, router]);
 
-  if (isAdmin === null) {
+  if (!ready || !isAdmin) {
     return (
       <div className="flex justify-center items-center h-screen">
         <span className="loading loading-spinner loading-lg text-primary"></span>
       </div>
     );
   }
-
-  if (!isAdmin) return null;
 
   return <>{children}</>;
 }

@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function hasUser() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function myTenant() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tenantId;
+    }
+    function isSysAdmin() {
+      return hasUser() && myRole() == 'sysadmin';
+    }
+    function isMemberOf(tenantId) {
+      return hasUser() && (myRole() == 'sysadmin' || myTenant() == tenantId);
+    }
+    function isAdminOf(tenantId) {
+      return hasUser() && (myRole() == 'sysadmin' || (myTenant() == tenantId && myRole() == 'admin'));
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isSysAdmin() || (hasUser() && myRole() == 'admin' && myTenant() == resource.data.tenantId));
+      allow create: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['email', 'tenantId', 'role', 'inviteCode', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role in ['admin', 'sysadmin', 'member']
+        && 'inviteCode' in request.resource.data
+        && exists(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode))
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.tenantId == request.resource.data.tenantId
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.role == request.resource.data.role
+        && !('usedBy' in get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data)
+        && (!('email' in get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data) || request.auth.token.email == get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.email);
+      allow update: if isSysAdmin()
+        || (signedIn() && uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inviteCode']) && !('inviteCode' in request.resource.data))
+        || (isAdminOf(resource.data.tenantId) && resource.data.tenantId == request.resource.data.tenantId && request.resource.data.role in ['admin', 'member']);
+      allow delete: if isSysAdmin();
+    }
+
+    match /invites/{code} {
+      allow read: if !('usedBy' in resource.data) || isSysAdmin() || isAdminOf(resource.data.tenantId);
+      allow create: if isSysAdmin() || isAdminOf(request.resource.data.tenantId);
+      allow update: if isSysAdmin() || isAdminOf(resource.data.tenantId);
+      allow delete: if isSysAdmin() || isAdminOf(resource.data.tenantId);
+    }
+
+    match /tenants/{tenantId} {
+      allow read: if isSysAdmin() || isMemberOf(tenantId);
+      allow create: if isSysAdmin() || (hasUser() && myRole() == 'admin' && myTenant() == tenantId && !exists(/databases/$(database)/documents/tenants/$(tenantId)));
+      allow update, delete: if isSysAdmin();
+    }
+
+    match /tenants/{tenantId}/settings/{settingsId} {
+      allow read: if isAdminOf(tenantId) || isSysAdmin();
+      allow write: if isAdminOf(tenantId) || isSysAdmin();
+    }
+
+    match /tenants/{tenantId}/public/{docId} {
+      allow read: if true;
+      allow write: if isAdminOf(tenantId) || isSysAdmin();
+    }
+
+    match /tenants/{tenantId}/{collection}/{docId} {
+      allow read: if collection in ['mitarbeiter', 'position', 'team'];
+      allow write: if isAdminOf(tenantId);
+    }
+
+    match /mitarbeiter/{id} {
+      allow read: if isSysAdmin() || (hasUser() && myRole() == 'admin');
+    }
+    match /position/{id} {
+      allow read: if isSysAdmin() || (hasUser() && myRole() == 'admin');
+    }
+    match /team/{id} {
+      allow read: if isSysAdmin() || (hasUser() && myRole() == 'admin');
+    }
+    match /settings/{id} {
+      allow read: if isSysAdmin() || (hasUser() && myRole() == 'admin');
+    }
+  }
+}

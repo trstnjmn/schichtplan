@@ -9,13 +9,19 @@ import ImportCSVToFirebase from "@/app/components/ImportCSVToFirebase";
 import MitarbeiterExport from "@/app/components/MitarbeiterExport";
 import ImportPositionsCSVToFirebase from "@/app/components/ImportPositionsCSVToFirebase";
 import PositionExport from "@/app/components/PositionExport";
-import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
+import { getDocs, writeBatch } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
+import {
+  mitarbeiterCollection,
+  positionCollection,
+} from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function Settings() {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const { mitarbeiterListe, positionenListe } = useData();
   const [deletingMitarbeiter, setDeletingMitarbeiter] = useState(false);
   const [deleteMitarbeiterError, setDeleteMitarbeiterError] = useState<
@@ -56,7 +62,8 @@ export default function Settings() {
     setDeleteMitarbeiterSuccess(false);
 
     try {
-      const mitarbeiterCollectionRef = collection(db, "mitarbeiter");
+      if (!tenantId) return;
+      const mitarbeiterCollectionRef = mitarbeiterCollection(tenantId);
       const querySnapshot = await getDocs(mitarbeiterCollectionRef);
       const batch = writeBatch(db);
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -69,12 +76,10 @@ export default function Settings() {
 
       await batch.commit();
 
-      const positionsRef = collection(db, "position");
-      const positionsSnapshot = await getDocs(positionsRef);
+      const positionsSnapshot = await getDocs(positionCollection(tenantId));
       const assignmentsBatch = writeBatch(db);
       positionsSnapshot.docs.forEach((docSnapshot) => {
-        const positionRef = doc(db, "position", docSnapshot.id);
-        assignmentsBatch.update(positionRef, { assignments: {} });
+        assignmentsBatch.update(docSnapshot.ref, { assignments: {} });
       });
       await assignmentsBatch.commit();
 
@@ -111,8 +116,8 @@ export default function Settings() {
     setDeleteAssignmentsSuccess(false);
 
     try {
-      const positionsCollectionRef = collection(db, "position");
-      const querySnapshot = await getDocs(positionsCollectionRef);
+      if (!tenantId) return;
+      const querySnapshot = await getDocs(positionCollection(tenantId));
       const batch = writeBatch(db);
       let skippedCount = 0;
 
@@ -122,8 +127,7 @@ export default function Settings() {
           skippedCount++;
           return;
         }
-        const positionRef = doc(db, "position", docSnapshot.id);
-        batch.update(positionRef, { assignments: {} });
+        batch.update(docSnapshot.ref, { assignments: {} });
       });
 
       await batch.commit();
@@ -159,8 +163,8 @@ export default function Settings() {
     setDeletePositionsSuccess(false);
 
     try {
-      const positionsCollectionRef = collection(db, "position");
-      const querySnapshot = await getDocs(positionsCollectionRef);
+      if (!tenantId) return;
+      const querySnapshot = await getDocs(positionCollection(tenantId));
       const batch = writeBatch(db);
 
       querySnapshot.docs.forEach((doc) => {

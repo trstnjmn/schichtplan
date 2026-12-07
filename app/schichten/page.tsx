@@ -7,8 +7,9 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import { doc, deleteDoc, updateDoc } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { deleteDoc, updateDoc } from "firebase/firestore";
+import { positionDoc } from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import {
   Position,
   Mitarbeiter,
@@ -77,6 +78,7 @@ export default function ZuweisungsSeite() {
     settings,
     dataLoaded,
   } = useData();
+  const { tenantId } = useTenant();
   const { t } = useI18n();
   const currentTime = useTime();
   const [positionen, setPositionen] = useState<Position[]>([]);
@@ -685,7 +687,8 @@ export default function ZuweisungsSeite() {
       }));
 
       // Firestore Write im Hintergrund
-      const positionDocRef = doc(db, "position", positionsId);
+      if (!tenantId) return;
+      const positionDocRef = positionDoc(tenantId, positionsId);
       await updateDoc(positionDocRef, {
         assignments: newAssignmentsForPosition,
       });
@@ -720,11 +723,10 @@ export default function ZuweisungsSeite() {
     const confirmDelete = window.confirm(
       t("position.deleteConfirm", { name: positionToDelete.position }),
     );
-    if (confirmDelete && positionToDelete.positionsId) {
+    if (confirmDelete && positionToDelete.positionsId && tenantId) {
       try {
-        const positionDocRef = doc(
-          db,
-          "position",
+        const positionDocRef = positionDoc(
+          tenantId,
           positionToDelete.positionsId,
         );
         await deleteDoc(positionDocRef);
@@ -869,9 +871,9 @@ export default function ZuweisungsSeite() {
 
             if (removedEntries.length > 0) {
               const uniqueRemoved = [...new Set(removedEntries)];
-              const positionDocRef = doc(
-                db,
-                "position",
+              if (!tenantId) return;
+              const positionDocRef = positionDoc(
+                tenantId,
                 updatedPosition.positionsId,
               );
               updateDoc(positionDocRef, {

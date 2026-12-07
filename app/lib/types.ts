@@ -79,5 +79,28 @@ export interface AppSettings {
   activeDays: string[];
   startDate?: string;
   endDate?: string;
+  /** SHA-256-Hash des Mitarbeiter-Passworts (nie im Klartext speichern). */
+  appPasswordHash?: string;
+  /** @deprecated Nur noch für die Migration alter Daten vorhanden. */
   appPassword?: string;
+}
+
+export type UserRole = "sysadmin" | "admin" | "member";
+
+export interface TenantUser {
+  email: string;
+  tenantId: string;
+  role: UserRole;
+  createdAt?: unknown;
+  inviteCode?: string;
+}
+
+export interface AdminInvite {
+  tenantId: string;
+  role: UserRole;
+  email?: string;
+  createdBy: string;
+  createdAt?: unknown;
+  usedBy?: string;
+  usedAt?: unknown;
 }

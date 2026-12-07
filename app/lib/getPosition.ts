@@ -1,11 +1,5 @@
-import {
-  collection,
-  onSnapshot,
-  query,
-  orderBy,
-  DocumentData,
-} from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { onSnapshot, query, orderBy, DocumentData } from "firebase/firestore";
+import { positionCollection } from "@/app/lib/firestorePaths";
 import { Position, AssignmentDetails } from "@/app/lib/types"; // AssignmentDetails importieren
 
 const adaptPositionData = (data: DocumentData, id: string): Position => {
@@ -82,10 +76,11 @@ const adaptPositionData = (data: DocumentData, id: string): Position => {
 };
 
 export default function getPositions(
+  tenantId: string,
   callback: (positionen: Position[]) => void,
 ): () => void {
-  const positionCollectionRef = collection(db, "position");
-  const positionQuery = query(positionCollectionRef, orderBy("position"));
+  if (!tenantId) return () => {};
+  const positionQuery = query(positionCollection(tenantId), orderBy("position"));
 
   const unsubscribe = onSnapshot(
     positionQuery,

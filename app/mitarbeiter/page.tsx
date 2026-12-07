@@ -2,8 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { deleteDoc } from "@firebase/firestore";
-import { auth, db } from "@/app/lib/firebase";
-import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import { db } from "@/app/lib/firebase";
+import { getDocs, writeBatch } from "firebase/firestore";
+import {
+  mitarbeiterDoc,
+  positionCollection,
+  positionDoc,
+} from "@/app/lib/firestorePaths";
+import { useTenant } from "@/app/lib/TenantProvider";
 import { Mitarbeiter } from "@/app/lib/types";
 import AddEditMitarbeiterModal from "@/app/components/AddEditMitarbeiter";
 import FilterPanel from "@/app/components/FilterPanel";
@@ -19,6 +25,7 @@ const ITEMS_PER_PAGE = 24;
 
 export default function MitarbeiterSeite() {
   const { t } = useI18n();
+  const { tenantId } = useTenant();
   const { mitarbeiterListe: mitarbeiter, dataLoaded } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterExtraschicht, setFilterExtraschicht] = useState(false);
@@ -39,14 +46,6 @@ export default function MitarbeiterSeite() {
     setTeamFilterPositionen("");
     setLanguageFilter("");
   };
-
-  useEffect(() => {
-    return auth.onAuthStateChanged((user) => {
-      if (!user) {
-        window.location.href = "/login";
-      }
-    });
-  }, []);
 
   useEffect(() => {
     const savedTeamFilter = localStorage.getItem("selectedTeam");
@@ -151,15 +150,14 @@ export default function MitarbeiterSeite() {
       const confirmDelete = window.confirm(
         t("employee.deleteConfirm", { name: mitarbeiterToDelete.name }),
       );
-      if (confirmDelete) {
+      if (confirmDelete && tenantId) {
         try {
           await deleteDoc(
-            doc(db, "mitarbeiter", mitarbeiterToDelete.mitarbeiterId),
+            mitarbeiterDoc(tenantId, mitarbeiterToDelete.mitarbeiterId),
           );
 
           const mitarbeiterId = mitarbeiterToDelete.mitarbeiterId;
-          const positionsRef = collection(db, "position");
-          const querySnapshot = await getDocs(positionsRef);
+          const querySnapshot = await getDocs(positionCollection(tenantId));
           const batch = writeBatch(db);
 
           querySnapshot.docs.forEach((docSnapshot) => {
@@ -185,8 +183,9 @@ export default function MitarbeiterSeite() {
               });
 
               if (hasChanges) {
-                const positionRef = doc(db, "position", docSnapshot.id);
-                batch.update(positionRef, { assignments: updatedAssignments });
+                batch.update(positionDoc(tenantId, docSnapshot.id), {
+                  assignments: updatedAssignments,
+                });
               }
             }
           });
