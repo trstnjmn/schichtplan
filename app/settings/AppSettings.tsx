@@ -2,14 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { db } from "@/app/lib/firebase";
-import {
-  deleteField,
-  onSnapshot,
-  setDoc,
-  getDocs,
-  writeBatch,
-} from "firebase/firestore";
+import { deleteField, setDoc, getDocs, writeBatch } from "firebase/firestore";
 import { AppSettings as AppSettingsType } from "@/app/lib/types";
+import { useData } from "@/app/lib/DataProvider";
 import { TrashIcon, EditIcon } from "@/app/components/Icons";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 import { useI18n } from "@/app/lib/i18n";
@@ -23,14 +18,33 @@ import {
 import { defaultAppSettings } from "@/app/lib/defaultSettings";
 import { sha256Hex } from "@/app/lib/password";
 
+// Signatur der tatsächlich gespeicherten Felder. Ein Snapshot-Echo nach dem
+// Save darf den Auto-Save nicht erneut auslösen.
+function saveSignature(settings: AppSettingsType): string {
+  return JSON.stringify({
+    appName: settings.appName,
+    active: settings.active,
+    languages: settings.languages,
+    links: settings.links,
+    parkausweisLimit: settings.parkausweisLimit,
+    activeDays: [...(settings.activeDays || [])].sort(
+      (a, b) => weekdays.indexOf(a) - weekdays.indexOf(b),
+    ),
+    startDate: settings.startDate,
+    endDate: settings.endDate,
+  });
+}
+
 export default function AppSettings() {
   const { t } = useI18n();
   const { tenantId } = useTenant();
+  // Einziger Listener: DataProvider. Lokaler State ist nur der bearbeitbare
+  // Entwurf, der bei Server-Änderungen synchronisiert wird.
+  const { settings: settingsFromContext, dataLoaded } = useData();
   const [settings, setSettings] = useState<AppSettingsType | null>(null);
   const [newPassword, setNewPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
-  const [isLoading, setIsLoading] = useState(true);
   const [newLanguage, setNewLanguage] = useState("");
   const [editingLanguageIndex, setEditingLanguageIndex] = useState<
     number | null
@@ -43,52 +57,28 @@ export default function AppSettings() {
   >("idle");
 
   const isInitialLoad = useRef(true);
+  const savedSignatureRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!tenantId) return;
-    isInitialLoad.current = true;
-
-    const settingsDocRef = settingsDoc(tenantId);
-
-    const unsubscribe = onSnapshot(
-      settingsDocRef,
-      (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data() as AppSettingsType;
-          setSettings({
-            active: data.active ?? false,
-            appName: data.appName ?? "",
-            languages: data.languages ?? [],
-            links: data.links ?? [],
-            parkausweisLimit: data.parkausweisLimit ?? "08:30",
-            activeDays: (Array.isArray(data.activeDays) &&
-            data.activeDays.length > 0
-              ? data.activeDays
-              : [...weekdays]
-            ).sort(
-              (a: string, b: string) =>
-                weekdays.indexOf(a) - weekdays.indexOf(b),
-            ),
-            startDate: data.startDate ?? "",
-            endDate: data.endDate ?? "",
-            appPasswordHash: data.appPasswordHash ?? "",
-            appPassword: data.appPassword ?? "",
-          });
-        } else {
-          const defaultSettings = defaultAppSettings();
-          setDoc(settingsDocRef, defaultSettings).catch(console.error);
-          setSettings(defaultSettings);
-        }
-        setIsLoading(false);
-      },
-      (error) => {
-        console.error("Fehler beim Laden der App-Einstellungen:", error);
-        setIsLoading(false);
-      },
+    if (!settingsFromContext) return;
+    const nextSignature = saveSignature(settingsFromContext);
+    setSettings((prev) =>
+      prev &&
+      saveSignature(prev) === nextSignature &&
+      (prev.appPassword || "") === (settingsFromContext.appPassword || "") &&
+      (prev.appPasswordHash || "") ===
+        (settingsFromContext.appPasswordHash || "")
+        ? prev
+        : settingsFromContext,
     );
+    savedSignatureRef.current = nextSignature;
+  }, [settingsFromContext]);
 
-    return () => unsubscribe();
-  }, [tenantId]);
+  // Wie zuvor: fehlende Settings mit Defaults anlegen.
+  useEffect(() => {
+    if (!tenantId || !dataLoaded || settingsFromContext) return;
+    setDoc(settingsDoc(tenantId), defaultAppSettings()).catch(console.error);
+  }, [tenantId, dataLoaded, settingsFromContext]);
 
   useEffect(() => {
     if (settings?.appPassword && !newPassword) {
@@ -121,12 +111,17 @@ export default function AppSettings() {
   useEffect(() => {
     if (isInitialLoad.current) {
       isInitialLoad.current = false;
+      if (settings && tenantId) {
+        savedSignatureRef.current = saveSignature(settings);
+      }
       return;
     }
 
     if (!settings || !tenantId) return;
+    const signature = saveSignature(settings);
+    if (savedSignatureRef.current === signature) return;
 
-    const handleSave = async () => {
+    const timeoutId = setTimeout(async () => {
       setSaveStatus("saving");
       try {
         await setDoc(
@@ -137,7 +132,8 @@ export default function AppSettings() {
             languages: settings.languages,
             links: settings.links,
             parkausweisLimit: settings.parkausweisLimit,
-            activeDays: settings.activeDays.sort(
+            // Kopie sortieren – nie den State direkt mutieren.
+            activeDays: [...(settings.activeDays || [])].sort(
               (a, b) => weekdays.indexOf(a) - weekdays.indexOf(b),
             ),
             startDate: settings.startDate,
@@ -145,14 +141,13 @@ export default function AppSettings() {
           },
           { merge: true },
         );
+        savedSignatureRef.current = signature;
         setSaveStatus("saved");
       } catch (error) {
         console.error("Fehler beim Speichern der Einstellungen:", error);
         setSaveStatus("error");
       }
-    };
-
-    const timeoutId = setTimeout(handleSave, 1000);
+    }, 1000);
     return () => clearTimeout(timeoutId);
   }, [settings, tenantId]);
 
@@ -197,9 +192,7 @@ export default function AppSettings() {
     try {
       const batch = writeBatch(db);
 
-      const mitarbeiterSnap = await getDocs(
-        mitarbeiterCollection(tenantId),
-      );
+      const mitarbeiterSnap = await getDocs(mitarbeiterCollection(tenantId));
       mitarbeiterSnap.docs.forEach((doc) => {
         const langs: string[] = doc.data().languages || [];
         if (langs.includes(oldLang)) {
@@ -330,7 +323,7 @@ export default function AppSettings() {
     }
   };
 
-  if (isLoading) {
+  if (!dataLoaded) {
     return (
       <div className="text-center p-4">{t("settings.loadingSettings")}</div>
     );
