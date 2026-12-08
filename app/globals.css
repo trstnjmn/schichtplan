@@ -109,6 +109,15 @@ body {
   margin: 0.25rem 0;
 }
 
+/* Leere Absätze (Absatz mit Leerzeile) sollen auch sichtbar Abstand erzeugen. */
+.prose p {
+  margin: 0 0 0.75rem;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
 @media print {
   @page {
     size: A4 landscape;

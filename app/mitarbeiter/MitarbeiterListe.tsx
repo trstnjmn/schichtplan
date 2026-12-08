@@ -18,6 +18,8 @@ interface MitarbeiterListeProps {
   handleEdit: (mitarbeiterItem: Mitarbeiter) => void;
   handleDelete: (mitarbeiterItem: Mitarbeiter) => Promise<void>;
   viewMode: "grid" | "list";
+  /** Hauptordner sehen die Liste, dürfen aber nichts ändern. */
+  readOnly?: boolean;
 }
 
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
@@ -62,6 +64,7 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
   handleEdit,
   handleDelete,
   viewMode,
+  readOnly = false,
 }) => {
   const { teams } = useData();
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
@@ -103,24 +106,26 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
               >
                 <div className="card-header flex items-center justify-between gap-2 p-0">
                   <h2 className="card-title">{mitarbeiterItem.name}</h2>
-                  <div className="flex items-center gap-2">
-                    <button
-                      className="btn btn-text p-0"
-                      aria-label="Mitarbeiter bearbeiten"
-                      title="Mitarbeiter bearbeiten"
-                      onClick={() => handleEdit(mitarbeiterItem)}
-                    >
-                      <EditIcon />
-                    </button>
-                    <button
-                      className="btn btn-text text-error p-0"
-                      aria-label="Mitarbeiter Löschen"
-                      title="Löschen"
-                      onClick={() => handleDelete(mitarbeiterItem)}
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
+                  {!readOnly && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        className="btn btn-text p-0"
+                        aria-label="Mitarbeiter bearbeiten"
+                        title="Mitarbeiter bearbeiten"
+                        onClick={() => handleEdit(mitarbeiterItem)}
+                      >
+                        <EditIcon />
+                      </button>
+                      <button
+                        className="btn btn-text text-error p-0"
+                        aria-label="Mitarbeiter Löschen"
+                        title="Löschen"
+                        onClick={() => handleDelete(mitarbeiterItem)}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div className="card-body p-0 font-base">
                   <div
@@ -283,24 +288,26 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
                       </div>
                     </td>
                     <td>
-                      <div className="flex items-center gap-2">
-                        <button
-                          className="btn btn-text p-0"
-                          aria-label="Mitarbeiter bearbeiten"
-                          title="Mitarbeiter bearbeiten"
-                          onClick={() => handleEdit(mitarbeiterItem)}
-                        >
-                          <EditIcon />
-                        </button>
-                        <button
-                          className="btn btn-text text-error p-0"
-                          aria-label="Mitarbeiter Löschen"
-                          title="Löschen"
-                          onClick={() => handleDelete(mitarbeiterItem)}
-                        >
-                          <TrashIcon />
-                        </button>
-                      </div>
+                      {!readOnly && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            className="btn btn-text p-0"
+                            aria-label="Mitarbeiter bearbeiten"
+                            title="Mitarbeiter bearbeiten"
+                            onClick={() => handleEdit(mitarbeiterItem)}
+                          >
+                            <EditIcon />
+                          </button>
+                          <button
+                            className="btn btn-text text-error p-0"
+                            aria-label="Mitarbeiter Löschen"
+                            title="Löschen"
+                            onClick={() => handleDelete(mitarbeiterItem)}
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );

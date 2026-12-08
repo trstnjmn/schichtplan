@@ -3,7 +3,14 @@
 import React, { useState, useEffect } from "react";
 import { Teams, Link } from "@/app/lib/types";
 import { db } from "@/app/lib/firebase";
-import { addDoc, writeBatch, getDocs, query, where } from "firebase/firestore";
+import {
+  addDoc,
+  updateDoc,
+  writeBatch,
+  getDocs,
+  query,
+  where,
+} from "firebase/firestore";
 import { TrashIcon } from "@/app/components/Icons";
 import ClientTipTap from "@/app/components/ClientTipTap";
 import { useI18n } from "@/app/lib/i18n";
@@ -21,6 +28,8 @@ interface AddTeamProps {
   initialData?: Teams;
   onTeamAdded: (newTeam: Teams) => void;
   onTeamUpdated: (updatedTeam: Teams) => void;
+  /** Hauptordner dürfen nur Info und Links ändern. */
+  limited?: boolean;
 }
 
 const AddTeam = ({
@@ -29,6 +38,7 @@ const AddTeam = ({
   initialData,
   onTeamAdded,
   onTeamUpdated,
+  limited = false,
 }: AddTeamProps) => {
   const { t } = useI18n();
   const { tenantId } = useTenant();
@@ -92,6 +102,24 @@ const AddTeam = ({
     }
 
     const teamsCollectionRef = teamCollection(tenantId);
+
+    // Hauptordner schreiben ausschließlich Info und Links des Teams.
+    if (limited) {
+      if (!initialData) {
+        setIsSubmitting(false);
+        return;
+      }
+      try {
+        await updateDoc(teamDoc(tenantId, initialData.teamId), { info, links });
+        onTeamUpdated({ ...initialData, info, links });
+        onClose();
+      } catch (error) {
+        console.error("Fehler beim Speichern der Team-Info:", error);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     try {
       const teamDataToSave = {
@@ -172,41 +200,45 @@ const AddTeam = ({
             onSubmit={handleSubmit}
             className="needs-validation peer grid gap-4"
           >
-            <div>
-              <label htmlFor="teamName" className="label-text">
-                {t("teams.nameLabel")}
-              </label>
-              <input
-                type="text"
-                id="teamName"
-                className="input"
-                value={teamName}
-                onChange={(e) => setTeamName(e.target.value)}
-                placeholder={t("teams.namePlaceholder")}
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="color" className="label-text">
-                {t("teams.colorLabel")}
-              </label>
-              <div className="flex gap-2 mt-2">
-                <input
-                  type="color"
-                  className="w-32 h-10 cursor-pointer"
-                  value={color || "#000000"}
-                  onChange={(e) => setColor(e.target.value)}
-                  title={t("teams.colorTitle")}
-                />
-                <input
-                  type="text"
-                  className="input"
-                  value={color}
-                  onChange={(e) => setColor(e.target.value)}
-                  placeholder={t("teams.colorPlaceholder")}
-                />
-              </div>
-            </div>
+            {!limited && (
+              <>
+                <div>
+                  <label htmlFor="teamName" className="label-text">
+                    {t("teams.nameLabel")}
+                  </label>
+                  <input
+                    type="text"
+                    id="teamName"
+                    className="input"
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                    placeholder={t("teams.namePlaceholder")}
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="color" className="label-text">
+                    {t("teams.colorLabel")}
+                  </label>
+                  <div className="flex gap-2 mt-2">
+                    <input
+                      type="color"
+                      className="w-32 h-10 cursor-pointer"
+                      value={color || "#000000"}
+                      onChange={(e) => setColor(e.target.value)}
+                      title={t("teams.colorTitle")}
+                    />
+                    <input
+                      type="text"
+                      className="input"
+                      value={color}
+                      onChange={(e) => setColor(e.target.value)}
+                      placeholder={t("teams.colorPlaceholder")}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             <div>
               <label className="label-text">{t("teams.infoLabel")}</label>

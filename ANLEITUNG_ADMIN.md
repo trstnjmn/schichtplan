@@ -13,7 +13,7 @@ Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Adm
 Die Anmeldung läuft über die zentrale Login-Maske mit einem einzigen Formular: Gib deine **E-Mail-Adresse** und dein Passwort ein – die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt. Benutzer ohne Firebase-Konto nutzen stattdessen den **Zugangscode** ihrer Abteilung. Enter bestätigt die Eingabe.
 
 - **„Angemeldet bleiben"** speichert die Session auch nach Schließen des Browsers.
-- Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.
+- Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Abteilung**, **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.
 - Sysadmins sehen zusätzlich **Systemverwaltung**. Solange kein Tenant geöffnet ist, werden keine Abteilung-Navigationselemente angezeigt.
 
 ---
@@ -107,6 +107,8 @@ Klicke auf **„Neue Position hinzufügen"**:
 
 ## 5. Einstellungen (`/settings`)
 
+Die Seite **Abteilung** (`/abteilung`, nur in der Seitenleiste) bündelt die Team-Verwaltung, die Abteilungs-Info und die externen Links und verlinkt zur Mitarbeiterverwaltung. Hauptordner dürfen dort die Abteilungs-Info, die externen Links sowie Info und Links der Teams bearbeiten; du als Admin hast vollen Zugriff.
+
 ### App-Einstellungen
 
 | Einstellung | Beschreibung |
@@ -165,7 +167,7 @@ Nutze Backups regelmäßig, besonders vor Massenlöschungen und großen Importen
 | **Statistik** (`/uebersicht/statistik`) | Kennzahlen wie Mitarbeiter pro Team, Positionen, offene/besetzte Schichten, Doppelschichten. Der angezeigte Mitarbeiterbedarf nutzt den Wert aus **Einstellungen → Personalbedarf (Statistik)**. |
 | **Dauerpositionen** | Kein eigener Menüpunkt; Filter „Dauerpositionen" in `/schichten` und `/uebersicht/schichten`. |
 | **Räumungshelfer** (`/uebersicht/raeumungshelfer`, vorgesehen) | Soll alle Positionen mit Räumungsanforderung und die zugewiesenen Helfer zeigen. Route und Feature existieren derzeit nicht. |
-| **Parkausweise** (`/uebersicht/parkausweise`) | Nur für Admins; Liste der ausgegebenen Parkausweise. |
+| **Parkausweise** (`/uebersicht/parkausweise`) | Nur für Admins; Liste der ausgegebenen Parkausweise, paginiert mit 30 Einträgen pro Seite. Der Tabelle-Download exportiert weiterhin alle gefilterten Einträge. |
 | **Gesamtübersicht** (`/einsatzplan`) | Nur für Admins; zeigt alle Mitarbeiter mit Zuweisungen und erlaubt Favoriten-Markierungen. |
 
 ---
