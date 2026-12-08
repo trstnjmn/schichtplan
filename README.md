@@ -12,7 +12,7 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 - **Übersichten:**
   - **Meine Schichten** (Startseite) – eigene Schichten, aktuelle/nächste Schicht und offene Schichten des eigenen Teams
   - **Schichtverlauf** (`/uebersicht/zeitstrahl`) – zeitlicher Verlauf aller Positionen, auch als Druckansicht
-  - **Schichtplanung** (`/schichten`, Admin) und **Schichtübersicht** (`/uebersicht/schichten`)
+  - **Schichtplanung** (`/schichten`, Admin oder Hauptordner) und **Schichtübersicht** (`/uebersicht/schichten`)
   - **Dauerpositionen** – Filter in Schichtplanung und Schichtübersicht
   - **Räumungshelfer** (Admin, vorgesehen) – Alle Positionen mit Räumungsanforderung; *derzeit noch nicht implementiert*
   - **Parkausweise** (`/uebersicht/parkausweise`, Admin)
@@ -22,9 +22,11 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 - **Massenlöschung:** Alle Zuweisungen, Positionen oder Mitarbeiter auf einmal löschen (mit Bestätigung; optional Dauerpositionen ausnehmen).
 - **Teams:** Verwalte Teams mit Name, Farbe und konfigurierbaren Links.
 - **App-Einstellungen:** App-Name, App aktivieren/deaktivieren, Sprachen, aktiver Zeitraum, aktive Tage, externe Links und Zugangs-Passwort mit Freigabe-Link. *Vorgesehen: Schalter „Räumung aktiv" und „Älteste aktiv" – derzeit nicht implementiert.*
-- **Firebase Auth:** Administratoren melden sich per E-Mail/Passwort an; neue Admin-Konten nur per Einladungscode.
+- **Firebase Auth:** Admins und Hauptordner melden sich per E-Mail/Passwort an; neue Konten nur per Einladungscode.
 - **Mehrere Instanzen (Tenants):** Jeder Admin bewirtschaftet seine eigenen Teams; alle Daten sind pro Instanz getrennt.
-- **Sysadmin-Dashboard:** Ein Systemadministrator sieht alle Instanzen, legt neue an, bearbeitet/löscht sie und lädt Admins per Einladungscode ein.
+- **Sysadmin-Dashboard:** Ein Systemadministrator sieht alle Instanzen, legt neue an, bearbeitet/löscht sie und lädt Admins oder Hauptordner per Einladungscode ein.
+- **Benutzerverwaltung (Sysadmin):** Unter `/sysadmin/users` alle Firebase-Auth-Konten samt Firestore-Rollen anzeigen, Rollen ändern, Passwörter zurücksetzen und Konten löschen.
+- **Hauptordner-Rolle:** Wie ein normaler Benutzer, darf aber in der Schichtplanung Schichten zuweisen – keine Positionen anlegen, bearbeiten oder löschen.
 - **Migration:** Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Instanz kopiert werden.
 - **Sprachen:** Deutsch, Englisch und Russisch (eigene i18n mit `messages/*.json`).
 - **Responsive Design:** Optimiert für Desktop und Mobilgeräte.
@@ -38,6 +40,7 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 | TypeScript (`strict`) | Typisierung |
 | [Firebase Firestore](https://firebase.google.com/) | Echtzeit-Datenbank |
 | [Firebase Auth](https://firebase.google.com/) | Authentifizierung |
+| Firebase Admin SDK | Serverseitige Benutzerverwaltung (Sysadmin-Panel) |
 | [Tailwind CSS](https://tailwindcss.com/) 4 | Styling |
 | [FlyonUI](https://flyonui.com/) | UI-Komponenten (inkl. Flatpickr-Styles) |
 | [PapaParse](https://www.papaparse.com/) | TSV-Parsing |
@@ -94,7 +97,7 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
    tenants/{tenantId}/settings/app_settings
    tenants/{tenantId}/public/access         { appPasswordHash }
    ```
-   Rollen: `sysadmin` (sieht alles, legt Instanzen an, lädt Admins ein), `admin` (eine Instanz), `member`.
+   Rollen: `sysadmin` (sieht alles, legt Instanzen an, lädt Admins/Hauptordner ein), `admin` (eine Instanz, volle Verwaltung), `hauptordner` (wie Benutzer, darf in `/schichten` nur Schichten zuweisen), `member` (Leser mit Firebase-Konto).
    Das Mitarbeiter-Passwort wird nur als SHA-256-Hash gespeichert (`appPasswordHash`); das Feld `appPassword` ist veraltet.
 5. **Sicherheitsregeln:** Den Inhalt von [`firestore.rules`](./firestore.rules) in die Firebase Console kopieren (Firestore > Regeln) und veröffentlichen.
 6. **Ersten Sysadmin anlegen (bootstrap):**
@@ -105,7 +108,30 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
    - Dort können weitere Instanzen und Admins angelegt werden. Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Instanz kopiert werden.
 7. **Mitarbeiter-Zugang:** Die Admins teilen pro Instanz einen Freigabe-Link mit `?tenant=<tenantId>` (und ggf. `?password=...`). Ohne Firebase-Konto geben Besucher Zugangscode und Passwort ein; Enter bestätigt die Eingabe.
 
-> **Sicherheitshinweis:** Der `tenantId` fungiert als Zugangscode. Die Sammlungen `mitarbeiter`, `position` und `team` sind derzeit laut `firestore.rules` auch ohne Firebase-Konto lesbar; das Passwort-Gate in der App ist rein clientseitig. Schreibzugriff haben ausschließlich Admins/Sysadmins der jeweiligen Instanz. Gäste sollten künftig auf Firebase-Accounts (Rolle `member`) und serverseitig geprüfte Leserechte umgestellt werden.
+> **Sicherheitshinweis:** Der `tenantId` fungiert als Zugangscode. Die Sammlungen `mitarbeiter`, `position` und `team` sind derzeit laut `firestore.rules` auch ohne Firebase-Konto lesbar; das Passwort-Gate in der App ist rein clientseitig. Schreibzugriff haben Admins/Sysadmins sowie Hauptordner – letztere nur für das Feld `assignments` von Positionen. Hauptordner dürfen die Einstellungen lesen (sie brauchen aktive Tage und Sprachen); dadurch ist für sie auch das dort gespeicherte Passwort lesbar. Gäste sollten künftig auf Firebase-Accounts (Rolle `member`) und serverseitig geprüfte Leserechte umgestellt werden.
+
+### Benutzerverwaltung einrichten (Sysadmin)
+
+Das Panel `/sysadmin/users` braucht das **Firebase Admin SDK** mit einem Service Account:
+
+1. Firebase Console → **Projekteinstellungen → Dienstkonten** → „Neuen privaten Schlüssel generieren" (JSON-Datei).
+2. Das JSON **base64-kodieren** und als `FIREBASE_SERVICE_ACCOUNT_BASE64` in `.env.local` eintragen. In PowerShell:
+   ```powershell
+   $json = Get-Content -Raw .\service-account.json
+   [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))
+   ```
+   Auf Vercel denselben Wert als Environment Variable setzen. **Nicht** das rohe JSON unquoted einfügen – sonst bricht der dotenv-Parser mit `DotEnvTokenType ... expected, got '}'` ab. Alternativ funktionieren `FIREBASE_SERVICE_ACCOUNT_PATH` (lokale Datei) oder `FIREBASE_SERVICE_ACCOUNT` mit dem JSON in **einfachen Anführungszeichen**.
+3. **Nie** `NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT` verwenden – der Schlüssel darf nicht ins Browser-Bundle gelangen. Die `.env.local` ist gitignored.
+
+Danach kann der Sysadmin unter **Werkzeuge → Benutzer verwalten**:
+
+- alle Firebase-Auth-Konten mit E-Mail, UID, Rolle, Instanz, Status und Anmeldezeit sehen,
+- Auth-Konten ohne Firestore-Dokument erkennen (`Nur Auth`),
+- Rollen ändern (`sysadmin` / `admin` / `hauptordner` / `member` oder **Ohne Rolle** – das `role`-Feld wird entfernt) – die eigene Rolle und die des letzten Sysadmins sind gesperrt,
+- Passwörter zurücksetzen (der Nutzer muss das neue Passwort separat und sicher erhalten),
+- Konten löschen (Auth + Firestore-Dokument; das eigene Konto ist gesperrt).
+
+Die API-Routen unter `/api/admin/users` prüfen serverseitig den Firebase-ID-Token und die Rolle `sysadmin`; die clientseitige Navigation ist nur Komfort. Ohne Service Account sind die Routen nicht nutzbar (klare Fehlermeldung im Panel).
 
 ### Lokale Entwicklung ohne Firebase-Login
 
@@ -141,11 +167,12 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 | `/uebersicht/schichten` | Schichtübersicht | alle (bei Freigabe) |
 | `/uebersicht/statistik` | Statistik | alle (bei Freigabe) |
 | `/einsatzplan` | Gesamtübersicht aller Mitarbeiter, Favoriten | Admin |
-| `/schichten` | Schichtplanung | Admin |
+| `/schichten` | Schichtplanung | Admin (voll) oder Hauptordner (nur Zuweisungen) |
 | `/mitarbeiter` | Mitarbeiterverwaltung | Admin |
 | `/settings` | Einstellungen, Import/Export, Backup | Admin |
 | `/uebersicht/parkausweise` | Parkausweise | Admin |
 | `/sysadmin` | Instanz- und Admin-Verwaltung | Sysadmin |
+| `/sysadmin/users` | Alle Auth-/Firestore-User, Passwort-Reset, Löschen | Sysadmin |
 | `/migration` | Migration alter Daten | Sysadmin/Admin |
 | `/admin-registrieren?code=...` | Admin-Registrierung per Einladung | mit gültigem Code |
 
@@ -161,6 +188,7 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 - [Benutzeranleitung](./ANLEITUNG_BENUTZER.md)
 - [Administrator-Anleitung](./ANLEITUNG_ADMIN.md)
 - [Systemadministrator-Anleitung](./ANLEITUNG_SYSADMIN.md)
+- [Hauptordner-Anleitung](./ANLEITUNG_HAUPTORDNER.md)
 
 ## Lizenz
 

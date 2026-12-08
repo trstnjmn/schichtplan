@@ -1,25 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { DEV_USER_KEY, isDevMode } from "@/app/lib/devAccounts";
-import {
-  deleteField,
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from "firebase/firestore";
-import { auth, db } from "@/app/lib/firebase";
-import {
-  inviteDoc,
-  publicAccessDoc,
-  settingsDoc,
-  userDoc,
-} from "@/app/lib/firestorePaths";
-import { AdminInvite, UserRole } from "@/app/lib/types";
-import { defaultAppSettings } from "@/app/lib/defaultSettings";
+import { getDoc } from "firebase/firestore";
+import { auth } from "@/app/lib/firebase";
+import { inviteDoc } from "@/app/lib/firestorePaths";
+import { AdminInvite } from "@/app/lib/types";
 import { useI18n } from "@/app/lib/i18n";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useRouter } from "next/navigation";
@@ -71,70 +58,73 @@ export default function AdminRegistrieren() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!invite || !code || !email) return;
+    if (invite.email && invite.email !== email) {
+      setError(t("register.emailNotInvited"));
+      return;
+    }
     const existingUser = auth.currentUser;
     if (!existingUser && !password) return;
     setLoading(true);
     setError("");
     try {
-      let uid: string;
+      let idToken: string | undefined;
+
       if (existingUser) {
-        // Bestehendes Firebase-Konto mit der Einladung verknüpfen.
         if (existingUser.email !== email) {
           setError(t("register.emailMismatch"));
           setLoading(false);
           return;
         }
-        uid = existingUser.uid;
+        idToken = await existingUser.getIdToken();
       } else {
-        const credential = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password,
-        );
-        uid = credential.user.uid;
+        // Bestehendes Konto: mit den eingegebenen Daten anmelden und Token
+        // an die API senden. Schlägt das fehl, legt die API ein neues Konto an.
+        try {
+          const credential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password,
+          );
+          idToken = await credential.user.getIdToken();
+        } catch (signInError) {
+          const signInCode = (signInError as { code?: string }).code;
+          if (
+            signInCode !== "auth/user-not-found" &&
+            signInCode !== "auth/wrong-password" &&
+            signInCode !== "auth/invalid-credential"
+          ) {
+            throw signInError;
+          }
+        }
       }
-      const role: UserRole = invite.role || "admin";
 
-      await setDoc(userDoc(uid), {
-        email,
-        tenantId: invite.tenantId,
-        role,
-        inviteCode: code,
-        createdAt: serverTimestamp(),
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, email, password, idToken }),
       });
-      await updateDoc(inviteDoc(code), {
-        usedBy: uid,
-        usedAt: serverTimestamp(),
-      });
-      await updateDoc(userDoc(uid), { inviteCode: deleteField() });
-
-      // Default-Settings anlegen, falls die Instanz noch keine hat.
-      const tenantSnap = await getDoc(doc(db, "tenants", invite.tenantId));
-      if (!tenantSnap.exists()) {
-        await setDoc(doc(db, "tenants", invite.tenantId), {
-          appName: invite.tenantId,
-          createdBy: uid,
-          createdAt: serverTimestamp(),
-        });
-      }
-      const settingsSnap = await getDoc(settingsDoc(invite.tenantId));
-      if (!settingsSnap.exists()) {
-        await setDoc(settingsDoc(invite.tenantId), defaultAppSettings());
-      }
-      const publicSnap = await getDoc(publicAccessDoc(invite.tenantId));
-      if (!publicSnap.exists()) {
-        await setDoc(publicAccessDoc(invite.tenantId), {
-          appPasswordHash: "",
-        });
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 409) {
+          setError(t("register.emailInUseHint"));
+          setLoading(false);
+          return;
+        }
+        if (response.status === 404) {
+          setError(t("register.inviteNotFound"));
+          setLoading(false);
+          return;
+        }
+        throw new Error(data.error || t("register.failed"));
       }
 
-      // Immer abmelden und direkt zum Admin-Login schicken.
+      // Immer abmelden und direkt zum Login schicken.
       if (isDevMode()) localStorage.setItem(DEV_USER_KEY, "none");
       await signOut(auth);
       router.replace("/?admin=1");
     } catch (err) {
       console.error("Registrierung fehlgeschlagen:", err);
-      setError(t("register.failed"));
+      setError((err as Error).message || t("register.failed"));
     } finally {
       setLoading(false);
     }
@@ -146,89 +136,95 @@ export default function AdminRegistrieren() {
         <div className="card-body">
           <h1 className="card-title">{t("register.title")}</h1>
           <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-              <label className="label-text">{t("register.inviteCode")}</label>
-              <div className="flex gap-2">
-                <input
-                  className="input input-bordered w-full"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  onBlur={() => void loadInvite(code)}
-                />
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => void loadInvite(code)}
-                >
-                  {t("common.confirm")}
-                </button>
-              </div>
+            <label className="label-text">{t("register.inviteCode")}</label>
+            <div className="flex gap-2">
+              <input
+                className="input input-bordered w-full"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                onBlur={() => void loadInvite(code)}
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => void loadInvite(code)}
+              >
+                {t("common.confirm")}
+              </button>
+            </div>
 
-              {invite && (
-                <>
-                  <p className="text-sm text-base-content/60">
-                    {t("register.invitedFor")}: {invite.tenantId} (
-                    {invite.role === "sysadmin"
-                      ? t("register.roleSysadmin")
-                      : t("register.roleAdmin")})
+            {invite && (
+              <>
+                <p className="text-sm text-base-content/60">
+                  {t("register.invitedFor")}: {invite.tenantId} (
+                  {invite.role === "sysadmin"
+                    ? t("register.roleSysadmin")
+                    : invite.role === "hauptordner"
+                      ? t("register.roleHauptordner")
+                      : t("register.roleAdmin")}
+                  )
+                </p>
+                {uid && (
+                  <p className="text-sm text-info">
+                    {t("register.existingAccountHint")}
                   </p>
-                  {uid && (
-                    <p className="text-sm text-info">
-                      {t("register.existingAccountHint")}
-                    </p>
-                  )}
-                  <label className="label-text">{t("login.email")}</label>
-                  <input
-                    type="email"
-                    className="input input-bordered w-full"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                  {!uid && (
-                    <>
-                      <label className="label-text">
-                        {t("login.password")}
-                      </label>
-                      <input
-                        type="password"
-                        className="input input-bordered w-full"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        minLength={6}
-                      />
-                    </>
-                  )}
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading
-                      ? t("common.saving")
-                      : uid
-                        ? t("register.linkAccount")
-                        : t("register.create")}
-                  </button>
-                </>
-              )}
-              {error && <p className="text-error text-sm">{error}</p>}
-              {uid && isDevMode() && (
+                )}
+                <label className="label-text">{t("login.email")}</label>
+                <input
+                  type="email"
+                  className="input input-bordered w-full"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                {!uid && (
+                  <>
+                    <label className="label-text">{t("login.password")}</label>
+                    <input
+                      type="password"
+                      className="input input-bordered w-full"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      minLength={6}
+                    />
+                  </>
+                )}
                 <button
-                  type="button"
-                  className="btn btn-sm btn-ghost"
-                  onClick={async () => {
-                    localStorage.setItem(DEV_USER_KEY, "none");
-                    await signOut(auth);
-                    window.location.reload();
-                  }}
+                  className="btn btn-primary"
+                  type="submit"
+                  disabled={loading}
                 >
-                  {t("register.useOtherAccount")}
+                  {loading
+                    ? t("common.saving")
+                    : uid
+                      ? t("register.linkAccount")
+                      : t("register.create")}
                 </button>
-              )}
-              <Link href="/" className="link link-primary text-sm">
-                {t("common.back")}
+              </>
+            )}
+            {error && <p className="text-error text-sm">{error}</p>}
+            {error === t("register.emailInUseHint") && (
+              <Link href="/?admin=1" className="link link-primary text-sm">
+                {t("login.adminLogin")}
               </Link>
+            )}
+            {uid && isDevMode() && (
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost"
+                onClick={async () => {
+                  localStorage.setItem(DEV_USER_KEY, "none");
+                  await signOut(auth);
+                  window.location.reload();
+                }}
+              >
+                {t("register.useOtherAccount")}
+              </button>
+            )}
+            <Link href="/" className="link link-primary text-sm">
+              {t("common.back")}
+            </Link>
           </form>
         </div>
       </div>

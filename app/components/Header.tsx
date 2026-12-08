@@ -12,7 +12,8 @@ import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 
 export default function Header() {
   const { settings } = useData();
-  const { tenantId, isAdmin, isSysAdminAccount, ready } = useTenant();
+  const { tenantId, isAdmin, isHauptordner, isSysAdminAccount, ready } =
+    useTenant();
   const { t } = useI18n();
   const [isLoading, setIsLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -99,7 +100,7 @@ export default function Header() {
         >
           {t("nav.timeline")}
         </Link>
-        {isAdmin && (
+        {(isAdmin || isHauptordner) && (
           <Link href="/schichten" className={getLinkClasses("/schichten")}>
             {t("nav.planning")}
           </Link>
@@ -229,7 +230,7 @@ export default function Header() {
               >
                 {t("nav.timeline")}
               </Link>
-              {isAdmin && (
+              {(isAdmin || isHauptordner) && (
                 <Link
                   href="/schichten"
                   className={getLinkClasses("/schichten")}
@@ -289,13 +290,22 @@ export default function Header() {
             </Link>
           )}
           {isSysAdminAccount && (
-            <Link
-              href="/sysadmin"
-              className={getLinkClasses("/sysadmin")}
-              onClick={closeDrawer}
-            >
-              {t("nav.sysadmin")}
-            </Link>
+            <>
+              <Link
+                href="/sysadmin"
+                className={getLinkClasses("/sysadmin")}
+                onClick={closeDrawer}
+              >
+                {t("nav.sysadmin")}
+              </Link>
+              <Link
+                href="/sysadmin/users"
+                className={getLinkClasses("/sysadmin/users")}
+                onClick={closeDrawer}
+              >
+                {t("sysadmin.manageUsers")}
+              </Link>
+            </>
           )}
         </div>
         <div className="drawer-footer absolute end-3 bottom-5">

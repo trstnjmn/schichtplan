@@ -35,7 +35,7 @@ import {
 } from "@/app/lib/firestorePaths";
 import { defaultAppSettings } from "@/app/lib/defaultSettings";
 import { sha256Hex } from "@/app/lib/password";
-import { AdminInvite, TenantUser } from "@/app/lib/types";
+import { AdminInvite, TenantUser, UserRole } from "@/app/lib/types";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
 
@@ -88,6 +88,7 @@ export default function SysadminDashboard() {
   const [clearPassword, setClearPassword] = useState(false);
   const [inviteTenant, setInviteTenant] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<UserRole>("admin");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [lastLink, setLastLink] = useState("");
@@ -160,7 +161,7 @@ export default function SysadminDashboard() {
   const adminsByTenant = useMemo(() => {
     const map: Record<string, TenantAdmin[]> = {};
     users.forEach((u) => {
-      if (u.role === "admin" && u.tenantId) {
+      if ((u.role === "admin" || u.role === "hauptordner") && u.tenantId) {
         (map[u.tenantId] ||= []).push({ uid: u.uid, email: u.email });
       }
     });
@@ -209,11 +210,15 @@ export default function SysadminDashboard() {
     }
   };
 
-  const createInvite = async (tenantId: string, email: string) => {
+  const createInvite = async (
+    tenantId: string,
+    email: string,
+    role: UserRole = "admin",
+  ) => {
     const code = crypto.randomUUID().replace(/-/g, "");
     await setDoc(inviteDoc(code), {
       tenantId,
-      role: "admin",
+      role,
       email,
       createdBy: "sysadmin",
       createdAt: serverTimestamp(),
@@ -228,7 +233,7 @@ export default function SysadminDashboard() {
     setBusy(true);
     setMessage("");
     try {
-      await createInvite(inviteTenant, inviteEmail.trim());
+      await createInvite(inviteTenant, inviteEmail.trim(), inviteRole);
       setInviteEmail("");
       setMessage(t("sysadmin.inviteCreated"));
     } catch (error) {
@@ -517,9 +522,19 @@ export default function SysadminDashboard() {
               <option value="">{t("sysadmin.selectTenant")}</option>
               {tenants.map((tenant) => (
                 <option key={tenant.id} value={tenant.id}>
-                  {tenant.appName}
+                  {tenant.appName} ({tenant.id})
                 </option>
               ))}
+            </select>
+            <select
+              className="select select-bordered"
+              value={inviteRole}
+              onChange={(e) => setInviteRole(e.target.value as UserRole)}
+            >
+              <option value="admin">{t("register.roleAdmin")}</option>
+              <option value="hauptordner">
+                {t("register.roleHauptordner")}
+              </option>
             </select>
             <input
               className="input input-bordered"
@@ -610,9 +625,14 @@ export default function SysadminDashboard() {
 
       <section>
         <h2 className="text-xl font-semibold mb-3">{t("sysadmin.tools")}</h2>
-        <Link className="btn btn-secondary" href="/migration">
-          {t("sysadmin.migration")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link className="btn btn-secondary" href="/migration">
+            {t("sysadmin.migration")}
+          </Link>
+          <Link className="btn btn-secondary" href="/sysadmin/users">
+            {t("sysadmin.manageUsers")}
+          </Link>
+        </div>
       </section>
 
       {editingTenant && (

@@ -22,6 +22,8 @@ interface TenantContextValue {
   role: UserRole | null;
   ready: boolean;
   isAdmin: boolean;
+  /** Darf die Schichtplanung öffnen, aber keine Positionen verwalten. */
+  isHauptordner: boolean;
   isSysAdmin: boolean;
   /** True, wenn das Konto grundsätzlich Sysadmin ist - auch mit Tenant-Override. */
   isSysAdminAccount: boolean;
@@ -55,7 +57,8 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     if (fromUrl) {
       sessionStorage.setItem(TENANT_OVERRIDE_KEY, fromUrl);
       setOverride(fromUrl);
-    } else if (pathname === "/sysadmin") {
+    } else if (pathname === "/sysadmin" || pathname.startsWith("/sysadmin/")) {
+      // Sysadmin-Seiten immer ohne Tenant-Override, sonst wird daraus Rolle 'admin'.
       sessionStorage.removeItem(TENANT_OVERRIDE_KEY);
       setOverride(null);
     } else {
@@ -140,6 +143,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       role,
       ready,
       isAdmin: role === "admin" || role === "sysadmin",
+      isHauptordner: role === "hauptordner",
       isSysAdmin: role === "sysadmin",
       isSysAdminAccount: userRecord?.role === "sysadmin",
       setGuestTenant,
