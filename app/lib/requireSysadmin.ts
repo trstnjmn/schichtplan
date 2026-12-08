@@ -41,5 +41,12 @@ export function apiErrorResponse(error: unknown): Response {
     return Response.json({ error: error.message }, { status: 500 });
   }
   console.error("Admin-API-Fehler:", error);
-  return Response.json({ error: "Interner Serverfehler." }, { status: 500 });
+  // Alle Aufrufer sind hier bereits als Sysadmin verifiziert, daher ist die
+  // konkrete Meldung für die Fehlersuche unbedenklich.
+  return Response.json(
+    {
+      error: error instanceof Error ? error.message : "Interner Serverfehler.",
+    },
+    { status: 500 },
+  );
 }
