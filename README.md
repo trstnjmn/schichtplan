@@ -16,12 +16,12 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
   - **Dauerpositionen** – Filter in Schichtplanung und Schichtübersicht
   - **Räumungshelfer** (Admin, vorgesehen) – Alle Positionen mit Räumungsanforderung; *derzeit noch nicht implementiert*
   - **Parkausweise** (`/uebersicht/parkausweise`, Admin)
-  - **Statistik** – Kennzahlen zu Mitarbeitern, Positionen und Schichten
+  - **Statistik** – Kennzahlen zu Mitarbeitern, Positionen und Schichten; Personalbedarf konfigurierbar (offene Schichten je Mitarbeiter, Standard 3)
 - **TSV-Import / -Export:** Mitarbeiter und Positionen tabgetrennt importieren und exportieren (Dateiendung `.tsv`; `.csv` wird akzeptiert, aber mit Tab separiert geparst).
 - **Backup & Restore:** Alle Daten (Mitarbeiter, Positionen, Teams, Einstellungen) als JSON sichern und wiederherstellen.
 - **Massenlöschung:** Alle Zuweisungen, Positionen oder Mitarbeiter auf einmal löschen (mit Bestätigung; optional Dauerpositionen ausnehmen).
 - **Teams:** Verwalte Teams mit Name, Farbe, konfigurierbaren Links und einer Richtext-Info, die auf `/meine-schichten` als ausklappbare Card erscheint.
-- **App-Einstellungen:** App-Name, App aktivieren/deaktivieren, Sprachen, aktiver Zeitraum, aktive Tage, externe Links, Richtext-Info für die gesamte Abteilung und Zugangs-Passwort mit Freigabe-Link. *Vorgesehen: Schalter „Räumung aktiv" und „Älteste aktiv" – derzeit nicht implementiert.*
+- **App-Einstellungen:** App-Name, App aktivieren/deaktivieren, Sprachen, aktiver Zeitraum, aktive Tage, externe Links, Richtext-Info für die gesamte Abteilung, Zugangs-Passwort mit Freigabe-Link und **Personalbedarf** (offene Schichten je Mitarbeiter für die Statistik, Standard 3). *Vorgesehen: Schalter „Räumung aktiv" und „Älteste aktiv" – derzeit nicht implementiert.*
 - **Firebase Auth:** Admins und Hauptordner melden sich per E-Mail/Passwort an; neue Konten nur per Einladungscode.
 - **Mehrere Abteilungen (Tenants):** Jeder Admin bewirtschaftet seine eigenen Teams; alle Daten sind pro Abteilung getrennt.
 - **Sysadmin-Dashboard:** Ein Systemadministrator sieht alle Abteilungen, legt neue an, bearbeitet/löscht sie und lädt Admins oder Hauptordner per Einladungscode ein.

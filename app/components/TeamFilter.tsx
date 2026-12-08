@@ -3,6 +3,7 @@
 import React from "react";
 import { useData } from "@/app/lib/DataProvider";
 import { useI18n } from "@/app/lib/i18n";
+import { UNASSIGNED_TEAM } from "@/app/lib/filterValues";
 
 interface TeamFilterProps {
   filterValue: string;
@@ -38,7 +39,7 @@ const TeamFilter: React.FC<TeamFilterProps> = ({
           </option>
         ))}
         {showUnassigned && (
-          <option value="Nicht zugewiesen">{t("filter.unassigned")}</option>
+          <option value={UNASSIGNED_TEAM}>{t("filter.unassigned")}</option>
         )}
       </select>
     </div>

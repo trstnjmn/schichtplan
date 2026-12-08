@@ -16,7 +16,10 @@ import {
   publicAccessDoc,
   settingsDoc,
 } from "@/app/lib/firestorePaths";
-import { defaultAppSettings } from "@/app/lib/defaultSettings";
+import {
+  DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER,
+  defaultAppSettings,
+} from "@/app/lib/defaultSettings";
 import { sha256Hex } from "@/app/lib/password";
 
 // Signatur der tatsächlich gespeicherten Felder. Ein Snapshot-Echo nach dem
@@ -34,6 +37,9 @@ function saveSignature(settings: AppSettingsType): string {
     startDate: settings.startDate,
     endDate: settings.endDate,
     info: settings.info || "",
+    offeneSchichtenProMitarbeiter:
+      settings.offeneSchichtenProMitarbeiter ??
+      DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER,
   });
 }
 
@@ -141,6 +147,9 @@ export default function AppSettings() {
             startDate: settings.startDate,
             endDate: settings.endDate,
             info: settings.info || "",
+            offeneSchichtenProMitarbeiter:
+              settings.offeneSchichtenProMitarbeiter ??
+              DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER,
           },
           { merge: true },
         );
@@ -170,6 +179,19 @@ export default function AppSettings() {
         [name]: type === "checkbox" ? checked : value,
       };
     });
+  };
+
+  const handleDemandInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const parsed = Number(e.target.value);
+    const next =
+      Number.isFinite(parsed) && parsed >= 1
+        ? Math.round(parsed)
+        : DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER;
+    setSettings((prevSettings) =>
+      prevSettings
+        ? { ...prevSettings, offeneSchichtenProMitarbeiter: next }
+        : prevSettings,
+    );
   };
 
   const handleSavePassword = async () => {
@@ -488,6 +510,29 @@ export default function AppSettings() {
               value={settings.parkausweisLimit || "08:01"}
               onChange={handleInputChange}
             />
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.demandTitle")}</h5>
+          </div>
+          <div className="card-body flex flex-col gap-2">
+            <p className="text-base-content/60">{t("settings.demandDesc")}</p>
+            <label className="flex items-center gap-2">
+              <span>{t("settings.demandLabel")}</span>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                name="offeneSchichtenProMitarbeiter"
+                className="input input-bordered w-full max-w-[100px]"
+                value={
+                  settings.offeneSchichtenProMitarbeiter ??
+                  DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER
+                }
+                onChange={handleDemandInputChange}
+              />
+            </label>
           </div>
         </div>
         <div className="card">
