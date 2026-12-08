@@ -1,6 +1,6 @@
 # Benutzeranleitung – Schichtplan
 
-Diese Anleitung richtet sich an **Benutzer ohne Admin-Rechte**. Du brauchst kein Firebase-Konto; du siehst den Plan nach Freigabe durch einen Administrator.
+Du brauchst kein Konto; du siehst den Plan nach Freigabe durch einen Administrator.
 
 > Als *vorgesehen* markierte Funktionen (Räumungshelfer, Räumungsposition) sind in der aktuellen Version noch nicht umgesetzt.
 
@@ -16,7 +16,7 @@ Diese Anleitung richtet sich an **Benutzer ohne Admin-Rechte**. Du brauchst kein
 
 ## 2. Meine Schichten (Startseite)
 
-Die Startseite (`/`) leitet dich auf **Meine Schichten** weiter.
+Die Startseite leitet dich auf **Meine Schichten** weiter.
 
 ### Eigene Person auswählen
 
@@ -25,17 +25,17 @@ Wähle oben über die Namensauswahl deinen Namen aus. Die Auswahl wird in deinem
 ### Was du siehst
 
 - **Team, Sprachsektor und Funk** der ausgewählten Person
-- **Räumungshelfer** *(vorgesehen)* – Qualifikation für Räumungspositionen; wird derzeit nicht angezeigt
 - **Deine aktuelle Schicht** (grün hervorgehoben) und **deine nächste Schicht** (blau, wenn sie in höchstens 60 Minuten beginnt)
 - **Deine Schichten**, nach Tagen gruppiert, mit Position, Uhrzeit und Details
 - **Offene Schichten meines Teams** – Schichten, die noch besetzt werden können; melde dich dafür beim Hauptordner
 - **Meine verfügbaren Zeiten** und **Informationen zu meinem Team** inklusive hinterlegter Links
+- **Räumungshelfer** *(vorgesehen)* – Qualifikation für Räumungspositionen; wird derzeit nicht angezeigt
 
 ### Symbole an den Schichten
 
 | Symbol / Hinweis | Bedeutung |
 |---|---|
-| Sessel / **Dauerposition** | Lang andauernde Position (früher „Sitzplatz") |
+| Sessel / **Dauerposition** | Lang andauernde Position (auch „Sitzplatz" genannt) |
 | Headset / **Funk** | Funkposition |
 | **Erste / Letzte Schicht** | Erste bzw. letzte Schicht dieser Position am Tag |
 | **Keine Ablöse nötig** | Keine Übergabe erforderlich |
@@ -52,20 +52,16 @@ In der Navigation findest du **Meine Schichten**, **Schichtverlauf**, **Schichtp
 
 | Ansicht | Beschreibung |
 |---|---|
-| **Schichtverlauf** (`/uebersicht/zeitstrahl`) | Alle Positionen im zeitlichen Verlauf. Filter für Team, Sprache, Tag, Uhrzeit, offene Schichten und Dauerpositionen. Über die Browser-Druckfunktion kannst du die Ansicht ausdrucken oder als PDF speichern. |
-| **Schichten** (`/uebersicht/schichten`) | Alle Positionen mit Tag, Uhrzeit und zugewiesener Person (oder „Offen"), filterbar nach Team, Sprache, Uhrzeit und Dauerpositionen. |
-| **Statistik** (`/uebersicht/statistik`) | Kennzahlen zu Mitarbeitern, Positionen, Schichten und Verteilung. |
-| **Räumungshelfer** (`/uebersicht/raeumungshelfer`, vorgesehen) | Soll Positionen mit Räumungsanforderung und zugewiesene Helfer zeigen; derzeit nicht verfügbar. |
-
-### Nur für Admins
-
-**Schichtplanung** (`/schichten`), **Mitarbeiter** (`/mitarbeiter`), **Einstellungen** (`/settings`), **Parkausweise** (`/uebersicht/parkausweise`) und die **Gesamtübersicht aller Mitarbeiter** (`/einsatzplan`).
+| **Schichtverlauf** | Alle Positionen im zeitlichen Verlauf. Filter für Team, Sprache, Tag, Uhrzeit, offene Schichten und Dauerpositionen. Über die Browser-Druckfunktion kannst du die Ansicht ausdrucken oder als PDF speichern. |
+| **Schichten** | Alle Positionen mit Tag, Uhrzeit und zugewiesener Person (oder „Offen"), filterbar nach Team, Sprache, Uhrzeit und Dauerpositionen. |
+| **Statistik** | Kennzahlen zu Mitarbeitern, Positionen, Schichten und Verteilung. |
+| **Räumungshelfer** (vorgesehen) | Soll Positionen mit Räumungsanforderung und zugewiesene Helfer zeigen; derzeit nicht verfügbar. |
 
 ---
 
 ## 4. Favoriten
 
-In der Gesamtübersicht (`/einsatzplan`, nur für Admins) kannst du eine Person über das **Herz-Symbol** als Favorit markieren. Favoriten erscheinen oben in der Liste und werden im Browser gespeichert (`favoriteMitarbeiterIds`). Für Benutzer ohne Admin-Rechte ist die Gesamtübersicht derzeit nicht zugänglich; die Favoritenfunktion ist daher praktisch nur für Admins nutzbar.
+In **Schichtverlauf** kannst du deine Person über das **Stern-Symbol** als schnell finden. Durch das klicken auf "Meine Schichten" siehst du nur deine Schichten. Mit klick auf "Alle Schichten" siehst du alle Schichten deines Teams.
 
 ---
 
