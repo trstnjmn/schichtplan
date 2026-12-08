@@ -12,9 +12,18 @@ interface ServiceAccount {
 }
 
 function parseServiceAccount(raw: string, source: string): ServiceAccount {
+  let text = raw.trim();
+  // Sowohl rohes JSON (Vercel) als auch die in .env quotierte Form akzeptieren.
+  if (
+    (text.startsWith('"') && text.endsWith('"')) ||
+    (text.startsWith("'") && text.endsWith("'"))
+  ) {
+    text = text.slice(1, -1);
+  }
+
   let parsed: Record<string, unknown>;
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(text);
   } catch {
     throw new Error(`${source} enthält kein gültiges JSON.`);
   }
