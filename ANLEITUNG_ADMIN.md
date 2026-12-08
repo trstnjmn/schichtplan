@@ -10,7 +10,7 @@ Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Adm
 
 ## 1. Anmelden
 
-Die Anmeldung läuft über die zentrale Login-Maske: Wähle den Tab **Admin** und gib E-Mail und Passwort ein. Alternativ führt das Anmelde-Symbol unten in der Navigation direkt dorthin (`/?admin=1`). Enter bestätigt die Eingabe.
+Die Anmeldung läuft über die zentrale Login-Maske mit einem einzigen Formular: Gib deine **E-Mail-Adresse** und dein Passwort ein – die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt. Benutzer ohne Firebase-Konto nutzen stattdessen den **Zugangscode** ihrer Instanz. Enter bestätigt die Eingabe.
 
 - **„Angemeldet bleiben"** speichert die Session auch nach Schließen des Browsers.
 - Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.

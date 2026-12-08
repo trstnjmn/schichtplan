@@ -8,7 +8,7 @@ Diese Anleitung richtet sich an **Hauptordner**. Ein Hauptordner ist wie ein nor
 
 ## 1. Anmelden
 
-Melde dich in der Login-Maske über den Tab **Admin** mit der E-Mail-Adresse und dem Passwort an, die du bei der Registrierung erhalten hast. Enter bestätigt die Eingabe.
+Melde dich in der zentralen Login-Maske mit der **E-Mail-Adresse** und dem Passwort an, die du bei der Registrierung erhalten hast. Die Maske erkennt automatisch an der E-Mail, dass es sich um ein Firebase-Konto handelt – eine extra Auswahl ist nicht nötig. Enter bestätigt die Eingabe.
 
 In der Navigation siehst du zusätzlich **Schichtplanung**. Die Menüpunkte **Mitarbeiter**, **Einstellungen**, **Parkausweise** und **Systemverwaltung** sind für Hauptordner nicht verfügbar.
 

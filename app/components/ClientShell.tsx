@@ -38,28 +38,22 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
 
   const [authReady, setAuthReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [tenantInput, setTenantInput] = useState("");
+  const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const [showAdminLogin, setShowAdminLogin] = useState(false);
-  const [adminEmail, setAdminEmail] = useState("");
-  const [adminPassword, setAdminPassword] = useState("");
-  const [adminRememberMe, setAdminRememberMe] = useState(false);
-  const [adminLoading, setAdminLoading] = useState(false);
-  const [adminError, setAdminError] = useState("");
-
-  // URL-Parameter auslesen (?tenant=...&password=...&admin=1).
+  // URL-Parameter auslesen (?tenant=...&password=...).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tenantParam = params.get("tenant");
     if (tenantParam) {
-      setTenantInput(tenantParam);
+      setLoginId(tenantParam);
       setGuestTenant(tenantParam);
     }
     const pwParam = params.get("password") || params.get("pw");
     if (pwParam) setPassword(pwParam);
-    setShowAdminLogin(params.get("admin") === "1");
   }, [setGuestTenant, pathname]);
 
   // Login-Status für den aktuellen Tenant prüfen.
@@ -146,13 +140,32 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
 
   const handleLogin = async () => {
     setError("");
-    const tid = tenantInput.trim();
-    if (!tid) {
+    const value = loginId.trim();
+    if (!value) {
       setError(t("login.tenantRequired"));
       return;
     }
+    if (!password) {
+      setError(t("login.passwordRequired"));
+      return;
+    }
+
+    const isEmail = value.includes("@");
+    setLoading(true);
     try {
-      const snap = await getDoc(publicAccessDoc(tid));
+      if (isEmail) {
+        const persistence = rememberMe
+          ? browserLocalPersistence
+          : browserSessionPersistence;
+        await setPersistence(auth, persistence);
+        await signInWithEmailAndPassword(auth, value, password);
+        // Rolle wird nach dem Login aus dem users-Dokument gelesen und
+        // leitet ggf. noch nach /sysadmin weiter (s. Effect oben).
+        window.location.href = "/schichten";
+        return;
+      }
+
+      const snap = await getDoc(publicAccessDoc(value));
       if (!snap.exists()) {
         setError(t("login.tenantNotFound"));
         return;
@@ -162,37 +175,18 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
         setError(t("login.wrongPassword"));
         return;
       }
-      remember(tid, hash);
-      setGuestTenant(tid);
+      remember(value, hash);
+      setGuestTenant(value);
       setIsAuthenticated(true);
       const url = new URL(window.location.href);
-      url.searchParams.set("tenant", tid);
+      url.searchParams.set("tenant", value);
       url.searchParams.delete("password");
       url.searchParams.delete("pw");
       window.history.replaceState({}, "", url.toString());
     } catch {
-      setError(t("common.error"));
-    }
-  };
-
-  const handleAdminLogin = async () => {
-    if (!adminEmail || !adminPassword) {
-      setAdminError(t("login.emailRequired"));
-      return;
-    }
-    setAdminLoading(true);
-    setAdminError("");
-    try {
-      const persistence = adminRememberMe
-        ? browserLocalPersistence
-        : browserSessionPersistence;
-      await setPersistence(auth, persistence);
-      await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-      window.location.href = "/schichten";
-    } catch {
-      setAdminError(t("login.firebaseError"));
+      setError(isEmail ? t("login.firebaseError") : t("common.error"));
     } finally {
-      setAdminLoading(false);
+      setLoading(false);
     }
   };
 
@@ -204,7 +198,7 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     }
     setIsAuthenticated(false);
     setGuestTenant(null);
-    setTenantInput("");
+    setLoginId("");
     setPassword("");
     window.location.href = "/";
   };
@@ -225,36 +219,9 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     return (
       <div className="fixed inset-0 bg-base-200 flex items-center justify-center z-50 p-4">
         <div className="lg:w-1/5 md:w-1/3">
-          <div className="flex rounded-t-lg overflow-hidden border border-b-0 border-base-300">
-            <button
-              className={`flex-1 py-2 text-sm font-semibold transition-colors ${
-                !showAdminLogin
-                  ? "bg-primary text-primary-content"
-                  : "bg-base-100 text-base-content hover:bg-base-200"
-              }`}
-              onClick={() => setShowAdminLogin(false)}
-            >
-              {t("login.user")}
-            </button>
-            <button
-              className={`flex-1 py-2 text-sm font-semibold transition-colors ${
-                showAdminLogin
-                  ? "bg-primary text-primary-content"
-                  : "bg-base-100 text-base-content hover:bg-base-200"
-              }`}
-              onClick={() => setShowAdminLogin(true)}
-            >
-              {t("login.admin")}
-            </button>
-          </div>
-
-          <div className="card bg-base-100 shadow-xl p-4 min-h-[280px] flex flex-col rounded-t-none border border-base-300">
+          <div className="card bg-base-100 shadow-xl p-4 min-h-[280px] flex flex-col border border-base-300">
             <div className="card-header p-0">
-              <h2 className="card-title">
-                {showAdminLogin
-                  ? t("login.adminLogin")
-                  : t("login.accessRequired")}
-              </h2>
+              <h2 className="card-title">{t("login.accessRequired")}</h2>
             </div>
             <div className="card-body p-0 flex-1 flex flex-col justify-center">
               <div className="divider my-0"></div>
@@ -266,89 +233,60 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                   )}
                 </div>
               )}
-              {!showAdminLogin ? (
-                <div className="flex flex-col items-center gap-2 mt-4">
-                  <p className="text-sm text-gray-500">
-                    {t("login.enterPassword")}
-                  </p>
+              <div className="flex flex-col items-center gap-2 mt-4">
+                <p className="text-sm text-gray-500 text-center">
+                  {t("login.loginHint")}
+                </p>
+                <input
+                  type="text"
+                  className="input input-bordered w-full text-center"
+                  placeholder={t("login.idPlaceholder")}
+                  value={loginId}
+                  onChange={(e) => setLoginId(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void handleLogin();
+                  }}
+                  autoComplete="username"
+                />
+                <input
+                  type="password"
+                  className="input input-bordered w-full text-center"
+                  placeholder={t("login.passwordPlaceholder")}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void handleLogin();
+                  }}
+                  autoComplete="current-password"
+                />
+                <div className="flex items-center gap-2">
                   <input
-                    type="text"
-                    className="input input-bordered w-full text-center"
-                    placeholder={t("login.tenantPlaceholder")}
-                    value={tenantInput}
-                    onChange={(e) => setTenantInput(e.target.value)}
+                    type="checkbox"
+                    className="checkbox checkbox-sm"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
                   />
-                  <input
-                    type="password"
-                    className="input input-bordered w-full text-center"
-                    placeholder={t("login.passwordPlaceholder")}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleLogin();
-                    }}
-                  />
-                  {error && <p className="text-error text-sm">{error}</p>}
-                  <button
-                    className="btn btn-accent w-full"
-                    onClick={handleLogin}
-                  >
-                    {t("login.signIn")}
-                  </button>
+                  <span className="text-sm">{t("login.rememberMe")}</span>
                 </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2 mt-4">
-                  <p className="text-sm text-gray-500">
-                    {t("login.signInWithFirebase")}
-                  </p>
-                  <input
-                    type="email"
-                    className="input input-bordered w-full text-center"
-                    placeholder={t("login.email")}
-                    value={adminEmail}
-                    onChange={(e) => setAdminEmail(e.target.value)}
-                  />
-                  <input
-                    type="password"
-                    className="input input-bordered w-full text-center"
-                    placeholder={t("login.password")}
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleAdminLogin();
-                    }}
-                  />
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      className="checkbox checkbox-sm"
-                      checked={adminRememberMe}
-                      onChange={(e) => setAdminRememberMe(e.target.checked)}
-                    />
-                    <span className="text-sm">{t("login.rememberMe")}</span>
-                  </div>
-                  {adminError && (
-                    <p className="text-error text-sm">{adminError}</p>
+                {error && <p className="text-error text-sm">{error}</p>}
+                <button
+                  className="btn btn-accent w-full"
+                  onClick={() => void handleLogin()}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <span className="loading loading-spinner loading-sm"></span>
+                  ) : (
+                    t("login.signIn")
                   )}
-                  <button
-                    className="btn btn-accent w-full"
-                    onClick={handleAdminLogin}
-                    disabled={adminLoading}
-                  >
-                    {adminLoading ? (
-                      <span className="loading loading-spinner loading-sm"></span>
-                    ) : (
-                      t("login.signIn")
-                    )}
-                  </button>
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    onClick={handleLogout}
-                  >
-                    {t("nav.logout")}
-                  </button>
-                </div>
-              )}
+                </button>
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => void handleLogout()}
+                >
+                  {t("nav.logout")}
+                </button>
+              </div>
             </div>
           </div>
         </div>
