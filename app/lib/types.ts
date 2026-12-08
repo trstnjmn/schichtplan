@@ -85,7 +85,7 @@ export interface AppSettings {
   appPassword?: string;
 }
 
-export type UserRole = "sysadmin" | "admin" | "member";
+export type UserRole = "sysadmin" | "admin" | "hauptordner" | "member";
 
 export interface TenantUser {
   email: string;

@@ -125,7 +125,11 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
 
   // Sysadmin ohne geöffneten Tenant direkt zum Dashboard schicken.
   useEffect(() => {
-    const sysadminRoutes = ["/sysadmin", "/migration", "/admin-registrieren"];
+    const isSysadminRoute =
+      pathname === "/sysadmin" ||
+      pathname.startsWith("/sysadmin/") ||
+      pathname === "/migration" ||
+      pathname === "/admin-registrieren";
     const hasTenantParam =
       typeof window !== "undefined" &&
       Boolean(new URLSearchParams(window.location.search).get("tenant"));
@@ -134,7 +138,7 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
       isSysAdmin &&
       !tenantId &&
       !hasTenantParam &&
-      !sysadminRoutes.includes(pathname)
+      !isSysadminRoute
     ) {
       router.replace("/sysadmin");
     }
