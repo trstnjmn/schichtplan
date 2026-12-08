@@ -20,6 +20,7 @@ export default function getTeams(
           link: linkItem.link || "",
         })),
         color: doc.data().color || "",
+        info: doc.data().info || "",
       }));
 
       callback(fetchedTeams.sort((a, b) => a.team.localeCompare(b.team)));

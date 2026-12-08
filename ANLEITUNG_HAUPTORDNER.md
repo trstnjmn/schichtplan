@@ -50,6 +50,6 @@ Die Filterleiste bietet Suche nach Position und Mitarbeiter, Team, Sprachsektor,
 ## 4. Hinweise
 
 - Änderungen an Zuweisungen werden **sofort gespeichert** und für alle sichtbar.
-- Wenn du eine Position ändern oder eine neue anlegen möchtest, wende dich an den Admin deiner Instanz.
+- Wenn du eine Position ändern oder eine neue anlegen möchtest, wende dich an den Admin deiner Abteilung.
 - Als *vorgesehen* markierte Funktionen (Räumungshelfer, Räumungsposition, Toggles „Räumung aktiv"/„Älteste aktiv") sind noch nicht implementiert.
 - Weitere Dokumentation: [`README.md`](./README.md), [`ANLEITUNG_BENUTZER.md`](./ANLEITUNG_BENUTZER.md), [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md), [`ANLEITUNG_SYSADMIN.md`](./ANLEITUNG_SYSADMIN.md).

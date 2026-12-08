@@ -13,6 +13,8 @@ import getMitarbeiter from "@/app/lib/getMitarbeiter";
 import getPositions from "@/app/lib/getPositions";
 import getTeams from "@/app/lib/getTeams";
 import getAppSettings from "@/app/lib/getAppSettings";
+import { onSnapshot } from "firebase/firestore";
+import { publicAccessDoc } from "@/app/lib/firestorePaths";
 import { useTenant } from "@/app/lib/TenantProvider";
 
 interface DataContextValue {
@@ -20,6 +22,8 @@ interface DataContextValue {
   positionenListe: Position[];
   teams: Teams[];
   settings: AppSettings | null;
+  /** Richtext-Info der gesamten Abteilung (aus dem öffentlich lesbaren Dokument). */
+  instanceInfo: string;
   dataLoaded: boolean;
 }
 
@@ -31,6 +35,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [positionenListe, setPositionenListe] = useState<Position[]>([]);
   const [teams, setTeams] = useState<Teams[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [instanceInfo, setInstanceInfo] = useState("");
   const [dataLoaded, setDataLoaded] = useState(false);
 
   const loadState = useRef({
@@ -46,6 +51,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     setPositionenListe([]);
     setTeams([]);
     setSettings(null);
+    setInstanceInfo("");
     setDataLoaded(false);
     loadState.current = {
       mitarbeiter: false,
@@ -91,18 +97,39 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       markLoaded("settings");
     });
 
+    const unsubInstanceInfo = onSnapshot(
+      publicAccessDoc(tenantId),
+      (snap) => setInstanceInfo((snap.data()?.info as string) || ""),
+      (error) => console.error("Firebase Snapshot Fehler:", error),
+    );
+
     return () => {
       window.clearTimeout(fallbackTimer);
       unsubMitarbeiter();
       unsubPositionen();
       unsubTeams();
       unsubSettings();
+      unsubInstanceInfo();
     };
   }, [tenantId, ready]);
 
   const value = useMemo(
-    () => ({ mitarbeiterListe, positionenListe, teams, settings, dataLoaded }),
-    [mitarbeiterListe, positionenListe, teams, settings, dataLoaded],
+    () => ({
+      mitarbeiterListe,
+      positionenListe,
+      teams,
+      settings,
+      instanceInfo,
+      dataLoaded,
+    }),
+    [
+      mitarbeiterListe,
+      positionenListe,
+      teams,
+      settings,
+      instanceInfo,
+      dataLoaded,
+    ],
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
