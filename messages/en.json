@@ -287,6 +287,9 @@
     "appNamePlaceholder": "App name",
     "parkingLimit": "Parking pass limit:",
     "parkingLimitDesc": "Employees with parking passes who arrive before this time receive a parking pass.",
+    "demandTitle": "Staff demand (statistics)",
+    "demandDesc": "How many open shifts count as one required employee? The statistic rounds up per team.",
+    "demandLabel": "Open shifts per employee:",
     "activateApp": "Activate app",
     "activateAppDesc": "Visible to all users",
     "password": "Access Password",
@@ -419,6 +422,7 @@
   },
   "statistik": {
     "demand": "Staff demand: {{count}}",
+    "demandInfo": "Calculated with {{per}} open shifts per employee.",
     "employeeCount": "Number of employees: {{count}}",
     "positionCount": "Number of positions: {{count}}",
     "shiftsTotal": "Shifts: {{total}} ({{open}} open)",

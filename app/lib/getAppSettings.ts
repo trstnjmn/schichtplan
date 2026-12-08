@@ -1,6 +1,7 @@
 import { onSnapshot } from "firebase/firestore";
 import { settingsDoc } from "@/app/lib/firestorePaths";
 import { AppSettings } from "@/app/lib/types";
+import { DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER } from "@/app/lib/defaultSettings";
 import { WEEKDAYS_DISPLAY as allDays } from "@/app/lib/weekdays";
 
 export default function getAppSettings(
@@ -25,6 +26,12 @@ export default function getAppSettings(
                 ["Freitag", "Samstag", "Sonntag"].includes(d),
               );
 
+        const bedarfRaw = Number(data.offeneSchichtenProMitarbeiter);
+        const offeneSchichtenProMitarbeiter =
+          Number.isFinite(bedarfRaw) && bedarfRaw >= 1
+            ? Math.round(bedarfRaw)
+            : DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER;
+
         const settingsData: AppSettings = {
           active: data.active ?? false,
           appName: data.appName || "",
@@ -39,6 +46,7 @@ export default function getAppSettings(
           info: data.info || "",
           appPasswordHash: data.appPasswordHash || "",
           appPassword: data.appPassword || "",
+          offeneSchichtenProMitarbeiter,
         };
 
         callback(settingsData);

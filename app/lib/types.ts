@@ -87,6 +87,11 @@ export interface AppSettings {
   appPasswordHash?: string;
   /** @deprecated Nur noch für die Migration alter Daten vorhanden. */
   appPassword?: string;
+  /**
+   * Anzahl offener Schichten, die pro benötigtem Mitarbeiter angesetzt werden.
+   * Wird von der Statistik für den Personalbedarf pro Team verwendet.
+   */
+  offeneSchichtenProMitarbeiter?: number;
 }
 
 export type UserRole = "sysadmin" | "admin" | "hauptordner" | "member";
