@@ -165,7 +165,7 @@ Nutze Backups regelmäßig, besonders vor Massenlöschungen und großen Importen
 | **Statistik** (`/uebersicht/statistik`) | Kennzahlen wie Mitarbeiter pro Team, Positionen, offene/besetzte Schichten, Doppelschichten. Der angezeigte Mitarbeiterbedarf nutzt den Wert aus **Einstellungen → Personalbedarf (Statistik)**. |
 | **Dauerpositionen** | Kein eigener Menüpunkt; Filter „Dauerpositionen" in `/schichten` und `/uebersicht/schichten`. |
 | **Räumungshelfer** (`/uebersicht/raeumungshelfer`, vorgesehen) | Soll alle Positionen mit Räumungsanforderung und die zugewiesenen Helfer zeigen. Route und Feature existieren derzeit nicht. |
-| **Parkausweise** (`/uebersicht/parkausweise`) | Nur für Admins; Liste der ausgegebenen Parkausweise. |
+| **Parkausweise** (`/uebersicht/parkausweise`) | Nur für Admins; Liste der ausgegebenen Parkausweise, paginiert mit 30 Einträgen pro Seite. Der Tabelle-Download exportiert weiterhin alle gefilterten Einträge. |
 | **Gesamtübersicht** (`/einsatzplan`) | Nur für Admins; zeigt alle Mitarbeiter mit Zuweisungen und erlaubt Favoriten-Markierungen. |
 
 ---
