@@ -396,22 +396,48 @@ export default function AppSettings() {
           </div>
           <div className="card-body">
             <p className="text-base-content/60">{t("settings.passwordDesc")}</p>
-            <div className="mt-2 p-2 rounded bg-base-200 space-y-2">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 mb-6">
+                <input
+                  type="text"
+                  name="newPassword"
+                  className="input input-bordered w-full font-mono"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder={t("settings.passwordPlaceholder")}
+                />
+                <button
+                  className="btn btn-primary"
+                  onClick={handleSavePassword}
+                  disabled={!newPassword}
+                >
+                  {t("common.save")}
+                </button>
+                {settings.appPassword && (
+                  <button
+                    className="btn btn-error btn-outline"
+                    onClick={handleRemovePassword}
+                  >
+                    {t("settings.removePassword")}
+                  </button>
+                )}
+              </div>
+              {passwordError && (
+                <p className="text-error text-sm mt-2">{passwordError}</p>
+              )}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-2">
-                  <p className="text-sm">
-                    {t("settings.instanceLabel")}
-                    <code className="font-mono text-sm">{tenantId}</code>
-                  </p>
-                  <p className="text-sm">
-                    {t("settings.currentPassword")}{" "}
-                    <code className="font-mono">
-                      {settings.appPassword || t("common.none")}
-                    </code>
-                  </p>
+                  <div className="flex gap-2">
+                    <p className="font-bold">{t("settings.instanceLabel")}</p>
+                    <p>{tenantId}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <p className="font-bold">{t("settings.currentPassword")}</p>
+                    <p>{settings.appPassword || t("common.none")}</p>
+                  </div>
                 </div>
                 <button
-                  className="btn btn-ghost btn-xs"
+                  className="btn btn-ghost"
                   disabled={!settings.appPassword}
                   onClick={() =>
                     navigator.clipboard.writeText(
@@ -419,63 +445,21 @@ export default function AppSettings() {
                     )
                   }
                 >
-                  {t("settings.copyCredentials")}
+                  {t("common.copy")}
                 </button>
               </div>
               <div>
-                <p className="text-sm">{t("settings.shareLink")}</p>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    className="input input-bordered w-full font-mono"
-                    value={shareLink}
-                    placeholder={t("common.none")}
-                    onClick={(e) => (e.target as HTMLInputElement).select()}
-                  />
                   <button
-                    className="btn btn-ghost"
+                    className="btn btn-secondary w-full"
                     disabled={!shareLink}
                     onClick={() => navigator.clipboard.writeText(shareLink)}
                   >
-                    {t("common.copy")}
+                    {t("settings.shareLink")} {t("common.copy")}
                   </button>
                 </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-2 mt-3">
-              <input
-                type="text"
-                name="newPassword"
-                className="input input-bordered w-full font-mono"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t("settings.passwordPlaceholder")}
-              />
-              <button
-                className="btn btn-primary"
-                onClick={handleSavePassword}
-                disabled={!newPassword}
-              >
-                {t("common.save")}
-              </button>
-              {settings.appPassword && (
-                <button
-                  className="btn btn-error btn-outline"
-                  onClick={handleRemovePassword}
-                >
-                  {t("settings.removePassword")}
-                </button>
-              )}
-            </div>
-            {passwordError && (
-              <p className="text-error text-sm mt-2">{passwordError}</p>
-            )}
-
-            <p className="text-base-content/60 mt-1 text-sm">
-              {settings.appPasswordHash ? t("settings.passwordSetHint") : ""}
-            </p>
           </div>
         </div>
 
