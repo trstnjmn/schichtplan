@@ -5,13 +5,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import {
-  Mitarbeiter,
-  Position,
-  TimeSlot,
-  AssignmentDetails,
-  Teams,
-} from "@/app/lib/types";
+import { Mitarbeiter, Position, TimeSlot, Teams } from "@/app/lib/types";
 import {
   ChairIcon,
   ExtraSchichtIcon,
@@ -22,6 +16,10 @@ import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
 import { useTime } from "@/app/lib/useTime";
 import { useData } from "@/app/lib/DataProvider";
+import type {
+  AssignmentsIndex,
+  EmployeeAssignment,
+} from "@/app/lib/assignmentsIndex";
 
 import {
   WEEKDAYS_DATE_MAPPING as weekdays,
@@ -35,6 +33,8 @@ interface MitarbeiterCardUebersichtProps {
   onToggleFavorite: (mitarbeiterId: string) => void;
   teams: Teams[];
   isAdmin?: boolean;
+  /** Optional vom Parent geteilter Index; sonst wird lokal gebaut. */
+  assignmentsIndex?: AssignmentsIndex;
 }
 
 const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
@@ -44,6 +44,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   onToggleFavorite,
   teams,
   isAdmin = false,
+  assignmentsIndex,
 }) => {
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
@@ -74,93 +75,104 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     return [];
   }, [mitarbeiter.verfuegbareSchichten]);
 
-  const collectedZuweisungen = useMemo(() => {
-    const zuweisungen: {
-      tag: string;
-      position: Position;
-      timeSlot: TimeSlot;
-      assignmentDetails: AssignmentDetails;
-      timeSlotKey: string;
-    }[] = [];
+  const collectedZuweisungen = useMemo<EmployeeAssignment[]>(() => {
+    // Mit geteiltem Index ist das ein Map-Lookup statt eines Scans über alle
+    // Positionen und Assignments für jede einzelne Karte.
+    const shared = assignmentsIndex?.get(mitarbeiter.mitarbeiterId || "");
+    if (shared) return shared;
 
+    const zuweisungen: EmployeeAssignment[] = [];
     positionenListe.forEach((pos) => {
-      if (pos.assignments) {
-        Object.entries(pos.assignments).forEach(
-          ([timeSlotKey, assignedValue]) => {
-            if (
-              assignedValue &&
-              typeof assignedValue === "object" &&
-              "mitarbeiterId" in assignedValue &&
-              assignedValue.mitarbeiterId === mitarbeiter.mitarbeiterId
-            ) {
-              const [dayTag, timeSlotIndexStr] = timeSlotKey.split("-");
-              const timeSlotIndex = parseInt(timeSlotIndexStr, 10);
-
-              const dayDetails = pos.tags?.find((tag) => tag.tag === dayTag);
-              if (
-                dayDetails &&
-                dayDetails.timeSlots &&
-                dayDetails.timeSlots[timeSlotIndex]
-              ) {
-                zuweisungen.push({
-                  tag: dayTag,
-                  position: pos,
-                  timeSlot: dayDetails.timeSlots[timeSlotIndex],
-                  assignmentDetails: assignedValue,
-                  timeSlotKey: timeSlotKey,
-                });
-              }
+      if (!pos.assignments) return;
+      Object.entries(pos.assignments).forEach(
+        ([timeSlotKey, assignedValue]) => {
+          if (
+            assignedValue &&
+            typeof assignedValue === "object" &&
+            "mitarbeiterId" in assignedValue &&
+            assignedValue.mitarbeiterId === mitarbeiter.mitarbeiterId
+          ) {
+            const [dayTag, timeSlotIndexStr] = timeSlotKey.split("-");
+            const dayDetails = pos.tags?.find((tag) => tag.tag === dayTag);
+            const timeSlot =
+              dayDetails?.timeSlots?.[parseInt(timeSlotIndexStr, 10)];
+            if (timeSlot) {
+              zuweisungen.push({
+                tag: dayTag,
+                position: pos,
+                timeSlot,
+                assignmentDetails: assignedValue,
+                timeSlotKey,
+              });
             }
-          },
-        );
-      }
+          }
+        },
+      );
     });
 
-    zuweisungen.sort((a, b) => {
+    return zuweisungen.sort((a, b) => {
       const dayIndexA = weekdays.indexOf(a.tag);
       const dayIndexB = weekdays.indexOf(b.tag);
-      if (dayIndexA !== dayIndexB) {
-        return dayIndexA - dayIndexB;
-      }
-      const vonA = a.timeSlot.von || "";
-      const vonB = b.timeSlot.von || "";
-      return vonA.localeCompare(vonB);
+      if (dayIndexA !== dayIndexB) return dayIndexA - dayIndexB;
+      return (a.timeSlot.von || "").localeCompare(b.timeSlot.von || "");
     });
+  }, [mitarbeiter.mitarbeiterId, positionenListe, assignmentsIndex]);
 
-    return zuweisungen;
-  }, [mitarbeiter.mitarbeiterId, positionenListe]);
+  const getMinutesUntilNextShift = useCallback(
+    (now: Date) => {
+      let closestShiftTimeInMinutes: number | null = null;
+      let foundNextShift = false;
+      let nextPositionName: string | null = null;
+      let nextTimeSlotKey: string | null = null;
 
-  const getMinutesUntilNextShift = useCallback(() => {
-    const now = new Date();
-    let closestShiftTimeInMinutes: number | null = null;
-    let foundNextShift = false;
-    let nextPositionName: string | null = null;
-    let nextTimeSlotKey: string | null = null;
+      collectedZuweisungen.forEach((zuweisung) => {
+        const dayIndex = weekdays.indexOf(zuweisung.tag);
+        const todayIndex = weekdays.indexOf(getDayName(now));
 
-    collectedZuweisungen.forEach((zuweisung) => {
-      const dayIndex = weekdays.indexOf(zuweisung.tag);
-      const todayIndex = weekdays.indexOf(getDayName(now));
+        let daysUntilShift = dayIndex - todayIndex;
+        if (daysUntilShift < 0) {
+          daysUntilShift += 7;
+        }
 
-      let daysUntilShift = dayIndex - todayIndex;
-      if (daysUntilShift < 0) {
-        daysUntilShift += 7;
-      }
+        if (daysUntilShift === 0) {
+          const [shiftVonHours, shiftVonMinutes] = zuweisung.timeSlot.von
+            .split(":")
+            .map(Number);
+          const shiftStart = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate(),
+            shiftVonHours,
+            shiftVonMinutes,
+          );
+          const timeUntilShift = shiftStart.getTime() - now.getTime();
+          const minutesUntilShift = Math.floor(timeUntilShift / (1000 * 60));
 
-      if (daysUntilShift === 0) {
-        const [shiftVonHours, shiftVonMinutes] = zuweisung.timeSlot.von
-          .split(":")
-          .map(Number);
-        const shiftStart = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-          shiftVonHours,
-          shiftVonMinutes,
-        );
-        const timeUntilShift = shiftStart.getTime() - now.getTime();
-        const minutesUntilShift = Math.floor(timeUntilShift / (1000 * 60));
+          if (minutesUntilShift > 0) {
+            if (
+              closestShiftTimeInMinutes === null ||
+              minutesUntilShift < closestShiftTimeInMinutes
+            ) {
+              closestShiftTimeInMinutes = minutesUntilShift;
+              nextPositionName = zuweisung.position.position;
+              nextTimeSlotKey = zuweisung.timeSlotKey;
+              foundNextShift = true;
+            }
+          }
+        } else if (daysUntilShift > 0) {
+          const [shiftVonHours, shiftVonMinutes] = zuweisung.timeSlot.von
+            .split(":")
+            .map(Number);
+          const shiftStart = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate() + daysUntilShift,
+            shiftVonHours,
+            shiftVonMinutes,
+          );
+          const timeUntilShift = shiftStart.getTime() - now.getTime();
+          const minutesUntilShift = Math.floor(timeUntilShift / (1000 * 60));
 
-        if (minutesUntilShift > 0) {
           if (
             closestShiftTimeInMinutes === null ||
             minutesUntilShift < closestShiftTimeInMinutes
@@ -171,38 +183,16 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
             foundNextShift = true;
           }
         }
-      } else if (daysUntilShift > 0) {
-        const [shiftVonHours, shiftVonMinutes] = zuweisung.timeSlot.von
-          .split(":")
-          .map(Number);
-        const shiftStart = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate() + daysUntilShift,
-          shiftVonHours,
-          shiftVonMinutes,
-        );
-        const timeUntilShift = shiftStart.getTime() - now.getTime();
-        const minutesUntilShift = Math.floor(timeUntilShift / (1000 * 60));
-
-        if (
-          closestShiftTimeInMinutes === null ||
-          minutesUntilShift < closestShiftTimeInMinutes
-        ) {
-          closestShiftTimeInMinutes = minutesUntilShift;
-          nextPositionName = zuweisung.position.position;
-          nextTimeSlotKey = zuweisung.timeSlotKey;
-          foundNextShift = true;
-        }
-      }
-    });
-    return {
-      minutes: closestShiftTimeInMinutes,
-      found: foundNextShift,
-      positionName: nextPositionName,
-      timeSlotKey: nextTimeSlotKey,
-    };
-  }, [collectedZuweisungen]);
+      });
+      return {
+        minutes: closestShiftTimeInMinutes,
+        found: foundNextShift,
+        positionName: nextPositionName,
+        timeSlotKey: nextTimeSlotKey,
+      };
+    },
+    [collectedZuweisungen],
+  );
 
   const openModal = (index: number) => {
     setOpenModalIndex(index);
@@ -294,7 +284,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     [],
   );
 
-  const nextShiftData = getMinutesUntilNextShift();
+  const nextShiftData = useMemo(
+    () => getMinutesUntilNextShift(currentTime),
+    [getMinutesUntilNextShift, currentTime],
+  );
   const minutesUntilNextShift = isTodayInRange ? nextShiftData.minutes : null;
   const foundNextShift = isTodayInRange ? nextShiftData.found : false;
   const nextPositionName = isTodayInRange ? nextShiftData.positionName : null;

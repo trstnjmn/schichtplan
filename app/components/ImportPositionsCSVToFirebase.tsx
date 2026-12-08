@@ -6,7 +6,6 @@ import { positionCollection } from "@/app/lib/firestorePaths";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
-import { parse } from "papaparse";
 import { useI18n } from "@/app/lib/i18n";
 
 interface PositionCSVRow {
@@ -73,6 +72,8 @@ const ImportPositionsCSVToFirebase = () => {
     setUploadError(null);
 
     try {
+      // PapaParse erst beim tatsächlichen Import laden (~20 KB gzip).
+      const { parse } = await import("papaparse");
       const reader = new FileReader();
 
       reader.onload = async (e) => {

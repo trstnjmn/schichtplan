@@ -1,65 +1,78 @@
 # Benutzeranleitung – Schichtplan
 
-Diese Anleitung richtet sich an **Benutzer ohne Admin-Rechte**. Wenn du dich nur die Einsatzübersicht ansehen möchtest, findest du hier alles Wichtige.
+Diese Anleitung richtet sich an **Benutzer ohne Admin-Rechte**. Du brauchst kein Firebase-Konto; du siehst den Plan nach Freigabe durch einen Administrator.
+
+> Als *vorgesehen* markierte Funktionen (Räumungshelfer, Räumungsposition) sind in der aktuellen Version noch nicht umgesetzt.
 
 ---
 
-## 1. Einsatzplan (Startseite)
+## 1. Zugang
 
-Nach dem Öffnen der App siehst du den **Einsatzplan**. Hier werden alle Mitarbeiter mit ihren zugewiesenen Schichten angezeigt – sofern der Schichtplan freigegeben ist.
+Öffne den Freigabe-Link, den du vom Hauptordner/Administrator erhalten hast, und gib bei Bedarf **Zugangscode der Instanz** und **Passwort** ein. Enter bestätigt die Eingabe. Besteht die Instanz nur aus einem Zugangscode, genügt dieser.
 
-### Mitarbeiter-Karten
-
-Jeder Mitarbeiter wird als Karte dargestellt mit:
-
-- **Name**
-- **Team** (farbig markiert)
-- **Verfügbare Schichten** (Tage und Uhrzeiten)
-- **Qualifikationen:** Funk, Räumungshelfer, Ältester (durch Symbole gekennzeichnet)
-- **Zugewiesene Positionen** mit Tag, Uhrzeit und Positionsname
-
-### Mitarbeiter als Favorit markieren
-
-Klicke auf das Stern-Symbol einer Karte, um den Mitarbeiter als Favorit zu setzen. Er erscheint dann ganz oben – nützlich, um schnell die eigene Schicht oder die eines bestimmten Mitarbeiters zu finden.
+> Der Schichtplan muss vom Admin unter **Einstellungen → App aktivieren** freigegeben sein. Andernfalls siehst du eine entsprechende Meldung.
 
 ---
 
-## 2. Filter & Suche
+## 2. Meine Schichten (Startseite)
 
-Oben auf der Seite findest du mehrere Filtermöglichkeiten:
+Die Startseite (`/`) leitet dich auf **Meine Schichten** weiter.
 
-| Filter | Beschreibung |
+### Eigene Person auswählen
+
+Wähle oben über die Namensauswahl deinen Namen aus. Die Auswahl wird in deinem Browser gespeichert und ist beim nächsten Besuch wieder da.
+
+### Was du siehst
+
+- **Team, Sprachsektor und Funk** der ausgewählten Person
+- **Räumungshelfer** *(vorgesehen)* – Qualifikation für Räumungspositionen; wird derzeit nicht angezeigt
+- **Deine aktuelle Schicht** (grün hervorgehoben) und **deine nächste Schicht** (blau, wenn sie in höchstens 60 Minuten beginnt)
+- **Deine Schichten**, nach Tagen gruppiert, mit Position, Uhrzeit und Details
+- **Offene Schichten meines Teams** – Schichten, die noch besetzt werden können; melde dich dafür beim Hauptordner
+- **Meine verfügbaren Zeiten** und **Informationen zu meinem Team** inklusive hinterlegter Links
+
+### Symbole an den Schichten
+
+| Symbol / Hinweis | Bedeutung |
 |---|---|
-| **Suche** | Gib einen Namen ein, um Mitarbeiter zu filtern. |
-| **Team** | Wähle ein Team (z. B. Blau, Rot, Gelb) – es werden nur Mitarbeiter dieses Teams angezeigt. |
-| **Sprache** | Filtere nach der Sprache eines Mitarbeiters. |
-| **Offene Schichten** | Zeigt alle Positionen, die noch nicht besetzt sind. |
-| **Funkpositionen** (nur wenn aktiv) | Zeigt nur Mitarbeiter mit Funk-Qualifikation. |
-| **Räumungshelfer** (nur wenn aktiv) | Zeigt nur Mitarbeiter mit Räumungs-Qualifikation. |
-| **Älteste** (nur wenn aktiv) | Zeigt nur Älteste. |
+| Sessel / **Dauerposition** | Lang andauernde Position (früher „Sitzplatz") |
+| Headset / **Funk** | Funkposition |
+| **Erste / Letzte Schicht** | Erste bzw. letzte Schicht dieser Position am Tag |
+| **Keine Ablöse nötig** | Keine Übergabe erforderlich |
+| **Offenes Ende** | Letzte Schicht des Tages – erst beenden, wenn du die Freigabe bekommst |
+| **Parkausweis** | Parkausweis vorhanden (bei früher Ankunft vor dem Parkausweis-Limit) |
 
 ---
 
-## 3. Übersichtsseiten
+## 3. Menü und Übersichten
 
-Im Menü unter **Übersicht** findest du verschiedene Ansichten:
+In der Navigation findest du **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**; das Menü enthält zusätzlich **Parkausweise**, **Mitarbeiter** und **Einstellungen**. Einige Ansichten sind Admins vorbehalten.
 
-### Schichten
+### Für alle Nutzer (bei Freigabe)
 
-Hier siehst du alle Positionen nach Typ gruppiert (z. B. Parkplatz, Infostand, etc.). Du kannst nach Team, Sprache und offenen/aktuellen Schichten filtern. Jede Position zeigt:
+| Ansicht | Beschreibung |
+|---|---|
+| **Schichtverlauf** (`/uebersicht/zeitstrahl`) | Alle Positionen im zeitlichen Verlauf. Filter für Team, Sprache, Tag, Uhrzeit, offene Schichten und Dauerpositionen. Über die Browser-Druckfunktion kannst du die Ansicht ausdrucken oder als PDF speichern. |
+| **Schichten** (`/uebersicht/schichten`) | Alle Positionen mit Tag, Uhrzeit und zugewiesener Person (oder „Offen"), filterbar nach Team, Sprache, Uhrzeit und Dauerpositionen. |
+| **Statistik** (`/uebersicht/statistik`) | Kennzahlen zu Mitarbeitern, Positionen, Schichten und Verteilung. |
+| **Räumungshelfer** (`/uebersicht/raeumungshelfer`, vorgesehen) | Soll Positionen mit Räumungsanforderung und zugewiesene Helfer zeigen; derzeit nicht verfügbar. |
 
-- Positionsname und Team
-- Tag und Uhrzeit
-- Zugewiesenen Mitarbeiter (oder "Frei" wenn unbesetzt)
+### Nur für Admins
 
-### Parkausweise
-
-Diese Seite zeigt, welche Mitarbeiter einen Parkausweis erhalten oder abgegeben haben. Nützlich für die Koordination vor Ort.
+**Schichtplanung** (`/schichten`), **Mitarbeiter** (`/mitarbeiter`), **Einstellungen** (`/settings`), **Parkausweise** (`/uebersicht/parkausweise`) und die **Gesamtübersicht aller Mitarbeiter** (`/einsatzplan`).
 
 ---
 
-## 4. Hinweise
+## 4. Favoriten
 
-- Der Schichtplan muss vom Admin **freigegeben** sein, damit du ihn sehen kannst.
-- Alle Daten werden **live** synchronisiert – Änderungen sind sofort sichtbar.
-- Bei Fragen wende dich an deinen Administrator.
+In der Gesamtübersicht (`/einsatzplan`, nur für Admins) kannst du eine Person über das **Herz-Symbol** als Favorit markieren. Favoriten erscheinen oben in der Liste und werden im Browser gespeichert (`favoriteMitarbeiterIds`). Für Benutzer ohne Admin-Rechte ist die Gesamtübersicht derzeit nicht zugänglich; die Favoritenfunktion ist daher praktisch nur für Admins nutzbar.
+
+---
+
+## 5. Hinweise
+
+- **Live-Daten:** Alle Änderungen werden sofort synchronisiert; du siehst aktuelle Zuweisungen ohne neu zu laden.
+- **Filter:** Suche und Filter lassen sich über die Filterleiste kombinieren und mit **„Filter zurücksetzen"** leeren.
+- **Keine Zuweisung möglich?** Melde dich bei deinem Hauptordner – die Admin-Anleitung beschreibt, wie Schichten vergeben werden.
+- **Sprache wechseln:** Über das Sprach-Symbol oben rechts kannst du zwischen Deutsch, Englisch und Russisch umschalten.
+- **Hilfe:** Das Fragezeichen oben rechts öffnet Hinweise zur jeweiligen Seite.
