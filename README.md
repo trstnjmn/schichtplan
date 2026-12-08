@@ -99,7 +99,7 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
    ```
    Rollen: `sysadmin` (sieht alles, legt Abteilungen an, lädt Admins/Hauptordner ein), `admin` (eine Abteilung, volle Verwaltung), `hauptordner` (wie Benutzer, darf in `/schichten` nur Schichten zuweisen), `member` (Leser mit Firebase-Konto).
    Das Mitarbeiter-Passwort wird nur als SHA-256-Hash gespeichert (`appPasswordHash`); das Feld `appPassword` ist veraltet.
-5. **Sicherheitsregeln:** Den Inhalt von [`firestore.rules`](./firestore.rules) in die Firebase Console kopieren (Firestore > Regeln) und veröffentlichen.
+5. **Sicherheitsregeln:** Den Inhalt von [`firestore.rules`](./firestore.rules) in die Firebase Console kopieren (Firestore > Regeln) und veröffentlichen. **Nach jeder Änderung der Regeln erneut veröffentlichen** – solange die alten Regeln aktiv sind, erhält der Hauptordner `Missing or insufficient permissions` (auch bei Schichtzuweisungen). Mit Firebase CLI: `firebase deploy --only firestore:rules --project <projekt-id>`.
 6. **Ersten Sysadmin anlegen (bootstrap):**
    - In Firestore eine Einladung in der Collection `invites` anlegen; Dokument-ID = geheimer Code (z. B. `bootstrap-...`), Felder:
      `tenantId` = `"sysadmin"`, `role` = `"sysadmin"`, `email` = `<deine E-Mail>`, `createdBy` = `"bootstrap"`, `createdAt` = Zeitstempel.
@@ -108,7 +108,7 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
    - Dort können weitere Abteilungen und Admins angelegt werden. Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Abteilung kopiert werden.
 7. **Mitarbeiter-Zugang:** Die Admins teilen pro Abteilung einen Freigabe-Link mit `?tenant=<tenantId>` (und ggf. `?password=...`). Ohne Firebase-Konto geben Besucher Zugangscode und Passwort ein; Enter bestätigt die Eingabe.
 
-> **Sicherheitshinweis:** Der `tenantId` fungiert als Zugangscode. Die Sammlungen `mitarbeiter`, `position` und `team` sind derzeit laut `firestore.rules` auch ohne Firebase-Konto lesbar; das Passwort-Gate in der App ist rein clientseitig. Schreibzugriff haben Admins/Sysadmins sowie Hauptordner – letztere nur für das Feld `assignments` von Positionen. Hauptordner dürfen die Einstellungen lesen (sie brauchen aktive Tage und Sprachen); dadurch ist für sie auch das dort gespeicherte Passwort lesbar. Gäste sollten künftig auf Firebase-Accounts (Rolle `member`) und serverseitig geprüfte Leserechte umgestellt werden.
+> **Sicherheitshinweis:** Der `tenantId` fungiert als Zugangscode. Die Sammlungen `mitarbeiter`, `position` und `team` sind derzeit laut `firestore.rules` auch ohne Firebase-Konto lesbar; das Passwort-Gate in der App ist rein clientseitig. Schreibzugriff haben Admins/Sysadmins sowie Hauptordner – letztere nur für `assignments` von Positionen, `info`/`links` der Teams und `info`/`links` in den Einstellungen (bzw. `info` im öffentlichen Dokument). Hauptordner dürfen die Einstellungen lesen (sie brauchen aktive Tage und Sprachen); dadurch ist für sie auch das dort gespeicherte Passwort lesbar. Gäste sollten künftig auf Firebase-Accounts (Rolle `member`) und serverseitig geprüfte Leserechte umgestellt werden.
 
 ### Benutzerverwaltung einrichten (Sysadmin)
 
@@ -168,7 +168,8 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 | `/uebersicht/statistik` | Statistik | alle (bei Freigabe) |
 | `/einsatzplan` | Gesamtübersicht aller Mitarbeiter, Favoriten | Admin |
 | `/schichten` | Schichtplanung | Admin (voll) oder Hauptordner (nur Zuweisungen) |
-| `/mitarbeiter` | Mitarbeiterverwaltung | Admin |
+| `/mitarbeiter` | Mitarbeiterverwaltung | Admin (voll) oder Hauptordner (nur lesen) |
+| `/abteilung` | Abteilungs-Info, Teams, externe Links, Sprung zu Mitarbeitern | Admin/Sysadmin (voll), Hauptordner (nur Infos) |
 | `/settings` | Einstellungen, Import/Export, Backup | Admin |
 | `/uebersicht/parkausweise` | Parkausweise | Admin |
 | `/sysadmin` | Abteilung- und Admin-Verwaltung | Sysadmin |

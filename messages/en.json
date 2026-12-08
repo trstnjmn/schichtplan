@@ -35,11 +35,18 @@
     "parkingPasses": "Parking Passes",
     "statistics": "Statistics",
     "settings": "Settings",
+    "abteilung": "Department",
     "sysadmin": "System administration",
     "logout": "Sign out",
     "help": "Help",
     "openNav": "Open navigation",
     "closeNav": "Close navigation"
+  },
+  "abteilung": {
+    "info": "Department info",
+    "teams": "Teams",
+    "links": "External links",
+    "toEmployees": "Employee management"
   },
   "login": {
     "user": "User",

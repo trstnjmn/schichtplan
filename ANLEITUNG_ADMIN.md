@@ -13,7 +13,7 @@ Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Adm
 Die Anmeldung läuft über die zentrale Login-Maske mit einem einzigen Formular: Gib deine **E-Mail-Adresse** und dein Passwort ein – die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt. Benutzer ohne Firebase-Konto nutzen stattdessen den **Zugangscode** ihrer Abteilung. Enter bestätigt die Eingabe.
 
 - **„Angemeldet bleiben"** speichert die Session auch nach Schließen des Browsers.
-- Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.
+- Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Abteilung**, **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.
 - Sysadmins sehen zusätzlich **Systemverwaltung**. Solange kein Tenant geöffnet ist, werden keine Abteilung-Navigationselemente angezeigt.
 
 ---
@@ -106,6 +106,8 @@ Klicke auf **„Neue Position hinzufügen"**:
 ---
 
 ## 5. Einstellungen (`/settings`)
+
+Die Seite **Abteilung** (`/abteilung`, nur in der Seitenleiste) bündelt die Team-Verwaltung, die Abteilungs-Info und die externen Links und verlinkt zur Mitarbeiterverwaltung. Hauptordner dürfen dort die Abteilungs-Info, die externen Links sowie Info und Links der Teams bearbeiten; du als Admin hast vollen Zugriff.
 
 ### App-Einstellungen
 
