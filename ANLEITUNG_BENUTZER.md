@@ -10,7 +10,7 @@ Du brauchst kein Konto; du siehst den Plan nach Freigabe durch einen Administrat
 
 ## 1. Zugang
 
-Öffne den Freigabe-Link, den du vom Hauptordner/Administrator erhalten hast, und gib bei Bedarf **Zugangscode der Instanz** und **Passwort** ein. Enter bestätigt die Eingabe. Das Login-Feld erkennt automatisch, ob du eine E-Mail-Adresse (Firebase-Konto, z. B. Hauptordner oder Admin) oder einen Zugangscode eingibst – du musst nichts auswählen.
+Öffne den Freigabe-Link, den du vom Hauptordner/Administrator erhalten hast, und gib bei Bedarf **Zugangscode der Abteilung** und **Passwort** ein. Enter bestätigt die Eingabe. Das Login-Feld erkennt automatisch, ob du eine E-Mail-Adresse (Firebase-Konto, z. B. Hauptordner oder Admin) oder einen Zugangscode eingibst – du musst nichts auswählen.
 
 > Der Schichtplan muss vom Admin unter **Einstellungen → App aktivieren** freigegeben sein. Andernfalls siehst du eine entsprechende Meldung.
 
@@ -31,6 +31,7 @@ Wähle oben über die Namensauswahl deinen Namen aus. Die Auswahl wird in deinem
 - **Deine Schichten**, nach Tagen gruppiert, mit Position, Uhrzeit und Details
 - **Offene Schichten meines Teams** – Schichten, die noch besetzt werden können; melde dich dafür beim Hauptordner
 - **Meine verfügbaren Zeiten** und **Informationen zu meinem Team** inklusive hinterlegter Links
+- Ausklappbare **Info-Cards** mit Texten des Admins: eine für dein Team und eine („Information zu meiner Abteilung") für die gesamte Abteilung. Sie erscheinen nur, wenn der Admin einen Text hinterlegt hat.
 
 ### Symbole an den Schichten
 

@@ -13,7 +13,9 @@ import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
 import { useTime } from "@/app/lib/useTime";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
+import { getOffeneSchichten } from "@/app/lib/offeneSchichten";
 import RichTextContent from "@/app/components/RichTextContent";
+import { hasRichTextContent } from "@/app/lib/richText";
 import MitarbeiterDropdown from "@/app/components/MitarbeiterDropdown";
 import OnboardingHint from "@/app/components/OnboardingHint";
 import MeineSchichtenBadges from "@/app/components/MeineSchichtenBadges";
@@ -33,8 +35,14 @@ interface Zuweisung {
 }
 
 export default function MeineSchichten() {
-  const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
-    useData();
+  const {
+    mitarbeiterListe,
+    positionenListe,
+    teams,
+    settings,
+    instanceInfo,
+    dataLoaded,
+  } = useData();
   const { t } = useI18n();
   const currentTime = useTime();
   const { isAdmin } = useTenant();
@@ -112,6 +120,14 @@ export default function MeineSchichten() {
   );
 
   const employeeTeam = teams.find((t) => t.team === selectedMitarbeiter?.team);
+
+  // Die Card ist nur offen, wenn es tatsächlich offene Schichten gibt.
+  const hasOpenTeamShifts = useMemo(
+    () =>
+      getOffeneSchichten(positionenListe, selectedMitarbeiter?.team || "")
+        .length > 0,
+    [positionenListe, selectedMitarbeiter?.team],
+  );
 
   const zuweisungen = useMemo<Zuweisung[]>(() => {
     if (!selectedMitarbeiter?.mitarbeiterId) return [];
@@ -788,12 +804,19 @@ export default function MeineSchichten() {
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <div className="card">
-                    <div className="card-header">
+                  <details
+                    className="card bg-base-100 shadow-xl p-4 group"
+                    open
+                  >
+                    <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
                       <h2 className="card-title">{t("myShifts.teamInfo")}</h2>
-                    </div>
+                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                        ›
+                      </span>
+                    </summary>
 
-                    <div className="card-body flex flex-col gap-2">
+                    <div className="card-body flex flex-col gap-2 p-0">
+                      <div className="divider my-0"></div>
                       <p>
                         <span className="font-semibold">
                           {t("myShifts.team")}{" "}
@@ -824,17 +847,80 @@ export default function MeineSchichten() {
                           </div>
                         </div>
                       )}
+                      {employeeTeam &&
+                        hasRichTextContent(employeeTeam.info) && (
+                          <div>
+                            <div className="divider my-0"></div>
+                            <RichTextContent
+                              content={employeeTeam.info || ""}
+                            />
+                          </div>
+                        )}
                     </div>
-                  </div>
+                  </details>
 
-                  <div className="card">
-                    <div className="card-header">
+                  <details
+                    className="card bg-base-100 shadow-xl p-4 group"
+                    open={hasOpenTeamShifts}
+                  >
+                    <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
+                      <h2 className="card-title">
+                        {t("myShifts.openTeamShifts")}
+                      </h2>
+                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                        ›
+                      </span>
+                    </summary>
+                    <div className="card-body p-0">
+                      <div className="divider my-0"></div>
+                      <p>
+                        <span className="font-semibold">
+                          {t("tooltip.info") + " "}
+                        </span>
+                        {t("myShifts.infoTakeOver")}
+                      </p>
+                      <OffeneSchichtenKarten
+                        positionenListe={positionenListe}
+                        team={selectedMitarbeiter.team || ""}
+                      />
+                    </div>
+                  </details>
+
+                  {hasRichTextContent(instanceInfo) && (
+                    <details
+                      className="card bg-base-100 shadow-xl p-4 group"
+                      open
+                    >
+                      <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
+                        <h2 className="card-title">
+                          {t("myShifts.instanceInfo")}
+                        </h2>
+                        <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                          ›
+                        </span>
+                      </summary>
+                      <div className="card-body p-0">
+                        <div className="divider my-0"></div>
+                        <RichTextContent content={instanceInfo} />
+                      </div>
+                    </details>
+                  )}
+
+                  <details
+                    className="card bg-base-100 shadow-xl p-4 group"
+                    open
+                  >
+                    <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
                       <h2 className="card-title">
                         {t("myShifts.availableTimes")}
                       </h2>
-                    </div>
+                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                        ›
+                      </span>
+                    </summary>
 
-                    <div className="card-body flex flex-col gap-2">
+                    <div className="card-body flex flex-col gap-2 p-0">
+                      <div className="divider my-0"></div>
                       {selectedMitarbeiter.verfuegbareSchichten?.length > 0 ? (
                         <div className="flex flex-col gap-1">
                           {selectedMitarbeiter.verfuegbareSchichten.map(
@@ -868,27 +954,7 @@ export default function MeineSchichten() {
                         </p>
                       )}
                     </div>
-                  </div>
-
-                  <div className="card">
-                    <div className="card-header">
-                      <h2 className="card-title">
-                        {t("myShifts.openTeamShifts")}
-                      </h2>
-                    </div>
-                    <div className="card-body">
-                      <p>
-                        <span className="font-semibold">
-                          {t("tooltip.info") + " "}
-                        </span>
-                        {t("myShifts.infoTakeOver")}
-                      </p>
-                      <OffeneSchichtenKarten
-                        positionenListe={positionenListe}
-                        team={selectedMitarbeiter.team || ""}
-                      />
-                    </div>
-                  </div>
+                  </details>
                 </div>
               </div>
             </div>

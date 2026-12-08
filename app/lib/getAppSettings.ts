@@ -36,6 +36,7 @@ export default function getAppSettings(
           ),
           startDate: data.startDate || "",
           endDate: data.endDate || "",
+          info: data.info || "",
           appPasswordHash: data.appPasswordHash || "",
           appPassword: data.appPassword || "",
         };
