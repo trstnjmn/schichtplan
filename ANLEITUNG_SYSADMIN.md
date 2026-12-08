@@ -8,7 +8,7 @@ Diese Anleitung richtet sich an **Systemadministratoren (Sysadmins)**. Ein Sysad
 
 ## 1. Anmelden
 
-Melde dich in der zentralen Login-Maske über den Tab **Admin** mit E-Mail und Passwort an (alternativ über das Anmelde-Symbol unten in der Navigation, `/?admin=1`). Enter bestätigt die Eingabe.
+Melde dich in der zentralen Login-Maske mit deiner **E-Mail-Adresse** und deinem Passwort an. Die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt; als Sysadmin wirst du anschließend direkt zum Dashboard weitergeleitet. Enter bestätigt die Eingabe.
 
 Als Sysadmin ohne geöffnete Instanz wirst du automatisch auf **`/sysadmin`** weitergeleitet. In der Navigation siehst du **Systemverwaltung**; die Instanz-Navigation erscheint erst, wenn du eine Instanz geöffnet hast. Über den Link **Systemverwaltung** kommst du jederzeit zurück.
 

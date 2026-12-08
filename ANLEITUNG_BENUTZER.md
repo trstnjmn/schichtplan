@@ -10,7 +10,7 @@ Diese Anleitung richtet sich an **Benutzer ohne Admin-Rechte**. Du brauchst kein
 
 ## 1. Zugang
 
-Öffne den Freigabe-Link, den du vom Hauptordner/Administrator erhalten hast, und gib bei Bedarf **Zugangscode der Instanz** und **Passwort** ein. Enter bestätigt die Eingabe. Besteht die Instanz nur aus einem Zugangscode, genügt dieser.
+Öffne den Freigabe-Link, den du vom Hauptordner/Administrator erhalten hast, und gib bei Bedarf **Zugangscode der Instanz** und **Passwort** ein. Enter bestätigt die Eingabe. Das Login-Feld erkennt automatisch, ob du eine E-Mail-Adresse (Firebase-Konto, z. B. Hauptordner oder Admin) oder einen Zugangscode eingibst – du musst nichts auswählen.
 
 > Der Schichtplan muss vom Admin unter **Einstellungen → App aktivieren** freigegeben sein. Andernfalls siehst du eine entsprechende Meldung.
 

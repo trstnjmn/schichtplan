@@ -104,7 +104,7 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
    - In Firestore eine Einladung in der Collection `invites` anlegen; Dokument-ID = geheimer Code (z. B. `bootstrap-...`), Felder:
      `tenantId` = `"sysadmin"`, `role` = `"sysadmin"`, `email` = `<deine E-Mail>`, `createdBy` = `"bootstrap"`, `createdAt` = Zeitstempel.
    - `/admin-registrieren?code=<code>` öffnen und E-Mail/Passwort eingeben – das Firebase-Konto wird automatisch angelegt.
-   - Danach in der Login-Maske den Tab **Admin** wählen (oder unten in der Navigation das Anmelde-Symbol nutzen). Das Dashboard liegt unter `/sysadmin`.
+   - Danach in der zentralen Login-Maske die E-Mail-Adresse eingeben (das System erkennt automatisch, dass es sich um ein Firebase-Konto handelt). Das Dashboard liegt unter `/sysadmin`.
    - Dort können weitere Instanzen und Admins angelegt werden. Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Instanz kopiert werden.
 7. **Mitarbeiter-Zugang:** Die Admins teilen pro Instanz einen Freigabe-Link mit `?tenant=<tenantId>` (und ggf. `?password=...`). Ohne Firebase-Konto geben Besucher Zugangscode und Passwort ein; Enter bestätigt die Eingabe.
 
