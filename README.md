@@ -11,8 +11,8 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 - **Automatische Zuweisung:** Offene Schichten gleichmäßig verteilen – optional mit Sprachfilter.
 - **Übersichten:**
   - **Meine Schichten** (Startseite) – eigene Schichten, aktuelle/nächste Schicht und offene Schichten des eigenen Teams
-  - **Schichtverlauf** (`/uebersicht/zeitstrahl`) – zeitlicher Verlauf aller Positionen, auch als Druckansicht
-  - **Schichtplanung** (`/schichten`, Admin oder Hauptordner) und **Schichtübersicht** (`/uebersicht/schichten`)
+  - **Schichtverlauf** (`/uebersicht/zeitstrahl`) – zeitlicher Verlauf aller Positionen, auch als Druckansicht; zeigt den aktiven Zeitraum an
+  - **Schichtplanung** (`/schichten`, Admin oder Hauptordner) und **Schichtübersicht** (`/uebersicht/schichten`) – Schichtplanung und Schichtverlauf zeigen den aktiven Zeitraum im Datumsformat der gewählten Sprache
   - **Dauerpositionen** – Filter in Schichtplanung und Schichtübersicht
   - **Räumungshelfer** (Admin, vorgesehen) – Alle Positionen mit Räumungsanforderung; *derzeit noch nicht implementiert*
   - **Parkausweise** (`/uebersicht/parkausweise`, Admin)

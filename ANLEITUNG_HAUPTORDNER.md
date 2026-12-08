@@ -39,6 +39,8 @@ Fehlende Schaltflächen („Neue Position hinzufügen", Stift, Dokument, Müllei
 
 Mit **„Automatisch zuweisen"** kannst du offene Schichten gleichmäßig an verfügbare Mitarbeiter verteilen; optional mit Sprachfilter.
 
+Über der Planung siehst du den **aktiven Zeitraum** aus den Einstellungen (lesend, im Datumsformat der gewählten Sprache).
+
 ### Filter und Ansicht
 
 Die Filterleiste bietet Suche nach Position und Mitarbeiter, Team, Sprachsektor, Tag, Funk, Älteste, Dauerpositionen und offene Schichten. Mit den Steuerelementen kannst du den Zeitstrahl vergrößern/verkleinern und mit **„Jetzt"** zur aktuellen Uhrzeit springen.
