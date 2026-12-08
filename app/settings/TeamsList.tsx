@@ -14,7 +14,12 @@ import { useData } from "@/app/lib/DataProvider";
 import AddTeam from "@/app/components/AddTeam";
 import { useI18n } from "@/app/lib/i18n";
 
-export default function TeamsList() {
+export default function TeamsList({
+  limited = false,
+}: {
+  /** Hauptordner dürfen nur Info und Links der Teams bearbeiten. */
+  limited?: boolean;
+} = {}) {
   const { t } = useI18n();
   const { tenantId } = useTenant();
   // Teams kommen bereits sortiert aus dem zentralen DataProvider.
@@ -41,7 +46,7 @@ export default function TeamsList() {
   };
 
   const handleDelete = async (teamToDelete: TeamType) => {
-    if (!tenantId) return;
+    if (limited || !tenantId) return;
 
     if (teamToDelete?.teamId) {
       if (
@@ -93,9 +98,11 @@ export default function TeamsList() {
   return (
     <div className="bg-base-200">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        <button className="btn btn-primary" onClick={openModal}>
-          {t("teams.addTeam")}
-        </button>
+        {!limited && (
+          <button className="btn btn-primary" onClick={openModal}>
+            {t("teams.addTeam")}
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
@@ -129,17 +136,19 @@ export default function TeamsList() {
                         title={t("teams.editTeam")}
                       ></span>
                     </button>
-                    <button
-                      className="btn btn-text text-error p-1"
-                      aria-label={t("teams.deleteTeam")}
-                      title={t("teams.deleteTeam")}
-                      onClick={() => handleDelete(team)}
-                    >
-                      <span
-                        className="icon-[tabler--trash] size-6"
+                    {!limited && (
+                      <button
+                        className="btn btn-text text-error p-1"
+                        aria-label={t("teams.deleteTeam")}
                         title={t("teams.deleteTeam")}
-                      ></span>
-                    </button>
+                        onClick={() => handleDelete(team)}
+                      >
+                        <span
+                          className="icon-[tabler--trash] size-6"
+                          title={t("teams.deleteTeam")}
+                        ></span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -187,6 +196,7 @@ export default function TeamsList() {
         initialData={editingTeam}
         onTeamAdded={handleTeamAdded}
         onTeamUpdated={handleTeamUpdated}
+        limited={limited}
       />
     </div>
   );

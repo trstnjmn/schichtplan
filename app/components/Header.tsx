@@ -271,7 +271,16 @@ export default function Header() {
               ))}
             </div>
           )}
-          {showTenantNav && isAdmin && (
+          {showTenantNav && (isAdmin || isHauptordner) && (
+            <Link
+              href="/abteilung"
+              className={getLinkClasses("/abteilung")}
+              onClick={closeDrawer}
+            >
+              {t("nav.abteilung")}
+            </Link>
+          )}
+          {showTenantNav && (isAdmin || isHauptordner) && (
             <Link
               href="/mitarbeiter"
               className={getLinkClasses("/mitarbeiter")}

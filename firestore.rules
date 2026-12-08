@@ -66,9 +66,12 @@ service cloud.firestore {
     }
 
     match /tenants/{tenantId}/settings/{settingsId} {
-      // Hauptordner braucht activeDays/Sprachen für die Schichtplanung.
-      allow read: if isAdminOf(tenantId) || isSysAdmin() || isHauptordnerOf(tenantId);
+      // Gäste mit Freigabe-Link brauchen active/appName ohne Firebase-Konto.
+      allow read: if true;
       allow write: if isAdminOf(tenantId) || isSysAdmin();
+      // Hauptordner darf nur Abteilungs-Info und externe Links bearbeiten.
+      allow update: if isHauptordnerOf(tenantId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['info', 'links']);
     }
 
     match /tenants/{tenantId}/position/{docId} {
@@ -77,9 +80,18 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assignments']);
     }
 
+    match /tenants/{tenantId}/team/{docId} {
+      // Hauptordner darf nur Info und Links des Teams ändern.
+      allow update: if isHauptordnerOf(tenantId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['info', 'links']);
+    }
+
     match /tenants/{tenantId}/public/{docId} {
       allow read: if true;
       allow write: if isAdminOf(tenantId) || isSysAdmin();
+      // Spiegel der Abteilungs-Info für /meine-schichten.
+      allow update: if isHauptordnerOf(tenantId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['info']);
     }
 
     match /tenants/{tenantId}/{collection}/{docId} {
