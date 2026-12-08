@@ -1,0 +1,135 @@
+# Systemadministrator-Anleitung – Schichtplan
+
+Diese Anleitung richtet sich an **Systemadministratoren (Sysadmins)**. Ein Sysadmin ist nicht an eine einzelne Instanz gebunden: Er sieht alle Instanzen, legt neue an, bearbeitet und löscht sie und lädt Admins ein. Für die Arbeit **innerhalb** einer Instanz siehe [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md).
+
+> **Rollen:** `sysadmin` (alle Instanzen), `admin` (genau eine Instanz), `member` (Leser mit Firebase-Konto). Ein Admin-Konto entsteht ausschließlich über einen Einladungscode.
+
+---
+
+## 1. Anmelden
+
+Melde dich in der zentralen Login-Maske über den Tab **Admin** mit E-Mail und Passwort an (alternativ über das Anmelde-Symbol unten in der Navigation, `/?admin=1`). Enter bestätigt die Eingabe.
+
+Als Sysadmin ohne geöffnete Instanz wirst du automatisch auf **`/sysadmin`** weitergeleitet. In der Navigation siehst du **Systemverwaltung**; die Instanz-Navigation erscheint erst, wenn du eine Instanz geöffnet hast. Über den Link **Systemverwaltung** kommst du jederzeit zurück.
+
+> Den ersten Sysadmin legst du über eine Bootstrap-Einladung an – das Vorgehen steht in der [`README.md`](./README.md) unter „Ersten Sysadmin anlegen".
+
+---
+
+## 2. Dashboard (`/sysadmin`)
+
+Die Tabelle **Instanzen** listet alle Instanzen mit:
+
+| Spalte | Bedeutung |
+|---|---|
+| **Name** | Anzeigename der Instanz; der Zusatz *inaktiv* bedeutet, dass der Plan nicht freigegeben ist |
+| **ID** | Zugangscode der Instanz (`tenantId`) |
+| **Mitarbeiter / Positionen / Teams** | Aktuelle Anzahl (aktualisiert sich automatisch) |
+| **Admins** | E-Mail-Adressen der Admins dieser Instanz |
+
+Jede Zeile bietet drei Aktionen:
+
+- **Öffnen** – öffnet die Instanz über `/?tenant=<ID>`; dort kannst du wie ein Admin arbeiten (Schichtplanung, Mitarbeiter, Einstellungen).
+- **Bearbeiten** – öffnet den Dialog zur Instanzverwaltung (siehe Abschnitt 4).
+- **Löschen** – löscht die Instanz unwiderruflich (siehe Abschnitt 6).
+
+---
+
+## 3. Neue Instanz anlegen
+
+Im Formular **Neue Instanz anlegen** gibst du einen **Namen** ein und optional die **E-Mail des ersten Admins**.
+
+Beim Anlegen passiert Folgendes:
+
+1. Es wird eine Instanz-ID erzeugt (Kleinbuchstaben, Bindestriche und ein zufälliger Suffix, z. B. `kongress-abc123`).
+2. Die Standard-Einstellungen werden angelegt: Die App ist **aktiv**, der App-Name entspricht dem eingegebenen Namen, das Parkausweis-Limit steht auf `08:30`, es gibt keine Sprachen, Links oder Passwörter.
+3. Falls du eine E-Mail angegeben hast, wird sofort eine Admin-Einladung erzeugt.
+4. Der **Einladungslink wird einmalig angezeigt** und kann über **Kopieren** in die Zwischenablage kopiert werden. Danach ist er nur noch über die Einladungstabelle erreichbar.
+
+---
+
+## 4. Instanz bearbeiten
+
+Der Dialog **Instanz bearbeiten** bietet:
+
+| Feld | Beschreibung |
+|---|---|
+| **Name** | Anzeigename der Instanz (auch im Browser der Benutzer sichtbar) |
+| **Instanz aktiv (Plan freigegeben)** | Nur wenn aktiviert, sehen Benutzer den Schichtplan; Admins sehen ihn immer |
+| **Mitarbeiter-Passwort** | Optional: Neues Passwort setzen (leer lassen = unverändert). Es wird nur als Hash gespeichert. |
+| **Passwort entfernen** | Entfernt den Passwortschutz – die Instanz ist dann ohne Passwort zugänglich |
+| **Admins** | Liste der Admins dieser Instanz; einzelne Admins können über **Löschen** entfernt werden |
+
+Mit **Speichern** werden die Änderungen übernommen. Das Passwort wird im öffentlich lesbaren Dokument `tenants/{ID}/public/access` als Hash hinterlegt – behandle den Freigabe-Link mit Passwort deshalb wie ein Passwort.
+
+---
+
+## 5. Admins einladen und verwalten
+
+### Einladung erstellen
+
+Im Formular **Admin einladen**:
+
+1. Instanz auswählen.
+2. E-Mail-Adresse eingeben.
+3. **Einladung erstellen** klicken.
+
+Der Einladungslink `/admin-registrieren?code=<code>` wird einmalig angezeigt und kann kopiert werden. Jeder Einladungscode ist **einmalig** und an die E-Mail-Adresse gebunden.
+
+### Registrierung
+
+Die eingeladene Person öffnet den Link und:
+
+- gibt E-Mail und Passwort ein (neues Firebase-Konto), **oder**
+- verknüpft die Einladung mit einem bereits bestehenden Firebase-Konto (die E-Mail muss übereinstimmen).
+
+Nach der Registrierung wird sie abgemeldet und zum Admin-Login geschickt. In der Tabelle **Einladungen** siehst du Status **Ausstehend** bzw. **Verwendet**, kannst den Link erneut kopieren oder eine ausstehende Einladung **widerrufen**.
+
+### Admin entfernen
+
+Im Bearbeitungsdialog der Instanz kannst du Admins einzeln entfernen. Beim Löschen einer Instanz werden Sysadmin-Konten grundsätzlich **nicht** mitgelöscht, selbst wenn ihnen die Instanz-ID zugeordnet ist.
+
+---
+
+## 6. Instanz löschen
+
+**Löschen** in der Instanztabelle fragt zuvor zur Bestätigung. Dabei werden unwiderruflich gelöscht:
+
+- alle Mitarbeiter, Positionen, Teams, Einstellungen und öffentlichen Zugangsdaten der Instanz
+- alle Einladungen dieser Instanz
+- alle Admin-Konten (`role: admin`) dieser Instanz
+
+> Vor dem Löschen unbedingt ein Backup erstellen (als Admin der Instanz unter **Einstellungen → Backup erstellen**). Es gibt kein Rückgängigmachen. Sysadmin-Konten bleiben erhalten.
+
+---
+
+## 7. Migration alter Daten
+
+Unter **Werkzeuge → Alte Daten migrieren** (Route `/migration`) kannst du Daten aus der alten Single-Instance-Version in eine Instanz kopieren.
+
+1. Ziel-Instanz eingeben (vorbelegt mit der gerade geöffneten Instanz, falls vorhanden).
+2. **Migration starten** klicken.
+
+Kopiert werden die Root-Collections `mitarbeiter`, `position`, `team` und `settings`. Das Mitarbeiter-Passwort wird als Hash übernommen.
+
+> **Vorsicht:** Die Migration überschreibt vorhandene Dokumente mit gleicher ID im Ziel. Alte Positionsdokumente im `schicht`-Format können beim Einlesen Zuweisungen verlieren. Erstelle vorher ein Backup und prüfe danach die betroffene Instanz. Die Migration ist auch für Admins zugänglich, nicht nur für Sysadmins.
+
+---
+
+## 8. Hinweise
+
+- **Sysadmin-Konten schützen:** Da ein Sysadmin alle Instanzen verwaltet, solltest du Einladungen mit der Rolle `sysadmin` ausschließlich selbst erstellen und geheim halten.
+- **Zugangscode = Instanz-ID:** Wer die ID kennt und kein Passwort gesetzt ist, kann die Daten lesen. Setze bei Bedarf ein Passwort über den Bearbeitungsdialog.
+- **Dev-Modus nie in Produktion:** `NEXT_PUBLIC_DEV_MODE` und `NEXT_PUBLIC_DEV_ACCOUNTS` gehören nicht in die Vercel-Umgebung.
+- **Vorgesehene Funktionen:** Räumungshelfer, Räumungsposition und die Toggles „Räumung aktiv"/„Älteste aktiv" sind in den Anleitungen als *vorgesehen* dokumentiert, aber noch nicht implementiert.
+- **Weitere Dokumentation:** [`README.md`](./README.md), [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md), [`ANLEITUNG_BENUTZER.md`](./ANLEITUNG_BENUTZER.md).
+
+---
+
+## 9. Kurzcheck nach Änderungen
+
+- [ ] Neue Instanz geöffnet und Einstellungen geprüft (Name, aktiver Zeitraum, Passwort)
+- [ ] Einladung an den Admin versendet und Registrierung getestet
+- [ ] Freigabe-Link mit dem richtigen Zugangscode geteilt
+- [ ] Nach Massenänderungen oder Migration ein Backup erstellt
+- [ ] Bei Löschung einer Instanz zuvor gesichert

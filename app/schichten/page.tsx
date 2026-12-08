@@ -56,6 +56,37 @@ const formatTime = (minutes: number): string => {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 };
 
+// Vergleicht Zuweisungen ohne teures JSON.stringify über die gesamte Map.
+const assignmentsEqual = (
+  a: Record<string, Record<string, AssignmentDetails>>,
+  b: Record<string, Record<string, AssignmentDetails>>,
+): boolean => {
+  const aPositions = Object.keys(a);
+  const bPositions = Object.keys(b);
+  if (aPositions.length !== bPositions.length) return false;
+  for (const positionId of aPositions) {
+    const aSlots = a[positionId];
+    const bSlots = b[positionId];
+    if (!bSlots) return false;
+    const aKeys = Object.keys(aSlots);
+    const bKeys = Object.keys(bSlots);
+    if (aKeys.length !== bKeys.length) return false;
+    for (const key of aKeys) {
+      const da = aSlots[key];
+      const db = bSlots[key];
+      if (
+        !db ||
+        da.mitarbeiterId !== db.mitarbeiterId ||
+        Boolean(da.parkausweisAbgegeben) !== Boolean(db.parkausweisAbgegeben) ||
+        Boolean(da.parkausweisErhalten) !== Boolean(db.parkausweisErhalten)
+      ) {
+        return false;
+      }
+    }
+  }
+  return true;
+};
+
 const hexToRgba = (hex: string, alpha: number): string => {
   let h = (hex || "").replace("#", "");
   if (h.length === 3)
@@ -200,11 +231,9 @@ export default function ZuweisungsSeite() {
         }
       }
     });
-    setAssignments((prev) => {
-      if (JSON.stringify(prev) === JSON.stringify(initialAssignments))
-        return prev;
-      return initialAssignments;
-    });
+    setAssignments((prev) =>
+      assignmentsEqual(prev, initialAssignments) ? prev : initialAssignments,
+    );
   }, [positionenFromContext]);
 
   const mitarbeiterSchichtenProTag = useMemo(() => {
@@ -356,6 +385,85 @@ export default function ZuweisungsSeite() {
     return ticks;
   }, [range]);
 
+  // Vorberechnete Indizes: Die Verfügbarkeitsprüfung war zuvor eine verschachtelte
+  // Schleife über Mitarbeiter × Positionen × Assignments und lief bei jedem
+  // Tastendruck im Popover erneut. Jetzt genügen Map-Lookups.
+  const availabilityIndex = useMemo(() => {
+    const positionSlots = new Map<string, Map<string, TimeSlot[]>>();
+    positionen.forEach((pos) => {
+      if (!pos.positionsId) return;
+      const byDay = new Map<string, TimeSlot[]>();
+      pos.tags?.forEach((tag) => {
+        if (tag.timeSlots?.length) byDay.set(tag.tag, tag.timeSlots);
+      });
+      positionSlots.set(pos.positionsId, byDay);
+    });
+
+    const availabilityByEmployee = new Map<
+      string,
+      Map<string, { start: number; end: number }[]>
+    >();
+    mitarbeiterListe.forEach((m) => {
+      if (!m.mitarbeiterId) return;
+      const byDay = new Map<string, { start: number; end: number }[]>();
+      m.verfuegbareSchichten?.forEach((v) => {
+        if (!v.tag) return;
+        byDay.set(
+          v.tag,
+          (v.timeSlots || []).map((ts) => ({
+            start: parseTime(ts.von),
+            end: parseTime(ts.bis),
+          })),
+        );
+      });
+      availabilityByEmployee.set(m.mitarbeiterId, byDay);
+    });
+
+    const assignedSlots = new Map<
+      string,
+      { positionId: string; day: string; start: number; end: number }[]
+    >();
+    positionen.forEach((pos) => {
+      if (!pos.positionsId) return;
+      const byDay = positionSlots.get(pos.positionsId);
+      const currentAssignments =
+        assignments[pos.positionsId] || pos.assignments || {};
+      Object.entries(currentAssignments).forEach(([key, details]) => {
+        if (!details?.mitarbeiterId) return;
+        const [day, indexStr] = key.split("-");
+        const slot = byDay?.get(day)?.[parseInt(indexStr, 10)];
+        if (!slot) return;
+        const list = assignedSlots.get(details.mitarbeiterId) || [];
+        list.push({
+          positionId: pos.positionsId!,
+          day,
+          start: parseTime(slot.von),
+          end: parseTime(slot.bis),
+        });
+        assignedSlots.set(details.mitarbeiterId, list);
+      });
+    });
+
+    return { availabilityByEmployee, assignedSlots };
+  }, [positionen, assignments, mitarbeiterListe]);
+
+  // Cache pro Slot: Filter-, Such- und Minuten-Tick-Render greifen auf das
+  // bereits berechnete Ergebnis zurück.
+  const availabilityCacheRef = useRef<{
+    index: typeof availabilityIndex;
+    map: Map<string, AvailableMitarbeiterEntry[]>;
+  } | null>(null);
+  if (
+    !availabilityCacheRef.current ||
+    availabilityCacheRef.current.index !== availabilityIndex
+  ) {
+    availabilityCacheRef.current = {
+      index: availabilityIndex,
+      map: new Map<string, AvailableMitarbeiterEntry[]>(),
+    };
+  }
+  const availabilityCache = availabilityCacheRef.current.map;
+
   const computeAvailableMitarbeiter = useCallback(
     (
       position: Position,
@@ -363,130 +471,59 @@ export default function ZuweisungsSeite() {
       ts: TimeSlot,
     ): AvailableMitarbeiterEntry[] => {
       if (!position.tags || !position.positionsId) return [];
+      const cacheKey = `${position.positionsId}|${currentDay}|${ts.von}-${ts.bis}`;
+      const cached = availabilityCache.get(cacheKey);
+      if (cached) return cached;
 
-      const filtered = mitarbeiterListe.filter((mitarbeiter) => {
-        const matchesCriteria =
-          (!position.team || mitarbeiter.team === position.team) &&
-          (!position.funk || mitarbeiter.funk);
+      const start = parseTime(ts.von);
+      const end = parseTime(ts.bis);
+      const result: AvailableMitarbeiterEntry[] = [];
 
-        if (!matchesCriteria) return false;
+      mitarbeiterListe.forEach((mitarbeiter) => {
+        if (!mitarbeiter.mitarbeiterId) return;
+        if (position.team && mitarbeiter.team !== position.team) return;
+        if (position.funk && !mitarbeiter.funk) return;
 
-        const mitarbeiterAvailabilityForDay =
-          mitarbeiter.verfuegbareSchichten?.find(
-            (verfuegbarkeit) => verfuegbarkeit.tag === currentDay,
-          );
-
-        const isTimeSlotAvailable =
-          mitarbeiterAvailabilityForDay?.timeSlots?.some(
-            (mitarbeiterTimeSlot) => {
-              const positionStartMinutes =
-                parseInt(ts.von.split(":")[0]) * 60 +
-                parseInt(ts.von.split(":")[1]);
-              const positionEndMinutes =
-                parseInt(ts.bis.split(":")[0]) * 60 +
-                parseInt(ts.bis.split(":")[1]);
-              const mitarbeiterStartMinutes =
-                parseInt(mitarbeiterTimeSlot.von.split(":")[0]) * 60 +
-                parseInt(mitarbeiterTimeSlot.von.split(":")[1]);
-              const mitarbeiterEndMinutes =
-                parseInt(mitarbeiterTimeSlot.bis.split(":")[0]) * 60 +
-                parseInt(mitarbeiterTimeSlot.bis.split(":")[1]);
-
-              return (
-                positionStartMinutes >= mitarbeiterStartMinutes &&
-                positionEndMinutes <= mitarbeiterEndMinutes
-              );
-            },
-          );
-
-        if (!isTimeSlotAvailable) return false;
+        const availability = availabilityIndex.availabilityByEmployee
+          .get(mitarbeiter.mitarbeiterId)
+          ?.get(currentDay);
+        if (
+          !availability?.some((slot) => slot.start <= start && end <= slot.end)
+        ) {
+          return;
+        }
 
         let hasOverlap = false;
-        const currentAssignments = assignmentsRef.current;
-        positionen.forEach((p) => {
-          if (
-            p.positionsId !== position.positionsId &&
-            p.positionsId &&
-            p.assignments
-          ) {
-            const positionAssignments =
-              currentAssignments[p.positionsId] || p.assignments;
-            Object.entries(positionAssignments).forEach(
-              ([otherTimeSlotKey, assignedDetails]) => {
-                const assignedMitarbeiterId = assignedDetails?.mitarbeiterId;
-                if (
-                  assignedMitarbeiterId === mitarbeiter.mitarbeiterId &&
-                  otherTimeSlotKey.startsWith(currentDay)
-                ) {
-                  const otherAssignedPosition = positionen.find(
-                    (p_) => p_.positionsId === p.positionsId,
-                  );
-                  const otherAssignedTimeSlot =
-                    otherAssignedPosition?.tags?.find(
-                      (t) => t.tag === currentDay,
-                    )?.timeSlots?.[parseInt(otherTimeSlotKey.split("-")[1])];
-
-                  if (otherAssignedTimeSlot) {
-                    const posStartMin =
-                      parseInt(ts.von.split(":")[0]) * 60 +
-                      parseInt(ts.von.split(":")[1]);
-                    const posEndMin =
-                      parseInt(ts.bis.split(":")[0]) * 60 +
-                      parseInt(ts.bis.split(":")[1]);
-                    const otherStartMin =
-                      parseInt(otherAssignedTimeSlot.von.split(":")[0]) * 60 +
-                      parseInt(otherAssignedTimeSlot.von.split(":")[1]);
-                    const otherEndMin =
-                      parseInt(otherAssignedTimeSlot.bis.split(":")[0]) * 60 +
-                      parseInt(otherAssignedTimeSlot.bis.split(":")[1]);
-
-                    if (
-                      otherEndMin > posStartMin &&
-                      otherStartMin < posEndMin
-                    ) {
-                      hasOverlap = true;
-                    }
-                  }
-                }
-              },
-            );
-          }
-        });
-
-        return !hasOverlap;
-      });
-
-      return filtered.map((mitarbeiter) => {
-        const languageMismatch =
-          position.language &&
-          !mitarbeiter.languages?.includes(position.language);
         let assignedShiftsCount = 0;
-        const currentAssignments = assignmentsRef.current;
-        positionen.forEach((pos_) => {
-          if (pos_.assignments && pos_.positionsId) {
-            const posAssignments =
-              currentAssignments[pos_.positionsId] || pos_.assignments;
-            Object.entries(posAssignments).forEach(
-              ([timeSlotKey_, assignedDetails_]) => {
-                const assignedMitarbeiterId_ = assignedDetails_?.mitarbeiterId;
-                if (
-                  assignedMitarbeiterId_ === mitarbeiter.mitarbeiterId &&
-                  timeSlotKey_.startsWith(currentDay)
-                ) {
-                  assignedShiftsCount++;
-                }
-              },
-            );
-          }
-        });
-        return {
+        availabilityIndex.assignedSlots
+          .get(mitarbeiter.mitarbeiterId)
+          ?.forEach((assigned) => {
+            if (assigned.day !== currentDay) return;
+            assignedShiftsCount++;
+            if (
+              assigned.positionId !== position.positionsId &&
+              assigned.end > start &&
+              assigned.start < end
+            ) {
+              hasOverlap = true;
+            }
+          });
+        if (hasOverlap) return;
+
+        result.push({
           mitarbeiter,
-          languageMismatch: !!languageMismatch,
+          languageMismatch: Boolean(
+            position.language &&
+            !mitarbeiter.languages?.includes(position.language),
+          ),
           assignedShiftsCount,
-        };
+        });
       });
+
+      availabilityCache.set(cacheKey, result);
+      return result;
     },
-    [mitarbeiterListe, positionen],
+    [mitarbeiterListe, availabilityIndex, availabilityCache],
   );
 
   const assignmentsRef = useRef(assignments);
@@ -747,162 +784,161 @@ export default function ZuweisungsSeite() {
 
   const handlePositionUpdated = (updatedPosition: Position) => {
     if (!tenantId) return;
-      setPositionen((prev) => {
-        const oldPosition = prev.find(
-          (p) => p.positionsId === updatedPosition.positionsId,
-        );
-        if (oldPosition) {
-          const propsChanged =
-            oldPosition.team !== updatedPosition.team ||
-            oldPosition.funk !== updatedPosition.funk ||
-            JSON.stringify(oldPosition.tags) !==
-              JSON.stringify(updatedPosition.tags);
+    // Berechnung und Side Effects außerhalb des State-Updaters: React kann
+    // Updater in StrictMode/Concurrent mehrfach aufrufen.
+    const oldPosition = positionen.find(
+      (p) => p.positionsId === updatedPosition.positionsId,
+    );
+    if (oldPosition) {
+      const propsChanged =
+        oldPosition.team !== updatedPosition.team ||
+        oldPosition.funk !== updatedPosition.funk ||
+        JSON.stringify(oldPosition.tags) !==
+          JSON.stringify(updatedPosition.tags);
 
-          if (propsChanged && updatedPosition.positionsId) {
-            const currentAssignments =
-              assignmentsRef.current[updatedPosition.positionsId];
-            if (currentAssignments) {
-              const updatedAssignments: Record<string, AssignmentDetails> = {};
-              const removedEntries: string[] = [];
+      if (propsChanged && updatedPosition.positionsId) {
+        const currentAssignments =
+          assignmentsRef.current[updatedPosition.positionsId];
+        if (currentAssignments) {
+          const updatedAssignments: Record<string, AssignmentDetails> = {};
+          const removedEntries: string[] = [];
 
-              Object.entries(currentAssignments).forEach(
-                ([timeSlotKey, details]) => {
-                  if (!details?.mitarbeiterId) return;
-                  const mitarbeiter = mitarbeiterListe.find(
-                    (m) => m.mitarbeiterId === details.mitarbeiterId,
-                  );
-                  if (!mitarbeiter) {
-                    removedEntries.push(details.mitarbeiterId);
-                    return;
-                  }
+          Object.entries(currentAssignments).forEach(
+            ([timeSlotKey, details]) => {
+              if (!details?.mitarbeiterId) return;
+              const mitarbeiter = mitarbeiterListe.find(
+                (m) => m.mitarbeiterId === details.mitarbeiterId,
+              );
+              if (!mitarbeiter) {
+                removedEntries.push(details.mitarbeiterId);
+                return;
+              }
 
-                  const matchesCriteria =
-                    (!updatedPosition.team ||
-                      mitarbeiter.team === updatedPosition.team) &&
-                    (!updatedPosition.funk || mitarbeiter.funk);
+              const matchesCriteria =
+                (!updatedPosition.team ||
+                  mitarbeiter.team === updatedPosition.team) &&
+                (!updatedPosition.funk || mitarbeiter.funk);
 
-                  if (!matchesCriteria) {
-                    removedEntries.push(mitarbeiter.name);
-                    return;
-                  }
+              if (!matchesCriteria) {
+                removedEntries.push(mitarbeiter.name);
+                return;
+              }
 
-                  const [day] = timeSlotKey.split("-");
-                  const tag = updatedPosition.tags?.find((t) => t.tag === day);
-                  const tsIndex = parseInt(timeSlotKey.split("-")[1]);
-                  const ts = tag?.timeSlots?.[tsIndex];
-                  if (ts) {
-                    const mitarbeiterDay = mitarbeiter.verfuegbareSchichten?.find(
-                      (d) => d.tag === day,
-                    );
-                    const slotStart =
-                      parseInt(ts.von.split(":")[0]) * 60 +
-                      parseInt(ts.von.split(":")[1]);
-                    const slotEnd =
-                      parseInt(ts.bis.split(":")[0]) * 60 +
-                      parseInt(ts.bis.split(":")[1]);
-                    const fitsInAvailability = mitarbeiterDay?.timeSlots?.some(
-                      (avTs) => {
-                        const avStart =
-                          parseInt(avTs.von.split(":")[0]) * 60 +
-                          parseInt(avTs.von.split(":")[1]);
-                        const avEnd =
-                          parseInt(avTs.bis.split(":")[0]) * 60 +
-                          parseInt(avTs.bis.split(":")[1]);
-                        return slotStart >= avStart && slotEnd <= avEnd;
+              const [day] = timeSlotKey.split("-");
+              const tag = updatedPosition.tags?.find((t) => t.tag === day);
+              const tsIndex = parseInt(timeSlotKey.split("-")[1]);
+              const ts = tag?.timeSlots?.[tsIndex];
+              if (ts) {
+                const mitarbeiterDay = mitarbeiter.verfuegbareSchichten?.find(
+                  (d) => d.tag === day,
+                );
+                const slotStart =
+                  parseInt(ts.von.split(":")[0]) * 60 +
+                  parseInt(ts.von.split(":")[1]);
+                const slotEnd =
+                  parseInt(ts.bis.split(":")[0]) * 60 +
+                  parseInt(ts.bis.split(":")[1]);
+                const fitsInAvailability = mitarbeiterDay?.timeSlots?.some(
+                  (avTs) => {
+                    const avStart =
+                      parseInt(avTs.von.split(":")[0]) * 60 +
+                      parseInt(avTs.von.split(":")[1]);
+                    const avEnd =
+                      parseInt(avTs.bis.split(":")[0]) * 60 +
+                      parseInt(avTs.bis.split(":")[1]);
+                    return slotStart >= avStart && slotEnd <= avEnd;
+                  },
+                );
+                if (!fitsInAvailability) {
+                  removedEntries.push(mitarbeiter.name);
+                  return;
+                }
+              }
+              if (ts) {
+                let hasOverlap = false;
+                positionen.forEach((p) => {
+                  if (
+                    p.positionsId !== updatedPosition.positionsId &&
+                    p.positionsId
+                  ) {
+                    const otherAssignments =
+                      assignmentsRef.current[p.positionsId] || {};
+                    Object.entries(otherAssignments).forEach(
+                      ([otherKey, otherDetails]) => {
+                        if (
+                          otherDetails?.mitarbeiterId ===
+                            mitarbeiter.mitarbeiterId &&
+                          otherKey.startsWith(day)
+                        ) {
+                          const otherTag = p.tags?.find((t) => t.tag === day);
+                          const otherTsIndex = parseInt(otherKey.split("-")[1]);
+                          const otherTs = otherTag?.timeSlots?.[otherTsIndex];
+                          if (otherTs) {
+                            const posStart =
+                              parseInt(ts.von.split(":")[0]) * 60 +
+                              parseInt(ts.von.split(":")[1]);
+                            const posEnd =
+                              parseInt(ts.bis.split(":")[0]) * 60 +
+                              parseInt(ts.bis.split(":")[1]);
+                            const otherStart =
+                              parseInt(otherTs.von.split(":")[0]) * 60 +
+                              parseInt(otherTs.von.split(":")[1]);
+                            const otherEnd =
+                              parseInt(otherTs.bis.split(":")[0]) * 60 +
+                              parseInt(otherTs.bis.split(":")[1]);
+                            if (otherEnd > posStart && otherStart < posEnd) {
+                              hasOverlap = true;
+                            }
+                          }
+                        }
                       },
                     );
-                    if (!fitsInAvailability) {
-                      removedEntries.push(mitarbeiter.name);
-                      return;
-                    }
                   }
-                  if (ts) {
-                    let hasOverlap = false;
-                    prev.forEach((p) => {
-                      if (
-                        p.positionsId !== updatedPosition.positionsId &&
-                        p.positionsId
-                      ) {
-                        const otherAssignments =
-                          assignmentsRef.current[p.positionsId] || {};
-                        Object.entries(otherAssignments).forEach(
-                          ([otherKey, otherDetails]) => {
-                            if (
-                              otherDetails?.mitarbeiterId ===
-                                mitarbeiter.mitarbeiterId &&
-                              otherKey.startsWith(day)
-                            ) {
-                              const otherTag = p.tags?.find((t) => t.tag === day);
-                              const otherTsIndex = parseInt(
-                                otherKey.split("-")[1],
-                              );
-                              const otherTs = otherTag?.timeSlots?.[otherTsIndex];
-                              if (otherTs) {
-                                const posStart =
-                                  parseInt(ts.von.split(":")[0]) * 60 +
-                                  parseInt(ts.von.split(":")[1]);
-                                const posEnd =
-                                  parseInt(ts.bis.split(":")[0]) * 60 +
-                                  parseInt(ts.bis.split(":")[1]);
-                                const otherStart =
-                                  parseInt(otherTs.von.split(":")[0]) * 60 +
-                                  parseInt(otherTs.von.split(":")[1]);
-                                const otherEnd =
-                                  parseInt(otherTs.bis.split(":")[0]) * 60 +
-                                  parseInt(otherTs.bis.split(":")[1]);
-                                if (otherEnd > posStart && otherStart < posEnd) {
-                                  hasOverlap = true;
-                                }
-                              }
-                            }
-                          },
-                        );
-                      }
-                    });
+                });
 
-                    if (hasOverlap) {
-                      removedEntries.push(mitarbeiter.name);
-                      return;
-                    }
-                  }
-
-                  updatedAssignments[timeSlotKey] = details;
-                },
-              );
-
-              if (removedEntries.length > 0) {
-                const uniqueRemoved = [...new Set(removedEntries)];
-
-                const positionDocRef = positionDoc(
-                  tenantId,
-                  updatedPosition.positionsId,
-                );
-                updateDoc(positionDocRef, {
-                  assignments: updatedAssignments,
-                }).catch(console.error);
-
-                setAssignments((prevAssignments) => ({
-                  ...prevAssignments,
-                  [updatedPosition.positionsId!]: updatedAssignments,
-                }));
-
-                handleOpenAlertModal(
-                  t("planning.assignmentsRemoved", {
-                    names: uniqueRemoved.join("\n- "),
-                  }),
-                );
+                if (hasOverlap) {
+                  removedEntries.push(mitarbeiter.name);
+                  return;
+                }
               }
-            }
+
+              updatedAssignments[timeSlotKey] = details;
+            },
+          );
+
+          if (removedEntries.length > 0) {
+            const uniqueRemoved = [...new Set(removedEntries)];
+
+            const positionDocRef = positionDoc(
+              tenantId,
+              updatedPosition.positionsId,
+            );
+            updateDoc(positionDocRef, {
+              assignments: updatedAssignments,
+            }).catch(console.error);
+
+            setAssignments((prevAssignments) => ({
+              ...prevAssignments,
+              [updatedPosition.positionsId!]: updatedAssignments,
+            }));
+
+            handleOpenAlertModal(
+              t("planning.assignmentsRemoved", {
+                names: uniqueRemoved.join("\n- "),
+              }),
+            );
           }
         }
+      }
+    }
 
-        // WICHTIG: Das zwingende Return für den State-Updater
-        return prev.map((p) =>
-          p.positionsId === updatedPosition.positionsId ? updatedPosition : p,
-        );
-      });
-      setIsModalOpen(false);
-    };
+    setPositionen((prev) =>
+      prev.map((p) =>
+        p.positionsId === updatedPosition.positionsId ? updatedPosition : p,
+      ),
+    );
+    setIsModalOpen(false);
+  };
 
   const handlePositionAdded = () => {
     setIsModalOpen(false);

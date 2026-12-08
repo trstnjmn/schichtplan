@@ -1,25 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { auth } from "@/app/lib/firebase";
 import React from "react";
+import { useI18n } from "@/app/lib/i18n";
+import { useLogout } from "@/app/lib/useLogout";
 
-export default function LogoutButton() {
-  const router = useRouter();
-
-  const handleLogout = async () => {
-    try {
-      await auth.signOut();
-      router.push("/");
-    } catch (error) {
-      console.error("Fehler beim Ausloggen:", error);
-    }
-  };
+export default function LogoutButton({ onLogout }: { onLogout?: () => void }) {
+  const { t } = useI18n();
+  const logout = useLogout();
 
   return (
     <button
       className="btn btn-secondary btn-circle btn-soft btn-outline"
-      onClick={handleLogout}
+      aria-label={t("nav.logout")}
+      title={t("nav.logout")}
+      onClick={() => {
+        onLogout?.();
+        void logout();
+      }}
     >
       <span className="icon-[tabler--logout] size-8"></span>
     </button>

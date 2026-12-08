@@ -26,9 +26,19 @@ export default function Header() {
   }, [ready]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setScrolled(window.scrollY > 10);
+      });
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -289,20 +299,7 @@ export default function Header() {
           )}
         </div>
         <div className="drawer-footer absolute end-3 bottom-5">
-          {!isAdmin && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-text"
-              onClick={() => {
-                localStorage.removeItem("isAuthenticated");
-                closeDrawer();
-                window.location.href = "/?admin=1";
-              }}
-            >
-              <span className="icon-[tabler--login] size-8"></span>
-            </button>
-          )}
-          {isAdmin && <LogoutButton />}
+          <LogoutButton onLogout={closeDrawer} />
         </div>
       </div>
       {isDrawerOpen && (

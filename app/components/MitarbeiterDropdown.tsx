@@ -25,6 +25,7 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
   );
 
   const filtered = useMemo(() => {
+    if (!isOpen) return [];
     const term = searchTerm.trim().toLowerCase();
     return mitarbeiterListe
       .filter(
@@ -34,7 +35,7 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
           (m.team || "").toLowerCase().includes(term),
       )
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [mitarbeiterListe, searchTerm]);
+  }, [mitarbeiterListe, searchTerm, isOpen]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

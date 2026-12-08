@@ -12,6 +12,7 @@ import MitarbeiterCardUebersicht from "@/app/components/MitarbeiterCardUebersich
 import PositionenGruppe from "@/app/components/PositionenGruppe";
 import Pagination from "@/app/components/Pagination";
 import { useData } from "@/app/lib/DataProvider";
+import { buildAssignmentsIndex } from "@/app/lib/assignmentsIndex";
 import { useTenant } from "@/app/lib/TenantProvider";
 import AdminGate from "@/app/components/AdminGate";
 import { useI18n } from "@/app/lib/i18n";
@@ -25,6 +26,11 @@ export default function Home() {
   const { mitarbeiterListe, positionenListe, teams, settings, dataLoaded } =
     useData();
   const { isAdmin } = useTenant();
+  // Ein Index für alle Karten statt eines O(N·M)-Scans pro Karte.
+  const assignmentsIndex = useMemo(
+    () => buildAssignmentsIndex(positionenListe),
+    [positionenListe],
+  );
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
     useState<string>("");
@@ -293,6 +299,7 @@ export default function Home() {
                     onToggleFavorite={handleToggleFavorite}
                     teams={teams}
                     isAdmin={isAdmin}
+                    assignmentsIndex={assignmentsIndex}
                   />
                 ))}
               </div>
@@ -317,6 +324,7 @@ export default function Home() {
                   onToggleFavorite={handleToggleFavorite}
                   teams={teams}
                   isAdmin={isAdmin}
+                  assignmentsIndex={assignmentsIndex}
                 />
               ))}
               {currentNonFavoritedMitarbeiter.length === 0 &&

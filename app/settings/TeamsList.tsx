@@ -1,59 +1,29 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Teams as TeamType } from "@/app/lib/types";
 import { db } from "@/app/lib/firebase";
-import { onSnapshot, query, writeBatch, where, getDocs } from "firebase/firestore";
+import { query, writeBatch, where, getDocs } from "firebase/firestore";
 import {
   mitarbeiterCollection,
   positionCollection,
-  teamCollection,
   teamDoc,
 } from "@/app/lib/firestorePaths";
 import { useTenant } from "@/app/lib/TenantProvider";
+import { useData } from "@/app/lib/DataProvider";
 import AddTeam from "@/app/components/AddTeam";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function TeamsList() {
   const { t } = useI18n();
   const { tenantId } = useTenant();
-  const [teams, setTeams] = useState<TeamType[]>([]);
-  const [teamsLoading, setTeamsLoading] = useState(true);
+  // Teams kommen bereits sortiert aus dem zentralen DataProvider.
+  const { teams, dataLoaded } = useData();
+  const teamsLoading = !dataLoaded;
   const [editingTeam, setEditingTeam] = useState<TeamType | undefined>(
     undefined,
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  useEffect(() => {
-    if (!tenantId) return;
-    setTeamsLoading(true);
-
-    const q = query(teamCollection(tenantId));
-
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        const fetchedTeams: TeamType[] = snapshot.docs.map((doc) => ({
-          teamId: doc.id,
-          team: doc.data().team || "",
-          links: doc.data().links || [],
-          color: doc.data().color || [],
-        }));
-
-        const sortierteTeams = fetchedTeams.sort((a, b) =>
-          a.team.localeCompare(b.team),
-        );
-        setTeams(sortierteTeams);
-        setTeamsLoading(false);
-      },
-      (_err) => {
-        setTeamsLoading(false);
-        console.error("Fehler beim Laden der Teams: " + _err.message);
-      },
-    );
-
-    return () => unsubscribe();
-  }, [tenantId]);
 
   const openModal = () => {
     setEditingTeam(undefined);

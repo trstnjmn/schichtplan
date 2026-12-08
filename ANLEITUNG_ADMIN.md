@@ -1,156 +1,175 @@
 # Administrator-Anleitung – Schichtplan
 
-Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Admin hast du Zugriff auf alle Verwaltungsfunktionen deiner eigenen Instanz.
+Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Admin verwaltest du die Daten deiner eigenen Instanz: Mitarbeiter, Positionen, Teams und Einstellungen.
 
-> **Mehrere Instanzen:** Jeder Admin hat seine eigenen Teams, Mitarbeiter und Positionen. Ein **Sysadmin** verwaltet unter `/sysadmin` alle Instanzen, legt neue an und verschickt Einladungen. Ein Admin-Konto entsteht ausschließlich über einen Einladungscode (`/admin-registrieren?code=...`). Mitarbeiter ohne Firebase-Konto melden sich mit dem Zugangscode der Instanz und dem von dir gesetzten Passwort an.
+> **Mehrere Instanzen:** Jeder Admin hat seine eigenen Teams, Mitarbeiter und Positionen. Ein **Sysadmin** verwaltet unter `/sysadmin` alle Instanzen, legt neue an und verschickt Einladungen (siehe [Systemadministrator-Anleitung](./ANLEITUNG_SYSADMIN.md)). Ein Admin-Konto entsteht ausschließlich über einen Einladungscode (`/admin-registrieren?code=...`). Mitarbeiter ohne Firebase-Konto melden sich mit dem Zugangscode der Instanz und dem von dir gesetzten Passwort an.
 
----
-
-## 1. Login
-
-Klicke oben rechts auf **Admin Login** und melde dich mit E-Mail und Passwort an. Die Zugangsdaten werden in Firebase Authentication verwaltet.
-
-- **"Angemeldet bleiben"** – speichert die Session auch nach Schließen des Browsers.
-- Nach dem Login siehst du zusätzliche Menüpunkte: **Positionen**, **Mitarbeiter**, **Einstellungen**.
+> **Hinweis zu vorgesehenen Funktionen:** Die als *vorgesehen* markierten Felder, Schalter und Ansichten (Räumungshelfer, Räumungsposition, „Räumung aktiv" / „Älteste aktiv") sind in der aktuellen Version noch nicht im Code umgesetzt.
 
 ---
 
-## 2. Mitarbeiter verwalten (`/mitarbeiter`)
+## 1. Anmelden
+
+Die Anmeldung läuft über die zentrale Login-Maske: Wähle den Tab **Admin** und gib E-Mail und Passwort ein. Alternativ führt das Anmelde-Symbol unten in der Navigation direkt dorthin (`/?admin=1`). Enter bestätigt die Eingabe.
+
+- **„Angemeldet bleiben"** speichert die Session auch nach Schließen des Browsers.
+- Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.
+- Sysadmins sehen zusätzlich **Systemverwaltung**. Solange kein Tenant geöffnet ist, werden keine Instanz-Navigationselemente angezeigt.
+
+---
+
+## 2. Instanzen, Admins und Einladungen (Sysadmin)
+
+Das Dashboard unter **`/sysadmin`** ist nur für Sysadmins erreichbar. Es zeigt alle Instanzen mit Name, Status, Passwort-Schutz sowie Anzahl Mitarbeiter, Positionen, Teams und Admins.
+
+| Aktion | Beschreibung |
+|---|---|
+| **Neue Instanz anlegen** | Name eingeben; optional E-Mail des ersten Admins – dafür wird sofort ein Einladungslink erzeugt. |
+| **Instanz bearbeiten** | Name ändern, Instanz aktivieren/deaktivieren, Mitarbeiter-Passwort setzen oder entfernen. |
+| **Instanz löschen** | Löscht die Instanz unwiderruflich samt Mitarbeitern, Positionen, Teams, Einstellungen und Einladungen. |
+| **Admin einladen** | Für eine ausgewählte Instanz und E-Mail wird ein Einladungslink erzeugt (nur jetzt sichtbar). |
+| **Einladungen** | Zeigt ausstehende und verwendete Einladungen; ausstehende können widerrufen werden. |
+| **Admins entfernen** | Entfernt die Rechte des Firebase-Kontos für diese Instanz. |
+| **Alte Daten migrieren** | `/migration` kopiert die Root-Collections `mitarbeiter`, `position`, `team` und `settings` in die gewählte Instanz; das Passwort wird gehasht übernommen. |
+
+Die eingeladene Person öffnet `/admin-registrieren?code=<code>`, gibt E-Mail/Passwort ein (oder verknüpft ein bestehendes Konto) und wird anschließend zum Admin-Login geschickt. Ein Einladungscode kann nur einmal verwendet werden.
+
+**Rollen:** `sysadmin` (alle Instanzen), `admin` (genau eine Instanz), `member` (Leser mit Firebase-Konto).
+
+---
+
+## 3. Mitarbeiter verwalten (`/mitarbeiter`)
 
 ### Neuen Mitarbeiter anlegen
 
-Klicke auf **"Neuen Mitarbeiter hinzufügen"**. Erfasse folgende Daten:
+Klicke auf **„Neuen Mitarbeiter hinzufügen"**. Folgende Felder stehen zur Verfügung:
 
 | Feld | Beschreibung |
 |---|---|
 | **Name** | Vor- und Nachname |
-| **Team** | Auswahl des Teams (z. B. Blau, Rot, Gelb) |
-| **Verfügbarkeit** | Pro Tag die Uhrzeit-Slots, an denen der Mitarbeiter eingesetzt werden kann (z. B. Mo 08:00–16:00). "Ganztägig" markiert den ganzen Tag als verfügbar. |
+| **Team** | Auswahl des Teams (z. B. Blau, Rot, Gelb) |
+| **Verfügbarkeit** | Über **„Tag hinzufügen ..."** pro Wochentag ein oder mehrere Zeitfenster (z. B. 08:00–16:00) erfassen. Der Wert `ganztägig` kommt nur im TSV-Import/-Export vor. |
 | **Sprachen** | Eine oder mehrere Sprachen, die der Mitarbeiter spricht |
 | **Extraschicht** | Markiert den Mitarbeiter für Zusatzschichten |
-| **Funk** | Besitzt Funkausbildung? |
-| **Räumungshelfer** | Für Räumungspositionen qualifiziert? |
+| **Funkposition** | Besitzt Funkausbildung? |
 | **Ältester** | Ist Ältester? |
-| **Details** | Interne Notizen (z. B. besondere Hinweise) |
+| **Räumungshelfer** *(vorgesehen)* | Für Räumungspositionen qualifiziert? Noch nicht im Formular vorhanden. |
+| **Details** | Interne Notizen (z. B. besondere Hinweise) |
 
-### Mitarbeiter bearbeiten / löschen
+### Bearbeiten, löschen, filtern
 
-- Klicke auf das **Bearbeiten-Symbol** (Stift) neben einem Mitarbeiter, um seine Daten zu ändern.
-- Klicke auf das **Löschen-Symbol** (Mülleimer), um ihn zu entfernen. Beim Löschen werden auch alle Zuweisungen dieser Person in den Positionen entfernt.
-
-### Filter
-
-Du kannst die Mitarbeiterliste nach Team, Sprache, Name und Verfügbarkeit durchsuchen sowie nach Qualifikationen filtern.
+- Der Stift öffnet die Bearbeitung. Wenn sich die Verfügbarkeit ändert, werden betroffene Zuweisungen automatisch entfernt und gemeldet.
+- Der Mülleimer löscht den Mitarbeiter; alle seine Zuweisungen werden ebenfalls entfernt.
+- Die Liste lässt sich nach Name, Team, Sprache, Funk, Ältesten-Status und Verfügbarkeit filtern und als Karten oder Tabelle anzeigen.
 
 ---
 
-## 3. Positionen & Schichten (`/schichten`)
-
-Hier legst du Positionen (z. B. "Eingang Nord", "Parkplatz Ost") an und weist Mitarbeiter zu.
+## 4. Schichtplanung (`/schichten`)
 
 ### Neue Position anlegen
 
-Klicke auf **"Neue Position hinzufügen"**. Erfasse:
+Klicke auf **„Neue Position hinzufügen"**:
 
 | Feld | Beschreibung |
 |---|---|
-| **Position** | Name der Position (z. B. "Infostand") |
+| **Position Name** | Name der Position (z. B. „Infostand") |
 | **Team** | Zu welchem Team gehört die Position |
-| **Sprache** | Erforderliche Sprache für diese Position |
-| **Tags / Schichten** | Wähle Wochentage und definiere pro Tag ein oder mehrere Zeitfenster (z. B. 09:00–13:00, 13:00–17:00) |
+| **Sprachsektor** | Erforderliche Sprache für diese Position |
+| **Tage & Zeitfenster** | Über **„Tag hinzufügen ..."** Wochentage und pro Tag ein oder mehrere Zeitfenster (z. B. 09:00–13:00, 13:00–17:00) festlegen |
 | **Funk** | Benötigt diese Position Funk-Qualifikation? |
-| **Räumungsposition** | Ist dies eine Räumungsposition? |
-| **Ältester** | Nur Älteste können zugewiesen werden? |
-| **Sitzplatz** | Handelt es sich um eine Sitzplatz-Position? |
-| **Wegweiser / Wegweiser URL** | Optionaler Hinweistext und Link |
+| **Ältestenposition** | Nur Älteste können zugewiesen werden? |
+| **Räumungsposition** *(vorgesehen)* | Markiert eine Position mit Räumungsanforderung. Noch nicht vorhanden. |
+| **Dauerposition** | Markiert eine lang andauernde Position (früher „Sitzplatz") |
+| **Offenes Ende** | Letzte Schicht des Tages ohne feste Ablöse |
+| **Wegweiser / Wegweiser-URL** | Optionaler Hinweistext und Link |
 | **Details** | Interne Notizen im Rich-Text-Format |
 
 ### Schichten zuweisen
 
-1. Wähle in der Positionskarte pro Zeitfenster einen verfügbaren Mitarbeiter aus der Dropdown-Liste aus.
-2. Die App zeigt nur Mitarbeiter an, die:
-   - zum gleichen Team gehören (falls bei der Position gesetzt)
-   - die erforderlichen Qualifikationen besitzen
-   - zeitlich verfügbar sind
-   - keine Überschneidungen mit anderen Zuweisungen haben
-   - die erforderliche Sprache können (mit Warnhinweis bei Sprachkonflikt)
-3. Bereits zugewiesene Mitarbeiter werden mit der Anzahl ihrer Schichten an dem Tag angezeigt.
+1. Klicke auf ein Zeitfenster in der Positionskarte. Es öffnet sich ein Popover mit Suchfeld.
+2. Suche einen Namen und wähle die Person aus. „**Nicht zugewiesen**" entfernt die Zuweisung wieder.
+3. Vorgeschlagen werden nur Mitarbeiter, die zum Team passen, die erforderlichen Qualifikationen haben, zeitlich verfügbar sind und keine Überschneidungen haben. Bei Sprachkonflikten erscheint ein Warnhinweis.
 
-### Zufallsverteilung
+### Automatische Zuweisung
 
-Klicke auf **"Zufallszuweisung"**, um offene Schichten automatisch und gleichmäßig an verfügbare Mitarbeiter zu verteilen. Du kannst einen Sprachfilter setzen, damit nur Mitarbeiter mit einer bestimmten Sprache berücksichtigt werden.
+**„Automatisch zuweisen"** verteilt offene Schichten gleichmäßig an verfügbare Mitarbeiter. Optional kann ein Sprachfilter gesetzt werden.
 
-### Position bearbeiten / kopieren / löschen
+### Position bearbeiten, kopieren, löschen
 
-- **Bearbeiten** (Stift) – Ändere die Positionseigenschaften. Bei relevanten Änderungen (Team, Qualifikation) werden betroffene Zuweisungen automatisch entfernt und gemeldet.
-- **Kopieren** (Dokument) – Erstelle eine Kopie der Position (ohne Zuweisungen).
-- **Löschen** (Mülleimer) – Entferne die Position unwiderruflich.
-- **"Alle Mitarbeiter entfernen"** – Löscht alle Zuweisungen dieser Position auf einmal.
+- **Bearbeiten** (Stift): Ändert die Positionseigenschaften. Bei relevanten Änderungen (Team, Qualifikation) werden betroffene Zuweisungen automatisch entfernt und gemeldet.
+- **Kopieren** (Dokument): Erstellt eine Kopie ohne Zuweisungen.
+- **Löschen** (Mülleimer): Entfernt die Position unwiderruflich.
+- Zum Entfernen **aller** Zuweisungen nutze **Einstellungen → Alle Zuweisungen löschen**.
 
 ---
 
-## 4. Einstellungen (`/settings`)
+## 5. Einstellungen (`/settings`)
 
 ### App-Einstellungen
 
 | Einstellung | Beschreibung |
 |---|---|
-| **App-Name** | Name der App, der im Header angezeigt wird |
-| **Sprachen** | Verfügbare Sprachen für Mitarbeiter und Positionen |
-| **Aktiv** | Nur wenn aktiv, sehen Benutzer den Schichtplan. Admins sehen ihn immer. |
-| **Räumung aktiv** | Schaltet die Räumungshelfer-Funktion ein/aus |
-| **Älteste aktiv** | Schaltet die Ältesten-Funktion ein/aus |
-| **Parkausweis-Limit** | Uhrzeit, bis zu der Parkausweise gültig sind |
+| **App Name** | Name der App, der in der Navigation und auf dem Startbildschirm angezeigt wird |
+| **App aktivieren** | Für alle Benutzer sichtbar; Admins sehen den Plan immer |
+| **Parkausweis-Limit:** | Mitarbeiter mit Parkausweis, die vor dieser Uhrzeit eintreffen, erhalten einen Parkausweis |
+| **Zugangs-Passwort** | Passwort für Benutzer ohne Firebase-Konto; es wird nur als Hash gespeichert |
+| **Freigabe-Link** | Link mit Zugangscode (und ggf. Passwort), der Benutzer direkt anmeldet |
+| **Aktiver Zeitraum** / **Aktive Tage** | Nur innerhalb dieses Zeitraums bzw. an diesen Tagen werden aktive Schichten farbig hervorgehoben und der Plan angezeigt |
+| **Sprachen** | Verfügbare Sprachen für Mitarbeiter und Positionen (auch in Filtern und bei der Zuweisung) |
+| **Links** | Externe Links, die in der Navigation für alle Nutzer erscheinen |
+| **Räumung aktiv** *(vorgesehen)* | Schaltet die Räumungshelfer-Funktion ein/aus. Derzeit nicht implementiert. |
+| **Älteste aktiv** *(vorgesehen)* | Schaltet die Ältesten-Funktion ein/aus. Derzeit nicht implementiert. |
 
 ### Teams verwalten
 
-Lege Teams an, vergebe eine Farbe und hinterlege Links (z. B. zu WhatsApp-Gruppen oder Infomaterial). Teams werden in allen Filtern und Ansichten verwendet.
+Lege Teams an, vergebe eine Farbe und hinterlege Links (z. B. zu Gruppen oder Infomaterial). Teams werden in allen Filtern und Ansichten verwendet.
 
-### Import / Export
+### Import / Export (TSV)
+
+Die Dateien sind **tabgetrennt** (`.tsv`; `.csv` wird akzeptiert, aber mit Tab geparst).
 
 | Funktion | Beschreibung |
 |---|---|
-| **Positionen importieren (CSV)** | Lade mehrere Positionen auf einmal aus einer CSV-Datei hoch. |
-| **Positionen exportieren (CSV)** | Lade alle Positionen als CSV herunter. |
-| **Mitarbeiter importieren (CSV)** | Lade mehrere Mitarbeiter auf einmal aus einer CSV-Datei hoch. |
-| **Mitarbeiter exportieren (CSV)** | Lade alle Mitarbeiter als CSV herunter. |
+| **Mitarbeiter per TSV importieren** | Mehrere Mitarbeiter auf einmal hochladen |
+| **Mitarbeiter exportieren** | Alle Mitarbeiter als TSV herunterladen |
+| **Positionen per TSV importieren** | Mehrere Positionen auf einmal hochladen |
+| **Positionen exportieren** | Alle Positionen als TSV herunterladen |
 
 ### Massenlöschungen
 
 | Aktion | Beschreibung |
 |---|---|
 | **Alle Positionen löschen** | Entfernt alle Positionsdokumente unwiderruflich. Vorher exportieren! |
-| **Alle Zuweisungen löschen** | Entfernt alle Mitarbeiter-Zuweisungen. Positionen bleiben erhalten. Optional: Sitzplätze behalten ihre Zuweisungen. |
-| **Alle Mitarbeiter löschen** | Entfernt alle Mitarbeiter-Dokumente und leert alle Zuweisungen. Vorher exportieren! |
+| **Alle Zuweisungen löschen** | Entfernt alle Mitarbeiter-Zuweisungen; Positionen und Mitarbeiter bleiben. Optional: **Dauerpositionen behalten ihre Zuweisungen**. |
+| **Alle Mitarbeiter löschen** | Entfernt alle Mitarbeiter und leert alle Zuweisungen. Vorher exportieren! |
 
 ### Backup & Restore
 
-- **Backup erstellen** – Lädt alle Daten (Mitarbeiter, Positionen, Teams, Einstellungen) als JSON-Datei herunter.
-- **Wiederherstellen** – Lade eine Backup-Datei hoch, um alle Daten zu ersetzen. Die vorhandenen Daten werden überschrieben.
+- **Backup erstellen** lädt alle Daten (Mitarbeiter, Positionen, Teams, Einstellungen) als JSON herunter.
+- **Wiederherstellen** ersetzt alle vorhandenen Daten durch den Inhalt der Backup-Datei.
 
-Nutze Backups regelmäßig, besonders vor Massenlöschungen.
-
----
-
-## 5. Übersichtsseiten (Admin)
-
-### Räumungshelfer (`/uebersicht/raeumungshelfer`)
-
-Zeigt alle Positionen, die als Räumungsposition markiert sind, mit den zugewiesenen Mitarbeitern – nur sichtbar, wenn "Räumung aktiv" eingeschaltet ist.
-
-### Sitzplätze (`/uebersicht/sitzplaetze`)
-
-Listet alle Sitzplatz-Positionen mit den zugewiesenen Mitarbeitern auf. Kann als Tabelle heruntergeladen werden.
-
-### Statistik (`/uebersicht/statistik`)
-
-Zeigt Kennzahlen wie Anzahl Mitarbeiter pro Team, Anzahl Positionen, offene vs. besetzte Schichten, etc.
+Nutze Backups regelmäßig, besonders vor Massenlöschungen und großen Importen.
 
 ---
 
-## 6. Tipps
+## 6. Übersichten
 
-- **Freigabe:** Vergiss nicht, die App in den Einstellungen zu **aktivieren**, damit Benutzer den Plan sehen können.
-- **CSV-Vorlagen:** Exportiere zunächst eine leere Struktur, um das CSV-Format zu sehen, bevor du eigene Daten importierst.
+| Ansicht | Beschreibung |
+|---|---|
+| **Schichtverlauf** (`/uebersicht/zeitstrahl`) | Zeitlicher Verlauf aller Positionen; filterbar nach Team, Sprache, Tag und Dauerpositionen; Druck über den Browser. |
+| **Schichten** (`/uebersicht/schichten`) | Alle Positionen mit Zuweisungen, filterbar nach Team, Sprache, Uhrzeit, offenen Schichten und Dauerpositionen. |
+| **Statistik** (`/uebersicht/statistik`) | Kennzahlen wie Mitarbeiter pro Team, Positionen, offene/besetzte Schichten, Doppelschichten. |
+| **Dauerpositionen** | Kein eigener Menüpunkt; Filter „Dauerpositionen" in `/schichten` und `/uebersicht/schichten`. |
+| **Räumungshelfer** (`/uebersicht/raeumungshelfer`, vorgesehen) | Soll alle Positionen mit Räumungsanforderung und die zugewiesenen Helfer zeigen. Route und Feature existieren derzeit nicht. |
+| **Parkausweise** (`/uebersicht/parkausweise`) | Nur für Admins; Liste der ausgegebenen Parkausweise. |
+| **Gesamtübersicht** (`/einsatzplan`) | Nur für Admins; zeigt alle Mitarbeiter mit Zuweisungen und erlaubt Favoriten-Markierungen. |
+
+---
+
+## 7. Tipps
+
+- **Freigabe:** Aktiviere die App in den Einstellungen (**App aktivieren**), damit Benutzer den Plan sehen können. Admins sehen ihn immer.
+- **TSV-Vorlagen:** Exportiere zuerst die leere Struktur, um das Format zu sehen, bevor du eigene Daten importierst.
 - **Backup vor Änderungen:** Erstelle immer ein Backup, bevor du Massenlöschungen oder große Importe durchführst.
-- **Favoriten:** Auch ohne Login können Benutzer Mitarbeiter als Favoriten markieren (gespeichert im Browser).
+- **Freigabe-Link:** Wer ihn öffnet, wird direkt angemeldet. Wenn ein Passwort im Link steht, ist er wie ein Passwort zu behandeln.
+- **Enter-Taste:** Im zentralen Anmelde-Dialog bestätigt Enter Zugangscode/Passwort bzw. E-Mail/Passwort.
