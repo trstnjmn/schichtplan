@@ -44,7 +44,7 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 | [Tiptap](https://tiptap.dev/) | Rich-Text-Editor |
 | [Iconify (Tabler Icons)](https://iconify.design/) | Icons |
 
-Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über eine PDF-Bibliothek. `next-intl` ist zwar als Dependency gelistet, wird aber nicht verwendet.
+Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über eine PDF-Bibliothek. Für Übersetzungen wird eine eigene i18n mit `messages/*.json` genutzt (kein `next-intl`).
 
 ## Erste Schritte
 
