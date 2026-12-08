@@ -18,24 +18,16 @@ import FilterPanel from "@/app/components/FilterPanel";
 import { FunkIcon, ChairIcon, ExportIcon } from "@/app/components/Icons";
 import OnboardingHint from "@/app/components/OnboardingHint";
 import ActivePeriodBadge from "@/app/components/ActivePeriodBadge";
+import {
+  TimelineGridLines,
+  TimelineHourLabels,
+} from "@/app/components/TimelineAxis";
+import {
+  getTooltipText,
+  ShiftItem,
+  TimelineBar,
+} from "@/app/components/ZeitstrahlTimeline";
 import { useI18n } from "@/app/lib/i18n";
-
-interface ShiftItem {
-  positionsId: string;
-  positionName: string;
-  team: string;
-  language: string;
-  funk: boolean;
-  sitzplatz: boolean;
-  day: string;
-  timeSlotKey: string;
-  von: string;
-  bis: string;
-  vonMin: number;
-  bisMin: number;
-  mitarbeiterId: string;
-  mitarbeiterName: string | null;
-}
 
 interface TooltipState {
   item: ShiftItem;
@@ -47,26 +39,6 @@ const parseTime = (t: string): number => {
   if (!t) return 0;
   const [h, m] = t.split(":").map(Number);
   return (h || 0) * 60 + (m || 0);
-};
-
-const formatTime = (minutes: number): string => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-};
-
-const hexToRgba = (hex: string, alpha: number): string => {
-  let h = (hex || "").replace("#", "");
-  if (h.length === 3)
-    h = h
-      .split("")
-      .map((c) => c + c)
-      .join("");
-  if (h.length !== 6) return `rgba(0, 0, 0, ${alpha})`;
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
 export default function ZeitstrahlPage() {
@@ -521,117 +493,56 @@ export default function ZeitstrahlPage() {
     return () => container.removeEventListener("scroll", handleScroll);
   }, [nowPct, filteredItems, dayFilter, getActiveScrollContainer]);
 
-  const isItemActive = (item: ShiftItem, time: Date): boolean => {
-    if (item.day !== currentDayName) return false;
-    const now = time.getHours() * 60 + time.getMinutes();
-    return now >= item.vonMin && now < item.bisMin;
-  };
-
-  const getTooltipText = (item: ShiftItem): string => {
-    return [
-      item.positionName,
-      `${item.von} - ${item.bis}`,
-      `${t("myShifts.teamLabel")} ${item.team || "-"}`,
-      `${t("myShifts.languageSector")} ${item.language || "-"}`,
-      `${t("myShifts.team")} ${item.mitarbeiterName || t("common.open")}`,
-      item.funk ? t("filter.funk") : null,
-      item.sitzplatz ? t("myShifts.longShift") : null,
-    ]
-      .filter((line) => !!line)
-      .join("\n");
-  };
-
-  const handleBlockClick = (
-    e: React.MouseEvent<HTMLDivElement>,
-    item: ShiftItem,
-  ) => {
-    e.stopPropagation();
-    if (isMobile) {
-      setMobileDetail((prev) =>
-        prev?.positionsId === item.positionsId &&
-        prev?.timeSlotKey === item.timeSlotKey
-          ? null
-          : item,
-      );
-      return;
-    }
-    if (
-      tooltip &&
-      tooltip.item.positionsId === item.positionsId &&
-      tooltip.item.timeSlotKey === item.timeSlotKey
-    ) {
-      setTooltip(null);
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    const tooltipWidth = 240;
-    const centerX = rect.left + rect.width / 2;
-    const clampedX = Math.max(
-      tooltipWidth / 2 + 8,
-      Math.min(centerX, window.innerWidth - tooltipWidth / 2 - 8),
-    );
-    setTooltip({ item, x: clampedX, y: rect.top - 8 });
-  };
-
-  const renderBar = (item: ShiftItem) => {
-    const left = ((item.vonMin - range.startMin) / totalMin) * 100;
-    const width = Math.max(((item.bisMin - item.vonMin) / totalMin) * 100, 1.5);
-    const teamColor = teamColorMap[item.team] || "#000000";
-    const unassigned = !item.mitarbeiterName;
-    const active = isItemActive(item, currentTime);
-    const isFavorite =
-      !!favoriteMitarbeiterId && item.mitarbeiterId === favoriteMitarbeiterId;
-
-    const tooltipText = getTooltipText(item);
-
-    return (
-      <div
-        key={`${item.positionsId}-${item.timeSlotKey}`}
-        className="absolute top-0.5 bottom-0.5 cursor-pointer"
-        style={{ left: `${left}%`, width: `${width}%` }}
-        onClick={(e) => handleBlockClick(e, item)}
-      >
-        <div
-          className={`print-bar h-full mx-1 rounded-md border px-1.5 flex flex-col justify-center overflow-hidden ${
-            unassigned ? "border-dashed" : "border-solid"
-          } ${isFavorite ? "ring-2 ring-amber-400" : ""}`}
-          style={
-            {
-              "--bar-color": unassigned ? "#ef4444" : teamColor,
-              backgroundColor: unassigned
-                ? "rgba(239, 68, 68, 0.12)"
-                : hexToRgba(teamColor, 0.25),
-              borderColor: unassigned ? "#ef4444" : "transparent",
-              borderLeft: `3px solid ${unassigned ? "#ef4444" : teamColor}`,
-              boxShadow: active ? "0 0 0 2px #22c55e" : undefined,
-            } as React.CSSProperties
+  // Aktivierung zentral berechnen: die memoisierten Balken bekommen nur
+  // primitive Strings/Booleans und rendern bei Minuten-Ticks nicht neu.
+  const { activeItemKeys, activeGroupKeys } = useMemo(() => {
+    const itemKeys: string[] = [];
+    const groupKeys = new Set<string>();
+    visibleDays.forEach(({ day, groups }) => {
+      groups.forEach((group) => {
+        group.items.forEach((item) => {
+          if (
+            item.day === currentDayName &&
+            nowMin >= item.vonMin &&
+            nowMin < item.bisMin
+          ) {
+            itemKeys.push(`${item.positionsId}-${item.timeSlotKey}`);
+            groupKeys.add(`${day}-${group.positionName}`);
           }
-          title={tooltipText}
-        >
-          <div className="flex items-center gap-1 min-w-0">
-            {isFavorite && (
-              <span
-                className="icon-[tabler--carambola] size-8 text-primary shrink-0"
-                title="Du"
-              />
-            )}
-            <div className="min-w-0 flex flex-col">
-              <span
-                className={`text-md font-semibold truncate leading-tight ${
-                  unassigned ? "text-error" : ""
-                }`}
-              >
-                {unassigned ? t("common.open") : item.mitarbeiterName}
-              </span>
-              <span className="text-sm opacity-70 truncate leading-tight">
-                {item.von} - {item.bis}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
+        });
+      });
+    });
+    return { activeItemKeys: itemKeys.join("|"), activeGroupKeys: groupKeys };
+  }, [visibleDays, currentDayName, nowMin]);
+
+  const handleBlockClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>, item: ShiftItem) => {
+      e.stopPropagation();
+      if (isMobile) {
+        setMobileDetail((prev) =>
+          prev?.positionsId === item.positionsId &&
+          prev?.timeSlotKey === item.timeSlotKey
+            ? null
+            : item,
+        );
+        return;
+      }
+      const rect = e.currentTarget.getBoundingClientRect();
+      const tooltipWidth = 240;
+      const centerX = rect.left + rect.width / 2;
+      const clampedX = Math.max(
+        tooltipWidth / 2 + 8,
+        Math.min(centerX, window.innerWidth - tooltipWidth / 2 - 8),
+      );
+      setTooltip((prev) =>
+        prev?.item.positionsId === item.positionsId &&
+        prev.item.timeSlotKey === item.timeSlotKey
+          ? null
+          : { item, x: clampedX, y: rect.top - 8 },
+      );
+    },
+    [isMobile],
+  );
 
   if (!dataLoaded) {
     return (
@@ -873,25 +784,17 @@ export default function ZeitstrahlPage() {
                         <div className="flex items-stretch">
                           <div className="w-28 md:w-40 shrink-0 sticky left-0 z-10 bg-base-100 border-r border-base-300"></div>
                           <div className="relative flex-1 h-7 border-b border-base-300">
-                            {hourTicks.map((tick) => (
-                              <div
-                                key={tick}
-                                className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center"
-                                style={{
-                                  left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                                }}
-                              >
-                                <span className="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
-                                  {formatTime(tick)}
-                                </span>
-                                <div className="w-px h-2 bg-base-300"></div>
-                              </div>
-                            ))}
+                            <TimelineHourLabels
+                              hourTicks={hourTicks}
+                              startMin={range.startMin}
+                              totalMin={totalMin}
+                              labelClassName="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap"
+                            />
                           </div>
                         </div>
                         {groups.map((group) => {
-                          const hasActive = group.items.some((item) =>
-                            isItemActive(item, currentTime),
+                          const hasActive = activeGroupKeys.has(
+                            `${day}-${group.positionName}`,
                           );
                           const firstItem = group.items[0];
                           const groupTeam = firstItem?.team || "";
@@ -950,15 +853,11 @@ export default function ZeitstrahlPage() {
                                 )}
                               </div>
                               <div className="relative flex-1 h-12">
-                                {hourTicks.map((tick) => (
-                                  <div
-                                    key={tick}
-                                    className="absolute inset-y-0 w-px bg-base-200/60"
-                                    style={{
-                                      left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                                    }}
-                                  ></div>
-                                ))}
+                                <TimelineGridLines
+                                  hourTicks={hourTicks}
+                                  startMin={range.startMin}
+                                  totalMin={totalMin}
+                                />
                                 {day === currentDayName &&
                                   nowPct >= 0 &&
                                   nowPct <= 100 && (
@@ -968,7 +867,23 @@ export default function ZeitstrahlPage() {
                                       title={t("planning.currentTime")}
                                     ></div>
                                   )}
-                                {group.items.map((item) => renderBar(item))}
+                                {group.items.map((item) => (
+                                  <TimelineBar
+                                    key={`${item.positionsId}-${item.timeSlotKey}`}
+                                    item={item}
+                                    activeItemKeys={activeItemKeys}
+                                    startMin={range.startMin}
+                                    totalMin={totalMin}
+                                    teamColor={
+                                      teamColorMap[item.team] || "#000000"
+                                    }
+                                    favoriteMitarbeiterId={
+                                      favoriteMitarbeiterId
+                                    }
+                                    t={t}
+                                    onBlockClick={handleBlockClick}
+                                  />
+                                ))}
                               </div>
                             </div>
                           );
@@ -1009,7 +924,7 @@ export default function ZeitstrahlPage() {
           }}
         >
           <div className="bg-base-content text-base-100 text-xs rounded-lg shadow-lg px-3 py-2 max-w-[240px] whitespace-pre-line text-left">
-            {getTooltipText(tooltip.item)}
+            {getTooltipText(tooltip.item, t)}
           </div>
         </div>
       )}
