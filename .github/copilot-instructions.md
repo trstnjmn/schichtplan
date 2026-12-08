@@ -1,105 +1,95 @@
 <!-- Copilot / AI agent instructions for the schichtplan repo -->
 # Project-specific guidance for automated coding agents
 
-Be concise and make small, safe edits. This file highlights the repository's architecture, conventions, and important files so an AI agent can be productive immediately.
+Be concise and make small, safe edits. This file highlights the repository's actual architecture, conventions, and important files so an AI agent can be productive immediately. The German `AGENTS.md` in the repo root carries additional project rules.
 
-- Runtime and build
-  - This is a Next.js app (see `package.json`). Use the project scripts: `npm run dev`, `npm run build`, `npm run start`, and `npm run lint`.
-  - Node 18+ is expected. The project uses Next (v15.x), React 19, and TypeScript (strict mode).
+## Runtime and build
 
-- App architecture (big picture)
-  - Uses the Next `app/` router. Entrypoint UI and client gating live in `app/layout.tsx`.
-  - UI components are in `app/components/` and page UIs under feature folders like `app/mitarbeiter/`, `app/schichten/`, `app/settings/`.
-  - Client-side Firebase integration lives in `app/lib/firebase.ts`. Firestore reads use real-time listeners (see `app/lib/getMitarbeiter.ts`).
-  - Data collections used by the app: at least `mitarbeiter`, `team`, and `position` (look for these names in `app/lib/*`).
+- Next.js 16.5.1 (App Router), React 19, Node.js ≥ 22.23.4, npm ≥ 10, TypeScript `strict`.
+- Styling: Tailwind CSS 4 + FlyonUI (`app/globals.css`), Iconify/Tabler icons. There is no daisyUI dependency.
+- Scripts: `npm run dev`, `npm run build`, `npm run start`. Use `npx eslint .` for linting – `npm run lint` still points to the removed `next lint` command.
+- No automated test suite; verify changes in the browser. Read `node_modules/next/dist/docs/01-app/` before changing Next.js APIs or conventions.
 
-- Important conventions and patterns
-  - Files using React hooks or browser APIs are explicit client components via `'use client'` at the top of the file (e.g. `app/mitarbeiter/page.tsx`).
+## App architecture
 
-  - Path alias: `@/` maps to project root (configured in `tsconfig.json`). Use `@/app/...` imports when editing.
-  - Naming is German-heavy (e.g. `mitarbeiter`, `verfuegbareSchichten`, `raeumungsposition`) — preserve these terms to avoid confusion.
-  - Tailwind + daisyUI classes are used throughout. Keep styling class patterns consistent.
+- `app/page.tsx` redirects to `/meine-schichten`. Public (when released): `/meine-schichten`, `/uebersicht/zeitstrahl`, `/uebersicht/schichten`, `/uebersicht/statistik`.
+- Admin-only via `app/components/AdminGate.tsx`: `/einsatzplan`, `/schichten`, `/mitarbeiter`, `/settings`, `/uebersicht/parkausweise`. System: `/sysadmin`, `/migration`, `/admin-registrieren`.
+- `app/components/ClientShell.tsx` owns the guest password gate (tenant code + password hash), the admin login and dev auto-login. `app/layout.tsx` only mounts the shell.
+- `app/lib/TenantProvider.tsx` holds Firebase auth, roles (`sysadmin` / `admin` / `member`) and the tenant override.
+- `app/lib/DataProvider.tsx` owns the central `onSnapshot` listeners for employees, positions, teams and settings. Do not add per-card listeners.
+- UI copy lives in `messages/{de,en,ru}.json` via `app/lib/i18n.tsx` (a custom context; `next-intl` is installed but unused). Add new labels there instead of hardcoding them.
+- Path alias `@/` maps to the project root (`tsconfig.json`).
 
-- Firebase and data flow notes (critical)
-  - Initialization: `app/lib/firebase.ts` uses modular Firebase imports (`@firebase/*`) and initializes the app using `NEXT_PUBLIC_*` env vars. Do not move secrets into client code.
-  - Real-time listeners: functions like `getMitarbeiter` use `onSnapshot` to listen to Firestore updates and adapt documents to the app's TypeScript types. Example: `getMitarbeiter(callback)` maps Firestore docs into `Mitarbeiter` objects (see `app/lib/getMitarbeiter.ts`).
-  - Collections and field shapes:
-  ```typescript
-  // Collection: 'mitarbeiter'
-  interface Mitarbeiter {
-    mitarbeiterId?: string;          // Document ID
-    name: string;                    // Name of the employee
-    extraschicht: boolean;           // Extra shift flag
-    funk: boolean;                   // Radio position flag
-    raeumungsposition: boolean;      // Evacuation helper flag
-    elder: boolean;                  // Elder flag
-    verfuegbareSchichten: Array<{    // Available shifts
-      tag: string;                   // Day (e.g., "Samstag")
-      timeSlots: Array<{
-        von: string;                 // Start time (e.g., "08:00")
-        bis: string;                 // End time (e.g., "12:00")
-      }>;
-      ganztagig?: boolean;          // Full day availability
-    }>;
-    details: string;                 // Additional notes
-    team: string;                    // Team assignment (e.g., "Blau")
-    languages: string[];             // Spoken languages
-  }
+## Firebase and data flow
 
-  // Collection: 'team'
-  interface Team {
-    teamId: string;                  // Document ID
-    team: string;                    // Team name (e.g., "Blau")
-    links: Array<{                   // Related resources
-      title: string;                 // Link description
-      link: string;                  // URL
-    }>;
-  }
+- Initialization: `app/lib/firebase.ts` uses modular Firebase 11 imports and `NEXT_PUBLIC_*` env vars. Never move secrets into client code.
+- All collection references come from `app/lib/firestorePaths.ts`: `tenants/{tenantId}/{mitarbeiter,position,team,settings,public}`, plus global `users` and `invites`. Root-level `mitarbeiter`/`position`/`team`/`settings` are legacy only, used by `/migration`.
+- Adapters in `app/lib/get*.ts` normalize Firestore documents into the types from `app/lib/types.ts`. Note: `DataProvider` currently uses `getPositions.ts`; `getPosition.ts` is the more complete but unused adapter – do not swap blindly.
+- `tenants/{tenantId}/public/access` holds `appPasswordHash` and is publicly readable by design; the guest gate in `ClientShell.tsx` is client-side only. `firestore.rules` is the real security boundary – always check tenant isolation and roles when touching it.
+- Never store plaintext passwords (`appPassword` is deprecated), in URLs, or in logs.
 
-  // Collection: 'position'
-  interface Position {
-    positionsId?: string;           // Document ID
-    position: string;               // Position name
-    tags: Array<{                   // Shift days/times like verfuegbareSchichten
-      tag: string;
-      timeSlots: Array<{von: string; bis: string}>;
-    }>;
-    funk: boolean;                  // Requires radio
-    raeumungsposition: boolean;     // Evacuation position
-    elder: boolean;                 // Requires elder
-    details: string;                // Position details
-    team: string;                   // Assigned team
-    mitarbeiter: string;            // Assigned employee ID
-    wegweiser: string;              // Guide info
-    wegweiserUrl: string;           // Guide URL
-    language: string;               // Required language
-    assignments?: {                 // Shift assignments
-      [timeSlotKey: string]: {
-        mitarbeiterId: string;
-        parkausweisAbgegeben?: boolean;
-        parkausweisErhalten?: boolean;
-      };
-    };
-  }
-  ```
+```typescript
+interface Mitarbeiter {
+  mitarbeiterId?: string;
+  name: string;
+  extraschicht: boolean;
+  funk: boolean;
+  elder: boolean;
+  verfuegbareSchichten: DayWithTimeSlots[];
+  details: string;
+  team: string;
+  languages: string[];
+}
 
-- Auth and routing
-  - The app uses a lightweight client-side password gate in `app/layout.tsx` that stores `isAuthenticated` in `localStorage`. Many pages also check Firebase `auth.onAuthStateChanged` to redirect to `/login` (see `app/mitarbeiter/page.tsx`).
-  - If implementing server-only auth or server components, move secrets to non-`NEXT_PUBLIC_` env vars and adjust the layout gating accordingly.
+interface Position {
+  positionsId?: string;
+  position: string;
+  tags: DayWithTimeSlots[];
+  funk: boolean;
+  elder: boolean;
+  sitzplatz: boolean;       // UI label: "Dauerposition"
+  openEnd?: boolean;
+  details: string;
+  team: string;
+  mitarbeiter: string;
+  wegweiser: string;
+  wegweiserUrl: string;
+  language: string;
+  assignments?: { [timeSlotKey: string]: { mitarbeiterId: string; parkausweisAbgegeben?: boolean; parkausweisErhalten?: boolean } };
+}
 
-- TypeScript and safety
-  - `tsconfig.json` has `strict: true`. Keep explicit types and null/undefined guards when touching logic.
-  - Use existing helper/adaptor patterns (e.g., `adaptMitarbeiterData` in `getMitarbeiter.ts`) to normalize Firestore documents before passing data into components.
+interface Teams { teamId: string; team: string; links: { title: string; link: string }[]; color?: string }
 
-- Quick examples (where to look)
-  - Firebase init: `app/lib/firebase.ts`
-  - Realtime listener + adapter: `app/lib/getMitarbeiter.ts`
-  - Client-password gating and layout: `app/layout.tsx`
-  - Employee administration UI: `app/mitarbeiter/page.tsx` and `app/mitarbeiter/MitarbeiterListe.tsx`
+interface AppSettings {
+  active: boolean;
+  appName: string;
+  languages: string[];
+  links: { title: string; link: string }[];
+  activeDays: string[];
+  startDate?: string;
+  endDate?: string;
+  parkausweisLimit?: string;
+  appPasswordHash?: string;
+  appPassword?: string; // deprecated
+}
+```
 
-- How to make changes safely
-  - Prefer small, focused PRs. Run `npm run dev` locally to verify UI changes.
-  - Keep `.env.local` secrets out of commits. The README documents required `NEXT_PUBLIC_` keys.
-  - Run `npm run lint` before committing. There are no automated tests in the repo—manual verification in the browser is expected.
+## Conventions
 
-If anything in this guidance is unclear or you want more examples (for example, data model samples or common component idioms), say which area to expand and I will iterate. 
+- Keep German domain terms (`Mitarbeiter`, `Position`, `Schicht`, `Dauerposition`, `Freigabe-Link`, `Zugangscode`). `sitzplatz` is shown as `Dauerposition`. Räumungshelfer / `raeumungsposition` and the toggles „Räumung aktiv" / „Älteste aktiv" are planned features, not present in the current code; docs mark them as *vorgesehen*.
+- Use explicit types and null guards (`strict: true`).
+- Keep expensive work in `useMemo`; never put side effects (Firestore writes, modals) inside state updater functions.
+- When features change, update `README.md`, `ANLEITUNG_BENUTZER.md`, `ANLEITUNG_ADMIN.md`, `ANLEITUNG_SYSADMIN.md`, this file and the `messages/*.json` keys together.
+- Keep `.env.local` and dev accounts out of commits and never set dev variables on Vercel.
+
+## Known issues (as of 2026-12-08, not yet fixed)
+
+- `firestore.rules` allows unauthenticated reads of tenant `mitarbeiter`/`position`/`team`; invite documents accept arbitrary roles (sysadmin escalation risk).
+- `matchesPassword()` returns `true` when no hash is stored; the SHA-256 hash is unsalted and publicly readable.
+- `getPositions.ts` loses legacy assignments; `useTime.ts` triggers a full planning re-render every minute; `computeAvailableMitarbeiter` runs in render on `/schichten`.
+
+## Making changes safely
+
+- Prefer small, focused commits and verify in the browser (`npm run dev`).
+- Run `npx eslint .` before committing.
+- If anything here is unclear, say which area to expand.
