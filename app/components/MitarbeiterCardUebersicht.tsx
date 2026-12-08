@@ -14,17 +14,14 @@ import {
 } from "@/app/components/Icons";
 import { HeartIcon, HeartIconOutline } from "@/app/components/Icons";
 import RichTextContent from "@/app/components/RichTextContent";
-import { useTime } from "@/app/lib/useTime";
 import { useData } from "@/app/lib/DataProvider";
 import type {
   AssignmentsIndex,
   EmployeeAssignment,
 } from "@/app/lib/assignmentsIndex";
 
-import {
-  WEEKDAYS_DATE_MAPPING as weekdays,
-  GET_DAY_TO_INDEX,
-} from "@/app/lib/weekdays";
+import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
+import { getDayName, isTimeSlotActive } from "@/app/lib/timeSlotActive";
 
 interface MitarbeiterCardUebersichtProps {
   mitarbeiter: Mitarbeiter;
@@ -35,6 +32,10 @@ interface MitarbeiterCardUebersichtProps {
   isAdmin?: boolean;
   /** Optional vom Parent geteilter Index; sonst wird lokal gebaut. */
   assignmentsIndex?: AssignmentsIndex;
+  /** Nur Favoriten erhalten den laufenden Tick (für „nächste Schicht"). */
+  currentTime?: Date;
+  /** Vorab berechnete aktive Slots als `"key1|key2"` – stabil für React.memo. */
+  activeTimeSlotKeys?: string;
 }
 
 const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
@@ -45,11 +46,12 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   teams,
   isAdmin = false,
   assignmentsIndex,
+  currentTime,
+  activeTimeSlotKeys = "",
 }) => {
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
-  const currentTime = useTime();
   const { settings } = useData();
 
   const isTodayInRange = useMemo(() => {
@@ -61,11 +63,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     return true;
   }, [settings?.startDate, settings?.endDate]);
 
-  const getDayName = (date: Date): string => {
-    const dayIndex = date.getDay();
-    const mappedIndex = GET_DAY_TO_INDEX[dayIndex];
-    return mappedIndex !== undefined ? weekdays[mappedIndex] : "";
-  };
+  const activeSlots = useMemo(
+    () => new Set(activeTimeSlotKeys.split("|").filter(Boolean)),
+    [activeTimeSlotKeys],
+  );
 
   const employeeTeam = teams.find((t) => t.team === mitarbeiter.team);
 
@@ -253,39 +254,21 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   );
 
   const isCurrentTimeSlotActive = useCallback(
-    (zuweisung: { tag: string; timeSlot: TimeSlot }, time: Date): boolean => {
-      const currentDayName = getDayName(time);
-
-      if (zuweisung.tag !== currentDayName) {
-        return false;
-      }
-
-      const currentHours = time.getHours();
-      const currentMinutes = time.getMinutes();
-      const currentTotalMinutes = currentHours * 60 + currentMinutes;
-
-      const [shiftVonHours, shiftVonMinutes] = zuweisung.timeSlot.von
-        .split(":")
-        .map(Number);
-      const [shiftBisHours, shiftBisMinutes] = zuweisung.timeSlot.bis
-        .split(":")
-        .map(Number);
-
-      const shiftStartTotalMinutes = shiftVonHours * 60 + shiftVonMinutes;
-      const shiftEndTotalMinutes = shiftBisHours * 60 + shiftBisMinutes;
-
-      const roundedCurrentMinutes = Math.floor(currentTotalMinutes / 5) * 5;
-
-      return (
-        roundedCurrentMinutes >= shiftStartTotalMinutes &&
-        roundedCurrentMinutes < shiftEndTotalMinutes
-      );
-    },
+    (zuweisung: { tag: string; timeSlot: TimeSlot }, time: Date): boolean =>
+      isTimeSlotActive(zuweisung.tag, zuweisung.timeSlot, time),
     [],
   );
 
   const nextShiftData = useMemo(
-    () => getMinutesUntilNextShift(currentTime),
+    () =>
+      currentTime
+        ? getMinutesUntilNextShift(currentTime)
+        : {
+            minutes: null,
+            found: false,
+            positionName: null,
+            timeSlotKey: null,
+          },
     [getMinutesUntilNextShift, currentTime],
   );
   const minutesUntilNextShift = isTodayInRange ? nextShiftData.minutes : null;
@@ -296,7 +279,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     : null;
 
   const currentActiveShift = useMemo(() => {
-    if (!isTodayInRange) return null;
+    if (!isTodayInRange || !currentTime) return null;
     return collectedZuweisungen.find((zuweisung) =>
       isCurrentTimeSlotActive(zuweisung, currentTime),
     );
@@ -381,10 +364,9 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
               className={`flex flex-col gap-2 ${isFavorite ? "col-span-1" : "col-span-2"}`}
             >
               {collectedZuweisungen.map((zuweisung, index) => {
-                const isActive = isCurrentTimeSlotActive(
-                  zuweisung,
-                  currentTime,
-                );
+                const isActive = currentTime
+                  ? isCurrentTimeSlotActive(zuweisung, currentTime)
+                  : activeSlots.has(zuweisung.timeSlotKey);
                 const isNext =
                   isFavorite &&
                   !isActive &&

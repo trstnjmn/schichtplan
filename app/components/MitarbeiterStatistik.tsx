@@ -208,16 +208,26 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     [mitarbeiterStats.mitarbeiterProTeam, positionStats.positionenProTeam],
   );
 
+  const offeneSchichtenProTeam = useMemo(() => {
+    const offene: { [team: string]: number } = {};
+    allFilterTeams.forEach((team) => {
+      offene[team] = 0;
+    });
+    unassignedFlattenedShifts.forEach((shift) => {
+      if (allFilterTeams.has(shift.team)) {
+        offene[shift.team] = (offene[shift.team] || 0) + 1;
+      }
+    });
+    return offene;
+  }, [allFilterTeams, unassignedFlattenedShifts]);
+
   const mitarbeiterBedarfProTeam = useMemo(() => {
     const bedarf: { [key: string]: number } = {};
-    allFilterTeams.forEach((team) => {
-      const offeneSchichtenInTeam = unassignedFlattenedShifts.filter(
-        (s) => s.team === team,
-      ).length;
-      bedarf[team] = Math.ceil(offeneSchichtenInTeam / bedarfProMitarbeiter);
+    Object.entries(offeneSchichtenProTeam).forEach(([team, anzahl]) => {
+      bedarf[team] = Math.ceil(anzahl / bedarfProMitarbeiter);
     });
     return bedarf;
-  }, [allFilterTeams, unassignedFlattenedShifts, bedarfProMitarbeiter]);
+  }, [offeneSchichtenProTeam, bedarfProMitarbeiter]);
 
   const totalMitarbeiterBedarf = useMemo(() => {
     return Object.values(mitarbeiterBedarfProTeam).reduce(
@@ -242,6 +252,16 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       assignedFlattenedShifts.length / uniqueAssignedMitarbeiterIds.size;
     return Math.round(average * 100) / 100;
   }, [assignedFlattenedShifts.length, uniqueAssignedMitarbeiterIds.size]);
+
+  const mitarbeiterNamen = useMemo(() => {
+    const namen = new Map<string, string>();
+    mitarbeiterListe.forEach((mitarbeiter) => {
+      if (mitarbeiter.mitarbeiterId) {
+        namen.set(mitarbeiter.mitarbeiterId, mitarbeiter.name);
+      }
+    });
+    return namen;
+  }, [mitarbeiterListe]);
 
   const mitarbeiterMitMehrerenSchichtenProTag = useMemo(() => {
     const schichtenProTag: {
@@ -284,17 +304,14 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       if (doppelteTage.length > 0) {
         // Auch bei aktivem Team-/Sprachfilter den Namen aus der vollständigen
         // Liste auflösen: Zugewiesene können einem anderen Team angehören.
-        const mitarbeiter = mitarbeiterListe.find(
-          (m) => m.mitarbeiterId === mitarbeiterId,
-        );
         result.push({
-          name: mitarbeiter?.name || mitarbeiterId,
+          name: mitarbeiterNamen.get(mitarbeiterId) || mitarbeiterId,
           tage: doppelteTage,
         });
       }
     });
     return result.sort((a, b) => a.name.localeCompare(b.name));
-  }, [assignedFlattenedShifts, mitarbeiterListe]);
+  }, [assignedFlattenedShifts, mitarbeiterNamen]);
 
   const shiftsPerWeekday = useMemo(() => {
     const total: { [key: string]: number } = {};
