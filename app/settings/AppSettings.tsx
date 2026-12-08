@@ -6,6 +6,7 @@ import { deleteField, setDoc, getDocs, writeBatch } from "firebase/firestore";
 import { AppSettings as AppSettingsType } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
 import { TrashIcon, EditIcon } from "@/app/components/Icons";
+import ClientTipTap from "@/app/components/ClientTipTap";
 import { WEEKDAYS_DISPLAY as weekdays } from "@/app/lib/weekdays";
 import { useI18n } from "@/app/lib/i18n";
 import { useTenant } from "@/app/lib/TenantProvider";
@@ -32,6 +33,7 @@ function saveSignature(settings: AppSettingsType): string {
     ),
     startDate: settings.startDate,
     endDate: settings.endDate,
+    info: settings.info || "",
   });
 }
 
@@ -138,7 +140,15 @@ export default function AppSettings() {
             ),
             startDate: settings.startDate,
             endDate: settings.endDate,
+            info: settings.info || "",
           },
+          { merge: true },
+        );
+        // Öffentlich lesbar, damit die Info auch auf /meine-schichten
+        // für Nutzer ohne Admin-Zugriff auf die Settings erscheint.
+        await setDoc(
+          publicAccessDoc(tenantId),
+          { info: settings.info || "" },
           { merge: true },
         );
         savedSignatureRef.current = signature;
@@ -732,6 +742,27 @@ export default function AppSettings() {
                 </span>
               )}
             </div>
+          </div>
+        </div>
+
+        <div className="card md:col-span-2 xl:col-span-3">
+          <div className="card-header">
+            <h5 className="card-title">{t("settings.info")}</h5>
+          </div>
+          <div className="card-body">
+            <p className="text-base-content/60">{t("settings.infoDesc")}</p>
+            <ClientTipTap
+              initialContent={settings.info || ""}
+              onContentChange={(content) =>
+                setSettings((prev) =>
+                  prev ? { ...prev, info: content } : prev,
+                )
+              }
+              placeholder={t("settings.infoPlaceholder")}
+            />
+          </div>
+          <div className="card-footer">
+            <div>{getStatusMessage()}</div>
           </div>
         </div>
       </div>

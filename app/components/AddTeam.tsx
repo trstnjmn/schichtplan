@@ -3,14 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { Teams, Link } from "@/app/lib/types";
 import { db } from "@/app/lib/firebase";
-import {
-  addDoc,
-  writeBatch,
-  getDocs,
-  query,
-  where,
-} from "firebase/firestore";
+import { addDoc, writeBatch, getDocs, query, where } from "firebase/firestore";
 import { TrashIcon } from "@/app/components/Icons";
+import ClientTipTap from "@/app/components/ClientTipTap";
 import { useI18n } from "@/app/lib/i18n";
 import { useTenant } from "@/app/lib/TenantProvider";
 import {
@@ -42,12 +37,14 @@ const AddTeam = ({
   const [newLinkTitle, setNewLinkTitle] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
   const [color, setColor] = useState("");
+  const [info, setInfo] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (initialData) {
       setTeamName(initialData.team);
       setColor(initialData.color || "");
+      setInfo(initialData.info || "");
 
       setLinks(
         initialData.links?.map((link) => ({
@@ -59,6 +56,7 @@ const AddTeam = ({
       setTeamName("");
       setLinks([]);
       setColor("");
+      setInfo("");
     }
     setNewLinkTitle("");
     setNewLinkUrl("");
@@ -96,15 +94,17 @@ const AddTeam = ({
     const teamsCollectionRef = teamCollection(tenantId);
 
     try {
-      const teamDataToSave = { team: teamName, links: links, color: color };
+      const teamDataToSave = {
+        team: teamName,
+        links: links,
+        color: color,
+        info: info,
+      };
 
       if (initialData) {
         const batch = writeBatch(db);
 
-        batch.update(
-          teamDoc(tenantId, initialData.teamId),
-          teamDataToSave,
-        );
+        batch.update(teamDoc(tenantId, initialData.teamId), teamDataToSave);
 
         const mitarbeiterCol = mitarbeiterCollection(tenantId);
         const mitarbeiterQuery = query(
@@ -209,6 +209,16 @@ const AddTeam = ({
             </div>
 
             <div>
+              <label className="label-text">{t("teams.infoLabel")}</label>
+              <p className="text-base-content/60 mb-2">{t("teams.infoDesc")}</p>
+              <ClientTipTap
+                initialContent={info}
+                onContentChange={setInfo}
+                placeholder={t("teams.infoPlaceholder")}
+              />
+            </div>
+
+            <div>
               <label className="label-text">
                 {t("teams.importantLinksLabel")}
               </label>
@@ -267,6 +277,8 @@ const AddTeam = ({
                   onClose();
                   setTeamName("");
                   setLinks([]);
+                  setColor("");
+                  setInfo("");
                   setNewLinkTitle("");
                   setNewLinkUrl("");
                 }}

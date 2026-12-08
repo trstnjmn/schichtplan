@@ -56,6 +56,8 @@ export interface Teams {
   team: string;
   links: Link[];
   color?: string;
+  /** Richtext-Info des Teams (HTML), auf /meine-schichten sichtbar. */
+  info?: string;
 }
 
 export interface Link {
@@ -79,6 +81,8 @@ export interface AppSettings {
   activeDays: string[];
   startDate?: string;
   endDate?: string;
+  /** Richtext-Info für die gesamte Abteilung (HTML), auf /meine-schichten sichtbar. */
+  info?: string;
   /** SHA-256-Hash des Mitarbeiter-Passworts (nie im Klartext speichern). */
   appPasswordHash?: string;
   /** @deprecated Nur noch für die Migration alter Daten vorhanden. */

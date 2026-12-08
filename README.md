@@ -20,14 +20,14 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 - **TSV-Import / -Export:** Mitarbeiter und Positionen tabgetrennt importieren und exportieren (Dateiendung `.tsv`; `.csv` wird akzeptiert, aber mit Tab separiert geparst).
 - **Backup & Restore:** Alle Daten (Mitarbeiter, Positionen, Teams, Einstellungen) als JSON sichern und wiederherstellen.
 - **Massenlöschung:** Alle Zuweisungen, Positionen oder Mitarbeiter auf einmal löschen (mit Bestätigung; optional Dauerpositionen ausnehmen).
-- **Teams:** Verwalte Teams mit Name, Farbe und konfigurierbaren Links.
-- **App-Einstellungen:** App-Name, App aktivieren/deaktivieren, Sprachen, aktiver Zeitraum, aktive Tage, externe Links und Zugangs-Passwort mit Freigabe-Link. *Vorgesehen: Schalter „Räumung aktiv" und „Älteste aktiv" – derzeit nicht implementiert.*
+- **Teams:** Verwalte Teams mit Name, Farbe, konfigurierbaren Links und einer Richtext-Info, die auf `/meine-schichten` als ausklappbare Card erscheint.
+- **App-Einstellungen:** App-Name, App aktivieren/deaktivieren, Sprachen, aktiver Zeitraum, aktive Tage, externe Links, Richtext-Info für die gesamte Abteilung und Zugangs-Passwort mit Freigabe-Link. *Vorgesehen: Schalter „Räumung aktiv" und „Älteste aktiv" – derzeit nicht implementiert.*
 - **Firebase Auth:** Admins und Hauptordner melden sich per E-Mail/Passwort an; neue Konten nur per Einladungscode.
-- **Mehrere Instanzen (Tenants):** Jeder Admin bewirtschaftet seine eigenen Teams; alle Daten sind pro Instanz getrennt.
-- **Sysadmin-Dashboard:** Ein Systemadministrator sieht alle Instanzen, legt neue an, bearbeitet/löscht sie und lädt Admins oder Hauptordner per Einladungscode ein.
+- **Mehrere Abteilungen (Tenants):** Jeder Admin bewirtschaftet seine eigenen Teams; alle Daten sind pro Abteilung getrennt.
+- **Sysadmin-Dashboard:** Ein Systemadministrator sieht alle Abteilungen, legt neue an, bearbeitet/löscht sie und lädt Admins oder Hauptordner per Einladungscode ein.
 - **Benutzerverwaltung (Sysadmin):** Unter `/sysadmin/users` alle Firebase-Auth-Konten samt Firestore-Rollen anzeigen, Rollen ändern, Passwörter zurücksetzen und Konten löschen.
 - **Hauptordner-Rolle:** Wie ein normaler Benutzer, darf aber in der Schichtplanung Schichten zuweisen – keine Positionen anlegen, bearbeiten oder löschen.
-- **Migration:** Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Instanz kopiert werden.
+- **Migration:** Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Abteilung kopiert werden.
 - **Sprachen:** Deutsch, Englisch und Russisch (eigene i18n mit `messages/*.json`).
 - **Responsive Design:** Optimiert für Desktop und Mobilgeräte.
 
@@ -86,7 +86,7 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
 1. Projekt in der [Firebase Console](https://console.firebase.google.com/) anlegen und eine Web-App hinzufügen.
 2. **Firestore Database** aktivieren (Startmodus: Produktion).
 3. **Authentication** > Sign-in-Method > **E-Mail/Passwort** aktivieren.
-4. **Datenmodell (multi-tenant):** Alle Fachdaten liegen pro Instanz:
+4. **Datenmodell (multi-tenant):** Alle Fachdaten liegen pro Abteilung:
    ```
    users/{uid}                              { email, tenantId, role, inviteCode?, createdAt }
    invites/{code}                           { tenantId, role, email?, createdBy, usedBy? }
@@ -97,7 +97,7 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
    tenants/{tenantId}/settings/app_settings
    tenants/{tenantId}/public/access         { appPasswordHash }
    ```
-   Rollen: `sysadmin` (sieht alles, legt Instanzen an, lädt Admins/Hauptordner ein), `admin` (eine Instanz, volle Verwaltung), `hauptordner` (wie Benutzer, darf in `/schichten` nur Schichten zuweisen), `member` (Leser mit Firebase-Konto).
+   Rollen: `sysadmin` (sieht alles, legt Abteilungen an, lädt Admins/Hauptordner ein), `admin` (eine Abteilung, volle Verwaltung), `hauptordner` (wie Benutzer, darf in `/schichten` nur Schichten zuweisen), `member` (Leser mit Firebase-Konto).
    Das Mitarbeiter-Passwort wird nur als SHA-256-Hash gespeichert (`appPasswordHash`); das Feld `appPassword` ist veraltet.
 5. **Sicherheitsregeln:** Den Inhalt von [`firestore.rules`](./firestore.rules) in die Firebase Console kopieren (Firestore > Regeln) und veröffentlichen.
 6. **Ersten Sysadmin anlegen (bootstrap):**
@@ -105,8 +105,8 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
      `tenantId` = `"sysadmin"`, `role` = `"sysadmin"`, `email` = `<deine E-Mail>`, `createdBy` = `"bootstrap"`, `createdAt` = Zeitstempel.
    - `/admin-registrieren?code=<code>` öffnen und E-Mail/Passwort eingeben – das Firebase-Konto wird automatisch angelegt.
    - Danach in der zentralen Login-Maske die E-Mail-Adresse eingeben (das System erkennt automatisch, dass es sich um ein Firebase-Konto handelt). Das Dashboard liegt unter `/sysadmin`.
-   - Dort können weitere Instanzen und Admins angelegt werden. Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Instanz kopiert werden.
-7. **Mitarbeiter-Zugang:** Die Admins teilen pro Instanz einen Freigabe-Link mit `?tenant=<tenantId>` (und ggf. `?password=...`). Ohne Firebase-Konto geben Besucher Zugangscode und Passwort ein; Enter bestätigt die Eingabe.
+   - Dort können weitere Abteilungen und Admins angelegt werden. Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Abteilung kopiert werden.
+7. **Mitarbeiter-Zugang:** Die Admins teilen pro Abteilung einen Freigabe-Link mit `?tenant=<tenantId>` (und ggf. `?password=...`). Ohne Firebase-Konto geben Besucher Zugangscode und Passwort ein; Enter bestätigt die Eingabe.
 
 > **Sicherheitshinweis:** Der `tenantId` fungiert als Zugangscode. Die Sammlungen `mitarbeiter`, `position` und `team` sind derzeit laut `firestore.rules` auch ohne Firebase-Konto lesbar; das Passwort-Gate in der App ist rein clientseitig. Schreibzugriff haben Admins/Sysadmins sowie Hauptordner – letztere nur für das Feld `assignments` von Positionen. Hauptordner dürfen die Einstellungen lesen (sie brauchen aktive Tage und Sprachen); dadurch ist für sie auch das dort gespeicherte Passwort lesbar. Gäste sollten künftig auf Firebase-Accounts (Rolle `member`) und serverseitig geprüfte Leserechte umgestellt werden.
 
@@ -125,7 +125,7 @@ Das Panel `/sysadmin/users` braucht das **Firebase Admin SDK** mit einem Service
 
 Danach kann der Sysadmin unter **Werkzeuge → Benutzer verwalten**:
 
-- alle Firebase-Auth-Konten mit E-Mail, UID, Rolle, Instanz, Status und Anmeldezeit sehen,
+- alle Firebase-Auth-Konten mit E-Mail, UID, Rolle, Abteilung, Status und Anmeldezeit sehen,
 - Auth-Konten ohne Firestore-Dokument erkennen (`Nur Auth`),
 - Rollen ändern (`sysadmin` / `admin` / `hauptordner` / `member` oder **Ohne Rolle** – das `role`-Feld wird entfernt) – die eigene Rolle und die des letzten Sysadmins sind gesperrt,
 - Passwörter zurücksetzen (der Nutzer muss das neue Passwort separat und sicher erhalten),
@@ -171,7 +171,7 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 | `/mitarbeiter` | Mitarbeiterverwaltung | Admin |
 | `/settings` | Einstellungen, Import/Export, Backup | Admin |
 | `/uebersicht/parkausweise` | Parkausweise | Admin |
-| `/sysadmin` | Instanz- und Admin-Verwaltung | Sysadmin |
+| `/sysadmin` | Abteilung- und Admin-Verwaltung | Sysadmin |
 | `/sysadmin/users` | Alle Auth-/Firestore-User, Passwort-Reset, Löschen | Sysadmin |
 | `/migration` | Migration alter Daten | Sysadmin/Admin |
 | `/admin-registrieren?code=...` | Admin-Registrierung per Einladung | mit gültigem Code |
