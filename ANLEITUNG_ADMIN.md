@@ -66,6 +66,8 @@ Klicke auf **„Neuen Mitarbeiter hinzufügen"**. Folgende Felder stehen zur Ver
 
 ## 4. Schichtplanung (`/schichten`)
 
+Über der Planung wird der **aktive Zeitraum** aus den Einstellungen angezeigt (im Datumsformat der gewählten Sprache). Geändert wird er weiterhin unter **Einstellungen → Aktiver Zeitraum**.
+
 ### Neue Position anlegen
 
 Klicke auf **„Neue Position hinzufügen"**:
