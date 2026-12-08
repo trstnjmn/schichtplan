@@ -25,7 +25,7 @@ Die folgenden Hinweise sind projektspezifisch und stehen bewusst **außerhalb** 
 - Next.js 16.5.1 (App Router), React 19, Node.js ≥ 22.23.4, npm ≥ 10, TypeScript `strict`.
 - Tailwind CSS 4 + FlyonUI (`app/globals.css`), Iconify/Tabler. Kein daisyUI.
 - Firebase 11 (Auth + Firestore), clientseitig initialisiert in `app/lib/firebase.ts`.
-- Eigene i18n in `app/lib/i18n.tsx` mit `messages/{de,en,ru}.json`. `next-intl` ist gelistet, wird aber nicht verwendet.
+- Eigene i18n in `app/lib/i18n.tsx` mit `messages/{de,en,ru}.json` (kein `next-intl`).
 - Kein automatisiertes Test-Setup; Änderungen im Browser prüfen.
 
 ## Kommandos

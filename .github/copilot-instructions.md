@@ -17,7 +17,7 @@ Be concise and make small, safe edits. This file highlights the repository's act
 - `app/components/ClientShell.tsx` owns the guest password gate (tenant code + password hash), the admin login and dev auto-login. `app/layout.tsx` only mounts the shell.
 - `app/lib/TenantProvider.tsx` holds Firebase auth, roles (`sysadmin` / `admin` / `member`) and the tenant override.
 - `app/lib/DataProvider.tsx` owns the central `onSnapshot` listeners for employees, positions, teams and settings. Do not add per-card listeners.
-- UI copy lives in `messages/{de,en,ru}.json` via `app/lib/i18n.tsx` (a custom context; `next-intl` is installed but unused). Add new labels there instead of hardcoding them.
+- UI copy lives in `messages/{de,en,ru}.json` via `app/lib/i18n.tsx` (a custom context; no `next-intl`). Add new labels there instead of hardcoding them.
 - Path alias `@/` maps to the project root (`tsconfig.json`).
 
 ## Firebase and data flow
