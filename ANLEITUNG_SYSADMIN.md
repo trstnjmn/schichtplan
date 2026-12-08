@@ -2,13 +2,13 @@
 
 Diese Anleitung richtet sich an **Systemadministratoren (Sysadmins)**. Ein Sysadmin ist nicht an eine einzelne Instanz gebunden: Er sieht alle Instanzen, legt neue an, bearbeitet und löscht sie und lädt Admins ein. Für die Arbeit **innerhalb** einer Instanz siehe [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md).
 
-> **Rollen:** `sysadmin` (alle Instanzen), `admin` (genau eine Instanz), `member` (Leser mit Firebase-Konto). Ein Admin-Konto entsteht ausschließlich über einen Einladungscode.
+> **Rollen:** `sysadmin` (alle Instanzen), `admin` (genau eine Instanz, volle Verwaltung), `hauptordner` (wie Benutzer, nur Zuweisungen in der Schichtplanung – siehe [`ANLEITUNG_HAUPTORDNER.md`](./ANLEITUNG_HAUPTORDNER.md)), `member` (Leser mit Firebase-Konto). Admin- und Hauptordner-Konten entstehen ausschließlich über einen Einladungscode.
 
 ---
 
 ## 1. Anmelden
 
-Melde dich in der zentralen Login-Maske über den Tab **Admin** mit E-Mail und Passwort an (alternativ über das Anmelde-Symbol unten in der Navigation, `/?admin=1`). Enter bestätigt die Eingabe.
+Melde dich in der zentralen Login-Maske mit deiner **E-Mail-Adresse** und deinem Passwort an. Die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt; als Sysadmin wirst du anschließend direkt zum Dashboard weitergeleitet. Enter bestätigt die Eingabe.
 
 Als Sysadmin ohne geöffnete Instanz wirst du automatisch auf **`/sysadmin`** weitergeleitet. In der Navigation siehst du **Systemverwaltung**; die Instanz-Navigation erscheint erst, wenn du eine Instanz geöffnet hast. Über den Link **Systemverwaltung** kommst du jederzeit zurück.
 
@@ -25,7 +25,7 @@ Die Tabelle **Instanzen** listet alle Instanzen mit:
 | **Name** | Anzeigename der Instanz; der Zusatz *inaktiv* bedeutet, dass der Plan nicht freigegeben ist |
 | **ID** | Zugangscode der Instanz (`tenantId`) |
 | **Mitarbeiter / Positionen / Teams** | Aktuelle Anzahl (aktualisiert sich automatisch) |
-| **Admins** | E-Mail-Adressen der Admins dieser Instanz |
+| **Admins** | E-Mail-Adressen der Admins und Hauptordner dieser Instanz |
 
 Jede Zeile bietet drei Aktionen:
 
@@ -58,21 +58,22 @@ Der Dialog **Instanz bearbeiten** bietet:
 | **Instanz aktiv (Plan freigegeben)** | Nur wenn aktiviert, sehen Benutzer den Schichtplan; Admins sehen ihn immer |
 | **Mitarbeiter-Passwort** | Optional: Neues Passwort setzen (leer lassen = unverändert). Es wird nur als Hash gespeichert. |
 | **Passwort entfernen** | Entfernt den Passwortschutz – die Instanz ist dann ohne Passwort zugänglich |
-| **Admins** | Liste der Admins dieser Instanz; einzelne Admins können über **Löschen** entfernt werden |
+| **Admins** | Liste der Admins und Hauptordner dieser Instanz; einzelne Konten können über **Löschen** entfernt werden |
 
 Mit **Speichern** werden die Änderungen übernommen. Das Passwort wird im öffentlich lesbaren Dokument `tenants/{ID}/public/access` als Hash hinterlegt – behandle den Freigabe-Link mit Passwort deshalb wie ein Passwort.
 
 ---
 
-## 5. Admins einladen und verwalten
+## 5. Admins und Hauptordner einladen und verwalten
 
 ### Einladung erstellen
 
-Im Formular **Admin einladen**:
+Im Formular **Admin oder Hauptordner einladen**:
 
 1. Instanz auswählen.
-2. E-Mail-Adresse eingeben.
-3. **Einladung erstellen** klicken.
+2. **Rolle** wählen: **Admin** (volle Verwaltung) oder **Hauptordner** (nur Schichten zuweisen).
+3. E-Mail-Adresse eingeben.
+4. **Einladung erstellen** klicken.
 
 Der Einladungslink `/admin-registrieren?code=<code>` wird einmalig angezeigt und kann kopiert werden. Jeder Einladungscode ist **einmalig** und an die E-Mail-Adresse gebunden.
 
@@ -116,17 +117,33 @@ Kopiert werden die Root-Collections `mitarbeiter`, `position`, `team` und `setti
 
 ---
 
-## 8. Hinweise
+## 8. Benutzer verwalten (`/sysadmin/users`)
+
+Unter **Werkzeuge → Benutzer verwalten** siehst du eine Tabelle **aller Firebase-Auth-Konten** – auch solcher ohne Firestore-Dokument – mit E-Mail, UID, Rolle, Instanz, Status und letzter Anmeldung.
+
+| Aktion | Beschreibung |
+|---|---|
+| **Rolle ändern** | Dropdown in der Spalte „Rolle": `sysadmin`, `admin`, `hauptordner`, `member` oder **Ohne Rolle** (entfernt das `role`-Feld). Die eigene Rolle und die Rolle des letzten Sysadmins können nicht geändert werden. Konten ohne Firestore-Dokument („Nur Auth") haben keine änderbare Rolle. |
+| **Passwort zurücksetzen** | Neues Passwort (mindestens 6 Zeichen) eingeben. Firebase speichert es sofort. Das Passwort wird **nicht** automatisch an den Nutzer gesendet – übermittle es ihm auf einem sicheren Weg. |
+| **Löschen** | Löscht das Auth-Konto und das zugehörige Firestore-Dokument. Das eigene Konto kann nicht gelöscht werden. |
+
+Konten ohne Firestore-Dokument sind mit **„Nur Auth"** markiert: Sie haben sich registriert, aber keine Rolle und keine Instanz zugewiesen.
+
+> **Voraussetzung:** Für dieses Panel muss der Service-Account-Schlüssel des Firebase-Projekts serverseitig hinterlegt sein (`FIREBASE_SERVICE_ACCOUNT`, siehe [`README.md`](./README.md)). Ohne ihn zeigt das Panel eine Fehlermeldung. Die Rechteprüfung läuft serverseitig über den Firebase-ID-Token und die Rolle `sysadmin`.
+
+---
+
+## 9. Hinweise
 
 - **Sysadmin-Konten schützen:** Da ein Sysadmin alle Instanzen verwaltet, solltest du Einladungen mit der Rolle `sysadmin` ausschließlich selbst erstellen und geheim halten.
 - **Zugangscode = Instanz-ID:** Wer die ID kennt und kein Passwort gesetzt ist, kann die Daten lesen. Setze bei Bedarf ein Passwort über den Bearbeitungsdialog.
 - **Dev-Modus nie in Produktion:** `NEXT_PUBLIC_DEV_MODE` und `NEXT_PUBLIC_DEV_ACCOUNTS` gehören nicht in die Vercel-Umgebung.
 - **Vorgesehene Funktionen:** Räumungshelfer, Räumungsposition und die Toggles „Räumung aktiv"/„Älteste aktiv" sind in den Anleitungen als *vorgesehen* dokumentiert, aber noch nicht implementiert.
-- **Weitere Dokumentation:** [`README.md`](./README.md), [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md), [`ANLEITUNG_BENUTZER.md`](./ANLEITUNG_BENUTZER.md).
+- **Weitere Dokumentation:** [`README.md`](./README.md), [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md), [`ANLEITUNG_BENUTZER.md`](./ANLEITUNG_BENUTZER.md), [`ANLEITUNG_HAUPTORDNER.md`](./ANLEITUNG_HAUPTORDNER.md).
 
 ---
 
-## 9. Kurzcheck nach Änderungen
+## 10. Kurzcheck nach Änderungen
 
 - [ ] Neue Instanz geöffnet und Einstellungen geprüft (Name, aktiver Zeitraum, Passwort)
 - [ ] Einladung an den Admin versendet und Registrierung getestet

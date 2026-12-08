@@ -10,7 +10,7 @@ Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Adm
 
 ## 1. Anmelden
 
-Die Anmeldung läuft über die zentrale Login-Maske: Wähle den Tab **Admin** und gib E-Mail und Passwort ein. Alternativ führt das Anmelde-Symbol unten in der Navigation direkt dorthin (`/?admin=1`). Enter bestätigt die Eingabe.
+Die Anmeldung läuft über die zentrale Login-Maske mit einem einzigen Formular: Gib deine **E-Mail-Adresse** und dein Passwort ein – die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt. Benutzer ohne Firebase-Konto nutzen stattdessen den **Zugangscode** ihrer Instanz. Enter bestätigt die Eingabe.
 
 - **„Angemeldet bleiben"** speichert die Session auch nach Schließen des Browsers.
 - Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.
@@ -27,14 +27,14 @@ Das Dashboard unter **`/sysadmin`** ist nur für Sysadmins erreichbar. Es zeigt 
 | **Neue Instanz anlegen** | Name eingeben; optional E-Mail des ersten Admins – dafür wird sofort ein Einladungslink erzeugt. |
 | **Instanz bearbeiten** | Name ändern, Instanz aktivieren/deaktivieren, Mitarbeiter-Passwort setzen oder entfernen. |
 | **Instanz löschen** | Löscht die Instanz unwiderruflich samt Mitarbeitern, Positionen, Teams, Einstellungen und Einladungen. |
-| **Admin einladen** | Für eine ausgewählte Instanz und E-Mail wird ein Einladungslink erzeugt (nur jetzt sichtbar). |
+| **Admin oder Hauptordner einladen** | Instanz, **Rolle** (Admin oder Hauptordner) und E-Mail wählen; der Einladungslink wird einmalig angezeigt. |
 | **Einladungen** | Zeigt ausstehende und verwendete Einladungen; ausstehende können widerrufen werden. |
 | **Admins entfernen** | Entfernt die Rechte des Firebase-Kontos für diese Instanz. |
 | **Alte Daten migrieren** | `/migration` kopiert die Root-Collections `mitarbeiter`, `position`, `team` und `settings` in die gewählte Instanz; das Passwort wird gehasht übernommen. |
 
-Die eingeladene Person öffnet `/admin-registrieren?code=<code>`, gibt E-Mail/Passwort ein (oder verknüpft ein bestehendes Konto) und wird anschließend zum Admin-Login geschickt. Ein Einladungscode kann nur einmal verwendet werden.
+Die eingeladene Person (Admin oder Hauptordner) öffnet `/admin-registrieren?code=<code>`, gibt E-Mail/Passwort ein (oder verknüpft ein bestehendes Konto) und wird anschließend zum Login geschickt. Ein Einladungscode kann nur einmal verwendet werden.
 
-**Rollen:** `sysadmin` (alle Instanzen), `admin` (genau eine Instanz), `member` (Leser mit Firebase-Konto).
+**Rollen:** `sysadmin` (alle Instanzen), `admin` (genau eine Instanz, volle Verwaltung), `hauptordner` (wie Benutzer, darf in der Schichtplanung nur Schichten zuweisen – siehe [Hauptordner-Anleitung](./ANLEITUNG_HAUPTORDNER.md)), `member` (Leser mit Firebase-Konto).
 
 ---
 

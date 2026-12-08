@@ -22,19 +22,22 @@ service cloud.firestore {
     function isAdminOf(tenantId) {
       return hasUser() && (myRole() == 'sysadmin' || (myTenant() == tenantId && myRole() == 'admin'));
     }
+    function isHauptordnerOf(tenantId) {
+      return hasUser() && myRole() == 'hauptordner' && myTenant() == tenantId;
+    }
 
     match /users/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || isSysAdmin() || (hasUser() && myRole() == 'admin' && myTenant() == resource.data.tenantId));
       allow create: if signedIn() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['email', 'tenantId', 'role', 'inviteCode', 'createdAt'])
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.role in ['admin', 'sysadmin', 'member']
+        && request.resource.data.role in ['admin', 'sysadmin', 'hauptordner', 'member']
         && 'inviteCode' in request.resource.data
         && exists(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode))
         && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.tenantId == request.resource.data.tenantId
         && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.role == request.resource.data.role
         && !('usedBy' in get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data)
-        && (!('email' in get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data) || request.auth.token.email == get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.email);
+        && (!('email' in get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data) || request.auth.token.email.lower() == get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.email.lower());
       allow update: if isSysAdmin()
         || (signedIn() && uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inviteCode']) && !('inviteCode' in request.resource.data))
         || (isAdminOf(resource.data.tenantId) && resource.data.tenantId == request.resource.data.tenantId && request.resource.data.role in ['admin', 'member']);
@@ -43,8 +46,16 @@ service cloud.firestore {
 
     match /invites/{code} {
       allow read: if !('usedBy' in resource.data) || isSysAdmin() || isAdminOf(resource.data.tenantId);
-      allow create: if isSysAdmin() || isAdminOf(request.resource.data.tenantId);
-      allow update: if isSysAdmin() || isAdminOf(resource.data.tenantId);
+      allow create: if isSysAdmin()
+        || (isAdminOf(request.resource.data.tenantId)
+          && request.resource.data.role in ['admin', 'hauptordner']);
+      allow update: if isSysAdmin()
+        || isAdminOf(resource.data.tenantId)
+        // Der eingeladene Nutzer darf seine eigene Einladung als verwendet markieren.
+        || (signedIn()
+          && !('usedBy' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt'])
+          && request.resource.data.usedBy == request.auth.uid);
       allow delete: if isSysAdmin() || isAdminOf(resource.data.tenantId);
     }
 
@@ -55,8 +66,15 @@ service cloud.firestore {
     }
 
     match /tenants/{tenantId}/settings/{settingsId} {
-      allow read: if isAdminOf(tenantId) || isSysAdmin();
+      // Hauptordner braucht activeDays/Sprachen für die Schichtplanung.
+      allow read: if isAdminOf(tenantId) || isSysAdmin() || isHauptordnerOf(tenantId);
       allow write: if isAdminOf(tenantId) || isSysAdmin();
+    }
+
+    match /tenants/{tenantId}/position/{docId} {
+      // Hauptordner darf ausschliesslich Zuweisungen ändern.
+      allow update: if isHauptordnerOf(tenantId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assignments']);
     }
 
     match /tenants/{tenantId}/public/{docId} {
