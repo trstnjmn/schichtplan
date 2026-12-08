@@ -303,6 +303,7 @@
     "activePeriodDesc": "Only within this period will active shifts be highlighted in color.",
     "from": "From",
     "to": "To",
+    "noActivePeriod": "Not set",
     "activeDays": "Active Days",
     "activeDaysDesc": "Choose which days the shift schedule should be displayed and active.",
     "languages": "Languages",

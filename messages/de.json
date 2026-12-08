@@ -305,6 +305,7 @@
     "activePeriodDesc": "Nur innerhalb dieses Zeitraums werden aktive Schichten farbig hervorgehoben.",
     "from": "Von",
     "to": "Bis",
+    "noActivePeriod": "Nicht festgelegt",
     "activeDays": "Aktive Tage",
     "activeDaysDesc": "Wähle aus, an welchen Tagen der Schichtplan angezeigt und aktiv sein soll.",
     "languages": "Sprachen",

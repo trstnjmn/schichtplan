@@ -17,6 +17,7 @@ import { useTime } from "@/app/lib/useTime";
 import FilterPanel from "@/app/components/FilterPanel";
 import { FunkIcon, ChairIcon, ExportIcon } from "@/app/components/Icons";
 import OnboardingHint from "@/app/components/OnboardingHint";
+import ActivePeriodBadge from "@/app/components/ActivePeriodBadge";
 import { useI18n } from "@/app/lib/i18n";
 
 interface ShiftItem {
@@ -789,6 +790,7 @@ export default function ZeitstrahlPage() {
                 <span className="w-3 h-3 rounded-full inline-block border border-dashed border-error bg-error/10"></span>
                 {t("common.open")}
               </button>
+              <ActivePeriodBadge />
               <div className="flex items-center gap-1 ml-auto">
                 {showNowButton && (
                   <button

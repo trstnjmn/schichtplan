@@ -53,7 +53,7 @@ In der Navigation findest du **Meine Schichten**, **Schichtverlauf**, **Schichtp
 
 | Ansicht | Beschreibung |
 |---|---|
-| **Schichtverlauf** | Alle Positionen im zeitlichen Verlauf. Filter für Team, Sprache, Tag, Uhrzeit, offene Schichten und Dauerpositionen. Über die Browser-Druckfunktion kannst du die Ansicht ausdrucken oder als PDF speichern. |
+| **Schichtverlauf** | Alle Positionen im zeitlichen Verlauf. Über der Ansicht steht der **aktive Zeitraum** (falls vom Admin festgelegt), im Datumsformat der gewählten Sprache. Filter für Team, Sprache, Tag, Uhrzeit, offene Schichten und Dauerpositionen. Über die Browser-Druckfunktion kannst du die Ansicht ausdrucken oder als PDF speichern. |
 | **Schichten** | Alle Positionen mit Tag, Uhrzeit und zugewiesener Person (oder „Offen"), filterbar nach Team, Sprache, Uhrzeit und Dauerpositionen. |
 | **Statistik** | Kennzahlen zu Mitarbeitern, Positionen, Schichten und Verteilung. |
 | **Räumungshelfer** (vorgesehen) | Soll Positionen mit Räumungsanforderung und zugewiesene Helfer zeigen; derzeit nicht verfügbar. |
