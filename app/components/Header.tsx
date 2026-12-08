@@ -299,20 +299,7 @@ export default function Header() {
           )}
         </div>
         <div className="drawer-footer absolute end-3 bottom-5">
-          {!isAdmin && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-text"
-              onClick={() => {
-                localStorage.removeItem("isAuthenticated");
-                closeDrawer();
-                window.location.href = "/?admin=1";
-              }}
-            >
-              <span className="icon-[tabler--login] size-8"></span>
-            </button>
-          )}
-          {isAdmin && <LogoutButton />}
+          <LogoutButton onLogout={closeDrawer} />
         </div>
       </div>
       {isDrawerOpen && (
