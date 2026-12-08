@@ -31,6 +31,7 @@ import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
 import PlanningGate from "@/app/components/PlanningGate";
 import MitarbeiterTooltip from "@/app/components/MitarbeiterTooltip";
+import ActivePeriodBadge from "@/app/components/ActivePeriodBadge";
 import { useI18n } from "@/app/lib/i18n";
 
 import {
@@ -1103,6 +1104,8 @@ export default function ZuweisungsSeite() {
             },
           ]}
         />
+
+        <ActivePeriodBadge />
 
         {teamsWithItems.length > 0 && (
           <div className="flex flex-wrap gap-3 py-2 sticky top-16 z-20 bg-base-200/95 backdrop-blur-sm print-hide">
