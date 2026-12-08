@@ -29,7 +29,6 @@ Wähle oben über die Namensauswahl deinen Namen aus. Die Auswahl wird in deinem
 - **Deine Schichten**, nach Tagen gruppiert, mit Position, Uhrzeit und Details
 - **Offene Schichten meines Teams** – Schichten, die noch besetzt werden können; melde dich dafür beim Hauptordner
 - **Meine verfügbaren Zeiten** und **Informationen zu meinem Team** inklusive hinterlegter Links
-- **Räumungshelfer** *(vorgesehen)* – Qualifikation für Räumungspositionen; wird derzeit nicht angezeigt
 
 ### Symbole an den Schichten
 
