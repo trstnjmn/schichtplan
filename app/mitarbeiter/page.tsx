@@ -18,14 +18,14 @@ import MitarbeiterListe from "@/app/mitarbeiter/MitarbeiterListe";
 import ViewToggle from "@/app/components/ViewToggle";
 import { useViewMode } from "@/app/lib/useViewMode";
 import { useData } from "@/app/lib/DataProvider";
-import AdminGate from "@/app/components/AdminGate";
+import DepartmentGate from "@/app/components/DepartmentGate";
 import { useI18n } from "@/app/lib/i18n";
 
 const ITEMS_PER_PAGE = 24;
 
 export default function MitarbeiterSeite() {
   const { t } = useI18n();
-  const { tenantId } = useTenant();
+  const { tenantId, isHauptordner } = useTenant();
   const { mitarbeiterListe: mitarbeiter, dataLoaded } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterExtraschicht, setFilterExtraschicht] = useState(false);
@@ -146,6 +146,7 @@ export default function MitarbeiterSeite() {
   };
 
   const handleDelete = async (mitarbeiterToDelete: Mitarbeiter) => {
+    if (isHauptordner) return;
     if (mitarbeiterToDelete?.mitarbeiterId) {
       const confirmDelete = window.confirm(
         t("employee.deleteConfirm", { name: mitarbeiterToDelete.name }),
@@ -209,7 +210,7 @@ export default function MitarbeiterSeite() {
   }
 
   return (
-    <AdminGate>
+    <DepartmentGate>
       <div className="p-4 bg-base-200">
         <FilterPanel
           storageKey="filterPanel:mitarbeiter"
@@ -242,9 +243,11 @@ export default function MitarbeiterSeite() {
         ></FilterPanel>
         <div className="flex flex-warp gap-2 pb-4">
           <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-          <button className="btn btn-primary" onClick={openModal}>
-            {t("employee.addEmployee")}
-          </button>
+          {!isHauptordner && (
+            <button className="btn btn-primary" onClick={openModal}>
+              {t("employee.addEmployee")}
+            </button>
+          )}
         </div>
 
         <MitarbeiterListe
@@ -252,6 +255,7 @@ export default function MitarbeiterSeite() {
           handleEdit={handleEdit}
           handleDelete={handleDelete}
           viewMode={viewMode}
+          readOnly={isHauptordner}
         />
 
         {filteredMitarbeiter.length > ITEMS_PER_PAGE && (
@@ -265,14 +269,16 @@ export default function MitarbeiterSeite() {
           </div>
         )}
 
-        <AddEditMitarbeiterModal
-          isOpen={isModalOpen}
-          onClose={closeModal}
-          initialData={editingMitarbeiter}
-          onMitarbeiterAdded={handleMitarbeiterAdded}
-          onMitarbeiterUpdated={handleMitarbeiterUpdated}
-        />
+        {!isHauptordner && (
+          <AddEditMitarbeiterModal
+            isOpen={isModalOpen}
+            onClose={closeModal}
+            initialData={editingMitarbeiter}
+            onMitarbeiterAdded={handleMitarbeiterAdded}
+            onMitarbeiterUpdated={handleMitarbeiterUpdated}
+          />
+        )}
       </div>
-    </AdminGate>
+    </DepartmentGate>
   );
 }

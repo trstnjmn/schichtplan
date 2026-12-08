@@ -82,6 +82,7 @@ interface AppSettings {
 - Use explicit types and null guards (`strict: true`).
 - Keep expensive work in `useMemo`; never put side effects (Firestore writes, modals) inside state updater functions.
 - Rich-text `info` fields exist on teams (`Teams.info`, edited in `AddTeam.tsx`) and for the whole department (`AppSettings.info`, edited in `AppSettings.tsx`). Both use `ClientTipTap`/`TitTap` and are rendered with `RichTextContent`. Department info is additionally mirrored to `tenants/{id}/public/access.info` because ordinary users cannot read the settings doc; `DataProvider` exposes it as `instanceInfo`. Only render info cards when `hasRichTextContent()` is true.
+- `/abteilung` (sidebar-only) bundles team management, department info and external links. `DepartmentGate` allows `isAdmin || isHauptordner`; hauptordner get `TeamsList limited` / `AddTeam limited` (info + team links, no add/delete/name/color) and may also edit the department links. Firestore rules allow hauptordner updates only to `settings.info`/`settings.links`, `public/access.info` and `team.info`/`team.links` via `affectedKeys().hasOnly([...])`. `/mitarbeiter` uses `DepartmentGate` with `MitarbeiterListe readOnly` for hauptordner.
 - When features change, update `README.md`, `ANLEITUNG_BENUTZER.md`, `ANLEITUNG_HAUPTORDNER.md`, `ANLEITUNG_ADMIN.md`, `ANLEITUNG_SYSADMIN.md`, this file and the `messages/*.json` keys together.
 - Keep `.env.local` and dev accounts out of commits and never set dev variables on Vercel.
 

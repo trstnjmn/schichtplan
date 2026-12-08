@@ -15,6 +15,7 @@ import {
   Mitarbeiter,
   AssignmentDetails,
   TimeSlot,
+  DayWithTimeSlots,
 } from "@/app/lib/types";
 import AddPosition from "@/app/components/AddPosition";
 import FilterPanel from "@/app/components/FilterPanel";
@@ -32,6 +33,14 @@ import { useTime } from "@/app/lib/useTime";
 import PlanningGate from "@/app/components/PlanningGate";
 import MitarbeiterTooltip from "@/app/components/MitarbeiterTooltip";
 import ActivePeriodBadge from "@/app/components/ActivePeriodBadge";
+import {
+  TimelineGridLines,
+  TimelineHourLabels,
+} from "@/app/components/TimelineAxis";
+import {
+  OpenSlotState,
+  TimelineSlots,
+} from "@/app/components/PlanningTimelineParts";
 import { useI18n } from "@/app/lib/i18n";
 
 import {
@@ -49,12 +58,6 @@ const parseTime = (t: string): number => {
   if (!t) return 0;
   const [h, m] = t.split(":").map(Number);
   return (h || 0) * 60 + (m || 0);
-};
-
-const formatTime = (minutes: number): string => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 };
 
 // Vergleicht Zuweisungen ohne teures JSON.stringify über die gesamte Map.
@@ -86,20 +89,6 @@ const assignmentsEqual = (
     }
   }
   return true;
-};
-
-const hexToRgba = (hex: string, alpha: number): string => {
-  let h = (hex || "").replace("#", "");
-  if (h.length === 3)
-    h = h
-      .split("")
-      .map((c) => c + c)
-      .join("");
-  if (h.length !== 6) return `rgba(0, 0, 0, ${alpha})`;
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
 export default function ZuweisungsSeite() {
@@ -154,11 +143,7 @@ export default function ZuweisungsSeite() {
   const panContainerRef = useRef<HTMLDivElement | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
-  const [openSlot, setOpenSlot] = useState<{
-    positionsId: string;
-    timeSlotKey: string;
-    day: string;
-  } | null>(null);
+  const [openSlot, setOpenSlot] = useState<OpenSlotState | null>(null);
   const [popoverPos, setPopoverPos] = useState({ x: 0, y: 0 });
   const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -614,15 +599,6 @@ export default function ZuweisungsSeite() {
     return () => container.removeEventListener("scroll", handleScroll);
   }, [nowPct, filteredPositionen, dayFilter, currentDayName]);
 
-  const isItemActive = (
-    day: string,
-    vonMin: number,
-    bisMin: number,
-  ): boolean => {
-    if (day !== currentDayName) return false;
-    return nowMin >= vonMin && nowMin < bisMin;
-  };
-
   const handleAssignmentChange = async (
     positionsId: string,
     timeSlotKey: string,
@@ -999,39 +975,43 @@ export default function ZuweisungsSeite() {
     };
   }, []);
 
-  const handleToggleSlotDropdown = (
-    event: React.MouseEvent,
-    positionsId: string,
-    timeSlotKey: string,
-    day: string,
-  ) => {
-    event.stopPropagation();
-    if (
-      openSlot &&
-      openSlot.positionsId === positionsId &&
-      openSlot.timeSlotKey === timeSlotKey
-    ) {
-      setOpenSlot(null);
-      return;
-    }
+  const handleToggleSlotDropdown = useCallback(
+    (
+      event: React.MouseEvent,
+      positionsId: string,
+      timeSlotKey: string,
+      day: string,
+    ) => {
+      event.stopPropagation();
+      if (
+        openSlot &&
+        openSlot.positionsId === positionsId &&
+        openSlot.timeSlotKey === timeSlotKey
+      ) {
+        setOpenSlot(null);
+        return;
+      }
 
-    const anchor = slotRefs.current[`${positionsId}-${timeSlotKey}`];
-    if (anchor) {
-      const rect = anchor.getBoundingClientRect();
-      let x = rect.left;
-      let y = rect.bottom + 4;
-      const width = 264;
-      const height = 320;
-      if (x + width > window.innerWidth - 8) x = window.innerWidth - width - 8;
-      if (x < 8) x = 8;
-      if (y + height > window.innerHeight - 8)
-        y = Math.max(8, rect.top - height - 4);
-      setPopoverPos({ x, y });
-    }
-    setOpenSlot({ positionsId, timeSlotKey, day });
-    setSlotSearch("");
-    setActiveInfoMitarbeiter(null);
-  };
+      const anchor = slotRefs.current[`${positionsId}-${timeSlotKey}`];
+      if (anchor) {
+        const rect = anchor.getBoundingClientRect();
+        let x = rect.left;
+        let y = rect.bottom + 4;
+        const width = 264;
+        const height = 320;
+        if (x + width > window.innerWidth - 8)
+          x = window.innerWidth - width - 8;
+        if (x < 8) x = 8;
+        if (y + height > window.innerHeight - 8)
+          y = Math.max(8, rect.top - height - 4);
+        setPopoverPos({ x, y });
+      }
+      setOpenSlot({ positionsId, timeSlotKey, day });
+      setSlotSearch("");
+      setActiveInfoMitarbeiter(null);
+    },
+    [openSlot],
+  );
 
   const teamsWithItems = useMemo(() => {
     const set = new Set<string>();
@@ -1045,6 +1025,48 @@ export default function ZuweisungsSeite() {
     if (!dayFilter) return displayDays;
     return displayDays.filter((d) => d === dayFilter);
   }, [displayDays, dayFilter]);
+
+  // Pro Tag einmal vorbereiten statt im Render pro Tag/Position erneut zu filtern.
+  const dayLayout = useMemo(() => {
+    return visibleDays
+      .map((day) => {
+        const positions = filteredPositionen
+          .map((position) => ({
+            position,
+            tag: position.tags?.find((t) => t.tag === day) as
+              | DayWithTimeSlots
+              | undefined,
+          }))
+          .filter((entry) => !!entry.tag);
+        const slotCount = positions.reduce(
+          (sum, entry) => sum + (entry.tag?.timeSlots?.length || 0),
+          0,
+        );
+        return { day, positions, slotCount };
+      })
+      .filter((entry) => entry.positions.length > 0);
+  }, [visibleDays, filteredPositionen]);
+
+  const activeSlotKeysByPositionDay = useMemo(() => {
+    const result: { [key: string]: string } = {};
+    dayLayout.forEach(({ day, positions }) => {
+      if (day !== currentDayName) return;
+      positions.forEach(({ position, tag }) => {
+        const keys =
+          tag?.timeSlots
+            ?.map((ts, index) =>
+              nowMin >= parseTime(ts.von) && nowMin < parseTime(ts.bis)
+                ? `${day}-${index}`
+                : null,
+            )
+            .filter((key): key is string => !!key) || [];
+        if (keys.length > 0) {
+          result[`${position.positionsId}-${day}`] = keys.join("|");
+        }
+      });
+    });
+    return result;
+  }, [dayLayout, currentDayName, nowMin]);
 
   if (!dataLoaded) {
     return (
@@ -1186,18 +1208,7 @@ export default function ZuweisungsSeite() {
 
         {filteredPositionen.length > 0 ? (
           <div className="max-w-full overflow-hidden">
-            {visibleDays.map((day) => {
-              const positionsWithSlots = filteredPositionen.filter((position) =>
-                position.tags?.some((tag) => tag.tag === day),
-              );
-              if (positionsWithSlots.length === 0) return null;
-              const slotCount = positionsWithSlots.reduce(
-                (sum, position) =>
-                  sum +
-                  (position.tags?.find((tag) => tag.tag === day)?.timeSlots
-                    ?.length || 0),
-                0,
-              );
+            {dayLayout.map(({ day, positions, slotCount }) => {
               return (
                 <div key={day} className="card bg-base-100 shadow-xl p-4 mb-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -1245,24 +1256,14 @@ export default function ZuweisungsSeite() {
                       <div className="flex items-stretch">
                         <div className="w-28 md:w-40 shrink-0 sticky left-0 z-10 bg-base-100 border-r border-base-300"></div>
                         <div className="relative flex-1 h-7 border-b border-base-300">
-                          {hourTicks.map((tick) => (
-                            <div
-                              key={tick}
-                              className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center"
-                              style={{
-                                left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                              }}
-                            >
-                              <span className="text-base-content/60 leading-none mb-0.5 whitespace-nowrap">
-                                {formatTime(tick)}
-                              </span>
-                              <div className="w-px h-2 bg-base-300"></div>
-                            </div>
-                          ))}
+                          <TimelineHourLabels
+                            hourTicks={hourTicks}
+                            startMin={range.startMin}
+                            totalMin={totalMin}
+                          />
                         </div>
                       </div>
-                      {positionsWithSlots.map((position) => {
-                        const tag = position.tags?.find((t) => t.tag === day);
+                      {positions.map(({ position, tag }) => {
                         const teamColor =
                           teamColorMap[position.team] || "#000000";
                         return (
@@ -1348,15 +1349,11 @@ export default function ZuweisungsSeite() {
                               )}
                             </div>
                             <div className="relative flex-1 h-12">
-                              {hourTicks.map((tick) => (
-                                <div
-                                  key={tick}
-                                  className="absolute inset-y-0 w-px bg-base-200/60"
-                                  style={{
-                                    left: `${((tick - range.startMin) / totalMin) * 100}%`,
-                                  }}
-                                ></div>
-                              ))}
+                              <TimelineGridLines
+                                hourTicks={hourTicks}
+                                startMin={range.startMin}
+                                totalMin={totalMin}
+                              />
                               {day === currentDayName &&
                                 nowPct >= 0 &&
                                 nowPct <= 100 && (
@@ -1366,118 +1363,30 @@ export default function ZuweisungsSeite() {
                                     title={t("planning.currentTime")}
                                   ></div>
                                 )}
-                              {tag?.timeSlots?.map((ts, timeSlotIndex) => {
-                                const timeSlotKey = `${day}-${timeSlotIndex}`;
-                                const currentAssignmentDetails =
-                                  assignments[position.positionsId as string]?.[
-                                    timeSlotKey
-                                  ];
-                                const selectValue =
-                                  currentAssignmentDetails?.mitarbeiterId ||
-                                  "none";
-                                const assignedName =
-                                  selectValue !== "none"
-                                    ? mitarbeiterNameMap[selectValue] || null
-                                    : null;
-                                const left =
-                                  ((parseTime(ts.von) - range.startMin) /
-                                    totalMin) *
-                                  100;
-                                const width = Math.max(
-                                  ((parseTime(ts.bis) - parseTime(ts.von)) /
-                                    totalMin) *
-                                    100,
-                                  1.5,
-                                );
-                                const unassigned = selectValue === "none";
-                                const active = isItemActive(
-                                  day,
-                                  parseTime(ts.von),
-                                  parseTime(ts.bis),
-                                );
-                                const hatDoppelschicht =
-                                  selectValue !== "none" &&
-                                  (mitarbeiterSchichtenProTag[
-                                    `${selectValue}-${day}`
-                                  ] || 0) > 1;
-
-                                return (
-                                  <div
-                                    key={timeSlotKey}
-                                    ref={(el) => {
-                                      slotRefs.current[
-                                        `${position.positionsId}-${timeSlotKey}`
-                                      ] = el;
-                                    }}
-                                    className="absolute top-0.5 bottom-0.5 cursor-pointer"
-                                    style={{
-                                      left: `${left}%`,
-                                      width: `${width}%`,
-                                    }}
-                                    onClick={(e) =>
-                                      handleToggleSlotDropdown(
-                                        e,
-                                        position.positionsId as string,
-                                        timeSlotKey,
-                                        day,
-                                      )
-                                    }
-                                  >
-                                    <div
-                                      className={`h-full mx-1 rounded-md border px-1.5 flex items-center gap-1 overflow-hidden ${
-                                        unassigned
-                                          ? "border-dashed border-2"
-                                          : "border-solid"
-                                      } ${
-                                        hatDoppelschicht
-                                          ? "ring-4 ring-warning"
-                                          : ""
-                                      }`}
-                                      style={
-                                        {
-                                          backgroundColor: unassigned
-                                            ? "rgba(239, 68, 68, 0.12)"
-                                            : hexToRgba(teamColor, 0.25),
-                                          borderColor: unassigned
-                                            ? "#ef4444"
-                                            : "transparent",
-                                          borderLeft: `3px solid ${
-                                            unassigned ? "#ef4444" : teamColor
-                                          }`,
-                                          boxShadow: active
-                                            ? "0 0 0 2px #22c55e"
-                                            : undefined,
-                                        } as React.CSSProperties
-                                      }
-                                      title={`${position.position} · ${day} · ${ts.von}-${ts.bis}`}
-                                    >
-                                      <span
-                                        className={`font-semibold truncate leading-tight flex-1 ${
-                                          unassigned ? "text-error" : ""
-                                        }`}
-                                      >
-                                        {unassigned
-                                          ? t("common.open")
-                                          : assignedName || "?"}
-                                      </span>
-                                      <span className="opacity-70 truncate leading-tight">
-                                        {ts.von} - {ts.bis}
-                                      </span>
-                                      <span
-                                        className={`shrink-0 ${
-                                          openSlot?.positionsId ===
-                                            position.positionsId &&
-                                          openSlot?.timeSlotKey === timeSlotKey
-                                            ? "rotate-180"
-                                            : ""
-                                        }`}
-                                      >
-                                        <span className="icon-[tabler--chevron-down] size-4"></span>
-                                      </span>
-                                    </div>
-                                  </div>
-                                );
-                              })}
+                              <TimelineSlots
+                                day={day}
+                                position={position}
+                                tag={tag}
+                                positionAssignments={
+                                  assignments[position.positionsId as string]
+                                }
+                                mitarbeiterNameMap={mitarbeiterNameMap}
+                                mitarbeiterSchichtenProTag={
+                                  mitarbeiterSchichtenProTag
+                                }
+                                teamColor={teamColor}
+                                activeSlotKeys={
+                                  activeSlotKeysByPositionDay[
+                                    `${position.positionsId}-${day}`
+                                  ] || ""
+                                }
+                                openSlot={openSlot}
+                                startMin={range.startMin}
+                                totalMin={totalMin}
+                                slotRefs={slotRefs}
+                                t={t}
+                                onToggleSlotDropdown={handleToggleSlotDropdown}
+                              />
                             </div>
                           </div>
                         );

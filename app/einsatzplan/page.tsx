@@ -13,6 +13,8 @@ import PositionenGruppe from "@/app/components/PositionenGruppe";
 import Pagination from "@/app/components/Pagination";
 import { useData } from "@/app/lib/DataProvider";
 import { buildAssignmentsIndex } from "@/app/lib/assignmentsIndex";
+import { isTimeSlotActive } from "@/app/lib/timeSlotActive";
+import { useTime } from "@/app/lib/useTime";
 import { useTenant } from "@/app/lib/TenantProvider";
 import AdminGate from "@/app/components/AdminGate";
 import { useI18n } from "@/app/lib/i18n";
@@ -31,6 +33,20 @@ export default function Home() {
     () => buildAssignmentsIndex(positionenListe),
     [positionenListe],
   );
+  // Ein zentraler Tick statt ~25 Abonnements in den Mitarbeiterkarten.
+  const currentTime = useTime();
+  const activeTimeSlotKeysByEmployee = useMemo(() => {
+    const result: { [mitarbeiterId: string]: string } = {};
+    assignmentsIndex.forEach((assignments, mitarbeiterId) => {
+      const keys = assignments
+        .filter((assignment) =>
+          isTimeSlotActive(assignment.tag, assignment.timeSlot, currentTime),
+        )
+        .map((assignment) => assignment.timeSlotKey);
+      if (keys.length > 0) result[mitarbeiterId] = keys.join("|");
+    });
+    return result;
+  }, [assignmentsIndex, currentTime]);
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [searchTermMitarbeiter, setSearchTermMitarbeiter] =
     useState<string>("");
@@ -300,6 +316,7 @@ export default function Home() {
                     teams={teams}
                     isAdmin={isAdmin}
                     assignmentsIndex={assignmentsIndex}
+                    currentTime={currentTime}
                   />
                 ))}
               </div>
@@ -325,6 +342,11 @@ export default function Home() {
                   teams={teams}
                   isAdmin={isAdmin}
                   assignmentsIndex={assignmentsIndex}
+                  activeTimeSlotKeys={
+                    activeTimeSlotKeysByEmployee[
+                      mitarbeiter.mitarbeiterId || ""
+                    ] || ""
+                  }
                 />
               ))}
               {currentNonFavoritedMitarbeiter.length === 0 &&

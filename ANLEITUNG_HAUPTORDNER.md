@@ -10,7 +10,7 @@ Diese Anleitung richtet sich an **Hauptordner**. Ein Hauptordner ist wie ein nor
 
 Melde dich in der zentralen Login-Maske mit der **E-Mail-Adresse** und dem Passwort an, die du bei der Registrierung erhalten hast. Die Maske erkennt automatisch an der E-Mail, dass es sich um ein Firebase-Konto handelt – eine extra Auswahl ist nicht nötig. Enter bestätigt die Eingabe.
 
-In der Navigation siehst du zusätzlich **Schichtplanung**. Die Menüpunkte **Mitarbeiter**, **Einstellungen**, **Parkausweise** und **Systemverwaltung** sind für Hauptordner nicht verfügbar.
+In der Navigation siehst du zusätzlich **Schichtplanung**, **Abteilung** und **Mitarbeiter**. Die Menüpunkte **Einstellungen**, **Parkausweise** und **Systemverwaltung** sind für Hauptordner nicht verfügbar.
 
 ---
 
@@ -23,8 +23,10 @@ In der Navigation siehst du zusätzlich **Schichtplanung**. Die Menüpunkte **Mi
 | **Automatisch zuweisen** | ✅ Ja |
 | Filtern, suchen, zoomen, „Jetzt" anzeigen | ✅ Ja |
 | Positionen anlegen, bearbeiten, kopieren, löschen | ❌ Nein |
+| Mitarbeiter ansehen | ✅ Ja (read-only) |
 | Mitarbeiter anlegen, bearbeiten, löschen | ❌ Nein |
-| Einstellungen, Teams, Import/Export, Backup | ❌ Nein |
+| Abteilungs-Info, externe Links und Team-Info/Team-Links bearbeiten (`/abteilung`) | ✅ Ja |
+| Teams anlegen/löschen/umbenennen oder Farbe ändern, Einstellungen, Import/Export, Backup | ❌ Nein |
 | Parkausweise, Systemverwaltung, Migration | ❌ Nein |
 
 Fehlende Schaltflächen („Neue Position hinzufügen", Stift, Dokument, Mülleimer) sind also **gewollt** – nicht kaputt.
@@ -47,7 +49,13 @@ Die Filterleiste bietet Suche nach Position und Mitarbeiter, Team, Sprachsektor,
 
 ---
 
-## 4. Hinweise
+## 4. Abteilung (`/abteilung`)
+
+Über die Seitenleiste kommst du zur **Abteilung**. Dort darfst du die **Abteilungs-Info**, die **externe Links der Abteilung** sowie die **Info und Links der einzelnen Teams** bearbeiten (Änderungen werden sofort gespeichert). Das Anlegen/Löschen von Teams, Name und Farbe der Teams sowie alle weiteren Einstellungen bleiben dem Admin vorbehalten. Über die Schaltfläche **Zur Mitarbeiterverwaltung** gelangst du zur Mitarbeiterliste, die du ansehen, aber nicht bearbeiten kannst.
+
+---
+
+## 5. Hinweise
 
 - Änderungen an Zuweisungen werden **sofort gespeichert** und für alle sichtbar.
 - Wenn du eine Position ändern oder eine neue anlegen möchtest, wende dich an den Admin deiner Abteilung.

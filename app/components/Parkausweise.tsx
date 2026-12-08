@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Position, PositionenTableProps } from "@/app/lib/types";
 import { updateDoc } from "firebase/firestore";
 import { positionDoc } from "@/app/lib/firestorePaths";
@@ -8,6 +8,7 @@ import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
 import SortableTh from "@/app/components/SortableTh";
 import ViewToggle from "@/app/components/ViewToggle";
+import Pagination from "@/app/components/Pagination";
 import {
   useSortable,
   compareText,
@@ -15,6 +16,8 @@ import {
 } from "@/app/lib/useSortable";
 
 import { WEEKDAYS_DISPLAY as weekdaysOrder } from "@/app/lib/weekdays";
+
+const ITEMS_PER_PAGE = 30;
 
 interface ShiftInstance {
   positionDetails: Position;
@@ -45,6 +48,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   const { tenantId, isAdmin } = useTenant();
   const { settings } = useData();
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
+  const [currentPage, setCurrentPage] = useState(1);
 
   const getMinutesOfDay = (timeString: string): number => {
     if (!timeString) return 9999; // Fallback für ungültige Daten
@@ -74,6 +78,16 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
     );
   }, [positionenListe, teamFilterPositionen, languageFilter]);
 
+  const mitarbeiterNamen = useMemo(() => {
+    const namen = new Map<string, string>();
+    mitarbeiterListe.forEach((mitarbeiter) => {
+      if (mitarbeiter.mitarbeiterId) {
+        namen.set(mitarbeiter.mitarbeiterId, mitarbeiter.name);
+      }
+    });
+    return namen;
+  }, [mitarbeiterListe]);
+
   const getAssignedMitarbeiterName = useCallback(
     (position: Position, timeSlotKey: string): string => {
       if (!position.assignments || !position.positionsId)
@@ -92,15 +106,14 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
         }
 
         if (mitarbeiterId !== "") {
-          const mitarbeiter = mitarbeiterListe.find(
-            (m) => m.mitarbeiterId === mitarbeiterId,
+          return (
+            mitarbeiterNamen.get(mitarbeiterId) || "Unbekannter Mitarbeiter"
           );
-          return mitarbeiter ? mitarbeiter.name : "Unbekannter Mitarbeiter";
         }
       }
       return "Nicht zugewiesen";
     },
-    [mitarbeiterListe],
+    [mitarbeiterNamen],
   );
 
   const earlyMorningShifts = useMemo(() => {
@@ -199,6 +212,21 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
       }
     });
   }, [filteredShifts, sortKey, getSorted]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    dayFilter,
+    teamFilterPositionen,
+    languageFilter,
+    searchTermPosition,
+    searchTermMitarbeiter,
+  ]);
+
+  const paginatedShifts = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return displayedShifts.slice(start, start + ITEMS_PER_PAGE);
+  }, [displayedShifts, currentPage]);
 
   const freitagFruehPositionenProTeam = useMemo(() => {
     const counts: { [team: string]: Set<string> } = {};
@@ -352,7 +380,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
       </div>
       {viewMode === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-4">
-          {displayedShifts.map((shift) => {
+          {paginatedShifts.map((shift) => {
             const zugewiesenerMitarbeiterName = shift.assignedName;
 
             return (
@@ -513,7 +541,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
               </tr>
             </thead>
             <tbody>
-              {displayedShifts.map((shift) => {
+              {paginatedShifts.map((shift) => {
                 const zugewiesenerMitarbeiterName = shift.assignedName;
 
                 return (
@@ -594,6 +622,16 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
               )}
             </tbody>
           </table>
+        </div>
+      )}
+      {displayedShifts.length > ITEMS_PER_PAGE && (
+        <div className="flex justify-center">
+          <Pagination
+            itemsPerPage={ITEMS_PER_PAGE}
+            totalItems={displayedShifts.length}
+            paginate={setCurrentPage}
+            currentPage={currentPage}
+          />
         </div>
       )}
       {isAdmin && (

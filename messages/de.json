@@ -35,11 +35,18 @@
     "parkingPasses": "Parkausweise",
     "statistics": "Statistik",
     "settings": "Einstellungen",
+    "abteilung": "Abteilung",
     "sysadmin": "Systemverwaltung",
     "logout": "Abmelden",
     "help": "Hilfe",
     "openNav": "Navigation öffnen",
     "closeNav": "Navigation schließen"
+  },
+  "abteilung": {
+    "info": "Abteilungs-Info",
+    "teams": "Teams",
+    "links": "Externe Links",
+    "toEmployees": "Zur Mitarbeiterverwaltung"
   },
   "login": {
     "user": "Benutzer",
