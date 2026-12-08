@@ -13,9 +13,9 @@ Be concise and make small, safe edits. This file highlights the repository's act
 ## App architecture
 
 - `app/page.tsx` redirects to `/meine-schichten`. Public (when released): `/meine-schichten`, `/uebersicht/zeitstrahl`, `/uebersicht/schichten`, `/uebersicht/statistik`.
-- Admin-only via `app/components/AdminGate.tsx`: `/einsatzplan`, `/schichten`, `/mitarbeiter`, `/settings`, `/uebersicht/parkausweise`. System: `/sysadmin`, `/migration`, `/admin-registrieren`.
+- Admin-only via `app/components/AdminGate.tsx`: `/einsatzplan`, `/mitarbeiter`, `/settings`, `/uebersicht/parkausweise`. `/schichten` uses `PlanningGate` (admin or `hauptordner`); the page hides all position mutations for `hauptordner`. System: `/sysadmin`, `/migration`, `/admin-registrieren`.
 - `app/components/ClientShell.tsx` owns the guest password gate (tenant code + password hash), the admin login and dev auto-login. `app/layout.tsx` only mounts the shell.
-- `app/lib/TenantProvider.tsx` holds Firebase auth, roles (`sysadmin` / `admin` / `member`) and the tenant override.
+- `app/lib/TenantProvider.tsx` holds Firebase auth, roles (`sysadmin` / `admin` / `hauptordner` / `member`) and the tenant override. `hauptordner` may open `/schichten` but Firestore only permits updating the `assignments` field for that role.
 - `app/lib/DataProvider.tsx` owns the central `onSnapshot` listeners for employees, positions, teams and settings. Do not add per-card listeners.
 - UI copy lives in `messages/{de,en,ru}.json` via `app/lib/i18n.tsx` (a custom context; no `next-intl`). Add new labels there instead of hardcoding them.
 - Path alias `@/` maps to the project root (`tsconfig.json`).
@@ -24,6 +24,7 @@ Be concise and make small, safe edits. This file highlights the repository's act
 
 - Initialization: `app/lib/firebase.ts` uses modular Firebase 11 imports and `NEXT_PUBLIC_*` env vars. Never move secrets into client code.
 - All collection references come from `app/lib/firestorePaths.ts`: `tenants/{tenantId}/{mitarbeiter,position,team,settings,public}`, plus global `users` and `invites`. Root-level `mitarbeiter`/`position`/`team`/`settings` are legacy only, used by `/migration`.
+- Server-only admin operations live in `app/lib/firebaseAdmin.ts` + `app/lib/requireSysadmin.ts` and the routes `/api/admin/users` and `/api/admin/users/reset-password` (panel `/sysadmin/users`). `FIREBASE_SERVICE_ACCOUNT` must never be a `NEXT_PUBLIC_*` variable.
 - Adapters in `app/lib/get*.ts` normalize Firestore documents into the types from `app/lib/types.ts`. Note: `DataProvider` currently uses `getPositions.ts`; `getPosition.ts` is the more complete but unused adapter – do not swap blindly.
 - `tenants/{tenantId}/public/access` holds `appPasswordHash` and is publicly readable by design; the guest gate in `ClientShell.tsx` is client-side only. `firestore.rules` is the real security boundary – always check tenant isolation and roles when touching it.
 - Never store plaintext passwords (`appPassword` is deprecated), in URLs, or in logs.
@@ -79,7 +80,7 @@ interface AppSettings {
 - Keep German domain terms (`Mitarbeiter`, `Position`, `Schicht`, `Dauerposition`, `Freigabe-Link`, `Zugangscode`). `sitzplatz` is shown as `Dauerposition`. Räumungshelfer / `raeumungsposition` and the toggles „Räumung aktiv" / „Älteste aktiv" are planned features, not present in the current code; docs mark them as *vorgesehen*.
 - Use explicit types and null guards (`strict: true`).
 - Keep expensive work in `useMemo`; never put side effects (Firestore writes, modals) inside state updater functions.
-- When features change, update `README.md`, `ANLEITUNG_BENUTZER.md`, `ANLEITUNG_ADMIN.md`, `ANLEITUNG_SYSADMIN.md`, this file and the `messages/*.json` keys together.
+- When features change, update `README.md`, `ANLEITUNG_BENUTZER.md`, `ANLEITUNG_HAUPTORDNER.md`, `ANLEITUNG_ADMIN.md`, `ANLEITUNG_SYSADMIN.md`, this file and the `messages/*.json` keys together.
 - Keep `.env.local` and dev accounts out of commits and never set dev variables on Vercel.
 
 ## Known issues (as of 2026-12-08, not yet fixed)

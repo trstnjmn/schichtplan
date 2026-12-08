@@ -29,7 +29,7 @@ import { LanguagesIcon } from "@/app/components/Icons";
 import RandomAssignmentButton from "@/app/components/RandomAssignmentButton";
 import { useData } from "@/app/lib/DataProvider";
 import { useTime } from "@/app/lib/useTime";
-import AdminGate from "@/app/components/AdminGate";
+import PlanningGate from "@/app/components/PlanningGate";
 import MitarbeiterTooltip from "@/app/components/MitarbeiterTooltip";
 import { useI18n } from "@/app/lib/i18n";
 
@@ -109,7 +109,7 @@ export default function ZuweisungsSeite() {
     settings,
     dataLoaded,
   } = useData();
-  const { tenantId } = useTenant();
+  const { tenantId, isHauptordner } = useTenant();
   const { t } = useI18n();
   const currentTime = useTime();
   const [positionen, setPositionen] = useState<Position[]>([]);
@@ -1055,7 +1055,7 @@ export default function ZuweisungsSeite() {
   }
 
   return (
-    <AdminGate>
+    <PlanningGate>
       <div className="p-4 bg-base-200">
         <FilterPanel
           storageKey="filterPanel:schichten"
@@ -1106,9 +1106,11 @@ export default function ZuweisungsSeite() {
 
         {teamsWithItems.length > 0 && (
           <div className="flex flex-wrap gap-3 py-2 sticky top-16 z-20 bg-base-200/95 backdrop-blur-sm print-hide">
-            <button className="btn btn-primary" onClick={handleOpenModal}>
-              {t("position.newPosition")}
-            </button>
+            {!isHauptordner && (
+              <button className="btn btn-primary" onClick={handleOpenModal}>
+                {t("position.newPosition")}
+              </button>
+            )}
             <RandomAssignmentButton
               positionen={positionen}
               mitarbeiterListe={mitarbeiterListe}
@@ -1282,27 +1284,37 @@ export default function ZuweisungsSeite() {
                                   )}
                                 </div>
 
-                                <button
-                                  className="btn btn-text p-0"
-                                  title={t("position.edit")}
-                                  onClick={() => handleEditPosition(position)}
-                                >
-                                  <EditIcon />
-                                </button>
-                                <button
-                                  className="btn btn-text p-0"
-                                  title={t("position.copy")}
-                                  onClick={() => handleCopyPosition(position)}
-                                >
-                                  <ClipboardIcon />
-                                </button>
-                                <button
-                                  className="btn btn-text btn-error p-0"
-                                  title={t("position.delete")}
-                                  onClick={() => handleDeletePosition(position)}
-                                >
-                                  <TrashIcon />
-                                </button>
+                                {!isHauptordner && (
+                                  <>
+                                    <button
+                                      className="btn btn-text p-0"
+                                      title={t("position.edit")}
+                                      onClick={() =>
+                                        handleEditPosition(position)
+                                      }
+                                    >
+                                      <EditIcon />
+                                    </button>
+                                    <button
+                                      className="btn btn-text p-0"
+                                      title={t("position.copy")}
+                                      onClick={() =>
+                                        handleCopyPosition(position)
+                                      }
+                                    >
+                                      <ClipboardIcon />
+                                    </button>
+                                    <button
+                                      className="btn btn-text btn-error p-0"
+                                      title={t("position.delete")}
+                                      onClick={() =>
+                                        handleDeletePosition(position)
+                                      }
+                                    >
+                                      <TrashIcon />
+                                    </button>
+                                  </>
+                                )}
                               </span>
                               {(position.team || position.language) && (
                                 <span
@@ -1483,7 +1495,7 @@ export default function ZuweisungsSeite() {
           </div>
         )}
 
-        {isModalOpen && (
+        {isModalOpen && !isHauptordner && (
           <AddPosition
             isOpen={isModalOpen}
             onClose={handleCloseModal}
@@ -1687,6 +1699,6 @@ export default function ZuweisungsSeite() {
             </div>
           ))}
       </div>
-    </AdminGate>
+    </PlanningGate>
   );
 }
