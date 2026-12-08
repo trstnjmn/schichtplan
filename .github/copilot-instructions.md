@@ -72,6 +72,7 @@ interface AppSettings {
   parkausweisLimit?: string;
   appPasswordHash?: string;
   appPassword?: string; // deprecated
+  offeneSchichtenProMitarbeiter?: number; // staff-demand divisor in statistics, default 3
 }
 ```
 

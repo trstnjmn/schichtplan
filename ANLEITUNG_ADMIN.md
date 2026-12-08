@@ -114,6 +114,7 @@ Klicke auf **„Neue Position hinzufügen"**:
 | **App Name** | Name der App, der in der Navigation und auf dem Startbildschirm angezeigt wird |
 | **App aktivieren** | Für alle Benutzer sichtbar; Admins sehen den Plan immer |
 | **Parkausweis-Limit:** | Mitarbeiter mit Parkausweis, die vor dieser Uhrzeit eintreffen, erhalten einen Parkausweis |
+| **Personalbedarf (Statistik)** | Offene Schichten je benötigtem Mitarbeiter (Standard 3). Die Statistik teilt die offenen Schichten eines Teams durch diesen Wert und rundet auf. |
 | **Zugangs-Passwort** | Passwort für Benutzer ohne Firebase-Konto; es wird nur als Hash gespeichert |
 | **Freigabe-Link** | Link mit Zugangscode (und ggf. Passwort), der Benutzer direkt anmeldet |
 | **Aktiver Zeitraum** / **Aktive Tage** | Nur innerhalb dieses Zeitraums bzw. an diesen Tagen werden aktive Schichten farbig hervorgehoben und der Plan angezeigt |
@@ -161,7 +162,7 @@ Nutze Backups regelmäßig, besonders vor Massenlöschungen und großen Importen
 |---|---|
 | **Schichtverlauf** (`/uebersicht/zeitstrahl`) | Zeitlicher Verlauf aller Positionen; filterbar nach Team, Sprache, Tag und Dauerpositionen; Druck über den Browser. |
 | **Schichten** (`/uebersicht/schichten`) | Alle Positionen mit Zuweisungen, filterbar nach Team, Sprache, Uhrzeit, offenen Schichten und Dauerpositionen. |
-| **Statistik** (`/uebersicht/statistik`) | Kennzahlen wie Mitarbeiter pro Team, Positionen, offene/besetzte Schichten, Doppelschichten. |
+| **Statistik** (`/uebersicht/statistik`) | Kennzahlen wie Mitarbeiter pro Team, Positionen, offene/besetzte Schichten, Doppelschichten. Der angezeigte Mitarbeiterbedarf nutzt den Wert aus **Einstellungen → Personalbedarf (Statistik)**. |
 | **Dauerpositionen** | Kein eigener Menüpunkt; Filter „Dauerpositionen" in `/schichten` und `/uebersicht/schichten`. |
 | **Räumungshelfer** (`/uebersicht/raeumungshelfer`, vorgesehen) | Soll alle Positionen mit Räumungsanforderung und die zugewiesenen Helfer zeigen. Route und Feature existieren derzeit nicht. |
 | **Parkausweise** (`/uebersicht/parkausweise`) | Nur für Admins; Liste der ausgegebenen Parkausweise. |

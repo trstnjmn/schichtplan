@@ -7,6 +7,7 @@ import OnboardingHint from "@/app/components/OnboardingHint";
 import { useData } from "@/app/lib/DataProvider";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
+import { DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER } from "@/app/lib/defaultSettings";
 
 export default function StatistikPage() {
   const { t } = useI18n();
@@ -58,6 +59,10 @@ export default function StatistikPage() {
             positionenListe={positionenListe}
             teamFilter={teamFilter}
             languageFilter={languageFilter}
+            offeneSchichtenProMitarbeiter={
+              settings?.offeneSchichtenProMitarbeiter ??
+              DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER
+            }
           />
         </div>
       ) : (

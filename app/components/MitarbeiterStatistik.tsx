@@ -6,12 +6,15 @@ import { StatisticCard } from "@/app/components/StatisticCard";
 import { useI18n } from "@/app/lib/i18n";
 
 import { WEEKDAYS_DISPLAY as weekdaysDisplayOrder } from "@/app/lib/weekdays";
+import { NO_LANGUAGE, UNASSIGNED_TEAM } from "@/app/lib/filterValues";
+import { DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER } from "@/app/lib/defaultSettings";
 
 interface MitarbeiterStatistikProps {
   mitarbeiterListe: Mitarbeiter[];
   positionenListe: Position[];
   teamFilter: string;
   languageFilter: string;
+  offeneSchichtenProMitarbeiter?: number;
 }
 
 interface FlattenedShift {
@@ -28,27 +31,57 @@ interface FlattenedShift {
   language: string;
 }
 
+function normalizeTeam(team?: string | null): string {
+  const value = (team ?? "").trim();
+  return value || UNASSIGNED_TEAM;
+}
+
+function normalizeLanguage(language?: string | null): string {
+  const value = (language ?? "").trim();
+  return value || NO_LANGUAGE;
+}
+
+function employeeLanguages(mitarbeiter: Mitarbeiter): string[] {
+  const languages = (mitarbeiter.languages ?? [])
+    .map((language) => normalizeLanguage(language))
+    .filter((language) => language !== NO_LANGUAGE);
+  return languages.length > 0 ? languages : [NO_LANGUAGE];
+}
+
 const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   mitarbeiterListe,
   positionenListe,
   teamFilter,
   languageFilter,
+  offeneSchichtenProMitarbeiter = DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER,
 }) => {
   const { t } = useI18n();
 
+  const bedarfProMitarbeiter = Math.max(
+    1,
+    Math.round(offeneSchichtenProMitarbeiter) ||
+      DEFAULT_OFFENE_SCHICHTEN_PRO_MITARBEITER,
+  );
+
+  const teamLabel = (team: string) =>
+    team === UNASSIGNED_TEAM ? t("statistik.notAssigned") : team;
+
   const filteredPositionen = useMemo(() => {
     return positionenListe.filter((pos) => {
-      if (teamFilter && pos.team !== teamFilter) return false;
-      if (languageFilter && pos.language !== languageFilter) return false;
+      const team = normalizeTeam(pos.team);
+      const language = normalizeLanguage(pos.language);
+      if (teamFilter && team !== teamFilter) return false;
+      if (languageFilter && language !== languageFilter) return false;
       return true;
     });
   }, [positionenListe, teamFilter, languageFilter]);
 
   const filteredMitarbeiter = useMemo(() => {
     return mitarbeiterListe.filter((m) => {
-      if (teamFilter && m.team !== teamFilter) return false;
-      if (languageFilter && !(m.languages || []).includes(languageFilter))
-        return false;
+      const team = normalizeTeam(m.team);
+      const languages = employeeLanguages(m);
+      if (teamFilter && team !== teamFilter) return false;
+      if (languageFilter && !languages.includes(languageFilter)) return false;
       return true;
     });
   }, [mitarbeiterListe, teamFilter, languageFilter]);
@@ -57,15 +90,15 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
     const shifts: FlattenedShift[] = [];
     filteredPositionen.forEach((pos) => {
       pos.tags?.forEach((tag) => {
-        tag.timeSlots.forEach((timeSlot, index) => {
+        tag.timeSlots?.forEach((timeSlot, index) => {
           const timeSlotKey = `${tag.tag}-${index}`;
           const assignmentDetails: AssignmentDetails | undefined =
             pos.assignments?.[timeSlotKey];
-          const isAssigned = !!assignmentDetails?.mitarbeiterId;
+          const isAssigned = Boolean(assignmentDetails?.mitarbeiterId);
 
           shifts.push({
             positionsId: pos.positionsId || "",
-            positionName: pos.position,
+            positionName: pos.position || pos.positionsId || "",
             day: tag.tag,
             timeSlot,
             timeSlotKey,
@@ -75,8 +108,8 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
               assignmentDetails?.parkausweisAbgegeben || false,
             parkausweisErhalten:
               assignmentDetails?.parkausweisErhalten || false,
-            team: pos.team || "Nicht zugewiesen",
-            language: pos.language || "",
+            team: normalizeTeam(pos.team),
+            language: normalizeLanguage(pos.language),
           });
         });
       });
@@ -103,10 +136,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         if (mitarbeiter.funk) {
           acc.mitarbeiterMitFunkMitarbeiter++;
         }
-        const teamName =
-          mitarbeiter.team.trim() !== "Nicht zugewiesen"
-            ? mitarbeiter.team
-            : "Nicht zugewiesen";
+        const teamName = normalizeTeam(mitarbeiter.team);
         acc.mitarbeiterProTeam[teamName] =
           (acc.mitarbeiterProTeam[teamName] || 0) + 1;
         return acc;
@@ -133,7 +163,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         if (position.funk) {
           acc.positionenNachName[position.position].hasFunk = true;
         }
-        const teamName = position.team || "Nicht zugewiesen";
+        const teamName = normalizeTeam(position.team);
         acc.positionenProTeam[teamName] =
           (acc.positionenProTeam[teamName] || 0) + 1;
         return acc;
@@ -157,21 +187,17 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
   const schichtenProTeam = useMemo(() => {
     const result: { [team: string]: { total: number; offen: number } } = {};
     allFlattenedShifts.forEach((shift) => {
-      const teamName = shift.team || "Nicht zugewiesen";
+      const teamName = shift.team;
       if (!result[teamName]) {
         result[teamName] = { total: 0, offen: 0 };
       }
       result[teamName].total++;
-    });
-    unassignedFlattenedShifts.forEach((shift) => {
-      const teamName = shift.team || "Nicht zugewiesen";
-      if (!result[teamName]) {
-        result[teamName] = { total: 0, offen: 0 };
+      if (!shift.isAssigned) {
+        result[teamName].offen++;
       }
-      result[teamName].offen++;
     });
     return result;
-  }, [allFlattenedShifts, unassignedFlattenedShifts]);
+  }, [allFlattenedShifts]);
 
   const allFilterTeams = useMemo(
     () =>
@@ -188,10 +214,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       const offeneSchichtenInTeam = unassignedFlattenedShifts.filter(
         (s) => s.team === team,
       ).length;
-      bedarf[team] = Math.ceil(offeneSchichtenInTeam / 3);
+      bedarf[team] = Math.ceil(offeneSchichtenInTeam / bedarfProMitarbeiter);
     });
     return bedarf;
-  }, [allFilterTeams, unassignedFlattenedShifts]);
+  }, [allFilterTeams, unassignedFlattenedShifts, bedarfProMitarbeiter]);
 
   const totalMitarbeiterBedarf = useMemo(() => {
     return Object.values(mitarbeiterBedarfProTeam).reduce(
@@ -212,7 +238,9 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
 
   const averageShiftsPerAssignedMitarbeiter = useMemo(() => {
     if (uniqueAssignedMitarbeiterIds.size === 0) return 0;
-    return assignedFlattenedShifts.length / uniqueAssignedMitarbeiterIds.size;
+    const average =
+      assignedFlattenedShifts.length / uniqueAssignedMitarbeiterIds.size;
+    return Math.round(average * 100) / 100;
   }, [assignedFlattenedShifts.length, uniqueAssignedMitarbeiterIds.size]);
 
   const mitarbeiterMitMehrerenSchichtenProTag = useMemo(() => {
@@ -254,7 +282,9 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
           positionen: Array.from(info.positionen),
         }));
       if (doppelteTage.length > 0) {
-        const mitarbeiter = filteredMitarbeiter.find(
+        // Auch bei aktivem Team-/Sprachfilter den Namen aus der vollständigen
+        // Liste auflösen: Zugewiesene können einem anderen Team angehören.
+        const mitarbeiter = mitarbeiterListe.find(
           (m) => m.mitarbeiterId === mitarbeiterId,
         );
         result.push({
@@ -264,7 +294,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
       }
     });
     return result.sort((a, b) => a.name.localeCompare(b.name));
-  }, [assignedFlattenedShifts, filteredMitarbeiter]);
+  }, [assignedFlattenedShifts, mitarbeiterListe]);
 
   const shiftsPerWeekday = useMemo(() => {
     const total: { [key: string]: number } = {};
@@ -295,12 +325,13 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
         {/* Bedarf und Team-Statistiken */}
         <StatisticCard
           title={t("statistik.demand", { count: totalMitarbeiterBedarf })}
+          info={t("statistik.demandInfo", { per: bedarfProMitarbeiter })}
           value={Object.entries(mitarbeiterBedarfProTeam)
             .filter(([, anzahl]) => anzahl > 0)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
               <div key={team} className="stat-value text-red-500">
-                <strong>{team || t("statistik.notAssigned")}:</strong> {anzahl}
+                <strong>{teamLabel(team)}:</strong> {anzahl}
               </div>
             ))}
         />
@@ -312,7 +343,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
               <div key={team} className="stat-value">
-                <strong>{team || t("statistik.notAssigned")}:</strong> {anzahl}
+                <strong>{teamLabel(team)}:</strong> {anzahl}
               </div>
             ))}
         />
@@ -324,7 +355,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
               <div key={team} className="stat-value">
-                <strong>{team || t("statistik.notAssigned")}:</strong> {anzahl}
+                <strong>{teamLabel(team)}:</strong> {anzahl}
               </div>
             ))}
         />
@@ -337,7 +368,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, { total, offen }]) => (
               <div key={team} className="stat-value">
-                <strong>{team}:</strong> {total}{" "}
+                <strong>{teamLabel(team)}:</strong> {total}{" "}
                 <span className={offen > 0 ? "text-red-500" : ""}>
                   ({offen} {t("statistik.open")})
                 </span>
