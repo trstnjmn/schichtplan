@@ -3,6 +3,7 @@
 import React from "react";
 import { useData } from "@/app/lib/DataProvider";
 import { useI18n } from "@/app/lib/i18n";
+import { NO_LANGUAGE } from "@/app/lib/filterValues";
 
 interface LanguageFilterProps {
   filterValue: string;
@@ -44,7 +45,7 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({
           </option>
         )}
         {showUnassigned && (
-          <option value="Keine Sprache">{t("filter.noLanguage")}</option>
+          <option value={NO_LANGUAGE}>{t("filter.noLanguage")}</option>
         )}
       </select>
     </div>

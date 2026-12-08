@@ -289,6 +289,9 @@
     "appNamePlaceholder": "Name der App",
     "parkingLimit": "Parkausweis-Limit:",
     "parkingLimitDesc": "Mitarbeiter mit Parkausweis, die vor dieser Uhrzeit eintreffen, erhalten einen Parkausweis.",
+    "demandTitle": "Personalbedarf (Statistik)",
+    "demandDesc": "Wie viele offene Schichten werden pro benötigtem Mitarbeiter gezählt? Die Statistik rundet je Team auf.",
+    "demandLabel": "Offene Schichten je Mitarbeiter:",
     "activateApp": "App aktivieren",
     "activateAppDesc": "Für alle Benutzer sichtbar",
     "password": "Zugangs-Passwort",
@@ -421,6 +424,7 @@
   },
   "statistik": {
     "demand": "Bedarf an Mitarbeiter: {{count}}",
+    "demandInfo": "Berechnet mit {{per}} offenen Schichten je Mitarbeiter.",
     "employeeCount": "Anzahl Mitarbeiter: {{count}}",
     "positionCount": "Anzahl Positionen: {{count}}",
     "shiftsTotal": "Schichten: {{total}} ({{open}} offen)",
