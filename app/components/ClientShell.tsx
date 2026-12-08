@@ -33,7 +33,7 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
-  const { uid, tenantId, ready, isAdmin, isSysAdmin, setGuestTenant } =
+  const { uid, role, tenantId, ready, isSysAdmin, setGuestTenant } =
     useTenant();
 
   const [authReady, setAuthReady] = useState(false);
@@ -62,7 +62,10 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     let cancelled = false;
 
     const check = async () => {
-      if (isAdmin) {
+      // Jeder eingeloggte Firebase-Account mit User-Dokument ist authentifiziert –
+      // nicht nur Admins. Hauptordner und Member dürfen nicht als Gäste
+      // behandelt werden (sonst blockiert das Instanz-Passwort den Login).
+      if (uid && role) {
         setIsAuthenticated(true);
         setAuthReady(true);
         return;
@@ -115,7 +118,7 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [ready, tenantId, isAdmin]);
+  }, [ready, tenantId, uid, role]);
 
   // Sysadmin ohne geöffneten Tenant direkt zum Dashboard schicken.
   useEffect(() => {
