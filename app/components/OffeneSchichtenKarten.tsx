@@ -2,19 +2,12 @@
 
 import React, { useMemo } from "react";
 import { Position } from "@/app/lib/types";
-import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
+import { getOffeneSchichten } from "@/app/lib/offeneSchichten";
 import { useI18n } from "@/app/lib/i18n";
 
 interface OffeneSchichtenKartenProps {
   positionenListe: Position[];
   team: string;
-}
-
-interface OffeneSchicht {
-  positionName: string;
-  tag: string;
-  von: string;
-  bis: string;
 }
 
 const OffeneSchichtenKarten: React.FC<OffeneSchichtenKartenProps> = ({
@@ -23,41 +16,10 @@ const OffeneSchichtenKarten: React.FC<OffeneSchichtenKartenProps> = ({
 }) => {
   const { t } = useI18n();
 
-  const offeneSchichten = useMemo<OffeneSchicht[]>(() => {
-    const result: OffeneSchicht[] = [];
-
-    positionenListe.forEach((position) => {
-      if (!position.team || position.team !== team) return;
-
-      position.tags?.forEach((dayWithTimeSlots) => {
-        dayWithTimeSlots.timeSlots.forEach((timeSlot, index) => {
-          const timeSlotKey = `${dayWithTimeSlots.tag}-${index}`;
-          const assignmentDetails = position.assignments?.[timeSlotKey];
-          const istZugewiesen =
-            !!assignmentDetails && !!assignmentDetails.mitarbeiterId;
-          if (istZugewiesen) return;
-
-          result.push({
-            positionName: position.position,
-            tag: dayWithTimeSlots.tag,
-            von: timeSlot.von,
-            bis: timeSlot.bis,
-          });
-        });
-      });
-    });
-
-    result.sort((a, b) => {
-      const nameCompare = a.positionName.localeCompare(b.positionName);
-      if (nameCompare !== 0) return nameCompare;
-      const dayA = weekdays.indexOf(a.tag);
-      const dayB = weekdays.indexOf(b.tag);
-      if (dayA !== dayB) return dayA - dayB;
-      return (a.von || "").localeCompare(b.von || "");
-    });
-
-    return result;
-  }, [positionenListe, team]);
+  const offeneSchichten = useMemo(
+    () => getOffeneSchichten(positionenListe, team),
+    [positionenListe, team],
+  );
 
   if (offeneSchichten.length === 0) {
     return <p>{t("openShifts.noOpenShifts")}</p>;

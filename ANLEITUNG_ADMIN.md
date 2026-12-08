@@ -1,8 +1,8 @@
 # Administrator-Anleitung – Schichtplan
 
-Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Admin verwaltest du die Daten deiner eigenen Instanz: Mitarbeiter, Positionen, Teams und Einstellungen.
+Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Admin verwaltest du die Daten deiner eigenen Abteilung: Mitarbeiter, Positionen, Teams und Einstellungen.
 
-> **Mehrere Instanzen:** Jeder Admin hat seine eigenen Teams, Mitarbeiter und Positionen. Ein **Sysadmin** verwaltet unter `/sysadmin` alle Instanzen, legt neue an und verschickt Einladungen (siehe [Systemadministrator-Anleitung](./ANLEITUNG_SYSADMIN.md)). Ein Admin-Konto entsteht ausschließlich über einen Einladungscode (`/admin-registrieren?code=...`). Mitarbeiter ohne Firebase-Konto melden sich mit dem Zugangscode der Instanz und dem von dir gesetzten Passwort an.
+> **Mehrere Abteilungen:** Jeder Admin hat seine eigenen Teams, Mitarbeiter und Positionen. Ein **Sysadmin** verwaltet unter `/sysadmin` alle Abteilungen, legt neue an und verschickt Einladungen (siehe [Systemadministrator-Anleitung](./ANLEITUNG_SYSADMIN.md)). Ein Admin-Konto entsteht ausschließlich über einen Einladungscode (`/admin-registrieren?code=...`). Mitarbeiter ohne Firebase-Konto melden sich mit dem Zugangscode der Abteilung und dem von dir gesetzten Passwort an.
 
 > **Hinweis zu vorgesehenen Funktionen:** Die als *vorgesehen* markierten Felder, Schalter und Ansichten (Räumungshelfer, Räumungsposition, „Räumung aktiv" / „Älteste aktiv") sind in der aktuellen Version noch nicht im Code umgesetzt.
 
@@ -10,31 +10,31 @@ Diese Anleitung richtet sich an **Administratoren** der Schichtplan-App. Als Adm
 
 ## 1. Anmelden
 
-Die Anmeldung läuft über die zentrale Login-Maske mit einem einzigen Formular: Gib deine **E-Mail-Adresse** und dein Passwort ein – die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt. Benutzer ohne Firebase-Konto nutzen stattdessen den **Zugangscode** ihrer Instanz. Enter bestätigt die Eingabe.
+Die Anmeldung läuft über die zentrale Login-Maske mit einem einzigen Formular: Gib deine **E-Mail-Adresse** und dein Passwort ein – die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt. Benutzer ohne Firebase-Konto nutzen stattdessen den **Zugangscode** ihrer Abteilung. Enter bestätigt die Eingabe.
 
 - **„Angemeldet bleiben"** speichert die Session auch nach Schließen des Browsers.
 - Nach dem Login siehst du in der Navigation **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**. Über das Menü-Symbol (rechts in der Navigation) kommst du zusätzlich zu **Parkausweisen**, **Mitarbeitern** und **Einstellungen**.
-- Sysadmins sehen zusätzlich **Systemverwaltung**. Solange kein Tenant geöffnet ist, werden keine Instanz-Navigationselemente angezeigt.
+- Sysadmins sehen zusätzlich **Systemverwaltung**. Solange kein Tenant geöffnet ist, werden keine Abteilung-Navigationselemente angezeigt.
 
 ---
 
-## 2. Instanzen, Admins und Einladungen (Sysadmin)
+## 2. Abteilungen, Admins und Einladungen (Sysadmin)
 
-Das Dashboard unter **`/sysadmin`** ist nur für Sysadmins erreichbar. Es zeigt alle Instanzen mit Name, Status, Passwort-Schutz sowie Anzahl Mitarbeiter, Positionen, Teams und Admins.
+Das Dashboard unter **`/sysadmin`** ist nur für Sysadmins erreichbar. Es zeigt alle Abteilungen mit Name, Status, Passwort-Schutz sowie Anzahl Mitarbeiter, Positionen, Teams und Admins.
 
 | Aktion | Beschreibung |
 |---|---|
-| **Neue Instanz anlegen** | Name eingeben; optional E-Mail des ersten Admins – dafür wird sofort ein Einladungslink erzeugt. |
-| **Instanz bearbeiten** | Name ändern, Instanz aktivieren/deaktivieren, Mitarbeiter-Passwort setzen oder entfernen. |
-| **Instanz löschen** | Löscht die Instanz unwiderruflich samt Mitarbeitern, Positionen, Teams, Einstellungen und Einladungen. |
-| **Admin oder Hauptordner einladen** | Instanz, **Rolle** (Admin oder Hauptordner) und E-Mail wählen; der Einladungslink wird einmalig angezeigt. |
+| **Neue Abteilung anlegen** | Name eingeben; optional E-Mail des ersten Admins – dafür wird sofort ein Einladungslink erzeugt. |
+| **Abteilung bearbeiten** | Name ändern, Abteilung aktivieren/deaktivieren, Mitarbeiter-Passwort setzen oder entfernen. |
+| **Abteilung löschen** | Löscht die Abteilung unwiderruflich samt Mitarbeitern, Positionen, Teams, Einstellungen und Einladungen. |
+| **Admin oder Hauptordner einladen** | Abteilung, **Rolle** (Admin oder Hauptordner) und E-Mail wählen; der Einladungslink wird einmalig angezeigt. |
 | **Einladungen** | Zeigt ausstehende und verwendete Einladungen; ausstehende können widerrufen werden. |
-| **Admins entfernen** | Entfernt die Rechte des Firebase-Kontos für diese Instanz. |
-| **Alte Daten migrieren** | `/migration` kopiert die Root-Collections `mitarbeiter`, `position`, `team` und `settings` in die gewählte Instanz; das Passwort wird gehasht übernommen. |
+| **Admins entfernen** | Entfernt die Rechte des Firebase-Kontos für diese Abteilung. |
+| **Alte Daten migrieren** | `/migration` kopiert die Root-Collections `mitarbeiter`, `position`, `team` und `settings` in die gewählte Abteilung; das Passwort wird gehasht übernommen. |
 
 Die eingeladene Person (Admin oder Hauptordner) öffnet `/admin-registrieren?code=<code>`, gibt E-Mail/Passwort ein (oder verknüpft ein bestehendes Konto) und wird anschließend zum Login geschickt. Ein Einladungscode kann nur einmal verwendet werden.
 
-**Rollen:** `sysadmin` (alle Instanzen), `admin` (genau eine Instanz, volle Verwaltung), `hauptordner` (wie Benutzer, darf in der Schichtplanung nur Schichten zuweisen – siehe [Hauptordner-Anleitung](./ANLEITUNG_HAUPTORDNER.md)), `member` (Leser mit Firebase-Konto).
+**Rollen:** `sysadmin` (alle Abteilungen), `admin` (genau eine Abteilung, volle Verwaltung), `hauptordner` (wie Benutzer, darf in der Schichtplanung nur Schichten zuweisen – siehe [Hauptordner-Anleitung](./ANLEITUNG_HAUPTORDNER.md)), `member` (Leser mit Firebase-Konto).
 
 ---
 
@@ -119,12 +119,13 @@ Klicke auf **„Neue Position hinzufügen"**:
 | **Aktiver Zeitraum** / **Aktive Tage** | Nur innerhalb dieses Zeitraums bzw. an diesen Tagen werden aktive Schichten farbig hervorgehoben und der Plan angezeigt |
 | **Sprachen** | Verfügbare Sprachen für Mitarbeiter und Positionen (auch in Filtern und bei der Zuweisung) |
 | **Links** | Externe Links, die in der Navigation für alle Nutzer erscheinen |
+| **Info** | Richtext-Text für die gesamte Abteilung; erscheint auf `/meine-schichten` als eigene ausklappbare Card „Information zu meiner Abteilung", nur wenn Text hinterlegt ist |
 | **Räumung aktiv** *(vorgesehen)* | Schaltet die Räumungshelfer-Funktion ein/aus. Derzeit nicht implementiert. |
 | **Älteste aktiv** *(vorgesehen)* | Schaltet die Ältesten-Funktion ein/aus. Derzeit nicht implementiert. |
 
 ### Teams verwalten
 
-Lege Teams an, vergebe eine Farbe und hinterlege Links (z. B. zu Gruppen oder Infomaterial). Teams werden in allen Filtern und Ansichten verwendet.
+Lege Teams an, vergebe eine Farbe, hinterlege Links (z. B. zu Gruppen oder Infomaterial) und verfasse im Feld **Info** einen Richtext-Text. Die Team-Info erscheint auf `/meine-schichten` unter „Informationen zu meinem Team" als ausklappbare Card – nur für das Team der ausgewählten Person und nur wenn Text hinterlegt ist. Teams werden in allen Filtern und Ansichten verwendet.
 
 ### Import / Export (TSV)
 

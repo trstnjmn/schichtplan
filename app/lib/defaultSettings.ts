@@ -11,6 +11,7 @@ export function defaultAppSettings(): AppSettings {
     activeDays: [...WEEKDAYS_DISPLAY],
     startDate: "",
     endDate: "",
+    info: "",
     appPasswordHash: "",
     appPassword: "",
   };
