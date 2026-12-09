@@ -35,7 +35,7 @@ const SortableTh: React.FC<SortableThProps> = ({
     >
       <button
         type="button"
-        className="inline-flex items-center gap-1 cursor-pointer w-full text-left font-inherit focus:outline-none"
+        className="inline-flex items-center gap-1 cursor-pointer w-full text-left font-inherit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         onClick={() => onSort(sortKey)}
       >
         <span>{label}</span>
