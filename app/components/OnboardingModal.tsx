@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { ChairIcon, FunkIcon } from "@/app/components/Icons";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 const STORAGE_KEY = "onboardingDismissed";
 
@@ -16,6 +17,14 @@ export default function OnboardingModal({
   onClose,
 }: OnboardingModalProps) {
   const { t } = useI18n();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  const handleDismiss = () => {
+    localStorage.setItem(STORAGE_KEY, "true");
+    onClose();
+  };
+
+  useDialogA11y(isOpen, dialogRef, handleDismiss);
 
   if (!isOpen) return null;
 
@@ -46,22 +55,25 @@ export default function OnboardingModal({
     t("onboarding.zeitstrahlHint2"),
   ];
 
-  const handleDismiss = () => {
-    localStorage.setItem(STORAGE_KEY, "true");
-    onClose();
-  };
-
   return (
     <div
       className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50"
+      aria-hidden="true"
       onClick={handleDismiss}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboarding-title"
+        tabIndex={-1}
         className="bg-base-100 rounded-lg shadow-xl p-6 w-[90%] md:w-[60%] max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col gap-1">
-          <h2 className="font-bold text-2xl">{t("onboarding.title")}</h2>
+          <h2 id="onboarding-title" className="font-bold text-2xl">
+            {t("onboarding.title")}
+          </h2>
           <ul className="list-disc list-inside text-xl space-y-1">
             {defaultHints.map((hint, i) => (
               <li key={i}>{hint}</li>

@@ -43,7 +43,8 @@
     "openNav": "Navigation öffnen",
     "closeNav": "Navigation schließen",
     "switchToDark": "Zum dunklen Design wechseln",
-    "switchToLight": "Zum hellen Design wechseln"
+    "switchToLight": "Zum hellen Design wechseln",
+    "mainNavigation": "Hauptnavigation"
   },
   "abteilung": {
     "info": "Abteilungs-Info",
