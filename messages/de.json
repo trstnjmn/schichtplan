@@ -416,10 +416,12 @@
       "restoreTitle": "Wiederherstellung",
       "restoreDesc": "Stelle ein früheres Backup wieder her. Alle aktuellen Daten werden überschrieben.",
       "restoringButton": "Stelle wieder her...",
-      "restoreButton": "Wiederherstellen"
+      "restoreButton": "Wiederherstellen",
+      "fileLabel": "Backup-Datei auswählen"
     },
     "import": {
       "selectFile": "Bitte wähle eine TSV-Datei aus.",
+      "fileLabel": "TSV-Datei auswählen",
       "readError": "Fehler beim Lesen der Datei.",
       "tsvParseError": "Fehler beim Lesen der TSV-Datei: {{errors}}. Prüfe das Format und die Spaltennamen.",
       "invalidData": "Die TSV-Datei enthält keine gültigen Mitarbeiterdaten oder die Header sind falsch.",
@@ -524,7 +526,9 @@
     "noEmployees": "Keine Mitarbeiter gefunden, die den Kriterien entsprechen."
   },
   "parking": {
-    "team": "Team:"
+    "team": "Team:",
+    "given": "Parkausweis abgegeben",
+    "received": "Parkausweis erhalten"
   },
   "tooltip": {
     "availableTimes": "Verfügbare Zeiten:",

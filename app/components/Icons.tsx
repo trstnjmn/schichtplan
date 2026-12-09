@@ -134,15 +134,14 @@ export const TeamHeader: React.FC<TeamHeaderProps> = ({
   color,
 }) => {
   return (
-    <p title={`Team: ${teamHeader}`}>
+    <p title={`Team: ${teamHeader}`} className="flex items-center gap-1">
       Team:{" "}
       <span
-        style={{
-          color: color || "#000000",
-        }}
-      >
-        {teamHeader}
-      </span>
+        aria-hidden="true"
+        className="inline-block size-3 shrink-0 rounded-full"
+        style={{ backgroundColor: color || "var(--color-base-content)" }}
+      />
+      <span className="font-semibold text-base-content">{teamHeader}</span>
     </p>
   );
 };

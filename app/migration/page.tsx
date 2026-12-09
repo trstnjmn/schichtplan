@@ -100,6 +100,7 @@ export default function MigrationPage() {
       <p className="text-base-content/70">{t("migration.desc")}</p>
       <input
         className="input input-bordered w-full"
+        aria-label={t("sysadmin.tenant")}
         placeholder={t("sysadmin.tenant")}
         value={target}
         onChange={(e) => setTarget(e.target.value)}

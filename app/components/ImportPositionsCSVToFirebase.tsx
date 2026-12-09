@@ -273,6 +273,7 @@ const ImportPositionsCSVToFirebase = () => {
             type="file"
             className="input w-full"
             id="fileInputLabel"
+            aria-label={t("settings.import.fileLabel")}
             accept=".csv, .tsv"
             onChange={handleFileChange}
           />

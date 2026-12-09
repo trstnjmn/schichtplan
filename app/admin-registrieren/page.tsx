@@ -138,9 +138,12 @@ export default function AdminRegistrieren() {
         <div className="card-body">
           <h1 className="card-title">{t("register.title")}</h1>
           <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-            <label className="label-text">{t("register.inviteCode")}</label>
+            <label className="label-text" htmlFor="register-code">
+              {t("register.inviteCode")}
+            </label>
             <div className="flex gap-2">
               <input
+                id="register-code"
                 className="input input-bordered w-full"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
@@ -171,16 +174,22 @@ export default function AdminRegistrieren() {
                     {t("register.existingAccountHint")}
                   </p>
                 )}
-                <label className="label-text">{t("login.email")}</label>
+                <label className="label-text" htmlFor="register-email">
+                  {t("login.email")}
+                </label>
                 <input
+                  id="register-email"
                   type="email"
                   className="input input-bordered w-full"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
-                <label className="label-text">{t("register.name")}</label>
+                <label className="label-text" htmlFor="register-name">
+                  {t("register.name")}
+                </label>
                 <input
+                  id="register-name"
                   type="text"
                   className="input input-bordered w-full"
                   value={name}
@@ -191,8 +200,11 @@ export default function AdminRegistrieren() {
                 />
                 {!uid && (
                   <>
-                    <label className="label-text">{t("login.password")}</label>
+                    <label className="label-text" htmlFor="register-password">
+                      {t("login.password")}
+                    </label>
                     <input
+                      id="register-password"
                       type="password"
                       className="input input-bordered w-full"
                       value={password}

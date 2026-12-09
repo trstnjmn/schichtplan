@@ -237,6 +237,7 @@ const AddTeam = ({
                   </label>
                   <div className="flex gap-2 mt-2">
                     <input
+                      id="color"
                       type="color"
                       className="w-32 h-10 cursor-pointer"
                       value={color || "#000000"}
@@ -299,10 +300,12 @@ const AddTeam = ({
                   value={newLinkTitle}
                   onChange={(e) => setNewLinkTitle(e.target.value)}
                   placeholder={t("teams.linkTitlePlaceholder")}
+                  aria-label={t("teams.linkTitlePlaceholder")}
                 />
                 <input
                   type="url"
                   className="input"
+                  aria-label={t("teams.linkUrlPlaceholder")}
                   value={newLinkUrl}
                   onChange={(e) => setNewLinkUrl(e.target.value)}
                   placeholder={t("teams.linkUrlPlaceholder")}

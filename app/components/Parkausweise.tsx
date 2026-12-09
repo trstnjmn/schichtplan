@@ -6,6 +6,7 @@ import { updateDoc } from "firebase/firestore";
 import { positionDoc } from "@/app/lib/firestorePaths";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useData } from "@/app/lib/DataProvider";
+import { useI18n } from "@/app/lib/i18n";
 import SortableTh from "@/app/components/SortableTh";
 import ViewToggle from "@/app/components/ViewToggle";
 import Pagination from "@/app/components/Pagination";
@@ -48,6 +49,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   const { tenantId, isAdmin, isHauptordner } = useTenant();
   const canEdit = isAdmin || isHauptordner;
   const { settings } = useData();
+  const { t } = useI18n();
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -418,6 +420,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                         <input
                           type="checkbox"
                           className="checkbox checkbox-primary checkbox-sm"
+                          aria-label={t("parking.given")}
                           checked={
                             shift.positionDetails.assignments?.[
                               shift.timeSlotKey
@@ -438,6 +441,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                         <input
                           type="checkbox"
                           className="checkbox checkbox-secondary checkbox-sm"
+                          aria-label={t("parking.received")}
                           checked={
                             shift.positionDetails.assignments?.[
                               shift.timeSlotKey
@@ -573,6 +577,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                         <input
                           type="checkbox"
                           className="checkbox checkbox-primary checkbox-sm"
+                          aria-label={t("parking.given")}
                           checked={
                             shift.positionDetails.assignments?.[
                               shift.timeSlotKey
@@ -594,6 +599,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                         <input
                           type="checkbox"
                           className="checkbox checkbox-secondary checkbox-sm"
+                          aria-label={t("parking.received")}
                           checked={
                             shift.positionDetails.assignments?.[
                               shift.timeSlotKey
