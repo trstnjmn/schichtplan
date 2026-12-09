@@ -20,7 +20,7 @@ export const StatisticCard: React.FC<StatisticCardProps> = ({
       <div className="card-body p-0">
         <div className="divider my-0"></div>
         {value}
-        {info && <p className="text-sm text-base-content/60 mt-2">{info}</p>}
+        {info && <p className="text-sm text-base-content/70 mt-2">{info}</p>}
       </div>
     </div>
   );

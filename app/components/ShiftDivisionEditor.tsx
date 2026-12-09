@@ -211,7 +211,7 @@ const ShiftDivisionEditor = ({
       </div>
 
       <div className="mb-3">
-        <div className="flex justify-between text-xs text-base-content/60 mb-1">
+        <div className="flex justify-between text-xs text-base-content/70 mb-1">
           <span>{formatTime(rangeMin)}</span>
           <span>{formatTime(rangeMax)}</span>
         </div>
@@ -251,7 +251,7 @@ const ShiftDivisionEditor = ({
                         className="absolute top-0.5 bottom-0.5 rounded border border-dashed border-base-content/40 bg-base-content/10 flex items-center justify-center"
                         style={{ left: `${left}%`, width: `${width}%` }}
                       >
-                        <span className="text-[10px] leading-none text-base-content/60 truncate px-1">
+                        <span className="text-[10px] leading-none text-base-content/70 truncate px-1">
                           {ts.von}-{ts.bis}
                         </span>
                       </div>
@@ -264,7 +264,7 @@ const ShiftDivisionEditor = ({
           generatedSlots.length > 0 &&
           JSON.stringify(dayWithTimeSlots.timeSlots) !==
             JSON.stringify(generatedSlots) && (
-            <p className="text-xs text-base-content/50 mt-1">
+            <p className="text-xs text-base-content/70 mt-1">
               {generatedSlots.length} gleichmäßige Teile werden nach Klick auf
               „Gerecht aufteilen“ übernommen.
             </p>

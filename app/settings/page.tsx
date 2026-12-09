@@ -214,7 +214,7 @@ export default function Settings() {
                 </h5>
               </div>
               <div className="card-body">
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/70">
                   {t("settings.deletePositionsWarning")}
                 </p>
                 {deletePositionsSuccess && (
@@ -257,7 +257,7 @@ export default function Settings() {
                 </h5>
               </div>
               <div className="card-body">
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/70">
                   {t("settings.deleteAssignmentsWarning")}
                 </p>
                 <div className="flex flex-row items-center gap-1">
@@ -304,7 +304,7 @@ export default function Settings() {
                 </h5>
               </div>
               <div className="card-body">
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/70">
                   {t("settings.deleteEmployeesWarning")}
                 </p>
                 {deleteMitarbeiterSuccess && (

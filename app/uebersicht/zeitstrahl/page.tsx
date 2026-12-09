@@ -788,7 +788,7 @@ export default function ZeitstrahlPage() {
                               hourTicks={hourTicks}
                               startMin={range.startMin}
                               totalMin={totalMin}
-                              labelClassName="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap"
+                              labelClassName="text-xs text-base-content/70 leading-none mb-0.5 whitespace-nowrap"
                             />
                           </div>
                         </div>
@@ -955,7 +955,7 @@ export default function ZeitstrahlPage() {
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.time")}
                 </span>
                 <p className="font-semibold">
@@ -963,25 +963,25 @@ export default function ZeitstrahlPage() {
                 </p>
               </div>
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.day")}
                 </span>
                 <p className="font-semibold">{mobileDetail.day}</p>
               </div>
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.team")}
                 </span>
                 <p className="font-semibold">{mobileDetail.team || "-"}</p>
               </div>
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.language")}
                 </span>
                 <p className="font-semibold">{mobileDetail.language || "-"}</p>
               </div>
               <div className="col-span-2">
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("statistik.employee")}
                 </span>
                 <p

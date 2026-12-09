@@ -659,7 +659,7 @@ export default function SysadminDashboard() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="card-title">{t("sysadmin.editTenant")}</h2>
-                  <p className="font-mono text-xs text-base-content/60">
+                  <p className="font-mono text-xs text-base-content/70">
                     {editingTenant.id}
                   </p>
                 </div>
@@ -724,7 +724,7 @@ export default function SysadminDashboard() {
               <div>
                 <p className="label-text mb-2">{t("sysadmin.admins")}</p>
                 {(adminsByTenant[editingTenant.id] || []).length === 0 ? (
-                  <p className="text-sm text-base-content/60">
+                  <p className="text-sm text-base-content/70">
                     {t("common.none")}
                   </p>
                 ) : (
