@@ -52,6 +52,7 @@
     "parkingPasses": "Parkausweise",
     "statistics": "Statistik",
     "settings": "Einstellungen",
+    "instructions": "Anleitungen",
     "abteilung": "Abteilung",
     "sysadmin": "Systemverwaltung",
     "logout": "Abmelden",
@@ -65,6 +66,16 @@
     "previousPage": "Vorherige Seite",
     "nextPage": "Nächste Seite",
     "language": "Sprache wählen"
+  },
+  "anleitung": {
+    "title": "Anleitungen",
+    "hint": "Die Anleitungen richten sich nach deiner Rolle. Höhere Rollen sehen auch die Anleitungen der niedrigeren Rollen.",
+    "tab": {
+      "benutzer": "Benutzer",
+      "hauptordner": "Hauptordner",
+      "admin": "Admin",
+      "sysadmin": "Sysadmin"
+    }
   },
   "abteilung": {
     "info": "Abteilungs-Info",

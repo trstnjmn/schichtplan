@@ -52,6 +52,7 @@
     "parkingPasses": "Parking Passes",
     "statistics": "Statistics",
     "settings": "Settings",
+    "instructions": "Guides",
     "abteilung": "Department",
     "sysadmin": "System administration",
     "logout": "Sign out",
@@ -65,6 +66,16 @@
     "previousPage": "Previous page",
     "nextPage": "Next page",
     "language": "Choose language"
+  },
+  "anleitung": {
+    "title": "Guides",
+    "hint": "The guides depend on your role. Higher roles also see the guides of lower roles.",
+    "tab": {
+      "benutzer": "User",
+      "hauptordner": "Senior server",
+      "admin": "Admin",
+      "sysadmin": "Sysadmin"
+    }
   },
   "abteilung": {
     "info": "Department info",

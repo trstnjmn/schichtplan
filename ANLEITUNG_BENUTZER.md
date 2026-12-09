@@ -48,7 +48,9 @@ Wähle oben über die Namensauswahl deinen Namen aus. Die Auswahl wird in deinem
 
 ## 3. Menü und Übersichten
 
-In der Navigation findest du **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**; das Menü enthält zusätzlich **Parkausweise**, **Mitarbeiter** und **Einstellungen**. Einige Ansichten sind Admins vorbehalten.
+In der Navigation findest du **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**; das Menü enthält zusätzlich **Parkausweise**, **Mitarbeiter**, **Anleitungen** und **Einstellungen**. Einige Ansichten sind Admins vorbehalten.
+
+Über **Anleitungen** (`/anleitung`) liest du diese und weitere Anleitungen als Tabs – je nach Rolle kommen **Hauptordner**, **Admin** oder **Sysadmin** hinzu.
 
 ### Für alle Nutzer (bei Freigabe)
 

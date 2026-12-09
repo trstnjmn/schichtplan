@@ -270,6 +270,13 @@ export default function Header() {
               {t("nav.employees")}
             </Link>
           )}
+          <Link
+            href="/anleitung"
+            className={getLinkClasses("/anleitung")}
+            onClick={closeDrawer}
+          >
+            {t("nav.instructions")}
+          </Link>
           {showTenantNav && isAdmin && (
             <Link
               href="/settings"
