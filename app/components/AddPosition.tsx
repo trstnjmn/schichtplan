@@ -1,18 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import getTeams from "@/app/lib/getTeams";
 import getAppSettings from "@/app/lib/getAppSettings";
 import { addDoc, deleteDoc, updateDoc } from "firebase/firestore";
-import {
-  positionCollection,
-  positionDoc,
-} from "@/app/lib/firestorePaths";
+import { positionCollection, positionDoc } from "@/app/lib/firestorePaths";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { Position, Teams, DayWithTimeSlots } from "@/app/lib/types";
 import ShiftDivisionEditor from "@/app/components/ShiftDivisionEditor";
 import ClientTipTap from "@/app/components/ClientTipTap";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 interface PositionModalProbs {
   isOpen: boolean;
@@ -196,21 +194,34 @@ const AddPosition = ({
     }
   };
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(isOpen, dialogRef, onClose);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-      <div className="modal-content max-h-11/12">
+    <div
+      className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+      aria-hidden="true"
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="position-modal-title"
+        tabIndex={-1}
+        className="modal-content max-h-11/12"
+      >
         <div className="modal-header">
-          <h1 className="modal-title">
+          <h2 id="position-modal-title" className="modal-title">
             {initialPosition?.positionsId
               ? t("position.editPosition", { name: position })
               : t("position.newPosition")}
-          </h1>
+          </h2>
           <button
             type="button"
             className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-            aria-label="Close"
+            aria-label={t("common.close")}
             data-overlay="#slide-up-animated-modal"
             onClick={onClose}
           >

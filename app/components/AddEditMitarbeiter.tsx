@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { addDoc, updateDoc, getDocs } from "firebase/firestore";
 import {
   mitarbeiterCollection,
@@ -18,6 +18,7 @@ import {
 } from "@/app/lib/types";
 import DayTimeSlotEditor from "@/app/components/DayTimeSlotEditor";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 interface AddEditMitarbeiterModalProps {
   isOpen: boolean;
@@ -246,6 +247,9 @@ const AddEditMitarbeiterModal = ({
     }
   };
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(isOpen, dialogRef, onClose);
+
   if (!isOpen) return null;
 
   const handleUpdateSchichten = (updatedDay: DayWithTimeSlots) => {
@@ -255,18 +259,28 @@ const AddEditMitarbeiterModal = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-      <div className="modal-content">
+    <div
+      className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+      aria-hidden="true"
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mitarbeiter-modal-title"
+        tabIndex={-1}
+        className="modal-content"
+      >
         <div className="modal-header">
-          <h1 className="modal-title">
+          <h2 id="mitarbeiter-modal-title" className="modal-title">
             {initialData
               ? t("employee.editEmployee", { name })
               : t("employee.newEmployee")}
-          </h1>
+          </h2>
           <button
             type="button"
             className="btn btn-text btn-circle absolute end-3 top-3"
-            aria-label="Close"
+            aria-label={t("common.close")}
             data-overlay="#slide-up-animated-modal"
             onClick={onClose}
           >
