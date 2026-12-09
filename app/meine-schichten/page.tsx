@@ -474,7 +474,7 @@ export default function MeineSchichten() {
                   </div>
                   <div className="card-body flex flex-col gap-4">
                     {currentActiveShift && (
-                      <div className="card p-2 bg-green-200">
+                      <div className="card p-2 bg-green-200 text-black">
                         <p>
                           {t("myShifts.currentShift")}{" "}
                           <span className="font-semibold">
@@ -492,7 +492,10 @@ export default function MeineSchichten() {
                     {nextShiftData.found &&
                       nextShiftData.minutes !== null &&
                       nextShiftData.minutes <= 60 && (
-                        <div className="card p-2  bg-blue-200" role="alert">
+                        <div
+                          className="card p-2 bg-blue-200 text-black"
+                          role="alert"
+                        >
                           <p>
                             {t("myShifts.nextShift")}{" "}
                             <span className="font-semibold">
@@ -586,9 +589,9 @@ export default function MeineSchichten() {
                                     key={zuweisung.timeSlotKey}
                                     className={`card  ${
                                       isActive
-                                        ? "bg-green-200"
+                                        ? "bg-green-200 text-black"
                                         : isNext
-                                          ? "bg-blue-200"
+                                          ? "bg-blue-200 text-black"
                                           : "bg-base-200"
                                     }`}
                                   >
