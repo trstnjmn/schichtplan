@@ -1158,6 +1158,7 @@ export default function ZuweisungsSeite() {
             {teamsWithItems.map((team) => (
               <button
                 key={team}
+                aria-pressed={teamFilterPositionen === team}
                 className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                   teamFilterPositionen === team
                     ? "opacity-100 font-bold"
@@ -1179,6 +1180,7 @@ export default function ZuweisungsSeite() {
               </button>
             ))}
             <button
+              aria-pressed={filterOffeneSchichten}
               className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                 filterOffeneSchichten
                   ? "opacity-100 font-bold"

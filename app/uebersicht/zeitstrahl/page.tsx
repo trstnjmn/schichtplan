@@ -655,6 +655,7 @@ export default function ZeitstrahlPage() {
               )}
               {favoriteMitarbeiterId && (
                 <button
+                  aria-pressed={filterFavorit}
                   className={`btn btn-sm print-hide ${filterFavorit ? "btn-accent" : "btn-outline"}`}
                   onClick={() =>
                     setFilterFavorit((prev) => {
@@ -676,6 +677,7 @@ export default function ZeitstrahlPage() {
               {teamsWithItems.map((team) => (
                 <button
                   key={team}
+                  aria-pressed={teamFilterPositionen === team}
                   className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                     teamFilterPositionen === team
                       ? "opacity-100 font-bold"
@@ -699,6 +701,7 @@ export default function ZeitstrahlPage() {
                 </button>
               ))}
               <button
+                aria-pressed={filterOffeneSchichten}
                 className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                   filterOffeneSchichten
                     ? "opacity-100 font-bold"
