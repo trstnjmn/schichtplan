@@ -285,6 +285,7 @@ const AddTeam = ({
                   <button
                     type="button"
                     className="btn btn-text btn-error"
+                    aria-label={`${t("common.remove")}: ${link.title}`}
                     onClick={() => handleRemoveLink(index)}
                   >
                     <TrashIcon />

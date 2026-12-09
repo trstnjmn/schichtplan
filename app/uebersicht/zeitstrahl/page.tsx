@@ -726,6 +726,7 @@ export default function ZeitstrahlPage() {
                   onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
                   className="btn btn-circle btn-sm btn-outline bg-base-100"
                   title={t("planning.zoomOut")}
+                  aria-label={t("planning.zoomOut")}
                 >
                   <span className="icon-[tabler--minus] size-4" />
                 </button>
@@ -733,6 +734,7 @@ export default function ZeitstrahlPage() {
                   onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
                   className="btn btn-circle btn-sm btn-outline bg-base-100"
                   title={t("planning.zoomIn")}
+                  aria-label={t("planning.zoomIn")}
                 >
                   <span className="icon-[tabler--plus] size-4" />
                 </button>

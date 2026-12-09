@@ -12,6 +12,11 @@
     "edit": "Edit",
     "deleting": "Deleting...",
     "close": "Close",
+    "dismiss": "Dismiss hint",
+    "remove": "Remove",
+    "timeFrom": "From",
+    "timeTo": "To",
+    "addTimeSlot": "Add time slot",
     "back": "Back",
     "error": "Error",
     "search": "Search",
@@ -27,6 +32,17 @@
     "notice": "Note",
     "positionOrEmployeeNotFound": "Position or employee not found.",
     "skipToContent": "Skip to content"
+  },
+  "editor": {
+    "toolbar": "Text formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "bulletList": "Bullet list",
+    "orderedList": "Numbered list",
+    "link": "Link",
+    "hardBreak": "Line break",
+    "lineBreak": "New line"
   },
   "nav": {
     "myShifts": "My Shifts",
