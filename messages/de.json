@@ -44,7 +44,11 @@
     "closeNav": "Navigation schließen",
     "switchToDark": "Zum dunklen Design wechseln",
     "switchToLight": "Zum hellen Design wechseln",
-    "mainNavigation": "Hauptnavigation"
+    "mainNavigation": "Hauptnavigation",
+    "pagination": "Seitennavigation",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "language": "Sprache wählen"
   },
   "abteilung": {
     "info": "Abteilungs-Info",

@@ -28,6 +28,7 @@ const TeamFilter: React.FC<TeamFilterProps> = ({
     <div className="flex items-center w-full">
       <select
         id="teamFilter"
+        aria-label={t("filter.allTeams")}
         className={`select select-bordered ${filterValue ? "border-primary border-2 text-primary font-semibold" : ""}`}
         value={filterValue}
         onChange={(e) => handleChange(e.target.value)}

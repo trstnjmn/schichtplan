@@ -52,6 +52,7 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       document.addEventListener("keydown", handleEscape);
+      document.getElementById("mitarbeiterDropdownSearch")?.focus();
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -68,7 +69,7 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
           setIsOpen((o) => !o);
           setSearchTerm("");
         }}
-        aria-haspopup="listbox"
+        aria-controls="mitarbeiterDropdownOptions"
         aria-expanded={isOpen}
       >
         <span className={selected ? "" : "opacity-60"}>
@@ -87,7 +88,10 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
               id="mitarbeiterDropdownSearch"
             />
           </div>
-          <ul role="listbox" className="max-h-60 overflow-y-auto py-1">
+          <ul
+            id="mitarbeiterDropdownOptions"
+            className="max-h-60 overflow-y-auto py-1"
+          >
             {filtered.length === 0 ? (
               <li className="px-3 py-2 opacity-60">
                 Keine Mitarbeiter gefunden.
@@ -97,8 +101,9 @@ const MitarbeiterDropdown: React.FC<MitarbeiterDropdownProps> = ({
                 <li key={m.mitarbeiterId}>
                   <button
                     type="button"
-                    role="option"
-                    aria-selected={value === m.mitarbeiterId}
+                    aria-current={
+                      value === m.mitarbeiterId ? "true" : undefined
+                    }
                     className={`w-full px-3 py-2 text-left hover:bg-base-200 ${
                       value === m.mitarbeiterId ? "bg-primary/10" : ""
                     }`}

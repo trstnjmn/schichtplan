@@ -28,6 +28,7 @@ const LanguageFilter: React.FC<LanguageFilterProps> = ({
     <div className="flex items-center">
       <select
         id="languageFilter"
+        aria-label={t("filter.allLanguages")}
         className={`select select-bordered ${filterValue ? "border-primary border-2 text-primary font-semibold" : ""}`}
         value={filterValue}
         onChange={(e) => handleChange(e.target.value)}

@@ -165,6 +165,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
           {day && (
             <div className="flex items-center">
               <select
+                aria-label={t("filter.allDays")}
                 className={`select select-bordered w-full ${day.value ? "border-primary border-2 text-primary font-semibold" : ""}`}
                 value={day.value}
                 onChange={(e) => day.onChange(e.target.value)}
