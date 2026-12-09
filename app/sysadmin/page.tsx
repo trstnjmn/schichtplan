@@ -435,13 +435,13 @@ export default function SysadminDashboard() {
             <table className="table table-zebra w-full">
               <thead>
                 <tr>
-                  <th>{t("sysadmin.name")}</th>
-                  <th>ID</th>
-                  <th>{t("sysadmin.mitarbeiter")}</th>
-                  <th>{t("sysadmin.positionen")}</th>
-                  <th>{t("sysadmin.teams")}</th>
-                  <th>{t("sysadmin.admins")}</th>
-                  <th></th>
+                  <th scope="col">{t("sysadmin.name")}</th>
+                  <th scope="col">ID</th>
+                  <th scope="col">{t("sysadmin.mitarbeiter")}</th>
+                  <th scope="col">{t("sysadmin.positionen")}</th>
+                  <th scope="col">{t("sysadmin.teams")}</th>
+                  <th scope="col">{t("sysadmin.admins")}</th>
+                  <th scope="col"></th>
                 </tr>
               </thead>
               <tbody>
@@ -601,11 +601,11 @@ export default function SysadminDashboard() {
           <table className="table table-zebra w-full">
             <thead>
               <tr>
-                <th>{t("sysadmin.tenant")}</th>
-                <th>{t("login.email")}</th>
-                <th>{t("sysadmin.status")}</th>
-                <th>{t("sysadmin.inviteLink")}</th>
-                <th></th>
+                <th scope="col">{t("sysadmin.tenant")}</th>
+                <th scope="col">{t("login.email")}</th>
+                <th scope="col">{t("sysadmin.status")}</th>
+                <th scope="col">{t("sysadmin.inviteLink")}</th>
+                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>

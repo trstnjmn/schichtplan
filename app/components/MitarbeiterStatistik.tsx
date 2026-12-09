@@ -452,10 +452,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
                 <table className="table-striped table w-full">
                   <thead>
                     <tr>
-                      <th>{t("statistik.employee")}</th>
-                      <th>{t("statistik.day")}</th>
-                      <th>{t("statistik.shifts")}</th>
-                      <th>{t("statistik.position")}</th>
+                      <th scope="col">{t("statistik.employee")}</th>
+                      <th scope="col">{t("statistik.day")}</th>
+                      <th scope="col">{t("statistik.shifts")}</th>
+                      <th scope="col">{t("statistik.position")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -501,10 +501,10 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
               <table className="table-striped table w-full">
                 <thead>
                   <tr>
-                    <th>{t("statistik.weekday")}</th>
-                    <th>{t("statistik.total")}</th>
-                    <th>{t("statistik.assigned")}</th>
-                    <th>{t("statistik.open")}</th>
+                    <th scope="col">{t("statistik.weekday")}</th>
+                    <th scope="col">{t("statistik.total")}</th>
+                    <th scope="col">{t("statistik.assigned")}</th>
+                    <th scope="col">{t("statistik.open")}</th>
                   </tr>
                 </thead>
                 <tbody>
