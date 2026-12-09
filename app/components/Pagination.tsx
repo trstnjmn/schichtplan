@@ -1,5 +1,6 @@
 import React from "react";
 import { useI18n } from "@/app/lib/i18n";
+import { scrollBehavior } from "@/app/lib/motion";
 
 interface PaginationProps {
   itemsPerPage: number;
