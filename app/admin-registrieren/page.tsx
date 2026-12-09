@@ -215,7 +215,11 @@ export default function AdminRegistrieren() {
                 </button>
               </>
             )}
-            {error && <p className="text-error text-sm">{error}</p>}
+            {error && (
+              <p role="alert" className="text-error text-sm">
+                {error}
+              </p>
+            )}
             {error === t("register.emailInUseHint") && (
               <Link href="/?admin=1" className="link link-primary text-sm">
                 {t("login.adminLogin")}

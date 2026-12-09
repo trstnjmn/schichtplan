@@ -69,10 +69,14 @@ export default function DepartmentInfoCard() {
           <span className="text-info">{t("settings.saving")}</span>
         )}
         {status === "saved" && (
-          <span className="text-success">{t("settings.saved")}</span>
+          <span role="status" className="text-success">
+            {t("settings.saved")}
+          </span>
         )}
         {status === "error" && (
-          <span className="text-error">{t("common.error")}!</span>
+          <span role="alert" className="text-error">
+            {t("common.error")}!
+          </span>
         )}
       </div>
     </div>
