@@ -303,8 +303,14 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <DataProvider>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-[200] focus:rounded focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-content"
+      >
+        {t("common.skipToContent")}
+      </a>
       <Header />
-      {children}
+      <main id="main-content">{children}</main>
     </DataProvider>
   );
 }

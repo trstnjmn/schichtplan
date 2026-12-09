@@ -25,7 +25,8 @@
     "no": "Нет",
     "today": "Сегодня",
     "notice": "Примечание",
-    "positionOrEmployeeNotFound": "Позиция или сотрудник не найдены."
+    "positionOrEmployeeNotFound": "Позиция или сотрудник не найдены.",
+    "skipToContent": "Перейти к содержимому"
   },
   "nav": {
     "myShifts": "Мои смены",
