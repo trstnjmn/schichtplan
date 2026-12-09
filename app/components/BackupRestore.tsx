@@ -265,6 +265,7 @@ const BackupRestore: React.FC = () => {
           <input
             type="file"
             accept=".json"
+            aria-label={t("settings.backup.fileLabel")}
             className="input w-full"
             onChange={handleFileChange}
           />

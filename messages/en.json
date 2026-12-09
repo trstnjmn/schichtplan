@@ -414,10 +414,12 @@
       "restoreTitle": "Restoration",
       "restoreDesc": "Restore a previous backup. All current data will be overwritten.",
       "restoringButton": "Restoring...",
-      "restoreButton": "Restore"
+      "restoreButton": "Restore",
+      "fileLabel": "Choose backup file"
     },
     "import": {
       "selectFile": "Please select a TSV file.",
+      "fileLabel": "Choose TSV file",
       "readError": "Error reading file.",
       "tsvParseError": "Error reading TSV file: {{errors}}. Check the format and column names.",
       "invalidData": "The TSV file contains no valid employee data or the headers are wrong.",
@@ -522,7 +524,9 @@
     "noEmployees": "No employees found matching the criteria."
   },
   "parking": {
-    "team": "Team:"
+    "team": "Team:",
+    "given": "Parking pass handed out",
+    "received": "Parking pass received"
   },
   "tooltip": {
     "availableTimes": "Available times:",
