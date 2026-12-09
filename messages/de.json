@@ -57,6 +57,8 @@
     "accessRequired": "Zugriff benötigt",
     "enterPassword": "Gib bitte das Passwort ein, welches du von deinem Hauptordner bekommen hast.",
     "passwordPlaceholder": "Passwort eingeben",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
     "signIn": "Anmelden",
     "signInWithFirebase": "Melde dich mit deinen Firebase-Zugangsdaten an.",
     "email": "E-Mail",

@@ -57,6 +57,8 @@
     "accessRequired": "Access Required",
     "enterPassword": "Please enter the password you received from your head employee.",
     "passwordPlaceholder": "Enter password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "signIn": "Sign In",
     "signInWithFirebase": "Sign in with your Firebase credentials.",
     "email": "Email",

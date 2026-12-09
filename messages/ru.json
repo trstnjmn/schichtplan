@@ -57,6 +57,8 @@
     "accessRequired": "Требуется доступ",
     "enterPassword": "Пожалуйста, введите пароль, который вы получили от старшего вожатого.",
     "passwordPlaceholder": "Введите пароль",
+    "showPassword": "Показать пароль",
+    "hidePassword": "Скрыть пароль",
     "signIn": "Войти",
     "signInWithFirebase": "Войдите с помощью учётных данных Firebase.",
     "email": "Электронная почта",
