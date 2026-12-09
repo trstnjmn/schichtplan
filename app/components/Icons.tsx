@@ -33,7 +33,7 @@ export const LanguagesIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--language] size-6 text-grey"
+        className="icon-[tabler--language] size-6 text-muted"
         title="Andere Sprache"
       ></span>
     </>
@@ -44,7 +44,7 @@ export const ChairIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--armchair] size-6 text-grey"
+        className="icon-[tabler--armchair] size-6 text-muted"
         title="Dauerposition"
       ></span>
     </>
