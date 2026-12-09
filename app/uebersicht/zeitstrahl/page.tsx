@@ -28,6 +28,7 @@ import {
   TimelineBar,
 } from "@/app/components/ZeitstrahlTimeline";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 interface TooltipState {
   item: ShiftItem;
@@ -81,6 +82,7 @@ export default function ZeitstrahlPage() {
   const panScrollLeftRef = useRef(0);
   const panContainerRef = useRef<HTMLDivElement | null>(null);
   const [mobileDetail, setMobileDetail] = useState<ShiftItem | null>(null);
+  const mobileDetailRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
@@ -544,10 +546,18 @@ export default function ZeitstrahlPage() {
     [isMobile],
   );
 
+  useDialogA11y(mobileDetail !== null, mobileDetailRef, () =>
+    setMobileDetail(null),
+  );
+
   if (!dataLoaded) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <span className="loading loading-spinner loading-lg text-primary"></span>
+        <span
+          className="loading loading-spinner loading-lg text-primary"
+          role="status"
+          aria-label={t("common.loading")}
+        ></span>
         <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
@@ -934,12 +944,20 @@ export default function ZeitstrahlPage() {
           className="fixed inset-0 z-50 md:hidden print-hide flex flex-col justify-end"
           onClick={() => setMobileDetail(null)}
         >
-          <div className="absolute inset-0 bg-base-300/60" />
+          <div className="absolute inset-0 bg-base-300/60" aria-hidden="true" />
           <div
+            ref={mobileDetailRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={mobileDetail.positionName}
+            tabIndex={-1}
             className="relative bg-base-100 border-t border-base-300 shadow-2xl rounded-t-2xl p-5 pb-[max(2rem,env(safe-area-inset-bottom))] max-h-[80dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-12 h-1.5 bg-base-300 rounded-full mx-auto mb-4" />
+            <div
+              className="w-12 h-1.5 bg-base-300 rounded-full mx-auto mb-4"
+              aria-hidden="true"
+            />
             <div className="flex items-center gap-2 mb-3">
               <span
                 className="w-3 h-3 rounded-full shrink-0"
