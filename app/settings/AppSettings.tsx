@@ -590,7 +590,7 @@ export default function AppSettings() {
               {weekdays.map((day) => (
                 <label
                   key={day}
-                  className={`badge badge-xl cursor-pointer select-none ${
+                  className={`badge badge-xl cursor-pointer select-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary ${
                     settings.activeDays.includes(day)
                       ? "badge-primary"
                       : "badge-outline"
@@ -598,7 +598,7 @@ export default function AppSettings() {
                 >
                   <input
                     type="checkbox"
-                    className="hidden"
+                    className="sr-only"
                     checked={settings.activeDays.includes(day)}
                     onChange={(e) => {
                       const newDays = e.target.checked

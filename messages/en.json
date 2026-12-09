@@ -44,7 +44,11 @@
     "closeNav": "Close navigation",
     "switchToDark": "Switch to dark theme",
     "switchToLight": "Switch to light theme",
-    "mainNavigation": "Main navigation"
+    "mainNavigation": "Main navigation",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "language": "Choose language"
   },
   "abteilung": {
     "info": "Department info",
