@@ -12,6 +12,11 @@
     "edit": "Bearbeiten",
     "deleting": "Lösche...",
     "close": "Schließen",
+    "dismiss": "Hinweis schließen",
+    "remove": "Entfernen",
+    "timeFrom": "Von",
+    "timeTo": "Bis",
+    "addTimeSlot": "Zeitslot hinzufügen",
     "back": "Zurück",
     "error": "Fehler",
     "search": "Suche",
@@ -27,6 +32,17 @@
     "notice": "Hinweis",
     "positionOrEmployeeNotFound": "Position oder Mitarbeiter nicht gefunden.",
     "skipToContent": "Zum Inhalt springen"
+  },
+  "editor": {
+    "toolbar": "Textformatierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "underline": "Unterstrichen",
+    "bulletList": "Aufzählung",
+    "orderedList": "Nummerierte Liste",
+    "link": "Link",
+    "hardBreak": "Zeilenumbruch",
+    "lineBreak": "Neue Zeile"
   },
   "nav": {
     "myShifts": "Meine Schichten",

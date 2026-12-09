@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useI18n } from "@/app/lib/i18n";
 
 interface OnboardingHintProps {
   isAdmin: boolean;
@@ -15,6 +16,7 @@ export default function OnboardingHint({
   title,
   hints,
 }: OnboardingHintProps) {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -40,6 +42,7 @@ export default function OnboardingHint({
           <button
             type="button"
             className="btn btn-ghost btn-xs"
+            aria-label={t("common.dismiss")}
             onClick={handleDismiss}
           >
             <span className="icon-[tabler--x] size-4"></span>

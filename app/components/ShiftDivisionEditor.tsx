@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { PlusIcon, TrashIcon } from "@/app/components/Icons";
+import { useI18n } from "@/app/lib/i18n";
 
 interface ShiftDivisionEditorProps {
   dayWithTimeSlots: DayWithTimeSlots;
@@ -28,6 +29,7 @@ const ShiftDivisionEditor = ({
   onUpdate,
   onRemove,
 }: ShiftDivisionEditorProps) => {
+  const { t } = useI18n();
   const [newVonTime, setNewVonTime] = useState("");
   const [newBisTime, setNewBisTime] = useState("");
   const [error, setError] = useState("");
@@ -277,6 +279,7 @@ const ShiftDivisionEditor = ({
             <input
               type="time"
               className="input"
+              aria-label={t("common.timeFrom")}
               value={timeSlot.von}
               onChange={(e) =>
                 handleTimeSlotChange(index, "von", e.target.value)
@@ -286,6 +289,7 @@ const ShiftDivisionEditor = ({
             <input
               type="time"
               className="input"
+              aria-label={t("common.timeTo")}
               value={timeSlot.bis}
               onChange={(e) =>
                 handleTimeSlotChange(index, "bis", e.target.value)
@@ -294,6 +298,7 @@ const ShiftDivisionEditor = ({
             <button
               type="button"
               className="btn btn-text btn-error"
+              aria-label={t("common.remove")}
               onClick={() => handleRemoveTimeSlot(index)}
             >
               <TrashIcon />
@@ -305,7 +310,8 @@ const ShiftDivisionEditor = ({
         <input
           type="time"
           className="input"
-          placeholder="Von"
+          placeholder={t("common.timeFrom")}
+          aria-label={t("common.timeFrom")}
           value={newVonTime}
           onChange={(e) => {
             setNewVonTime(e.target.value);
@@ -316,7 +322,8 @@ const ShiftDivisionEditor = ({
         <input
           type="time"
           className="input"
-          placeholder="Bis"
+          placeholder={t("common.timeTo")}
+          aria-label={t("common.timeTo")}
           value={newBisTime}
           onChange={(e) => {
             setNewBisTime(e.target.value);
@@ -327,12 +334,17 @@ const ShiftDivisionEditor = ({
         <button
           type="button"
           className="btn btn-text btn-primary"
+          aria-label={t("common.addTimeSlot")}
           onClick={handleAddTimeSlot}
         >
           <PlusIcon />
         </button>
       </div>
-      {error && <p className="text-error text-sm mt-2">{error}</p>}
+      {error && (
+        <p role="alert" className="text-error text-sm mt-2">
+          {error}
+        </p>
+      )}
     </div>
   );
 };
