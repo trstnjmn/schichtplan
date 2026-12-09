@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/app/lib/motion";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { Position, Mitarbeiter } from "@/app/lib/types";
@@ -346,7 +347,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
 
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   return (
