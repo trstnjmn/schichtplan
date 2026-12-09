@@ -1,5 +1,5 @@
-import PublicLanding from "@/app/components/PublicLanding";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <PublicLanding />;
+  redirect("/meine-schichten");
 }

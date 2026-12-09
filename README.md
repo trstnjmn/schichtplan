@@ -2,7 +2,7 @@
 
 Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** für das Service-Department bei Veranstaltungen (z. B. Kongressen der Zeugen Jehovas).
 
-**Öffentliche Seiten:** Die [Startseite](./app/page.tsx) (`/`) stellt die App vor und ist ohne Anmeldung erreichbar; die [Datenschutzerklärung](./app/datenschutz/page.tsx) liegt unter `/datenschutz`.
+**Öffentliche Seiten:** Die [Präsentationsseite](./app/landingPage/page.tsx) (`/landingPage`) stellt die App vor und ist ohne Anmeldung erreichbar; die [Datenschutzerklärung](./app/datenschutz/page.tsx) liegt unter `/datenschutz`. Besucher ohne Konto und ohne Zugangscode werden automatisch auf `/landingPage` geleitet.
 
 ## Funktionen
 
@@ -166,7 +166,8 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 
 | Route | Zweck | Zugang |
 |---|---|---|
-| `/` | Öffentliche Präsentationsseite; mit Zugangscode/Firebase-Konto Weiterleitung zu `/meine-schichten` | alle |
+| `/` | Redirect auf `/meine-schichten` | alle |
+| `/landingPage` | Öffentliche Präsentationsseite (ohne Zugangsprüfung) | alle |
 | `/datenschutz` | Datenschutzerklärung | alle |
 | `/meine-schichten` | Eigene Schichten, aktuelle/nächste Schicht | alle (bei Freigabe) |
 | `/uebersicht/zeitstrahl` | Schichtverlauf, Druckansicht | alle (bei Freigabe) |

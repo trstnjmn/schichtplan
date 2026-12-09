@@ -138,7 +138,7 @@ Konten ohne Firestore-Dokument sind mit **„Nur Auth"** markiert: Sie haben sic
 - **Sysadmin-Konten schützen:** Da ein Sysadmin alle Abteilungen verwaltet, solltest du Einladungen mit der Rolle `sysadmin` ausschließlich selbst erstellen und geheim halten.
 - **Zugangscode = Abteilungs-ID:** Wer die ID kennt und kein Passwort gesetzt ist, kann die Daten lesen. Setze bei Bedarf ein Passwort über den Bearbeitungsdialog.
 - **Dev-Modus nie in Produktion:** `NEXT_PUBLIC_DEV_MODE` und `NEXT_PUBLIC_DEV_ACCOUNTS` gehören nicht in die Vercel-Umgebung.
-- **Öffentliche Startseite:** `/` präsentiert die App ohne Zugangsprüfung und verlinkt dein GitHub-Profil für Anfragen neuer Abteilungen; `/datenschutz` ist die öffentliche Datenschutzerklärung.
+- **Öffentliche Präsentationsseite:** `/landingPage` stellt die App ohne Zugangsprüfung vor und verlinkt dein GitHub-Profil für Anfragen neuer Abteilungen; `/datenschutz` ist die öffentliche Datenschutzerklärung.
 - **Vorgesehene Funktionen:** Räumungshelfer, Räumungsposition und die Toggles „Räumung aktiv"/„Älteste aktiv" sind in den Anleitungen als *vorgesehen* dokumentiert, aber noch nicht implementiert.
 - **Weitere Dokumentation:** [`README.md`](./README.md), [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md), [`ANLEITUNG_BENUTZER.md`](./ANLEITUNG_BENUTZER.md), [`ANLEITUNG_HAUPTORDNER.md`](./ANLEITUNG_HAUPTORDNER.md).
 

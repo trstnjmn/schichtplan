@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
 import PublicShell, { GITHUB_URL } from "@/app/components/PublicShell";
 
@@ -17,19 +15,7 @@ const FEATURES = [
 ] as const;
 
 export default function PublicLanding() {
-  const router = useRouter();
-  const { ready, uid, tenantId } = useTenant();
   const { t } = useI18n();
-
-  // Wer bereits Zugang hat (Firebase-Konto oder Zugangscode in der URL),
-  // soll direkt in der App landen – auch der Sysadmin-Link /?tenant=....
-  useEffect(() => {
-    if (!ready) return;
-    const hasTenantParam = Boolean(
-      new URLSearchParams(window.location.search).get("tenant"),
-    );
-    if (hasTenantParam || uid || tenantId) router.replace("/meine-schichten");
-  }, [ready, uid, tenantId, router]);
 
   return (
     <PublicShell>
@@ -51,7 +37,7 @@ export default function PublicLanding() {
               {t("landing.contactButton")}
             </a>
             <Link
-              href="/meine-schichten"
+              href="/meine-schichten?login=1"
               className="btn btn-outline btn-primary"
             >
               {t("landing.login")}

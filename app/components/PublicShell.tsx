@@ -20,14 +20,17 @@ export default function PublicShell({
       <header className="navbar bg-base-100 shadow-sm sticky top-0 z-30">
         <div className="navbar-start">
           <Link
-            href="/"
+            href="/landingPage"
             className="text-xl font-bold no-underline text-base-content hover:text-primary"
           >
             {t("landing.brand")}
           </Link>
         </div>
         <div className="navbar-end gap-2">
-          <Link href="/meine-schichten" className="btn btn-primary btn-sm">
+          <Link
+            href="/meine-schichten?login=1"
+            className="btn btn-primary btn-sm"
+          >
             {t("landing.login")}
           </Link>
           <ThemeSwitcher />
@@ -42,7 +45,7 @@ export default function PublicShell({
           className="flex flex-wrap justify-center gap-6"
           aria-label={t("landing.brand")}
         >
-          <Link href="/" className="link link-hover">
+          <Link href="/landingPage" className="link link-hover">
             {t("landing.brand")}
           </Link>
           <Link href="/datenschutz" className="link link-hover">

@@ -119,13 +119,37 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     };
   }, [ready, tenantId, uid, role]);
 
-  // Öffentliche Seiten ohne Zugangsprüfung (Startseite und Datenschutz).
-  const isPublicPage = pathname === "/" || pathname === "/datenschutz";
+  // Öffentliche Seiten ohne Zugangsprüfung.
+  const isPublicPage =
+    pathname === "/landingPage" || pathname === "/datenschutz";
+  const showRegistration = pathname === "/admin-registrieren";
+
+  // Besucher ohne Konto und ohne Zugangscode auf die Präsentationsseite
+  // schicken. Freigabe-Links (?tenant=...) und der Anmelde-Button der
+  // Landingpage (?login=1) bleiben erreichbar.
+  useEffect(() => {
+    if (!authReady || !ready || isAuthenticated || isPublicPage) return;
+    if (showRegistration) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tenant") || params.get("login") === "1") return;
+    if (uid || tenantId) return;
+    router.replace("/landingPage");
+  }, [
+    authReady,
+    ready,
+    isAuthenticated,
+    isPublicPage,
+    showRegistration,
+    uid,
+    tenantId,
+    pathname,
+    router,
+  ]);
 
   // Sysadmin ohne geöffneten Tenant direkt zum Dashboard schicken.
   useEffect(() => {
     const isSysadminRoute =
-      pathname === "/" ||
+      pathname === "/landingPage" ||
       pathname === "/datenschutz" ||
       pathname === "/sysadmin" ||
       pathname.startsWith("/sysadmin/") ||
@@ -204,9 +228,6 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-
-  // Die Registrierungsseite muss auch ohne freigeschaltetes Konto erreichbar sein.
-  const showRegistration = pathname === "/admin-registrieren";
 
   if (!isAuthenticated && !showRegistration && !isPublicPage) {
     const notInvited = !!uid && ready && !tenantId;
