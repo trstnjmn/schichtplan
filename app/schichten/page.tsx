@@ -146,7 +146,7 @@ export default function ZuweisungsSeite() {
 
   const [openSlot, setOpenSlot] = useState<OpenSlotState | null>(null);
   const [popoverPos, setPopoverPos] = useState({ x: 0, y: 0 });
-  const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const slotRefs = useRef<Record<string, HTMLElement | null>>({});
   const popoverRef = useRef<HTMLDivElement>(null);
   const alertDialogRef = useRef<HTMLDivElement>(null);
 

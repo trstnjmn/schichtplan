@@ -92,9 +92,11 @@ export const TimelineBar = React.memo(function TimelineBar({
   const tooltipText = getTooltipText(item, t);
 
   return (
-    <div
+    <button
+      type="button"
       className="absolute top-0.5 bottom-0.5 cursor-pointer"
       style={{ left: `${left}%`, width: `${width}%` }}
+      aria-label={tooltipText}
       onClick={(e) => onBlockClick(e, item)}
     >
       <div
@@ -135,6 +137,6 @@ export const TimelineBar = React.memo(function TimelineBar({
           </div>
         </div>
       </div>
-    </div>
+    </button>
   );
 });
