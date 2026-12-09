@@ -412,7 +412,7 @@ export default function MeineSchichten() {
               </>,
               <>
                 {t("onboarding.myShiftsHint6Prefix")}{" "}
-                <span className="icon-[tabler--armchair] size-5 align-middle text-grey"></span>{" "}
+                <span className="icon-[tabler--armchair] size-5 align-middle text-muted"></span>{" "}
                 {t("onboarding.myShiftsHint6Middle")}
               </>,
               t("onboarding.myShiftsHint7"),
@@ -614,7 +614,7 @@ export default function MeineSchichten() {
                                         <div className="flex flex-row gap-2 items-center ml-auto">
                                           {zuweisung.position?.sitzplatz && (
                                             <span
-                                              className="icon-[tabler--armchair] size-8 text-grey"
+                                              className="icon-[tabler--armchair] size-8 text-muted"
                                               title={t("myShifts.longShift")}
                                             ></span>
                                           )}
