@@ -10,6 +10,7 @@ import { useI18n } from "@/app/lib/i18n";
 import OnboardingModal from "@/app/components/OnboardingModal";
 import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 import ThemeSwitcher from "@/app/components/ThemeSwitcher";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 export default function Header() {
   const { settings } = useData();
@@ -21,6 +22,7 @@ export default function Header() {
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -65,6 +67,8 @@ export default function Header() {
   const closeDrawer = () => {
     setIsDrawerOpen(false);
   };
+
+  useDialogA11y(isDrawerOpen, drawerRef, closeDrawer);
 
   const getLinkClasses = (href: string) => {
     const isActive = href === pathname || (href === "/" && pathname === "/");
@@ -118,6 +122,8 @@ export default function Header() {
     <>
       <nav
         ref={navRef}
+        id="main-navigation"
+        aria-label={t("nav.mainNavigation")}
         className={`navbar items-center sticky top-0 z-30 transition-all duration-200 ${
           scrolled
             ? "bg-base-100/80 backdrop-blur-md shadow-sm"
@@ -170,6 +176,7 @@ export default function Header() {
               className="btn btn-secondary btn-soft btn-outline p-1"
               aria-label={t("nav.openNav")}
               aria-expanded={isDrawerOpen}
+              aria-controls="main-nav-drawer"
               onClick={toggleDrawer}
             >
               <span className="icon-[tabler--menu-2] size-8"></span>
@@ -179,12 +186,17 @@ export default function Header() {
       </nav>
 
       <div
-        id="overlay-end-example"
+        ref={drawerRef}
+        id="main-nav-drawer"
+        tabIndex={-1}
         className={`fixed top-0 right-0 bottom-0 z-50 w-80 bg-base-100 shadow-lg transform transition-transform duration-300 ease-in-out ${
           isDrawerOpen ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"
-        aria-modal="true"
+        aria-modal={isDrawerOpen}
+        aria-label={t("nav.mainNavigation")}
+        aria-hidden={!isDrawerOpen}
+        inert={!isDrawerOpen}
       >
         <div className="drawer-header flex items-center justify-between p-4">
           <button
@@ -293,6 +305,7 @@ export default function Header() {
       {isDrawerOpen && (
         <div
           className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-40 p-4"
+          aria-hidden="true"
           onClick={closeDrawer}
         ></div>
       )}
