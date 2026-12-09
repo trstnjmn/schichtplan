@@ -40,7 +40,9 @@
     "logout": "Sign out",
     "help": "Help",
     "openNav": "Open navigation",
-    "closeNav": "Close navigation"
+    "closeNav": "Close navigation",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
   },
   "abteilung": {
     "info": "Department info",

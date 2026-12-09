@@ -40,7 +40,9 @@
     "logout": "Abmelden",
     "help": "Hilfe",
     "openNav": "Navigation öffnen",
-    "closeNav": "Navigation schließen"
+    "closeNav": "Navigation schließen",
+    "switchToDark": "Zum dunklen Design wechseln",
+    "switchToLight": "Zum hellen Design wechseln"
   },
   "abteilung": {
     "info": "Abteilungs-Info",
