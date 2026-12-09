@@ -483,6 +483,7 @@
     "noPositions": "No positions yet.",
     "noMatchingPositions": "No matching positions found.",
     "employeeSearch": "Search employees...",
+    "assignEmployee": "Assign an employee to a shift",
     "assignConfirm": "Are you sure you want to automatically assign all employees?",
     "noOpenShifts": "No open shifts found.",
     "noShiftsAssignable": "No shifts could be assigned. All matching employees are already busy or there are no suitable candidates.",

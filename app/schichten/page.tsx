@@ -19,6 +19,7 @@ import {
 } from "@/app/lib/types";
 import AddPosition from "@/app/components/AddPosition";
 import FilterPanel from "@/app/components/FilterPanel";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 import {
   ChairIcon,
   EditIcon,
@@ -147,6 +148,7 @@ export default function ZuweisungsSeite() {
   const [popoverPos, setPopoverPos] = useState({ x: 0, y: 0 });
   const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const popoverRef = useRef<HTMLDivElement>(null);
+  const alertDialogRef = useRef<HTMLDivElement>(null);
 
   const handleClearFilters = () => {
     setFilter("");
@@ -172,6 +174,11 @@ export default function ZuweisungsSeite() {
     setIsAlertModalOpen(false);
     setAlertMessage("");
   }, []);
+
+  const closeSlotPopover = useCallback(() => setOpenSlot(null), []);
+
+  useDialogA11y(isAlertModalOpen, alertDialogRef, handleCloseAlertModal);
+  useDialogA11y(openSlot !== null, popoverRef, closeSlotPopover);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -1419,10 +1426,25 @@ export default function ZuweisungsSeite() {
         )}
 
         {isAlertModalOpen && (
-          <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-            <div className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full">
-              <h3 className="font-bold text-lg mb-4">{t("common.notice")}</h3>
-              <p className="mb-4">{alertMessage}</p>
+          <div
+            className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+            aria-hidden="true"
+          >
+            <div
+              ref={alertDialogRef}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="planning-alert-title"
+              aria-describedby="planning-alert-message"
+              tabIndex={-1}
+              className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full"
+            >
+              <h2 id="planning-alert-title" className="font-bold text-lg mb-4">
+                {t("common.notice")}
+              </h2>
+              <p id="planning-alert-message" className="mb-4">
+                {alertMessage}
+              </p>
               <div className="modal-action justify-end">
                 <button
                   className="btn btn-primary"
@@ -1459,6 +1481,10 @@ export default function ZuweisungsSeite() {
             return (
               <div
                 ref={popoverRef}
+                role="dialog"
+                aria-modal={isMobile}
+                aria-label={t("planning.assignEmployee")}
+                tabIndex={-1}
                 className={`fixed z-[100] w-100 max-h-80 overflow-y-auto bg-base-100 border border-base-300 rounded-lg shadow-xl ${
                   isMobile
                     ? "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[90vw]"
@@ -1478,14 +1504,16 @@ export default function ZuweisungsSeite() {
                     type="text"
                     className="input input-bordered w-full"
                     placeholder={t("planning.employeeSearch")}
+                    aria-label={t("planning.employeeSearch")}
                     value={slotSearch}
                     onChange={(e) => setSlotSearch(e.target.value)}
                     autoFocus
                     onKeyDown={(e) => e.stopPropagation()}
                   />
                 </div>
-                <div
-                  className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer ${
+                <button
+                  type="button"
+                  className={`w-full px-3 py-1.5 text-left hover:bg-base-200 cursor-pointer ${
                     current === "none" ? "bg-primary/10 font-bold" : ""
                   }`}
                   onClick={() => {
@@ -1494,11 +1522,12 @@ export default function ZuweisungsSeite() {
                   }}
                 >
                   {t("filter.unassigned")}
-                </div>
+                </button>
                 {filtered.map((entry) => (
-                  <div
+                  <button
+                    type="button"
                     key={entry.mitarbeiter.mitarbeiterId}
-                    className={`relative px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 select-none ${
+                    className={`relative w-full px-3 py-1.5 text-left hover:bg-base-200 cursor-pointer flex items-center gap-1 select-none ${
                       current === entry.mitarbeiter.mitarbeiterId
                         ? "bg-primary/10 font-bold"
                         : ""
@@ -1569,7 +1598,7 @@ export default function ZuweisungsSeite() {
                         {t("common.today")})
                       </span>
                     )}
-                  </div>
+                  </button>
                 ))}
                 {filtered.length === 0 && (
                   <div className="px-3 py-2 text-muted">

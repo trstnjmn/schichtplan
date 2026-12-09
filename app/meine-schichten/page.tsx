@@ -11,6 +11,7 @@ import { Position, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 import { useTime } from "@/app/lib/useTime";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import { getOffeneSchichten } from "@/app/lib/offeneSchichten";
@@ -320,10 +321,9 @@ export default function MeineSchichten() {
   const openModal = (index: number) => setOpenModalIndex(index);
   const closeModal = () => setOpenModalIndex(null);
 
+  useDialogA11y(openModalIndex !== null, modalRef, closeModal);
+
   useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenModalIndex(null);
-    };
     const handleClickOutside = (event: MouseEvent) => {
       if (
         modalRef.current &&
@@ -333,11 +333,9 @@ export default function MeineSchichten() {
       }
     };
     if (openModalIndex !== null) {
-      document.addEventListener("keydown", handleEscape);
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
-      document.removeEventListener("keydown", handleEscape);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [openModalIndex]);
@@ -672,18 +670,26 @@ export default function MeineSchichten() {
                                     {openModalIndex === index && (
                                       <div
                                         className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+                                        aria-hidden="true"
                                         onClick={closeModal}
                                       >
                                         <div
+                                          role="dialog"
+                                          aria-modal="true"
+                                          aria-labelledby="meine-schicht-modal-title"
+                                          tabIndex={-1}
                                           className="modal-content"
                                           onClick={(e) => e.stopPropagation()}
                                           ref={modalRef}
                                         >
                                           <div className="modal-header">
                                             <div>
-                                              <h1 className="modal-title">
+                                              <h2
+                                                id="meine-schicht-modal-title"
+                                                className="modal-title"
+                                              >
                                                 {zuweisung.position?.position}
-                                              </h1>
+                                              </h2>
                                               <p className="text-xl">
                                                 <span className="font-semibold">
                                                   {zuweisung.tag}:{" "}
