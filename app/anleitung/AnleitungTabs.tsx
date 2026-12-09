@@ -10,6 +10,19 @@ export type GuideKey = "benutzer" | "hauptordner" | "admin" | "sysadmin";
 
 const ALL_GUIDES: GuideKey[] = ["benutzer", "hauptordner", "admin", "sysadmin"];
 
+// Staffelung: höhere Rollen sehen auch alle Anleitungen der niedrigeren Rollen.
+const GUIDE_RANK: Record<GuideKey, number> = {
+  benutzer: 0,
+  hauptordner: 1,
+  admin: 2,
+  sysadmin: 3,
+};
+const ROLE_RANK: Record<string, number> = {
+  hauptordner: 1,
+  admin: 2,
+  sysadmin: 3,
+};
+
 // Verweise zwischen den Markdown-Dateien sollen innerhalb der Tabs bleiben.
 const FILE_TO_GUIDE: Record<string, GuideKey> = {
   "ANLEITUNG_BENUTZER.md": "benutzer",
@@ -27,26 +40,21 @@ export default function AnleitungTabs({ contents }: AnleitungTabsProps) {
   const { t } = useI18n();
   const [active, setActive] = useState<GuideKey>("benutzer");
 
-  // Höhere Rollen erben die Anleitungen der niedrigeren Rollen.
-  const visibleGuides = useMemo(
-    () =>
-      ALL_GUIDES.filter((key) => {
-        switch (key) {
-          case "hauptordner":
-            return role === "hauptordner";
-          case "admin":
-            return role === "admin" || isSysAdminAccount;
-          case "sysadmin":
-            return isSysAdminAccount;
-          default:
-            return true;
-        }
-      }),
-    [role, isSysAdminAccount],
-  );
+  const visibleGuides = useMemo(() => {
+    // Sysadmin mit geöffnetem Tenant hat effektiv die Rolle 'admin', darf aber
+    // trotzdem alle Anleitungen sehen.
+    const rank = isSysAdminAccount ? 3 : (ROLE_RANK[role ?? ""] ?? 0);
+    return ALL_GUIDES.filter((key) => GUIDE_RANK[key] <= rank);
+  }, [role, isSysAdminAccount]);
 
   // Rolle kann sich nach dem Laden ändern (z. B. Dev-User-Switcher).
   const current = visibleGuides.includes(active) ? active : visibleGuides[0];
+
+  // Einzelne Stelle, über die ein Tab aktiviert wird: verhindert, dass ein
+  // Querverweis einen Tab öffnet, für den die aktuelle Rolle kein Recht hat.
+  const selectGuide = (key: GuideKey) => {
+    if (visibleGuides.includes(key)) setActive(key);
+  };
 
   const components: Components = {
     a: ({ href, children }) => {
@@ -62,12 +70,13 @@ export default function AnleitungTabs({ contents }: AnleitungTabsProps) {
             <button
               type="button"
               className="link link-primary"
-              onClick={() => setActive(guide)}
+              onClick={() => selectGuide(guide)}
             >
               {children}
             </button>
           );
         }
+        // Kein Link auf die Datei und kein Wechsel in einen gesperrten Tab.
         return <span>{children}</span>;
       }
       if (/^https?:\/\//.test(target)) {
@@ -89,10 +98,7 @@ export default function AnleitungTabs({ contents }: AnleitungTabsProps) {
   return (
     <div className="p-4 bg-base-200 min-h-screen">
       <div className="mx-auto max-w-5xl space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold">{t("anleitung.title")}</h1>
-          <p className="text-sm text-base-content/70">{t("anleitung.hint")}</p>
-        </div>
+        <h1 className="text-2xl font-bold">{t("anleitung.title")}</h1>
         <div className="card bg-base-100 shadow-sm">
           <div
             role="tablist"
@@ -108,7 +114,7 @@ export default function AnleitungTabs({ contents }: AnleitungTabsProps) {
                 aria-selected={current === key}
                 aria-controls={`anleitung-panel-${key}`}
                 className={`tab ${current === key ? "tab-active" : ""}`}
-                onClick={() => setActive(key)}
+                onClick={() => selectGuide(key)}
               >
                 {t(`anleitung.tab.${key}`)}
               </button>

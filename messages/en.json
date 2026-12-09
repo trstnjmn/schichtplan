@@ -69,7 +69,6 @@
   },
   "anleitung": {
     "title": "Guides",
-    "hint": "The guides depend on your role. Higher roles also see the guides of lower roles.",
     "tab": {
       "benutzer": "User",
       "hauptordner": "Senior server",

@@ -69,7 +69,6 @@
   },
   "anleitung": {
     "title": "Anleitungen",
-    "hint": "Die Anleitungen richten sich nach deiner Rolle. Höhere Rollen sehen auch die Anleitungen der niedrigeren Rollen.",
     "tab": {
       "benutzer": "Benutzer",
       "hauptordner": "Hauptordner",
