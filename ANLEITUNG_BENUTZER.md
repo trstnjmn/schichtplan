@@ -4,8 +4,6 @@ Du brauchst kein Konto; du siehst den Plan nach Freigabe durch einen Administrat
 
 > Als *vorgesehen* markierte Funktionen (Räumungshelfer, Räumungsposition) sind in der aktuellen Version noch nicht umgesetzt.
 
-> **Hauptordner:** Ein Hauptordner sieht dieselben Seiten wie du, hat aber zusätzlich Zugriff auf die Schichtplanung und darf dort Schichten zuweisen – siehe [`ANLEITUNG_HAUPTORDNER.md`](./ANLEITUNG_HAUPTORDNER.md).
-
 ---
 
 ## 1. Zugang
