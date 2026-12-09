@@ -347,7 +347,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
             .filter(([, anzahl]) => anzahl > 0)
             .sort(([teamA], [teamB]) => teamA.localeCompare(teamB))
             .map(([team, anzahl]) => (
-              <div key={team} className="stat-value text-red-500">
+              <div key={team} className="stat-value text-error">
                 <strong>{teamLabel(team)}:</strong> {anzahl}
               </div>
             ))}
@@ -386,7 +386,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
             .map(([team, { total, offen }]) => (
               <div key={team} className="stat-value">
                 <strong>{teamLabel(team)}:</strong> {total}{" "}
-                <span className={offen > 0 ? "text-red-500" : ""}>
+                <span className={offen > 0 ? "text-error" : ""}>
                   ({offen} {t("statistik.open")})
                 </span>
               </div>
@@ -444,7 +444,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
           <div className="card-body p-0">
             <div className="divider my-0"></div>
             {mitarbeiterMitMehrerenSchichtenProTag.length === 0 ? (
-              <p className="text-green-500 stat-value mt-2">
+              <p className="text-success stat-value mt-2">
                 {t("statistik.noDoubleShifts")}
               </p>
             ) : (
@@ -518,7 +518,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
                       <td
                         className={
                           shiftsPerWeekday.unassigned[day] > 0
-                            ? "text-red-500 font-bold"
+                            ? "text-error font-bold"
                             : ""
                         }
                       >
