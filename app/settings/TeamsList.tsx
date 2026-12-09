@@ -175,7 +175,7 @@ export default function TeamsList({
                       ))}
                     </div>
                   ) : (
-                    <span className="text-sm italic text-gray-500">
+                    <span className="text-sm italic text-muted">
                       {t("teams.noLinks")}
                     </span>
                   )}
@@ -184,7 +184,7 @@ export default function TeamsList({
             </div>
           ))
         ) : (
-          <div className="col-span-full text-center p-8 text-gray-500">
+          <div className="col-span-full text-center p-8 text-muted">
             {t("teams.noTeams")}
           </div>
         )}

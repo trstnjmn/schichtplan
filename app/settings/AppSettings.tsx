@@ -693,7 +693,7 @@ export default function AppSettings() {
                   </div>
                 ))
               ) : (
-                <span className="text-gray-500 italic">
+                <span className="text-muted italic">
                   {t("settings.noLanguages")}
                 </span>
               )}
@@ -782,7 +782,7 @@ export default function AppSettings() {
                   </div>
                 ))
               ) : (
-                <span className=" text-gray-500 italic">
+                <span className=" text-muted italic">
                   {t("settings.noLinks")}
                 </span>
               )}

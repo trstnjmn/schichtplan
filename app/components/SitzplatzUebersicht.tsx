@@ -105,7 +105,7 @@ const SitzplatzUebersicht: React.FC<SitzplatzUebersichtProps> = ({
       </div>
       {sitzplatzPositions.length === 0 ? (
         <div className="col-span-full text-center py-8">
-          <p className="text-gray-500">
+          <p className="text-muted">
             Keine Positionen mit Dauerposition gefunden.
           </p>
         </div>

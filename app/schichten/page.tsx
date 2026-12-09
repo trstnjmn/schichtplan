@@ -1572,7 +1572,7 @@ export default function ZuweisungsSeite() {
                   </div>
                 ))}
                 {filtered.length === 0 && (
-                  <div className="px-3 py-2 text-gray-500">
+                  <div className="px-3 py-2 text-muted">
                     {slotSearch
                       ? t("planning.noResults")
                       : t("planning.noShiftsAssignable")}

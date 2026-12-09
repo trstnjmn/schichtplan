@@ -142,9 +142,7 @@ export default function ExternalLinksCard() {
               </div>
             ))
           ) : (
-            <span className="text-gray-500 italic">
-              {t("settings.noLinks")}
-            </span>
+            <span className="text-muted italic">{t("settings.noLinks")}</span>
           )}
         </div>
       </div>
