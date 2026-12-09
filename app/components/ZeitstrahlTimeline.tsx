@@ -39,7 +39,7 @@ export function getTooltipText(
     `${item.von} - ${item.bis}`,
     `${t("myShifts.teamLabel")} ${item.team || "-"}`,
     `${t("myShifts.languageSector")} ${item.language || "-"}`,
-    `${t("myShifts.team")} ${item.mitarbeiterName || t("common.open")}`,
+    `${t("myShifts.mitarbeiterLabel")} ${item.mitarbeiterName || t("common.open")}`,
     item.funk ? t("filter.funk") : null,
     item.sitzplatz ? t("myShifts.longShift") : null,
   ]
