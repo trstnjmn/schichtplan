@@ -2,7 +2,7 @@
 
 Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** für das Service-Department bei Veranstaltungen (z. B. Kongressen der Zeugen Jehovas).
 
-**Öffentliche Seiten:** Die [Präsentationsseite](https://odschichtplan.vercel.app/landingPage) stellt die App vor und ist ohne Anmeldung erreichbar; die [Datenschutzerklärung](https://odschichtplan.vercel.app/datenschutz) ist ebenfalls öffentlich. Besucher ohne Konto und ohne Zugangscode werden automatisch auf `/landingPage` geleitet.
+**Öffentliche Seiten:** Die <a href="https://odschichtplan.vercel.app/landingPage" target="_blank" rel="noopener noreferrer">Präsentationsseite</a> stellt die App vor und ist ohne Anmeldung erreichbar; die <a href="https://odschichtplan.vercel.app/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a> ist ebenfalls öffentlich. Besucher ohne Konto und ohne Zugangscode werden automatisch auf `/landingPage` geleitet.
 
 ## Funktionen
 
@@ -198,8 +198,8 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 - [Administrator-Anleitung](./ANLEITUNG_ADMIN.md)
 - [Systemadministrator-Anleitung](./ANLEITUNG_SYSADMIN.md)
 - [Hauptordner-Anleitung](./ANLEITUNG_HAUPTORDNER.md)
-- [Öffentliche Präsentationsseite](https://odschichtplan.vercel.app/landingPage)
-- [Datenschutzerklärung](https://odschichtplan.vercel.app/datenschutz)
+- <a href="https://odschichtplan.vercel.app/landingPage" target="_blank" rel="noopener noreferrer">Öffentliche Präsentationsseite</a>
+- <a href="https://odschichtplan.vercel.app/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>
 
 ## Lizenz
 
