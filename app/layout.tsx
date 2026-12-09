@@ -29,7 +29,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de" data-theme="jworg" className="bg-base-200">
+    <html
+      lang="de"
+      data-theme="jworg"
+      className="bg-base-200"
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Modus vor dem ersten Paint setzen, damit kein helles Aufblitzen entsteht. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var m=localStorage.getItem('theme-mode');var d=m==='dark'||(m!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-mode',d?'dark':'light');}catch(e){document.documentElement.setAttribute('data-mode','light');}`,
+          }}
+        />
+      </head>
       <body
         className={`${notoSans.variable} ${geistMono.variable} antialiased`}
       >

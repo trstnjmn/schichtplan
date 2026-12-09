@@ -9,6 +9,7 @@ import { useData } from "@/app/lib/DataProvider";
 import { useI18n } from "@/app/lib/i18n";
 import OnboardingModal from "@/app/components/OnboardingModal";
 import LanguageSwitcher from "@/app/components/LanguageSwitcher";
+import ThemeSwitcher from "@/app/components/ThemeSwitcher";
 
 export default function Header() {
   const { settings } = useData();
@@ -150,6 +151,7 @@ export default function Header() {
           >
             <span className="icon-[tabler--help] size-8"></span>
           </button>
+          <ThemeSwitcher />
           <LanguageSwitcher />
           {isSysAdminAccount && (
             <Link
