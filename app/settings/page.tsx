@@ -318,7 +318,7 @@ export default function Settings() {
                   </p>
                 )}
                 {mitarbeiterListe.length === 0 && (
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-muted mt-2">
                     {t("settings.loadingEmployees")}
                   </p>
                 )}

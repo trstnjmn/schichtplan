@@ -320,7 +320,7 @@ const AddEditMitarbeiterModal = ({
                         </div>
                       ))
                     ) : (
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-muted">
                         {t("employee.noLanguagesDefined")}
                       </div>
                     )}
