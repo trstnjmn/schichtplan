@@ -10,7 +10,7 @@ Diese Anleitung richtet sich an **Hauptordner**. Ein Hauptordner ist wie ein nor
 
 Melde dich in der zentralen Login-Maske mit der **E-Mail-Adresse** und dem Passwort an, die du bei der Registrierung erhalten hast. Die Maske erkennt automatisch an der E-Mail, dass es sich um ein Firebase-Konto handelt – eine extra Auswahl ist nicht nötig. Enter bestätigt die Eingabe.
 
-In der Navigation siehst du zusätzlich **Schichtplanung**, **Abteilung** und **Mitarbeiter**. Die Menüpunkte **Einstellungen**, **Parkausweise** und **Systemverwaltung** sind für Hauptordner nicht verfügbar.
+In der Navigation siehst du zusätzlich **Schichtplanung**, **Abteilung**, **Parkausweise** und **Mitarbeiter**. Die Menüpunkte **Einstellungen** und **Systemverwaltung** sind für Hauptordner nicht verfügbar.
 
 ---
 
@@ -27,7 +27,8 @@ In der Navigation siehst du zusätzlich **Schichtplanung**, **Abteilung** und **
 | Mitarbeiter anlegen, bearbeiten, löschen | ❌ Nein |
 | Abteilungs-Info, externe Links und Team-Info/Team-Links bearbeiten (`/abteilung`) | ✅ Ja |
 | Teams anlegen/löschen/umbenennen oder Farbe ändern, Einstellungen, Import/Export, Backup | ❌ Nein |
-| Parkausweise, Systemverwaltung, Migration | ❌ Nein |
+| Parkausweise ansehen und Status (Abgegeben/Erhalten) ändern | ✅ Ja |
+| Systemverwaltung, Migration | ❌ Nein |
 
 Fehlende Schaltflächen („Neue Position hinzufügen", Stift, Dokument, Mülleimer) sind also **gewollt** – nicht kaputt.
 

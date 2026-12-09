@@ -886,7 +886,8 @@ export default function MeineSchichten() {
                     </div>
                   </details>
 
-                  {hasRichTextContent(instanceInfo) && (
+                  {(hasRichTextContent(instanceInfo) ||
+                    (settings?.links?.length || 0) > 0) && (
                     <details
                       className="card bg-base-100 shadow-xl p-4 group"
                       open
@@ -901,7 +902,32 @@ export default function MeineSchichten() {
                       </summary>
                       <div className="card-body p-0">
                         <div className="divider my-0"></div>
-                        <RichTextContent content={instanceInfo} />
+                        {hasRichTextContent(instanceInfo) && (
+                          <RichTextContent content={instanceInfo} />
+                        )}
+                        {(settings?.links?.length || 0) > 0 && (
+                          <div>
+                            {hasRichTextContent(instanceInfo) && (
+                              <div className="divider my-0"></div>
+                            )}
+                            <span className="font-semibold">
+                              {t("myShifts.links")}
+                            </span>
+                            <div className="flex flex-col gap-2 mt-1">
+                              {settings?.links?.map((link, index) => (
+                                <a
+                                  key={index}
+                                  href={link.link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="link link-primary"
+                                >
+                                  {link.title}
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </details>
                   )}

@@ -107,7 +107,7 @@ Klicke auf **„Neue Position hinzufügen"**:
 
 ## 5. Einstellungen (`/settings`)
 
-Die Seite **Abteilung** (`/abteilung`, nur in der Seitenleiste) bündelt die Team-Verwaltung, die Abteilungs-Info und die externen Links und verlinkt zur Mitarbeiterverwaltung. Hauptordner dürfen dort die Abteilungs-Info, die externen Links sowie Info und Links der Teams bearbeiten; du als Admin hast vollen Zugriff.
+Die Seite **Abteilung** (`/abteilung`, in der Seitenleiste) bündelt die Team-Verwaltung, die Abteilungs-Info und die externen Links und verlinkt zur Mitarbeiterverwaltung. Die externen Links erscheinen nicht mehr in Header/Seitenleiste, sondern in der Card „Information zu meiner Abteilung" auf **Meine Schichten**. Hauptordner dürfen auf `/abteilung` die Abteilungs-Info, die externen Links sowie Info und Links der Teams bearbeiten; du als Admin hast vollen Zugriff.
 
 ### App-Einstellungen
 
@@ -122,7 +122,7 @@ Die Seite **Abteilung** (`/abteilung`, nur in der Seitenleiste) bündelt die Tea
 | **Aktiver Zeitraum** / **Aktive Tage** | Nur innerhalb dieses Zeitraums bzw. an diesen Tagen werden aktive Schichten farbig hervorgehoben und der Plan angezeigt |
 | **Sprachen** | Verfügbare Sprachen für Mitarbeiter und Positionen (auch in Filtern und bei der Zuweisung) |
 | **Links** | Externe Links, die in der Navigation für alle Nutzer erscheinen |
-| **Info** | Richtext-Text für die gesamte Abteilung; erscheint auf `/meine-schichten` als eigene ausklappbare Card „Information zu meiner Abteilung", nur wenn Text hinterlegt ist |
+| **Info** | Richtext-Text für die gesamte Abteilung; erscheint auf `/meine-schichten` in der ausklappbaren Card „Information zu meiner Abteilung" (zusammen mit den externen Links), wenn Text oder Links hinterlegt sind |
 | **Räumung aktiv** *(vorgesehen)* | Schaltet die Räumungshelfer-Funktion ein/aus. Derzeit nicht implementiert. |
 | **Älteste aktiv** *(vorgesehen)* | Schaltet die Ältesten-Funktion ein/aus. Derzeit nicht implementiert. |
 

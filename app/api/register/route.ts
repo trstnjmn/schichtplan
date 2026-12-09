@@ -28,11 +28,14 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       code?: unknown;
       email?: unknown;
+      name?: unknown;
       password?: unknown;
       idToken?: unknown;
     };
     const code = typeof body.code === "string" ? body.code.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim() : "";
+    const name =
+      typeof body.name === "string" ? body.name.trim().slice(0, 100) : "";
     if (!code || !email) {
       throw new RegisterError(400, "Code und E-Mail sind erforderlich.");
     }
@@ -101,15 +104,19 @@ export async function POST(request: Request) {
     }
 
     const now = new Date().toISOString();
-    await adminDb().collection("users").doc(uid).set(
-      {
-        email,
-        tenantId: invite.tenantId,
-        role,
-        createdAt: now,
-      },
-      { merge: true },
-    );
+    await adminDb()
+      .collection("users")
+      .doc(uid)
+      .set(
+        {
+          email,
+          tenantId: invite.tenantId,
+          role,
+          name: name || (typeof invite.name === "string" ? invite.name : ""),
+          createdAt: now,
+        },
+        { merge: true },
+      );
     await inviteRef.update({ usedBy: uid, usedAt: now });
 
     const tenantRef = adminDb().collection("tenants").doc(invite.tenantId);

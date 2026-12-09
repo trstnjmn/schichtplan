@@ -31,7 +31,7 @@ Wähle oben über die Namensauswahl deinen Namen aus. Die Auswahl wird in deinem
 - **Deine Schichten**, nach Tagen gruppiert, mit Position, Uhrzeit und Details
 - **Offene Schichten meines Teams** – Schichten, die noch besetzt werden können; melde dich dafür beim Hauptordner
 - **Meine verfügbaren Zeiten** und **Informationen zu meinem Team** inklusive hinterlegter Links
-- Ausklappbare **Info-Cards** mit Texten des Admins: eine für dein Team und eine („Information zu meiner Abteilung") für die gesamte Abteilung. Sie erscheinen nur, wenn der Admin einen Text hinterlegt hat.
+- Ausklappbare **Info-Cards** mit Texten des Admins: eine für dein Team und eine („Information zu meiner Abteilung") für die gesamte Abteilung. Die Abteilungs-Card erscheint, wenn ein Info-Text oder externe Links hinterlegt sind; die externen Links stehen dort statt in Header und Seitenleiste.
 
 ### Symbole an den Schichten
 

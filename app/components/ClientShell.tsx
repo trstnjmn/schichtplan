@@ -13,7 +13,6 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
   setPersistence,
-  signOut,
 } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";
 import { matchesPassword, sha256Hex } from "@/app/lib/password";
@@ -193,19 +192,6 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const handleLogout = async () => {
-    if (uid) await signOut(auth);
-    if (tenantId) {
-      localStorage.removeItem(authKey(tenantId));
-      localStorage.removeItem(hashKey(tenantId));
-    }
-    setIsAuthenticated(false);
-    setGuestTenant(null);
-    setLoginId("");
-    setPassword("");
-    window.location.href = "/";
-  };
-
   if (!authReady) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -282,12 +268,6 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                   ) : (
                     t("login.signIn")
                   )}
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => void handleLogout()}
-                >
-                  {t("nav.logout")}
                 </button>
               </div>
             </div>

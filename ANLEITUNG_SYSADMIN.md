@@ -119,7 +119,7 @@ Kopiert werden die Root-Collections `mitarbeiter`, `position`, `team` und `setti
 
 ## 8. Benutzer verwalten (`/sysadmin/users`)
 
-Unter **Werkzeuge → Benutzer verwalten** siehst du eine Tabelle **aller Firebase-Auth-Konten** – auch solcher ohne Firestore-Dokument – mit E-Mail, UID, Rolle, Abteilung, Status und letzter Anmeldung.
+Unter **Werkzeuge → Benutzer verwalten** siehst du eine Tabelle **aller Firebase-Auth-Konten** – auch solcher ohne Firestore-Dokument – mit E-Mail, Anzeigename (über den Stift bearbeitbar), UID, Rolle, Abteilung (Anzeigename und ID), Status und letzter Anmeldung. Den Anzeigenamen vergeben Sysadmin, Admin und Hauptordner bereits beim Registrieren über den Einladungscode; er kann optional auch schon in der Einladung vorgegeben werden.
 
 | Aktion | Beschreibung |
 |---|---|

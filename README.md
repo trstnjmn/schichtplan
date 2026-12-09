@@ -15,7 +15,7 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
   - **Schichtplanung** (`/schichten`, Admin oder Hauptordner) und **Schichtübersicht** (`/uebersicht/schichten`) – Schichtplanung und Schichtverlauf zeigen den aktiven Zeitraum im Datumsformat der gewählten Sprache
   - **Dauerpositionen** – Filter in Schichtplanung und Schichtübersicht
   - **Räumungshelfer** (Admin, vorgesehen) – Alle Positionen mit Räumungsanforderung; *derzeit noch nicht implementiert*
-  - **Parkausweise** (`/uebersicht/parkausweise`, Admin)
+  - **Parkausweise** (`/uebersicht/parkausweise`, Admin/Hauptordner, auch bearbeitbar)
   - **Statistik** – Kennzahlen zu Mitarbeitern, Positionen und Schichten; Personalbedarf konfigurierbar (offene Schichten je Mitarbeiter, Standard 3)
 - **TSV-Import / -Export:** Mitarbeiter und Positionen tabgetrennt importieren und exportieren (Dateiendung `.tsv`; `.csv` wird akzeptiert, aber mit Tab separiert geparst).
 - **Backup & Restore:** Alle Daten (Mitarbeiter, Positionen, Teams, Einstellungen) als JSON sichern und wiederherstellen.
@@ -25,7 +25,7 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 - **Firebase Auth:** Admins und Hauptordner melden sich per E-Mail/Passwort an; neue Konten nur per Einladungscode.
 - **Mehrere Abteilungen (Tenants):** Jeder Admin bewirtschaftet seine eigenen Teams; alle Daten sind pro Abteilung getrennt.
 - **Sysadmin-Dashboard:** Ein Systemadministrator sieht alle Abteilungen, legt neue an, bearbeitet/löscht sie und lädt Admins oder Hauptordner per Einladungscode ein.
-- **Benutzerverwaltung (Sysadmin):** Unter `/sysadmin/users` alle Firebase-Auth-Konten samt Firestore-Rollen anzeigen, Rollen ändern, Passwörter zurücksetzen und Konten löschen.
+- **Benutzerverwaltung (Sysadmin):** Unter `/sysadmin/users` alle Firebase-Auth-Konten samt Anzeigename, Abteilung und Rolle anzeigen; Name und Rolle ändern, Passwörter zurücksetzen und Konten löschen. Der Anzeigename wird bei der Registrierung von Sysadmin/Admin/Hauptordner vergeben.
 - **Hauptordner-Rolle:** Wie ein normaler Benutzer, darf aber in der Schichtplanung Schichten zuweisen – keine Positionen anlegen, bearbeiten oder löschen.
 - **Migration:** Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Abteilung kopiert werden.
 - **Sprachen:** Deutsch, Englisch und Russisch (eigene i18n mit `messages/*.json`).
@@ -171,7 +171,7 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 | `/mitarbeiter` | Mitarbeiterverwaltung | Admin (voll) oder Hauptordner (nur lesen) |
 | `/abteilung` | Abteilungs-Info, Teams, externe Links, Sprung zu Mitarbeitern | Admin/Sysadmin (voll), Hauptordner (nur Infos) |
 | `/settings` | Einstellungen, Import/Export, Backup | Admin |
-| `/uebersicht/parkausweise` | Parkausweise | Admin |
+| `/uebersicht/parkausweise` | Parkausweise (auch bearbeitbar) | Admin oder Hauptordner |
 | `/sysadmin` | Abteilung- und Admin-Verwaltung | Sysadmin |
 | `/sysadmin/users` | Alle Auth-/Firestore-User, Passwort-Reset, Löschen | Sysadmin |
 | `/migration` | Migration alter Daten | Sysadmin/Admin |

@@ -13,8 +13,10 @@ export const runtime = "nodejs";
 interface UserRow {
   uid: string;
   email: string;
+  name: string | null;
   role: string | null;
   tenantId: string | null;
+  tenantName: string | null;
   hasFirestoreDoc: boolean;
   disabled: boolean | null;
   emailVerified: boolean | null;
@@ -25,12 +27,16 @@ interface UserRow {
 export async function GET(request: Request) {
   try {
     const callerUid = await requireSysadmin(request);
-    const [authUsers, userDocs] = await Promise.all([
+    const [authUsers, userDocs, tenantDocs] = await Promise.all([
       adminAuth().listUsers(1000),
       adminDb().collection("users").get(),
+      adminDb().collection("tenants").get(),
     ]);
 
     const docs = new Map(userDocs.docs.map((d) => [d.id, d.data()]));
+    const tenantNames = new Map(
+      tenantDocs.docs.map((d) => [d.id, (d.data().appName as string) || d.id]),
+    );
     const authUids = new Set(authUsers.users.map((u) => u.uid));
 
     const users: UserRow[] = authUsers.users.map((u) => {
@@ -38,8 +44,12 @@ export async function GET(request: Request) {
       return {
         uid: u.uid,
         email: u.email || "",
+        name: (doc?.name as string) || null,
         role: (doc?.role as string) || null,
         tenantId: (doc?.tenantId as string) || null,
+        tenantName: doc?.tenantId
+          ? tenantNames.get(doc.tenantId as string) || (doc.tenantId as string)
+          : null,
         hasFirestoreDoc: docs.has(u.uid),
         disabled: u.disabled,
         emailVerified: u.emailVerified,
@@ -54,8 +64,13 @@ export async function GET(request: Request) {
       users.push({
         uid,
         email: (data.email as string) || "",
+        name: (data.name as string) || null,
         role: (data.role as string) || null,
         tenantId: (data.tenantId as string) || null,
+        tenantName: data.tenantId
+          ? tenantNames.get(data.tenantId as string) ||
+            (data.tenantId as string)
+          : null,
         hasFirestoreDoc: true,
         disabled: null,
         emailVerified: null,
@@ -79,18 +94,25 @@ export async function PATCH(request: Request) {
     const body = (await request.json()) as {
       uid?: unknown;
       role?: unknown;
+      name?: unknown;
     };
     if (typeof body?.uid !== "string" || !body.uid) {
       throw new ApiError(400, "Keine UID angegeben.");
     }
+    const hasRole = body.role !== undefined;
+    const hasName = body.name !== undefined;
+    if (!hasRole && !hasName) {
+      throw new ApiError(400, "Keine Änderung angegeben.");
+    }
     const removeRole = body.role === "";
-    if (
-      typeof body.role !== "string" ||
-      (!removeRole && !ROLES.includes(body.role as never))
-    ) {
+    const role = typeof body.role === "string" ? body.role : "";
+    if (hasRole && !removeRole && !ROLES.includes(role as never)) {
       throw new ApiError(400, "Ungültige Rolle.");
     }
-    if (body.uid === callerUid) {
+    if (hasName && typeof body.name !== "string") {
+      throw new ApiError(400, "Ungültiger Name.");
+    }
+    if (hasRole && body.uid === callerUid) {
       throw new ApiError(400, "Die eigene Rolle kann nicht geändert werden.");
     }
 
@@ -101,7 +123,7 @@ export async function PATCH(request: Request) {
     }
 
     // Den letzten Sysadmin nicht deaktivieren.
-    if (snap.data()?.role === "sysadmin" && body.role !== "sysadmin") {
+    if (hasRole && snap.data()?.role === "sysadmin" && role !== "sysadmin") {
       const sysadmins = await adminDb()
         .collection("users")
         .where("role", "==", "sysadmin")
@@ -114,9 +136,10 @@ export async function PATCH(request: Request) {
       }
     }
 
-    await userDoc.update(
-      removeRole ? { role: FieldValue.delete() } : { role: body.role },
-    );
+    const update: Record<string, unknown> = {};
+    if (hasRole) update.role = removeRole ? FieldValue.delete() : role;
+    if (hasName) update.name = (body.name as string).trim().slice(0, 100);
+    await userDoc.update(update);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return apiErrorResponse(error);
