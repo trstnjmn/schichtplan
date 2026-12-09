@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/app/lib/motion";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { deleteDoc } from "@firebase/firestore";
@@ -112,7 +113,7 @@ export default function MitarbeiterSeite() {
 
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const indexOfLastItem = currentPage * ITEMS_PER_PAGE;

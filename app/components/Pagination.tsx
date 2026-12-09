@@ -55,7 +55,7 @@ const Pagination: React.FC<PaginationProps> = ({
 
   const handlePageClick = (pageNumber: number) => {
     paginate(pageNumber);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   return (

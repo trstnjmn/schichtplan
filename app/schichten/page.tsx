@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/app/lib/motion";
 
 import React, {
   useEffect,
@@ -566,7 +567,10 @@ export default function ZuweisungsSeite() {
     if (!container || nowPct < 0 || nowPct > 100) return;
     const scrollTarget =
       (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
-    container.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+    container.scrollTo({
+      left: Math.max(0, scrollTarget),
+      behavior: scrollBehavior(),
+    });
   }, [nowPct, dayFilter, currentDayName]);
 
   const timelineMinWidth = isMobile ? 48 : 72;
