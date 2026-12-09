@@ -2,6 +2,8 @@
 
 Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** für das Service-Department bei Veranstaltungen (z. B. Kongressen der Zeugen Jehovas).
 
+**Öffentliche Seiten:** Die [Präsentationsseite](./app/landingPage/page.tsx) (`/landingPage`) stellt die App vor und ist ohne Anmeldung erreichbar; die [Datenschutzerklärung](./app/datenschutz/page.tsx) liegt unter `/datenschutz`. Besucher ohne Konto und ohne Zugangscode werden automatisch auf `/landingPage` geleitet.
+
 ## Funktionen
 
 - **Mitarbeiterverwaltung:** Namen, Team-Zugehörigkeit, Verfügbarkeit (Tage & Uhrzeiten), Sprachen, Qualifikationen (Funk, Ältester), Extraschicht und interne Notizen.
@@ -17,6 +19,7 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
   - **Räumungshelfer** (Admin, vorgesehen) – Alle Positionen mit Räumungsanforderung; *derzeit noch nicht implementiert*
   - **Parkausweise** (`/uebersicht/parkausweise`, Admin/Hauptordner, auch bearbeitbar)
   - **Statistik** – Kennzahlen zu Mitarbeitern, Positionen und Schichten; Personalbedarf konfigurierbar (offene Schichten je Mitarbeiter, Standard 3)
+  - **Anleitungen** (`/anleitung`) – die passenden Anleitungen als Tabs, abhängig von der Rolle (Benutzer, Hauptordner, Admin, Sysadmin)
 - **TSV-Import / -Export:** Mitarbeiter und Positionen tabgetrennt importieren und exportieren (Dateiendung `.tsv`; `.csv` wird akzeptiert, aber mit Tab separiert geparst).
 - **Backup & Restore:** Alle Daten (Mitarbeiter, Positionen, Teams, Einstellungen) als JSON sichern und wiederherstellen.
 - **Massenlöschung:** Alle Zuweisungen, Positionen oder Mitarbeiter auf einmal löschen (mit Bestätigung; optional Dauerpositionen ausnehmen).
@@ -164,10 +167,13 @@ Ab jetzt genügt `npm run dev` – kein manuelles Login mehr nötig.
 | Route | Zweck | Zugang |
 |---|---|---|
 | `/` | Redirect auf `/meine-schichten` | alle |
+| `/landingPage` | Öffentliche Präsentationsseite (ohne Zugangsprüfung) | alle |
+| `/datenschutz` | Datenschutzerklärung | alle |
 | `/meine-schichten` | Eigene Schichten, aktuelle/nächste Schicht | alle (bei Freigabe) |
 | `/uebersicht/zeitstrahl` | Schichtverlauf, Druckansicht | alle (bei Freigabe) |
 | `/uebersicht/schichten` | Schichtübersicht | alle (bei Freigabe) |
 | `/uebersicht/statistik` | Statistik | alle (bei Freigabe) |
+| `/anleitung` | Anleitungen je Rolle in Tabs | alle (auch Sysadmin ohne Tenant) |
 | `/einsatzplan` | Gesamtübersicht aller Mitarbeiter, Favoriten | Admin |
 | `/schichten` | Schichtplanung | Admin (voll) oder Hauptordner (nur Zuweisungen) |
 | `/mitarbeiter` | Mitarbeiterverwaltung | Admin (voll) oder Hauptordner (nur lesen) |

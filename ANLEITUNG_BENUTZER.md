@@ -4,8 +4,6 @@ Du brauchst kein Konto; du siehst den Plan nach Freigabe durch einen Administrat
 
 > Als *vorgesehen* markierte Funktionen (Räumungshelfer, Räumungsposition) sind in der aktuellen Version noch nicht umgesetzt.
 
-> **Hauptordner:** Ein Hauptordner sieht dieselben Seiten wie du, hat aber zusätzlich Zugriff auf die Schichtplanung und darf dort Schichten zuweisen – siehe [`ANLEITUNG_HAUPTORDNER.md`](./ANLEITUNG_HAUPTORDNER.md).
-
 ---
 
 ## 1. Zugang
@@ -48,7 +46,9 @@ Wähle oben über die Namensauswahl deinen Namen aus. Die Auswahl wird in deinem
 
 ## 3. Menü und Übersichten
 
-In der Navigation findest du **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**; das Menü enthält zusätzlich **Parkausweise**, **Mitarbeiter** und **Einstellungen**. Einige Ansichten sind Admins vorbehalten.
+In der Navigation findest du **Meine Schichten**, **Schichtverlauf**, **Schichtplanung** und **Statistik**; das Menü enthält zusätzlich **Parkausweise**, **Mitarbeiter**, **Anleitungen** und **Einstellungen**. Einige Ansichten sind Admins vorbehalten.
+
+Über **Anleitungen** (`/anleitung`) liest du diese und weitere Anleitungen als Tabs – je nach Rolle kommen **Hauptordner**, **Admin** oder **Sysadmin** hinzu.
 
 ### Für alle Nutzer (bei Freigabe)
 
@@ -76,3 +76,4 @@ In **Schichtverlauf** kannst du deine Person über das **Stern-Symbol** als schn
 - **Design wechseln:** Das Sonnen-/Mond-Symbol oben rechts schaltet zwischen hellem und dunklem Design. Ohne eigene Wahl wird die Systemeinstellung verwendet; deine Wahl bleibt in diesem Browser gespeichert.
 - **Tastatur:** Mit `Tab` wanderst du durch die Oberfläche, `Enter` öffnet Buttons und Schichtkarten, `Esc` schließt Menüs und Dialoge. Ein versteckter „Zum Inhalt springen"-Link erscheint beim ersten `Tab`.
 - **Hilfe:** Das Fragezeichen oben rechts öffnet Hinweise zur jeweiligen Seite.
+- **Neue Abteilung:** Die öffentliche Präsentationsseite (`/landingPage`) erklärt, was die App kann; dort findest du auch den Kontakt, um eine Abteilung anzufordern.

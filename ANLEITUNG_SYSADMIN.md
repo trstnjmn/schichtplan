@@ -10,7 +10,7 @@ Diese Anleitung richtet sich an **Systemadministratoren (Sysadmins)**. Ein Sysad
 
 Melde dich in der zentralen Login-Maske mit deiner **E-Mail-Adresse** und deinem Passwort an. Die Maske erkennt automatisch, dass es sich um ein Firebase-Konto handelt; als Sysadmin wirst du anschließend direkt zum Dashboard weitergeleitet. Enter bestätigt die Eingabe.
 
-Als Sysadmin ohne geöffnete Abteilung wirst du automatisch auf **`/sysadmin`** weitergeleitet. In der Navigation siehst du **Systemverwaltung**; die Abteilung-Navigation erscheint erst, wenn du eine Abteilung geöffnet hast. Über den Link **Systemverwaltung** kommst du jederzeit zurück.
+Als Sysadmin ohne geöffnete Abteilung wirst du automatisch auf **`/sysadmin`** weitergeleitet. In der Navigation siehst du **Systemverwaltung**; die Abteilung-Navigation erscheint erst, wenn du eine Abteilung geöffnet hast. Über den Link **Systemverwaltung** kommst du jederzeit zurück. Die **Anleitungen** (`/anleitung`) sind auch ohne geöffnete Abteilung erreichbar und zeigen dir die Sysadmin-, Admin-, Hauptordner- und Benutzeranleitung als Tabs.
 
 > Den ersten Sysadmin legst du über eine Bootstrap-Einladung an – das Vorgehen steht in der [`README.md`](./README.md) unter „Ersten Sysadmin anlegen".
 
@@ -138,6 +138,7 @@ Konten ohne Firestore-Dokument sind mit **„Nur Auth"** markiert: Sie haben sic
 - **Sysadmin-Konten schützen:** Da ein Sysadmin alle Abteilungen verwaltet, solltest du Einladungen mit der Rolle `sysadmin` ausschließlich selbst erstellen und geheim halten.
 - **Zugangscode = Abteilungs-ID:** Wer die ID kennt und kein Passwort gesetzt ist, kann die Daten lesen. Setze bei Bedarf ein Passwort über den Bearbeitungsdialog.
 - **Dev-Modus nie in Produktion:** `NEXT_PUBLIC_DEV_MODE` und `NEXT_PUBLIC_DEV_ACCOUNTS` gehören nicht in die Vercel-Umgebung.
+- **Öffentliche Präsentationsseite:** `/landingPage` stellt die App ohne Zugangsprüfung vor und verlinkt dein GitHub-Profil für Anfragen neuer Abteilungen; `/datenschutz` ist die öffentliche Datenschutzerklärung.
 - **Vorgesehene Funktionen:** Räumungshelfer, Räumungsposition und die Toggles „Räumung aktiv"/„Älteste aktiv" sind in den Anleitungen als *vorgesehen* dokumentiert, aber noch nicht implementiert.
 - **Weitere Dokumentation:** [`README.md`](./README.md), [`ANLEITUNG_ADMIN.md`](./ANLEITUNG_ADMIN.md), [`ANLEITUNG_BENUTZER.md`](./ANLEITUNG_BENUTZER.md), [`ANLEITUNG_HAUPTORDNER.md`](./ANLEITUNG_HAUPTORDNER.md).
 

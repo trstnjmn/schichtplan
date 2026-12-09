@@ -157,8 +157,8 @@ export default function Login() {
                 </button>
               </div>
             </form>
-            <Link href="/uebersicht/zeitstrahl" className="text-primary mt-4">
-              {t("common.back")}
+            <Link href="/landingPage" className="link link-primary mt-4 block">
+              {t("landing.back")}
             </Link>
           </div>
         </div>

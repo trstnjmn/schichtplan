@@ -10,7 +10,7 @@ Diese Anleitung richtet sich an **Hauptordner**. Ein Hauptordner ist wie ein nor
 
 Melde dich in der zentralen Login-Maske mit der **E-Mail-Adresse** und dem Passwort an, die du bei der Registrierung erhalten hast. Die Maske erkennt automatisch an der E-Mail, dass es sich um ein Firebase-Konto handelt – eine extra Auswahl ist nicht nötig. Enter bestätigt die Eingabe.
 
-In der Navigation siehst du zusätzlich **Schichtplanung**, **Abteilung**, **Parkausweise** und **Mitarbeiter**. Die Menüpunkte **Einstellungen** und **Systemverwaltung** sind für Hauptordner nicht verfügbar.
+In der Navigation siehst du zusätzlich **Schichtplanung**, **Abteilung**, **Parkausweise** und **Mitarbeiter**. Über **Anleitungen** (`/anleitung`) kannst du diese und die Benutzeranleitung in Tabs lesen. Die Menüpunkte **Einstellungen** und **Systemverwaltung** sind für Hauptordner nicht verfügbar.
 
 ---
 

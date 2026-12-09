@@ -12,7 +12,7 @@ Be concise and make small, safe edits. This file highlights the repository's act
 
 ## App architecture
 
-- `app/page.tsx` redirects to `/meine-schichten`. Public (when released): `/meine-schichten`, `/uebersicht/zeitstrahl`, `/uebersicht/schichten`, `/uebersicht/statistik`.
+- `/` still redirects to `/meine-schichten`. `/landingPage` is the public presentation page (`app/components/PublicLanding.tsx`) and `/datenschutz` the public privacy page. `ClientShell` skips the access gate there and redirects visitors without account or `?tenant=` code to `/landingPage`; `?login=1` and `?tenant=...` keep the login gate reachable. Other pages (when released): `/meine-schichten`, `/uebersicht/zeitstrahl`, `/uebersicht/schichten`, `/uebersicht/statistik`. `/anleitung` shows the root `ANLEITUNG_*.md` files as role-based tabs (imported as text via `turbopack.rules` / webpack `asset/source` in `next.config.ts`, rendered with `react-markdown` + `remark-gfm`).
 - Admin-only via `app/components/AdminGate.tsx`: `/einsatzplan`, `/mitarbeiter`, `/settings`, `/uebersicht/parkausweise`. `/schichten` uses `PlanningGate` (admin or `hauptordner`); the page hides all position mutations for `hauptordner`. System: `/sysadmin`, `/migration`, `/admin-registrieren`.
 - `app/components/ClientShell.tsx` owns the guest password gate (tenant code + password hash), the admin login and dev auto-login. `app/layout.tsx` only mounts the shell.
 - `app/lib/TenantProvider.tsx` holds Firebase auth, roles (`sysadmin` / `admin` / `hauptordner` / `member`) and the tenant override. `hauptordner` may open `/schichten` but Firestore only permits updating the `assignments` field for that role.
