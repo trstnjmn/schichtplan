@@ -280,6 +280,7 @@ export default function Home() {
                 {teams.map((t) => (
                   <button
                     key={t.team}
+                    aria-pressed={teamFilterPositionen === t.team}
                     className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                       teamFilterPositionen === t.team
                         ? "opacity-100 font-bold"
