@@ -237,7 +237,9 @@
     "infoTakeOver": "If you would like to take over one of these shifts, please contact your head warden",
     "teamLabel": "Team:",
     "languageSector": "Language sector:",
-    "links": "Links:"
+    "links": "Links:",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites"
   },
   "overview": {
     "shifts": "Shift Overview",

@@ -22,6 +22,8 @@ import type {
 
 import { WEEKDAYS_DATE_MAPPING as weekdays } from "@/app/lib/weekdays";
 import { getDayName, isTimeSlotActive } from "@/app/lib/timeSlotActive";
+import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 interface MitarbeiterCardUebersichtProps {
   mitarbeiter: Mitarbeiter;
@@ -53,6 +55,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const { settings } = useData();
+  const { t } = useI18n();
 
   const isTodayInRange = useMemo(() => {
     if (!settings?.startDate && !settings?.endDate) return true;
@@ -203,14 +206,18 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     setOpenModalIndex(null);
   };
 
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpenModalIndex(null);
-        setShowEmployeeModal(false);
-      }
-    };
+  const closeAllModals = useCallback(() => {
+    setOpenModalIndex(null);
+    setShowEmployeeModal(false);
+  }, []);
 
+  useDialogA11y(
+    openModalIndex !== null || showEmployeeModal,
+    modalRef,
+    closeAllModals,
+  );
+
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         modalRef.current &&
@@ -222,12 +229,10 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
     };
 
     if (openModalIndex !== null || showEmployeeModal) {
-      document.addEventListener("keydown", handleEscape);
       document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener("keydown", handleEscape);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [openModalIndex, showEmployeeModal]);
@@ -315,7 +320,9 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
               onClick={handleFavoriteClick}
               className="btn btn-circle btn-md"
               aria-label={
-                isFavorite ? "Remove from favorites" : "Add to favorites"
+                isFavorite
+                  ? t("myShifts.removeFavorite")
+                  : t("myShifts.addFavorite")
               }
             >
               {isFavorite ? <HeartIcon /> : <HeartIconOutline />}
@@ -409,21 +416,29 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                     {openModalIndex === index && (
                       <div
                         className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+                        aria-hidden="true"
                         onClick={closeModal}
                       >
                         <div
+                          role="dialog"
+                          aria-modal="true"
+                          aria-labelledby="schicht-details-modal-title"
+                          tabIndex={-1}
                           className="modal-content"
                           onClick={(e) => e.stopPropagation()}
                           ref={modalRef}
                         >
                           <div className="modal-header">
-                            <h1 className="modal-title">
+                            <h2
+                              id="schicht-details-modal-title"
+                              className="modal-title"
+                            >
                               {zuweisung.position?.position}
-                            </h1>
+                            </h2>
                             <button
                               type="button"
                               className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-                              aria-label="Close"
+                              aria-label={t("common.close")}
                               data-overlay="#slide-up-animated-modal"
                               onClick={closeModal}
                             >
@@ -555,19 +570,26 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
       {showEmployeeModal && (
         <div
           className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+          aria-hidden="true"
           onClick={() => setShowEmployeeModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mitarbeiter-details-modal-title"
+            tabIndex={-1}
             className="modal-content max-w-lg w-full"
             onClick={(e) => e.stopPropagation()}
             ref={modalRef}
           >
             <div className="modal-header">
-              <h1 className="modal-title">{mitarbeiter.name}</h1>
+              <h2 id="mitarbeiter-details-modal-title" className="modal-title">
+                {mitarbeiter.name}
+              </h2>
               <button
                 type="button"
                 className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-                aria-label="Schließen"
+                aria-label={t("common.close")}
                 onClick={() => setShowEmployeeModal(false)}
               >
                 <span className="icon-[tabler--x] size-4"></span>
