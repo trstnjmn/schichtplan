@@ -56,7 +56,7 @@ const Tiptap = ({ initialContent, onContentChange }: TiptapProps) => {
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none focus:outline-none min-h-[12rem] px-4",
+          "prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none min-h-[12rem] px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
       },
     },
     onUpdate: ({ editor }) => {
