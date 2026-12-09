@@ -15,6 +15,7 @@ import {
   setPersistence,
 } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import { matchesPassword, sha256Hex } from "@/app/lib/password";
 import DevAutoLogin from "@/app/components/DevAutoLogin";
 import DevUserSwitcher from "@/app/components/DevUserSwitcher";
@@ -319,6 +320,12 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                     t("login.signIn")
                   )}
                 </button>
+                <Link
+                  href="/landingPage"
+                  className="link link-primary text-sm mt-1"
+                >
+                  {t("landing.back")}
+                </Link>
               </div>
             </div>
           </div>
