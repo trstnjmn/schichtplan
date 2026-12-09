@@ -25,7 +25,8 @@
     "no": "No",
     "today": "Today",
     "notice": "Note",
-    "positionOrEmployeeNotFound": "Position or employee not found."
+    "positionOrEmployeeNotFound": "Position or employee not found.",
+    "skipToContent": "Skip to content"
   },
   "nav": {
     "myShifts": "My Shifts",

@@ -25,7 +25,8 @@
     "no": "Nein",
     "today": "Heute",
     "notice": "Hinweis",
-    "positionOrEmployeeNotFound": "Position oder Mitarbeiter nicht gefunden."
+    "positionOrEmployeeNotFound": "Position oder Mitarbeiter nicht gefunden.",
+    "skipToContent": "Zum Inhalt springen"
   },
   "nav": {
     "myShifts": "Meine Schichten",
