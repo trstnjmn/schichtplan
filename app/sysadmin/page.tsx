@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -38,6 +38,7 @@ import { sha256Hex } from "@/app/lib/password";
 import { AdminInvite, TenantUser, UserRole } from "@/app/lib/types";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 interface TenantRow {
   id: string;
@@ -82,6 +83,8 @@ export default function SysadminDashboard() {
   const [newTenantName, setNewTenantName] = useState("");
   const [newTenantEmail, setNewTenantEmail] = useState("");
   const [editingTenant, setEditingTenant] = useState<TenantRow | null>(null);
+  const editDialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(!!editingTenant, editDialogRef, () => setEditingTenant(null));
   const [editName, setEditName] = useState("");
   const [editActive, setEditActive] = useState(true);
   const [editPassword, setEditPassword] = useState("");
@@ -653,12 +656,24 @@ export default function SysadminDashboard() {
       </section>
 
       {editingTenant && (
-        <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-          <div className="card bg-base-100 shadow-xl w-full max-w-lg">
+        <div
+          className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+          aria-hidden="true"
+        >
+          <div
+            ref={editDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-tenant-modal-title"
+            tabIndex={-1}
+            className="card bg-base-100 shadow-xl w-full max-w-lg"
+          >
             <form className="card-body gap-4" onSubmit={handleSaveTenant}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="card-title">{t("sysadmin.editTenant")}</h2>
+                  <h2 id="edit-tenant-modal-title" className="card-title">
+                    {t("sysadmin.editTenant")}
+                  </h2>
                   <p className="font-mono text-xs text-base-content/70">
                     {editingTenant.id}
                   </p>
@@ -695,10 +710,14 @@ export default function SysadminDashboard() {
               </label>
 
               <div className="form-control w-full">
-                <span className="label-text mb-1">
+                <label
+                  className="label-text mb-1"
+                  htmlFor="edit-tenant-password"
+                >
                   {t("sysadmin.passwordOptional")}
-                </span>
+                </label>
                 <input
+                  id="edit-tenant-password"
                   type="password"
                   className="input input-bordered w-full"
                   value={editPassword}
