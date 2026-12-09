@@ -248,16 +248,16 @@ const ImportPositionsCSVToFirebase = () => {
       <div className="card-body">
         <p>{t("settings.import.positionenDesc")}</p>
         {!teams.length && !uploading && (
-          <p className="text-red-500">{t("settings.import.loadingTeams")}</p>
+          <p className="text-error">{t("settings.import.loadingTeams")}</p>
         )}
         {teams.length === 0 && !uploading && !uploadError && (
-          <p className="text-red-500">{t("settings.import.noTeamsWarning")}</p>
+          <p className="text-error">{t("settings.import.noTeamsWarning")}</p>
         )}
         {uploadSuccess && (
-          <p className="text-green-500">{t("settings.import.success")}</p>
+          <p className="text-success">{t("settings.import.success")}</p>
         )}
         {uploadError && (
-          <p className="text-red-500">
+          <p className="text-error">
             {t("settings.import.importErrorPrefix")}
             {uploadError}
           </p>
