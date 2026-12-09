@@ -69,6 +69,7 @@
     "emailRequired": "E-Mail und Passwort sind erforderlich.",
     "tenant": "Abteilung",
     "tenantPlaceholder": "Zugangscode der Abteilung",
+    "idLabel": "E-Mail oder Zugangscode",
     "idPlaceholder": "E-Mail oder Zugangscode",
     "loginHint": "Hauptordner und Admins melden sich mit ihrer E-Mail an. Benutzer nutzen den Zugangscode ihrer Abteilung.",
     "passwordRequired": "Bitte Passwort eingeben.",

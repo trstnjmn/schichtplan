@@ -69,6 +69,7 @@
     "emailRequired": "Email and password are required.",
     "tenant": "Department",
     "tenantPlaceholder": "Department access code",
+    "idLabel": "Email or access code",
     "idPlaceholder": "Email or access code",
     "loginHint": "Congregation organizers and admins sign in with their email. Regular users use their department access code.",
     "passwordRequired": "Please enter your password.",
