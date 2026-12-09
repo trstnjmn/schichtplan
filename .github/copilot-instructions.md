@@ -98,6 +98,7 @@ interface AppSettings {
 
 ## Making changes safely
 
-- Prefer small, focused commits and verify in the browser (`npm run dev`).
-- Run `npx eslint .` before committing.
+- Commit regularly: one logical change = one commit. Do not leave changes uncommitted or bundle unrelated changes into a single commit.
+- Before committing run `npx tsc --noEmit` and `npx eslint .`; for UI changes also `npm run build` and verify in the browser (`npm run dev`). Push only on explicit request.
+- Prefer small, focused commits.
 - If anything here is unclear, say which area to expand.
