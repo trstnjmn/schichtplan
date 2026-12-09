@@ -642,8 +642,8 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
               <table className="table-striped table">
                 <thead>
                   <tr>
-                    <th>Team</th>
-                    <th>Anzahl</th>
+                    <th scope="col">Team</th>
+                    <th scope="col">Anzahl</th>
                   </tr>
                 </thead>
                 <tbody>

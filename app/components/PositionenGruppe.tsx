@@ -356,7 +356,7 @@ const PositionenGruppe: React.FC<PositionenGruppeProps> = ({
           <table className="table-striped table">
             <thead>
               <tr>
-                <th></th>
+                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>

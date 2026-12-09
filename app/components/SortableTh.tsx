@@ -24,6 +24,7 @@ const SortableTh: React.FC<SortableThProps> = ({
 
   return (
     <th
+      scope="col"
       className={`select-none ${className}`}
       aria-sort={
         isActive

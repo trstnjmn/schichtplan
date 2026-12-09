@@ -243,15 +243,15 @@ export default function SysadminUsersPage() {
           <table className="table table-zebra w-full">
             <thead>
               <tr>
-                <th>E-Mail</th>
-                <th>{t("sysadmin.users.name")}</th>
-                <th>UID</th>
-                <th>{t("sysadmin.role")}</th>
-                <th>{t("sysadmin.tenant")}</th>
-                <th>{t("sysadmin.status")}</th>
-                <th>{t("sysadmin.createdAt")}</th>
-                <th>{t("sysadmin.lastSignIn")}</th>
-                <th></th>
+                <th scope="col">E-Mail</th>
+                <th scope="col">{t("sysadmin.users.name")}</th>
+                <th scope="col">UID</th>
+                <th scope="col">{t("sysadmin.role")}</th>
+                <th scope="col">{t("sysadmin.tenant")}</th>
+                <th scope="col">{t("sysadmin.status")}</th>
+                <th scope="col">{t("sysadmin.createdAt")}</th>
+                <th scope="col">{t("sysadmin.lastSignIn")}</th>
+                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>
