@@ -363,7 +363,7 @@ export default function AppSettings() {
 
   if (!settings) {
     return (
-      <div className="text-center p-4 text-error">
+      <div role="alert" className="text-center p-4 text-error">
         {t("error.loadingSettings")}
       </div>
     );
@@ -374,9 +374,17 @@ export default function AppSettings() {
       case "saving":
         return <span className="text-info">{t("settings.saving")}</span>;
       case "saved":
-        return <span className="text-success">{t("settings.saved")}</span>;
+        return (
+          <span role="status" className="text-success">
+            {t("settings.saved")}
+          </span>
+        );
       case "error":
-        return <span className="text-error">{t("common.error")}!</span>;
+        return (
+          <span role="alert" className="text-error">
+            {t("common.error")}!
+          </span>
+        );
       default:
         return null;
     }
@@ -455,7 +463,9 @@ export default function AppSettings() {
                 )}
               </div>
               {passwordError && (
-                <p className="text-error text-sm mt-2">{passwordError}</p>
+                <p role="alert" className="text-error text-sm mt-2">
+                  {passwordError}
+                </p>
               )}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-2">

@@ -264,10 +264,12 @@ const ImportCSVToFirebase = () => {
           </p>
         )}
         {uploadSuccess && (
-          <p className="text-success">{t("settings.import.success")}</p>
+          <p role="status" className="text-success">
+            {t("settings.import.success")}
+          </p>
         )}
         {uploadError && (
-          <p className="text-error">
+          <p role="alert" className="text-error">
             {t("settings.import.importErrorPrefix")}
             {uploadError}
           </p>

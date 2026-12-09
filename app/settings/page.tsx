@@ -218,12 +218,12 @@ export default function Settings() {
                   {t("settings.deletePositionsWarning")}
                 </p>
                 {deletePositionsSuccess && (
-                  <p className="text-success mt-2">
+                  <p role="status" className="text-success mt-2">
                     {t("settings.allPositionsDeleted")}
                   </p>
                 )}
                 {deletePositionsError && (
-                  <p className="text-error mt-2">
+                  <p role="alert" className="text-error mt-2">
                     {t("common.error")}: {deletePositionsError}
                   </p>
                 )}
@@ -274,13 +274,13 @@ export default function Settings() {
                   </span>
                 </div>
                 {deleteAssignmentsSuccess && (
-                  <p className="text-success mt-2">
+                  <p role="status" className="text-success mt-2">
                     {deleteAssignmentsMessage ||
                       t("settings.allAssignmentsDeleted")}
                   </p>
                 )}
                 {deleteAssignmentsError && (
-                  <p className="text-error mt-2">
+                  <p role="alert" className="text-error mt-2">
                     {t("common.error")}: {deleteAssignmentsError}
                   </p>
                 )}
@@ -308,12 +308,12 @@ export default function Settings() {
                   {t("settings.deleteEmployeesWarning")}
                 </p>
                 {deleteMitarbeiterSuccess && (
-                  <p className="text-success mt-2">
+                  <p role="status" className="text-success mt-2">
                     {t("settings.allEmployeesDeleted")}
                   </p>
                 )}
                 {deleteMitarbeiterError && (
-                  <p className="text-error mt-2">
+                  <p role="alert" className="text-error mt-2">
                     {t("common.error")}: {deleteMitarbeiterError}
                   </p>
                 )}

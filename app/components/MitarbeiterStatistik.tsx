@@ -444,7 +444,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
           <div className="card-body p-0">
             <div className="divider my-0"></div>
             {mitarbeiterMitMehrerenSchichtenProTag.length === 0 ? (
-              <p className="text-success stat-value mt-2">
+              <p role="status" className="text-success stat-value mt-2">
                 {t("statistik.noDoubleShifts")}
               </p>
             ) : (
