@@ -150,3 +150,6 @@ Konten ohne Firestore-Dokument sind mit **„Nur Auth"** markiert: Sie haben sic
 - [ ] Freigabe-Link mit dem richtigen Zugangscode geteilt
 - [ ] Nach Massenänderungen oder Migration ein Backup erstellt
 - [ ] Bei Löschung einer Abteilung zuvor gesichert
+
+
+> **Anzeige & Tastatur:** Oben rechts schaltet das Sonnen-/Mond-Symbol zwischen hellem und dunklem Design (Auswahl wird im Browser gespeichert, sonst gilt die Systemeinstellung). Dialoge lassen sich mit Esc schließen; mit Tab und Enter ist die Oberfläche vollständig bedienbar.

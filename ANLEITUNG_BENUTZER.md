@@ -73,4 +73,6 @@ In **Schichtverlauf** kannst du deine Person über das **Stern-Symbol** als schn
 - **Filter:** Suche und Filter lassen sich über die Filterleiste kombinieren und mit **„Filter zurücksetzen"** leeren.
 - **Keine Zuweisung möglich?** Melde dich bei deinem Hauptordner – die Admin-Anleitung beschreibt, wie Schichten vergeben werden.
 - **Sprache wechseln:** Über das Sprach-Symbol oben rechts kannst du zwischen Deutsch, Englisch und Russisch umschalten.
+- **Design wechseln:** Das Sonnen-/Mond-Symbol oben rechts schaltet zwischen hellem und dunklem Design. Ohne eigene Wahl wird die Systemeinstellung verwendet; deine Wahl bleibt in diesem Browser gespeichert.
+- **Tastatur:** Mit `Tab` wanderst du durch die Oberfläche, `Enter` öffnet Buttons und Schichtkarten, `Esc` schließt Menüs und Dialoge. Ein versteckter „Zum Inhalt springen"-Link erscheint beim ersten `Tab`.
 - **Hilfe:** Das Fragezeichen oben rechts öffnet Hinweise zur jeweiligen Seite.
