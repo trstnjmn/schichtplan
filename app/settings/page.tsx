@@ -186,6 +186,7 @@ export default function Settings() {
   return (
     <AdminGate>
       <div className="p-4 bg-base-200 space-y-8">
+        <h1 className="sr-only">{t("nav.settings")}</h1>
         <section>
           <h2 className="text-2xl font-bold mb-3">
             {t("settings.sectionGeneral")}
@@ -209,9 +210,9 @@ export default function Settings() {
             <PositionExport positionenListe={positionenListe} />
             <div className="card">
               <div className="card-header">
-                <h5 className="card-title">
+                <h3 className="card-title">
                   {t("settings.deleteAllPositions")}
-                </h5>
+                </h3>
               </div>
               <div className="card-body">
                 <p className="text-sm text-base-content/70">
@@ -252,9 +253,9 @@ export default function Settings() {
             <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} />
             <div className="card">
               <div className="card-header">
-                <h5 className="card-title">
+                <h3 className="card-title">
                   {t("settings.deleteAllAssignments")}
-                </h5>
+                </h3>
               </div>
               <div className="card-body">
                 <p className="text-sm text-base-content/70">
@@ -299,9 +300,9 @@ export default function Settings() {
             </div>
             <div className="card">
               <div className="card-header">
-                <h5 className="card-title">
+                <h3 className="card-title">
                   {t("settings.deleteAllEmployees")}
-                </h5>
+                </h3>
               </div>
               <div className="card-body">
                 <p className="text-sm text-base-content/70">

@@ -120,10 +120,10 @@ export default function TeamsList({
             >
               <div className="card-header">
                 <div className="flex items-center justify-between gap-2">
-                  <h5 className="card-title">
+                  <h3 className="card-title">
                     <span className="font-base">{t("teams.teamLabel")}</span>
                     {team.team}
-                  </h5>
+                  </h3>
                   <div className="flex items-center gap-1">
                     <button
                       className="btn btn-text p-1"

@@ -67,7 +67,7 @@ export default function ExternalLinksCard() {
   return (
     <div className="card">
       <div className="card-header">
-        <h5 className="card-title">{t("settings.links")}</h5>
+        <h3 className="card-title">{t("settings.links")}</h3>
       </div>
       <div className="card-body">
         <p className="text-base-content/70 mb-3">{t("settings.linksDesc")}</p>

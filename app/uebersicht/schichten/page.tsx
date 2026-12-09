@@ -122,6 +122,7 @@ export default function SchichtenPage() {
 
   return (
     <>
+      <h1 className="sr-only">{t("overview.shifts")}</h1>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">{t("overview.shifts")}</h2>

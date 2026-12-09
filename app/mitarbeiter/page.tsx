@@ -213,6 +213,7 @@ export default function MitarbeiterSeite() {
   return (
     <DepartmentGate>
       <div className="p-4 bg-base-200">
+        <h1 className="sr-only">{t("nav.employees")}</h1>
         <FilterPanel
           storageKey="filterPanel:mitarbeiter"
           onClearFilters={handleClearFilters}
