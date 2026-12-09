@@ -53,6 +53,7 @@
     "statistics": "Statistics",
     "settings": "Settings",
     "instructions": "Guides",
+    "privacy": "Privacy",
     "abteilung": "Department",
     "sysadmin": "System administration",
     "logout": "Sign out",
@@ -74,6 +75,81 @@
       "hauptordner": "Senior server",
       "admin": "Admin",
       "sysadmin": "Sysadmin"
+    }
+  },
+  "landing": {
+    "brand": "Shift Planner",
+    "login": "Go to sign in",
+    "github": "GitHub: trstnjmn",
+    "footerNote": "Shift Planner – planning and overview of shifts for your department.",
+    "heroTitle": "Shift schedules everyone can see",
+    "heroText": "Use Shift Planner to manage employees, positions and shifts for congresses and events – shared live, available in several languages and without installation.",
+    "heroHint": "Already have an access code? Use “Go to sign in” to log in.",
+    "contactButton": "Request a department (GitHub)",
+    "requestTitle": "Need your own department?",
+    "requestText": "Message me on GitHub and tell me which event you are planning for. I will set up the department and send you an invitation code.",
+    "featuresTitle": "What the app can do",
+    "features": {
+      "employees": {
+        "title": "Employees & teams",
+        "text": "Names, availability, languages and qualifications such as radio operator or elder – all in one place."
+      },
+      "positions": {
+        "title": "Positions & shifts",
+        "text": "Positions with days, times, team and requirements; open shifts stay visible."
+      },
+      "assignment": {
+        "title": "Smart assignment",
+        "text": "Suggestions check qualifications, availability and overlaps; open shifts can be distributed automatically."
+      },
+      "overview": {
+        "title": "Everything live",
+        "text": "My shifts, shift timeline and statistics update immediately for everyone involved."
+      },
+      "languages": {
+        "title": "Multilingual & accessible",
+        "text": "German, English and Russian, light and dark theme, plus full keyboard support."
+      },
+      "tenants": {
+        "title": "One department per team",
+        "text": "Each department has its own data, admins and a share link for the volunteers."
+      }
+    },
+    "stepsTitle": "How to get your department",
+    "step1": "Message me on GitHub (link above or below) and briefly describe your event.",
+    "step2": "I create the department and a one-time invitation code for you as admin.",
+    "step3": "You register with that code and can immediately add employees, positions and shifts."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "This policy explains which data the shift planner app processes.",
+    "responsible": {
+      "title": "Controller",
+      "text": "Torsten Jamin (sysadmin). Contact me via the GitHub profile shown on this page."
+    },
+    "data": {
+      "title": "What data is stored",
+      "text": "For each department we store names, team membership, availability, languages, qualifications and shift assignments. Firebase sign-ins also store the email address and the associated role."
+    },
+    "purpose": {
+      "title": "How the data is used",
+      "text": "Only for planning and displaying shifts within the respective department. There is no advertising and no disclosure to third parties."
+    },
+    "hosting": {
+      "title": "Storage and hosting",
+      "text": "Data is stored in Firebase/Firestore (Google Cloud). Each department is kept separate and only the authorized roles have access."
+    },
+    "cookies": {
+      "title": "Cookies and local storage",
+      "text": "No analytics or advertising cookies are set. The browser only stores preferences such as language, theme and sign-in state."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You can request access to, correction of or deletion of your data. Please contact me via the GitHub profile."
+    },
+    "contact": {
+      "title": "Contact",
+      "text": "For privacy questions, reach me through my GitHub profile (link below)."
     }
   },
   "abteilung": {

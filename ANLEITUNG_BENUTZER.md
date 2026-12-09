@@ -76,3 +76,4 @@ In **Schichtverlauf** kannst du deine Person über das **Stern-Symbol** als schn
 - **Design wechseln:** Das Sonnen-/Mond-Symbol oben rechts schaltet zwischen hellem und dunklem Design. Ohne eigene Wahl wird die Systemeinstellung verwendet; deine Wahl bleibt in diesem Browser gespeichert.
 - **Tastatur:** Mit `Tab` wanderst du durch die Oberfläche, `Enter` öffnet Buttons und Schichtkarten, `Esc` schließt Menüs und Dialoge. Ein versteckter „Zum Inhalt springen"-Link erscheint beim ersten `Tab`.
 - **Hilfe:** Das Fragezeichen oben rechts öffnet Hinweise zur jeweiligen Seite.
+- **Neue Abteilung:** Die öffentliche Startseite (`/`) erklärt, was die App kann; dort findest du auch den Kontakt, um eine Abteilung anzufordern.

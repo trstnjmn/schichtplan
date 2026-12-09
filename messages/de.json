@@ -53,6 +53,7 @@
     "statistics": "Statistik",
     "settings": "Einstellungen",
     "instructions": "Anleitungen",
+    "privacy": "Datenschutz",
     "abteilung": "Abteilung",
     "sysadmin": "Systemverwaltung",
     "logout": "Abmelden",
@@ -74,6 +75,81 @@
       "hauptordner": "Hauptordner",
       "admin": "Admin",
       "sysadmin": "Sysadmin"
+    }
+  },
+  "landing": {
+    "brand": "Schichtplan",
+    "login": "Zur Anmeldung",
+    "github": "GitHub: trstnjmn",
+    "footerNote": "Schichtplan – Planung und Übersicht von Schichten für deine Abteilung.",
+    "heroTitle": "Schichtpläne, die alle im Blick haben",
+    "heroText": "Mit Schichtplan legst du Mitarbeiter, Positionen und Schichten für Kongresse und Veranstaltungen an – live geteilt, mehrsprachig und ohne Installation.",
+    "heroHint": "Schon einen Zugangscode? Dann direkt über „Zur Anmeldung“ einloggen.",
+    "contactButton": "Abteilung anfragen (GitHub)",
+    "requestTitle": "Du brauchst eine eigene Abteilung?",
+    "requestText": "Schreib mir auf GitHub und sag mir, für welche Veranstaltung du den Plan brauchst. Ich lege die Abteilung an und schicke dir einen Einladungscode.",
+    "featuresTitle": "Was die App kann",
+    "features": {
+      "employees": {
+        "title": "Mitarbeiter & Teams",
+        "text": "Namen, Verfügbarkeit, Sprachen und Qualifikationen wie Funk oder Ältester – übersichtlich verwaltet."
+      },
+      "positions": {
+        "title": "Positionen & Schichten",
+        "text": "Positionen mit Tagen, Uhrzeiten, Team und Anforderungen; offene Schichten bleiben sichtbar."
+      },
+      "assignment": {
+        "title": "Smarte Zuweisung",
+        "text": "Vorschläge prüfen Qualifikation, Verfügbarkeit und Überschneidungen; offene Schichten lassen sich automatisch verteilen."
+      },
+      "overview": {
+        "title": "Alles live",
+        "text": "Meine Schichten, Schichtverlauf und Statistik aktualisieren sich sofort für alle Beteiligten."
+      },
+      "languages": {
+        "title": "Mehrsprachig & bedienbar",
+        "text": "Deutsch, Englisch und Russisch, helles und dunkles Design sowie vollständige Tastaturbedienung."
+      },
+      "tenants": {
+        "title": "Eine Abteilung pro Team",
+        "text": "Jede Abteilung hat eigene Daten, eigene Admins und einen Freigabe-Link für die Mitarbeiter."
+      }
+    },
+    "stepsTitle": "So bekommst du deine Abteilung",
+    "step1": "Schreib mir auf GitHub (Link oben oder unten) und beschreib kurz deine Veranstaltung.",
+    "step2": "Ich lege die Abteilung an und erstelle einen einmaligen Einladungscode für dich als Admin.",
+    "step3": "Du registrierst dich mit dem Code und kannst sofort Mitarbeiter, Positionen und Schichten anlegen."
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "intro": "Diese Erklärung informiert dich darüber, welche Daten die Schichtplan-App verarbeitet.",
+    "responsible": {
+      "title": "Verantwortlicher",
+      "text": "Torsten Jamin (Sysadmin). Kontakt über das GitHub-Profil, das du auf dieser Seite findest."
+    },
+    "data": {
+      "title": "Welche Daten gespeichert werden",
+      "text": "Für eine Abteilung werden Namen, Team-Zugehörigkeit, Verfügbarkeiten, Sprachen, Qualifikationen und Schichtzuweisungen gespeichert. Bei Firebase-Anmeldungen zusätzlich die E-Mail-Adresse und die zugehörige Rolle."
+    },
+    "purpose": {
+      "title": "Wofür die Daten genutzt werden",
+      "text": "Ausschließlich für die Planung und Anzeige von Schichten innerhalb der jeweiligen Abteilung. Es gibt keine Werbung und keine Weitergabe an Dritte."
+    },
+    "hosting": {
+      "title": "Speicherung und Hosting",
+      "text": "Die Daten liegen in Firebase/Firestore (Google Cloud). Jede Abteilung ist getrennt gespeichert; Zugriff haben nur die berechtigten Rollen."
+    },
+    "cookies": {
+      "title": "Cookies und lokale Speicherung",
+      "text": "Es werden keine Analyse- oder Werbe-Cookies gesetzt. Im Browser werden nur Einstellungen wie Sprache, Design und Anmeldung gespeichert."
+    },
+    "rights": {
+      "title": "Deine Rechte",
+      "text": "Du kannst Auskunft, Berichtigung und Löschung deiner Daten verlangen. Schreib mich dazu über das GitHub-Profil an."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "text": "Bei Fragen zum Datenschutz erreichst du mich über mein GitHub-Profil (Link unten)."
     }
   },
   "abteilung": {
