@@ -91,7 +91,9 @@
     "emailInUseHint": "An account already exists for this email. Please sign in with that account and open the invitation link again, or reset your password.",
     "existingAccountHint": "You are already signed in. The invitation will be linked to this account — no new account needed.",
     "linkAccount": "Link account",
-    "useOtherAccount": "Use another account (pause auto-login)"
+    "useOtherAccount": "Use another account (pause auto-login)",
+    "name": "Name",
+    "namePlaceholder": "Your name"
   },
   "sysadmin": {
     "title": "System administration",
@@ -152,7 +154,13 @@
     "deleteUserConfirm": "Really delete account {{email}}? This cannot be undone.",
     "userDeleted": "Account {{email}} was deleted.",
     "noUsers": "No users found.",
-    "loginRequired": "Please sign in as sysadmin first."
+    "loginRequired": "Please sign in as sysadmin first.",
+    "users": {
+      "name": "Name",
+      "namePrompt": "New name for {{email}}:",
+      "nameChanged": "Name of {{email}} was changed.",
+      "editName": "Edit name"
+    }
   },
   "migration": {
     "title": "Migrate data",

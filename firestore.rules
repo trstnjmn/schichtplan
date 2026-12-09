@@ -29,7 +29,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || isSysAdmin() || (hasUser() && myRole() == 'admin' && myTenant() == resource.data.tenantId));
       allow create: if signedIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['email', 'tenantId', 'role', 'inviteCode', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['email', 'tenantId', 'role', 'name', 'inviteCode', 'createdAt'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role in ['admin', 'sysadmin', 'hauptordner', 'member']
         && 'inviteCode' in request.resource.data

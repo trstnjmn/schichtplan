@@ -45,7 +45,8 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
   onViewModeChange,
   dayFilter,
 }) => {
-  const { tenantId, isAdmin } = useTenant();
+  const { tenantId, isAdmin, isHauptordner } = useTenant();
+  const canEdit = isAdmin || isHauptordner;
   const { settings } = useData();
   const { sortKey, sortDirection, toggleSort, getSorted } = useSortable();
   const [currentPage, setCurrentPage] = useState(1);
@@ -369,7 +370,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
     <>
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <ViewToggle viewMode={viewMode} onChange={onViewModeChange} />
-        {isAdmin && (
+        {canEdit && (
           <button
             className="btn btn-primary"
             onClick={() => downloadTable("tsv")}
@@ -411,7 +412,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                       </span>
                     )}
                   </div>
-                  {isAdmin && (
+                  {canEdit && (
                     <div className="flex gap-4 mt-2">
                       <label className="flex items-center gap-1 cursor-pointer">
                         <input
@@ -520,7 +521,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                   sortDirection={sortDirection}
                   onSort={toggleSort}
                 />
-                {isAdmin && (
+                {canEdit && (
                   <SortableTh
                     label="Parkschein abgegeben"
                     sortKey="abgegeben"
@@ -529,7 +530,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                     onSort={toggleSort}
                   />
                 )}
-                {isAdmin && (
+                {canEdit && (
                   <SortableTh
                     label="Parkschein erhalten"
                     sortKey="erhalten"
@@ -567,7 +568,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                     </td>
                     <td>{shift.positionDetails.team}</td>
                     <td>{shift.positionDetails.language}</td>
-                    {isAdmin && (
+                    {canEdit && (
                       <td>
                         <input
                           type="checkbox"
@@ -588,7 +589,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
                         />
                       </td>
                     )}
-                    {isAdmin && (
+                    {canEdit && (
                       <td>
                         <input
                           type="checkbox"
@@ -614,7 +615,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
               })}
               {displayedShifts.length === 0 && (
                 <tr>
-                  <td colSpan={isAdmin ? 9 : 7} className="text-center py-8">
+                  <td colSpan={canEdit ? 9 : 7} className="text-center py-8">
                     Keine Früh-Positionen für das ausgewählte Team oder den
                     ausgewählten Tag vorhanden.
                   </td>
@@ -634,7 +635,7 @@ const Parkausweise: React.FC<ParkausweiseProps> = ({
           />
         </div>
       )}
-      {isAdmin && (
+      {canEdit && (
         <div className="card bg-base-100 shadow-xl p-4">
           {Object.keys(freitagFruehPositionenProTeam).length > 0 && (
             <div className="overflow-x-auto w-full">

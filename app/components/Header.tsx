@@ -70,8 +70,6 @@ export default function Header() {
     return `btn btn-text btn-outline btn-primary ${isActive ? "text-primary font-bold" : ""}`;
   };
 
-  const appActive = settings?.active || false;
-  const links = settings?.links || [];
   const appName = settings?.appName || "";
   // Sysadmins ohne geöffnete Instanz sehen nur die Systemverwaltung.
   const showTenantNav = !isSysAdminAccount || Boolean(tenantId);
@@ -111,23 +109,6 @@ export default function Header() {
         >
           {t("nav.statistics")}
         </Link>
-        {(appActive || isAdmin) && links.length > 0 && (
-          <div
-            tabIndex={0}
-            className="flex-wrap gap-1 items-center hidden lg:flex"
-          >
-            {links.map((l, i) => (
-              <a
-                key={i}
-                href={l.link}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {l.title}
-              </a>
-            ))}
-          </div>
-        )}
       </div>
     );
   };
@@ -239,7 +220,7 @@ export default function Header() {
                   {t("nav.planning")}
                 </Link>
               )}
-              {isAdmin && (
+              {(isAdmin || isHauptordner) && (
                 <Link
                   href="/uebersicht/parkausweise"
                   className={getLinkClasses("/uebersicht/parkausweise")}
@@ -256,20 +237,6 @@ export default function Header() {
                 {t("nav.statistics")}
               </Link>
             </>
-          )}
-          {showTenantNav && (appActive || isAdmin) && links.length > 0 && (
-            <div tabIndex={0} className="flex flex-col gap-2">
-              {links.map((l, i) => (
-                <a
-                  key={i}
-                  href={l.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {l.title}
-                </a>
-              ))}
-            </div>
           )}
           {showTenantNav && (isAdmin || isHauptordner) && (
             <Link

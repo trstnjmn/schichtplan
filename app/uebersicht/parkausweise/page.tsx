@@ -7,13 +7,13 @@ import { useViewMode } from "@/app/lib/useViewMode";
 import { WEEKDAYS_DISPLAY } from "@/app/lib/weekdays";
 import { useData } from "@/app/lib/DataProvider";
 import { useTenant } from "@/app/lib/TenantProvider";
-import AdminGate from "@/app/components/AdminGate";
+import DepartmentGate from "@/app/components/DepartmentGate";
 import { useI18n } from "@/app/lib/i18n";
 
 export default function ParkausweisePage() {
   const { t } = useI18n();
   const { mitarbeiterListe, positionenListe, settings, dataLoaded } = useData();
-  const { isAdmin } = useTenant();
+  const { isAdmin, isHauptordner } = useTenant();
   const [teamFilterPositionen, setTeamFilterPositionen] = useState<string>("");
   const [languageFilter, setLanguageFilter] = useState<string>("");
   const [searchTermPosition, setSearchTermPosition] = useState<string>("");
@@ -40,9 +40,9 @@ export default function ParkausweisePage() {
   }
 
   return (
-    <AdminGate>
+    <DepartmentGate>
       <>
-        {settings?.active || isAdmin ? (
+        {settings?.active || isAdmin || isHauptordner ? (
           <div className="p-2 bg-base-200">
             <FilterPanel
               storageKey="filterPanel:parkausweise"
@@ -91,6 +91,6 @@ export default function ParkausweisePage() {
           </div>
         )}
       </>
-    </AdminGate>
+    </DepartmentGate>
   );
 }
