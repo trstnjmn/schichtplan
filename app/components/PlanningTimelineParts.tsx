@@ -21,7 +21,7 @@ interface TimelineSlotsProps {
   openSlot: OpenSlotState | null;
   startMin: number;
   totalMin: number;
-  slotRefs: { current: Record<string, HTMLDivElement | null> };
+  slotRefs: { current: Record<string, HTMLElement | null> };
   t: (key: string, params?: Record<string, string | number>) => string;
   onToggleSlotDropdown: (
     event: React.MouseEvent,
@@ -99,11 +99,13 @@ export const TimelineSlots = React.memo(function TimelineSlots({
           (mitarbeiterSchichtenProTag[`${selectValue}-${day}`] || 0) > 1;
 
         return (
-          <div
+          <button
+            type="button"
             key={timeSlotKey}
             ref={(el) => {
               slotRefs.current[`${position.positionsId}-${timeSlotKey}`] = el;
             }}
+            aria-label={`${position.position} · ${day} · ${ts.von}-${ts.bis}`}
             className="absolute top-0.5 bottom-0.5 cursor-pointer"
             style={{ left: `${left}%`, width: `${width}%` }}
             onClick={(e) =>
@@ -152,7 +154,7 @@ export const TimelineSlots = React.memo(function TimelineSlots({
                 <span className="icon-[tabler--chevron-down] size-4"></span>
               </span>
             </div>
-          </div>
+          </button>
         );
       })}
     </>
