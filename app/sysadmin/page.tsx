@@ -88,6 +88,7 @@ export default function SysadminDashboard() {
   const [clearPassword, setClearPassword] = useState(false);
   const [inviteTenant, setInviteTenant] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteName, setInviteName] = useState("");
   const [inviteRole, setInviteRole] = useState<UserRole>("admin");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -214,12 +215,14 @@ export default function SysadminDashboard() {
     tenantId: string,
     email: string,
     role: UserRole = "admin",
+    name = "",
   ) => {
     const code = crypto.randomUUID().replace(/-/g, "");
     await setDoc(inviteDoc(code), {
       tenantId,
       role,
       email,
+      name,
       createdBy: "sysadmin",
       createdAt: serverTimestamp(),
     });
@@ -233,8 +236,14 @@ export default function SysadminDashboard() {
     setBusy(true);
     setMessage("");
     try {
-      await createInvite(inviteTenant, inviteEmail.trim(), inviteRole);
+      await createInvite(
+        inviteTenant,
+        inviteEmail.trim(),
+        inviteRole,
+        inviteName.trim(),
+      );
       setInviteEmail("");
+      setInviteName("");
       setMessage(t("sysadmin.inviteCreated"));
     } catch (error) {
       console.error(error);
@@ -542,6 +551,14 @@ export default function SysadminDashboard() {
               placeholder={t("login.email")}
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
+            />
+            <input
+              className="input input-bordered"
+              type="text"
+              placeholder={t("register.name")}
+              value={inviteName}
+              onChange={(e) => setInviteName(e.target.value)}
+              maxLength={100}
             />
             <button
               className="btn btn-primary"

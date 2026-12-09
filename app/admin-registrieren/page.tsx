@@ -19,6 +19,7 @@ export default function AdminRegistrieren() {
   const [code, setCode] = useState("");
   const [invite, setInvite] = useState<AdminInvite | null>(null);
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,6 +51,7 @@ export default function AdminRegistrieren() {
       }
       setInvite(data);
       setEmail(data.email || "");
+      setName(data.name || "");
     } catch {
       setError(t("common.error"));
     }
@@ -101,7 +103,7 @@ export default function AdminRegistrieren() {
       const response = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, email, password, idToken }),
+        body: JSON.stringify({ code, email, name, password, idToken }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -175,6 +177,16 @@ export default function AdminRegistrieren() {
                   className="input input-bordered w-full"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                <label className="label-text">{t("register.name")}</label>
+                <input
+                  type="text"
+                  className="input input-bordered w-full"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t("register.namePlaceholder")}
+                  maxLength={100}
                   required
                 />
                 {!uid && (

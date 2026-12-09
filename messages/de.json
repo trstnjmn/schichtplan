@@ -93,7 +93,9 @@
     "emailInUseHint": "Für diese E-Mail existiert bereits ein Konto. Bitte melde dich mit diesem Konto an und öffne den Einladungslink erneut – oder setze dein Passwort zurück.",
     "existingAccountHint": "Du bist bereits angemeldet. Die Einladung wird mit diesem Konto verknüpft — kein neues Konto nötig.",
     "linkAccount": "Konto verknüpfen",
-    "useOtherAccount": "Anderes Konto verwenden (Auto-Login pausieren)"
+    "useOtherAccount": "Anderes Konto verwenden (Auto-Login pausieren)",
+    "name": "Name",
+    "namePlaceholder": "Dein Name"
   },
   "sysadmin": {
     "title": "Systemverwaltung",
@@ -154,7 +156,13 @@
     "deleteUserConfirm": "Konto {{email}} wirklich löschen? Das kann nicht rückgängig gemacht werden.",
     "userDeleted": "Konto {{email}} wurde gelöscht.",
     "noUsers": "Keine Benutzer gefunden.",
-    "loginRequired": "Bitte zuerst als Sysadmin anmelden."
+    "loginRequired": "Bitte zuerst als Sysadmin anmelden.",
+    "users": {
+      "name": "Name",
+      "namePrompt": "Neuer Name für {{email}}:",
+      "nameChanged": "Name von {{email}} wurde geändert.",
+      "editName": "Name ändern"
+    }
   },
   "migration": {
     "title": "Daten migrieren",

@@ -100,6 +100,8 @@ export interface TenantUser {
   email: string;
   tenantId: string;
   role: UserRole;
+  /** Anzeigename für Sysadmin/Admin/Hauptordner. */
+  name?: string;
   createdAt?: unknown;
   inviteCode?: string;
 }
@@ -108,6 +110,8 @@ export interface AdminInvite {
   tenantId: string;
   role: UserRole;
   email?: string;
+  /** Optionaler vorgegebener Anzeigename. */
+  name?: string;
   createdBy: string;
   createdAt?: unknown;
   usedBy?: string;

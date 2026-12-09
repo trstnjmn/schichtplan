@@ -10,8 +10,10 @@ import { useI18n } from "@/app/lib/i18n";
 interface UserRow {
   uid: string;
   email: string;
+  name: string | null;
   role: string | null;
   tenantId: string | null;
+  tenantName: string | null;
   hasFirestoreDoc: boolean;
   disabled: boolean | null;
   emailVerified: boolean | null;
@@ -147,6 +149,42 @@ export default function SysadminUsersPage() {
     }
   };
 
+  const editName = async (user: UserRow) => {
+    const next = window.prompt(
+      t("sysadmin.users.namePrompt", { email: user.email }),
+      user.name || "",
+    );
+    if (next === null) return;
+    const trimmed = next.trim().slice(0, 100);
+    setBusyUid(user.uid);
+    setError("");
+    setMessage("");
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error("no token");
+      const response = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ uid: user.uid, name: trimmed }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || t("common.error"));
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.uid === user.uid ? { ...u, name: trimmed || null } : u,
+        ),
+      );
+      setMessage(t("sysadmin.users.nameChanged", { email: user.email }));
+    } catch (err) {
+      setError((err as Error).message || t("common.error"));
+    } finally {
+      setBusyUid("");
+    }
+  };
+
   const removeUser = async (user: UserRow) => {
     if (
       !window.confirm(t("sysadmin.deleteUserConfirm", { email: user.email }))
@@ -206,6 +244,7 @@ export default function SysadminUsersPage() {
             <thead>
               <tr>
                 <th>E-Mail</th>
+                <th>{t("sysadmin.users.name")}</th>
                 <th>UID</th>
                 <th>{t("sysadmin.role")}</th>
                 <th>{t("sysadmin.tenant")}</th>
@@ -219,6 +258,23 @@ export default function SysadminUsersPage() {
               {users.map((user) => (
                 <tr key={user.uid}>
                   <td className="font-semibold">{user.email || "–"}</td>
+                  <td>
+                    <div className="flex items-center gap-1">
+                      <span>{user.name || "–"}</span>
+                      {user.hasFirestoreDoc && (
+                        <button
+                          type="button"
+                          className="btn btn-text btn-sm p-0"
+                          disabled={busyUid === user.uid}
+                          aria-label={t("sysadmin.users.editName")}
+                          title={t("sysadmin.users.editName")}
+                          onClick={() => void editName(user)}
+                        >
+                          <span className="icon-[tabler--pencil] size-4"></span>
+                        </button>
+                      )}
+                    </div>
+                  </td>
                   <td className="font-mono text-xs">{user.uid}</td>
                   <td>
                     <select
@@ -250,7 +306,14 @@ export default function SysadminUsersPage() {
                       <option value="member">{t("sysadmin.roleMember")}</option>
                     </select>
                   </td>
-                  <td className="font-mono text-xs">{user.tenantId || "–"}</td>
+                  <td>
+                    {user.tenantName || user.tenantId || "–"}
+                    {user.tenantName && user.tenantId && (
+                      <span className="block font-mono text-xs opacity-60">
+                        {user.tenantId}
+                      </span>
+                    )}
+                  </td>
                   <td>
                     <div className="flex flex-wrap gap-1">
                       {!user.hasFirestoreDoc && (
@@ -296,7 +359,7 @@ export default function SysadminUsersPage() {
               ))}
               {users.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center">
+                  <td colSpan={9} className="text-center">
                     {t("sysadmin.noUsers")}
                   </td>
                 </tr>
