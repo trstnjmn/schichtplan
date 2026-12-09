@@ -399,7 +399,7 @@ export default function AppSettings() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.appName")}</h5>
+            <h3 className="card-title">{t("settings.appName")}</h3>
           </div>
           <div className="card-body">
             <p className="text-base-content/70">{t("settings.appNameDesc")}</p>
@@ -432,7 +432,7 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.password")}</h5>
+            <h3 className="card-title">{t("settings.password")}</h3>
           </div>
           <div className="card-body">
             <p className="text-base-content/70">{t("settings.passwordDesc")}</p>
@@ -507,7 +507,7 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.parkingLimit")}</h5>
+            <h3 className="card-title">{t("settings.parkingLimit")}</h3>
           </div>
           <div className="card-body flex flex-col gap-2">
             <p className="text-base-content/70">
@@ -524,7 +524,7 @@ export default function AppSettings() {
         </div>
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.demandTitle")}</h5>
+            <h3 className="card-title">{t("settings.demandTitle")}</h3>
           </div>
           <div className="card-body flex flex-col gap-2">
             <p className="text-base-content/70">{t("settings.demandDesc")}</p>
@@ -547,7 +547,7 @@ export default function AppSettings() {
         </div>
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.activePeriod")}</h5>
+            <h3 className="card-title">{t("settings.activePeriod")}</h3>
           </div>
           <div className="card-body">
             <p className=" text-base-content/70 mb-3">
@@ -590,7 +590,7 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.activeDays")}</h5>
+            <h3 className="card-title">{t("settings.activeDays")}</h3>
           </div>
           <div className="card-body">
             <p className=" text-base-content/70 mb-3">
@@ -627,7 +627,7 @@ export default function AppSettings() {
         </div>
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.languages")}</h5>
+            <h3 className="card-title">{t("settings.languages")}</h3>
           </div>
           <div className="card-body">
             <p className=" text-base-content/70 mb-3">
@@ -713,7 +713,7 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.links")}</h5>
+            <h3 className="card-title">{t("settings.links")}</h3>
           </div>
           <div className="card-body">
             <p className="text-base-content/70 mb-3">
@@ -802,7 +802,7 @@ export default function AppSettings() {
 
         <div className="card md:col-span-2 xl:col-span-3">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.info")}</h5>
+            <h3 className="card-title">{t("settings.info")}</h3>
           </div>
           <div className="card-body">
             <p className="text-base-content/70">{t("settings.infoDesc")}</p>

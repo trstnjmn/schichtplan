@@ -569,6 +569,7 @@ export default function ZeitstrahlPage() {
 
   return (
     <>
+      <h1 className="sr-only">{t("nav.timeline")}</h1>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200 print:p-0 print:bg-white">
           <FilterPanel

@@ -1091,6 +1091,7 @@ export default function ZuweisungsSeite() {
   return (
     <PlanningGate>
       <div className="p-4 bg-base-200">
+        <h1 className="sr-only">{t("nav.planning")}</h1>
         <FilterPanel
           storageKey="filterPanel:schichten"
           onClearFilters={handleClearFilters}

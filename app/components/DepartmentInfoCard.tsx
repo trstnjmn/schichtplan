@@ -54,7 +54,7 @@ export default function DepartmentInfoCard() {
   return (
     <div className="card">
       <div className="card-header">
-        <h5 className="card-title">{t("settings.info")}</h5>
+        <h3 className="card-title">{t("settings.info")}</h3>
       </div>
       <div className="card-body">
         <p className="text-base-content/70 mb-3">{t("settings.infoDesc")}</p>

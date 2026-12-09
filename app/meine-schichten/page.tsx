@@ -364,6 +364,7 @@ export default function MeineSchichten() {
 
   return (
     <div className="p-4 bg-base-200">
+      <h1 className="sr-only">{t("nav.myShifts")}</h1>
       {!settings?.active && !isAdmin ? (
         <div className="flex justify-center items-center">
           <div className="alert alert-warning shadow-lg max-w-lg">

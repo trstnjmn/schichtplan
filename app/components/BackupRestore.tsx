@@ -219,7 +219,7 @@ const BackupRestore: React.FC = () => {
     <>
       <div className="card">
         <div className="card-header">
-          <h5 className="card-title">{t("settings.backup.createTitle")}</h5>
+          <h3 className="card-title">{t("settings.backup.createTitle")}</h3>
         </div>
         <div className="card-body">
           <p>{t("settings.backup.createDesc")}</p>
@@ -251,7 +251,7 @@ const BackupRestore: React.FC = () => {
 
       <div className="card">
         <div className="card-header">
-          <h5 className="card-title">{t("settings.backup.restoreTitle")}</h5>
+          <h3 className="card-title">{t("settings.backup.restoreTitle")}</h3>
         </div>
         <div className="card-body">
           <p>{t("settings.backup.restoreDesc")}</p>
