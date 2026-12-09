@@ -31,7 +31,8 @@ export default function Login() {
     return unsubscribe;
   }, [router]);
 
-  const handleSignIn = async () => {
+  const handleSignIn = async (event?: React.FormEvent) => {
+    event?.preventDefault();
     if (isSubmitting) return;
     setIsSubmitting(true);
     setLoginError("");
@@ -62,6 +63,7 @@ export default function Login() {
             <form
               className="needs-validation peer flex flex-col gap-4"
               noValidate
+              onSubmit={(event) => void handleSignIn(event)}
             >
               <div>
                 <label className="label-text" htmlFor="userEmail">
@@ -72,13 +74,20 @@ export default function Login() {
                   type="email"
                   className="input"
                   placeholder="example@gmail.com"
-                  aria-label="example@gmail.com"
                   required={true}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={!!loginError}
+                  aria-describedby={loginError ? "login-error" : undefined}
                 />
                 {loginError && (
-                  <p className="text-error text-sm">{loginError}</p>
+                  <p
+                    id="login-error"
+                    role="alert"
+                    className="text-error text-sm"
+                  >
+                    {loginError}
+                  </p>
                 )}
               </div>
               <div>
@@ -94,11 +103,18 @@ export default function Login() {
                     placeholder={t("login.passwordPlaceholder")}
                     required
                     onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={!!loginError}
+                    aria-describedby={loginError ? "login-error" : undefined}
                   />
                   <button
                     type="button"
                     data-toggle-password='{ "target": "#userPassword" }'
                     className="my-auto ms-4 block cursor-pointer"
+                    aria-label={
+                      showPassword
+                        ? t("login.hidePassword")
+                        : t("login.showPassword")
+                    }
                     onClick={() => setShowPassword((prev) => !prev)}
                   >
                     {showPassword ? (
@@ -124,7 +140,7 @@ export default function Login() {
 
               <div className="mt-4">
                 <button
-                  type="button"
+                  type="submit"
                   name="submitButton"
                   className="btn btn-primary"
                   onClick={handleSignIn}

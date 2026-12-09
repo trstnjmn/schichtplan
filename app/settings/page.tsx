@@ -186,6 +186,7 @@ export default function Settings() {
   return (
     <AdminGate>
       <div className="p-4 bg-base-200 space-y-8">
+        <h1 className="sr-only">{t("nav.settings")}</h1>
         <section>
           <h2 className="text-2xl font-bold mb-3">
             {t("settings.sectionGeneral")}
@@ -209,21 +210,21 @@ export default function Settings() {
             <PositionExport positionenListe={positionenListe} />
             <div className="card">
               <div className="card-header">
-                <h5 className="card-title">
+                <h3 className="card-title">
                   {t("settings.deleteAllPositions")}
-                </h5>
+                </h3>
               </div>
               <div className="card-body">
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/70">
                   {t("settings.deletePositionsWarning")}
                 </p>
                 {deletePositionsSuccess && (
-                  <p className="text-green-500 mt-2">
+                  <p role="status" className="text-success mt-2">
                     {t("settings.allPositionsDeleted")}
                   </p>
                 )}
                 {deletePositionsError && (
-                  <p className="text-red-500 mt-2">
+                  <p role="alert" className="text-error mt-2">
                     {t("common.error")}: {deletePositionsError}
                   </p>
                 )}
@@ -252,12 +253,12 @@ export default function Settings() {
             <MitarbeiterExport mitarbeiterListe={mitarbeiterListe} />
             <div className="card">
               <div className="card-header">
-                <h5 className="card-title">
+                <h3 className="card-title">
                   {t("settings.deleteAllAssignments")}
-                </h5>
+                </h3>
               </div>
               <div className="card-body">
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/70">
                   {t("settings.deleteAssignmentsWarning")}
                 </p>
                 <div className="flex flex-row items-center gap-1">
@@ -274,13 +275,13 @@ export default function Settings() {
                   </span>
                 </div>
                 {deleteAssignmentsSuccess && (
-                  <p className="text-green-500 mt-2">
+                  <p role="status" className="text-success mt-2">
                     {deleteAssignmentsMessage ||
                       t("settings.allAssignmentsDeleted")}
                   </p>
                 )}
                 {deleteAssignmentsError && (
-                  <p className="text-red-500 mt-2">
+                  <p role="alert" className="text-error mt-2">
                     {t("common.error")}: {deleteAssignmentsError}
                   </p>
                 )}
@@ -299,26 +300,26 @@ export default function Settings() {
             </div>
             <div className="card">
               <div className="card-header">
-                <h5 className="card-title">
+                <h3 className="card-title">
                   {t("settings.deleteAllEmployees")}
-                </h5>
+                </h3>
               </div>
               <div className="card-body">
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/70">
                   {t("settings.deleteEmployeesWarning")}
                 </p>
                 {deleteMitarbeiterSuccess && (
-                  <p className="text-green-500 mt-2">
+                  <p role="status" className="text-success mt-2">
                     {t("settings.allEmployeesDeleted")}
                   </p>
                 )}
                 {deleteMitarbeiterError && (
-                  <p className="text-red-500 mt-2">
+                  <p role="alert" className="text-error mt-2">
                     {t("common.error")}: {deleteMitarbeiterError}
                   </p>
                 )}
                 {mitarbeiterListe.length === 0 && (
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-muted mt-2">
                     {t("settings.loadingEmployees")}
                   </p>
                 )}

@@ -236,6 +236,7 @@ export default function Home() {
   return (
     <AdminGate>
       <>
+        <h1 className="sr-only">{t("nav.planning")}</h1>
         {settings?.active || isAdmin ? (
           <div className="p-4 bg-base-200">
             <FilterPanel
@@ -280,6 +281,7 @@ export default function Home() {
                 {teams.map((t) => (
                   <button
                     key={t.team}
+                    aria-pressed={teamFilterPositionen === t.team}
                     className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                       teamFilterPositionen === t.team
                         ? "opacity-100 font-bold"

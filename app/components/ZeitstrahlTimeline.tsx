@@ -27,10 +27,7 @@ interface TimelineBarProps {
   teamColor: string;
   favoriteMitarbeiterId: string;
   t: (key: string, params?: Record<string, string | number>) => string;
-  onBlockClick: (
-    event: React.MouseEvent<HTMLDivElement>,
-    item: ShiftItem,
-  ) => void;
+  onBlockClick: (event: React.MouseEvent<HTMLElement>, item: ShiftItem) => void;
 }
 
 export function getTooltipText(
@@ -42,7 +39,7 @@ export function getTooltipText(
     `${item.von} - ${item.bis}`,
     `${t("myShifts.teamLabel")} ${item.team || "-"}`,
     `${t("myShifts.languageSector")} ${item.language || "-"}`,
-    `${t("myShifts.team")} ${item.mitarbeiterName || t("common.open")}`,
+    `${t("myShifts.mitarbeiterLabel")} ${item.mitarbeiterName || t("common.open")}`,
     item.funk ? t("filter.funk") : null,
     item.sitzplatz ? t("myShifts.longShift") : null,
   ]
@@ -92,9 +89,11 @@ export const TimelineBar = React.memo(function TimelineBar({
   const tooltipText = getTooltipText(item, t);
 
   return (
-    <div
+    <button
+      type="button"
       className="absolute top-0.5 bottom-0.5 cursor-pointer"
       style={{ left: `${left}%`, width: `${width}%` }}
+      aria-label={tooltipText}
       onClick={(e) => onBlockClick(e, item)}
     >
       <div
@@ -135,6 +134,6 @@ export const TimelineBar = React.memo(function TimelineBar({
           </div>
         </div>
       </div>
-    </div>
+    </button>
   );
 });

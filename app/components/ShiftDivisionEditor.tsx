@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { DayWithTimeSlots, TimeSlot } from "@/app/lib/types";
 import { PlusIcon, TrashIcon } from "@/app/components/Icons";
+import { useI18n } from "@/app/lib/i18n";
 
 interface ShiftDivisionEditorProps {
   dayWithTimeSlots: DayWithTimeSlots;
@@ -28,6 +29,7 @@ const ShiftDivisionEditor = ({
   onUpdate,
   onRemove,
 }: ShiftDivisionEditorProps) => {
+  const { t } = useI18n();
   const [newVonTime, setNewVonTime] = useState("");
   const [newBisTime, setNewBisTime] = useState("");
   const [error, setError] = useState("");
@@ -211,7 +213,7 @@ const ShiftDivisionEditor = ({
       </div>
 
       <div className="mb-3">
-        <div className="flex justify-between text-xs text-base-content/60 mb-1">
+        <div className="flex justify-between text-xs text-base-content/70 mb-1">
           <span>{formatTime(rangeMin)}</span>
           <span>{formatTime(rangeMax)}</span>
         </div>
@@ -251,7 +253,7 @@ const ShiftDivisionEditor = ({
                         className="absolute top-0.5 bottom-0.5 rounded border border-dashed border-base-content/40 bg-base-content/10 flex items-center justify-center"
                         style={{ left: `${left}%`, width: `${width}%` }}
                       >
-                        <span className="text-[10px] leading-none text-base-content/60 truncate px-1">
+                        <span className="text-[10px] leading-none text-base-content/70 truncate px-1">
                           {ts.von}-{ts.bis}
                         </span>
                       </div>
@@ -264,7 +266,7 @@ const ShiftDivisionEditor = ({
           generatedSlots.length > 0 &&
           JSON.stringify(dayWithTimeSlots.timeSlots) !==
             JSON.stringify(generatedSlots) && (
-            <p className="text-xs text-base-content/50 mt-1">
+            <p className="text-xs text-base-content/70 mt-1">
               {generatedSlots.length} gleichmäßige Teile werden nach Klick auf
               „Gerecht aufteilen“ übernommen.
             </p>
@@ -277,6 +279,7 @@ const ShiftDivisionEditor = ({
             <input
               type="time"
               className="input"
+              aria-label={t("common.timeFrom")}
               value={timeSlot.von}
               onChange={(e) =>
                 handleTimeSlotChange(index, "von", e.target.value)
@@ -286,6 +289,7 @@ const ShiftDivisionEditor = ({
             <input
               type="time"
               className="input"
+              aria-label={t("common.timeTo")}
               value={timeSlot.bis}
               onChange={(e) =>
                 handleTimeSlotChange(index, "bis", e.target.value)
@@ -294,6 +298,7 @@ const ShiftDivisionEditor = ({
             <button
               type="button"
               className="btn btn-text btn-error"
+              aria-label={t("common.remove")}
               onClick={() => handleRemoveTimeSlot(index)}
             >
               <TrashIcon />
@@ -305,7 +310,8 @@ const ShiftDivisionEditor = ({
         <input
           type="time"
           className="input"
-          placeholder="Von"
+          placeholder={t("common.timeFrom")}
+          aria-label={t("common.timeFrom")}
           value={newVonTime}
           onChange={(e) => {
             setNewVonTime(e.target.value);
@@ -316,7 +322,8 @@ const ShiftDivisionEditor = ({
         <input
           type="time"
           className="input"
-          placeholder="Bis"
+          placeholder={t("common.timeTo")}
+          aria-label={t("common.timeTo")}
           value={newBisTime}
           onChange={(e) => {
             setNewBisTime(e.target.value);
@@ -327,12 +334,17 @@ const ShiftDivisionEditor = ({
         <button
           type="button"
           className="btn btn-text btn-primary"
+          aria-label={t("common.addTimeSlot")}
           onClick={handleAddTimeSlot}
         >
           <PlusIcon />
         </button>
       </div>
-      {error && <p className="text-error text-sm mt-2">{error}</p>}
+      {error && (
+        <p role="alert" className="text-error text-sm mt-2">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

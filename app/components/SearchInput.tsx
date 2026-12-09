@@ -19,6 +19,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
         type="text"
         id={id || "searchInput"}
         placeholder={placeholder}
+        aria-label={placeholder}
         className="input ps-8"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}

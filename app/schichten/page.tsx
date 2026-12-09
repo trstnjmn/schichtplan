@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/app/lib/motion";
 
 import React, {
   useEffect,
@@ -19,6 +20,7 @@ import {
 } from "@/app/lib/types";
 import AddPosition from "@/app/components/AddPosition";
 import FilterPanel from "@/app/components/FilterPanel";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 import {
   ChairIcon,
   EditIcon,
@@ -145,8 +147,9 @@ export default function ZuweisungsSeite() {
 
   const [openSlot, setOpenSlot] = useState<OpenSlotState | null>(null);
   const [popoverPos, setPopoverPos] = useState({ x: 0, y: 0 });
-  const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const slotRefs = useRef<Record<string, HTMLElement | null>>({});
   const popoverRef = useRef<HTMLDivElement>(null);
+  const alertDialogRef = useRef<HTMLDivElement>(null);
 
   const handleClearFilters = () => {
     setFilter("");
@@ -172,6 +175,11 @@ export default function ZuweisungsSeite() {
     setIsAlertModalOpen(false);
     setAlertMessage("");
   }, []);
+
+  const closeSlotPopover = useCallback(() => setOpenSlot(null), []);
+
+  useDialogA11y(isAlertModalOpen, alertDialogRef, handleCloseAlertModal);
+  useDialogA11y(openSlot !== null, popoverRef, closeSlotPopover);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -559,7 +567,10 @@ export default function ZuweisungsSeite() {
     if (!container || nowPct < 0 || nowPct > 100) return;
     const scrollTarget =
       (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
-    container.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+    container.scrollTo({
+      left: Math.max(0, scrollTarget),
+      behavior: scrollBehavior(),
+    });
   }, [nowPct, dayFilter, currentDayName]);
 
   const timelineMinWidth = isMobile ? 48 : 72;
@@ -1080,6 +1091,7 @@ export default function ZuweisungsSeite() {
   return (
     <PlanningGate>
       <div className="p-4 bg-base-200">
+        <h1 className="sr-only">{t("nav.planning")}</h1>
         <FilterPanel
           storageKey="filterPanel:schichten"
           onClearFilters={handleClearFilters}
@@ -1147,6 +1159,7 @@ export default function ZuweisungsSeite() {
             {teamsWithItems.map((team) => (
               <button
                 key={team}
+                aria-pressed={teamFilterPositionen === team}
                 className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                   teamFilterPositionen === team
                     ? "opacity-100 font-bold"
@@ -1168,6 +1181,7 @@ export default function ZuweisungsSeite() {
               </button>
             ))}
             <button
+              aria-pressed={filterOffeneSchichten}
               className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                 filterOffeneSchichten
                   ? "opacity-100 font-bold"
@@ -1192,6 +1206,7 @@ export default function ZuweisungsSeite() {
                 onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
                 className="btn btn-circle btn-sm btn-outline bg-base-100"
                 title={t("planning.zoomOut")}
+                aria-label={t("planning.zoomOut")}
               >
                 <span className="icon-[tabler--minus] size-4" />
               </button>
@@ -1199,6 +1214,7 @@ export default function ZuweisungsSeite() {
                 onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
                 className="btn btn-circle btn-sm btn-outline bg-base-100"
                 title={t("planning.zoomIn")}
+                aria-label={t("planning.zoomIn")}
               >
                 <span className="icon-[tabler--plus] size-4" />
               </button>
@@ -1419,10 +1435,25 @@ export default function ZuweisungsSeite() {
         )}
 
         {isAlertModalOpen && (
-          <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-            <div className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full">
-              <h3 className="font-bold text-lg mb-4">{t("common.notice")}</h3>
-              <p className="mb-4">{alertMessage}</p>
+          <div
+            className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+            aria-hidden="true"
+          >
+            <div
+              ref={alertDialogRef}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="planning-alert-title"
+              aria-describedby="planning-alert-message"
+              tabIndex={-1}
+              className="bg-base-200 rounded-lg shadow-xl p-6 max-w-sm w-full"
+            >
+              <h2 id="planning-alert-title" className="font-bold text-lg mb-4">
+                {t("common.notice")}
+              </h2>
+              <p id="planning-alert-message" className="mb-4">
+                {alertMessage}
+              </p>
               <div className="modal-action justify-end">
                 <button
                   className="btn btn-primary"
@@ -1459,6 +1490,10 @@ export default function ZuweisungsSeite() {
             return (
               <div
                 ref={popoverRef}
+                role="dialog"
+                aria-modal={isMobile}
+                aria-label={t("planning.assignEmployee")}
+                tabIndex={-1}
                 className={`fixed z-[100] w-100 max-h-80 overflow-y-auto bg-base-100 border border-base-300 rounded-lg shadow-xl ${
                   isMobile
                     ? "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[90vw]"
@@ -1478,14 +1513,16 @@ export default function ZuweisungsSeite() {
                     type="text"
                     className="input input-bordered w-full"
                     placeholder={t("planning.employeeSearch")}
+                    aria-label={t("planning.employeeSearch")}
                     value={slotSearch}
                     onChange={(e) => setSlotSearch(e.target.value)}
                     autoFocus
                     onKeyDown={(e) => e.stopPropagation()}
                   />
                 </div>
-                <div
-                  className={`px-3 py-1.5 hover:bg-base-200 cursor-pointer ${
+                <button
+                  type="button"
+                  className={`w-full px-3 py-1.5 text-left hover:bg-base-200 cursor-pointer ${
                     current === "none" ? "bg-primary/10 font-bold" : ""
                   }`}
                   onClick={() => {
@@ -1494,11 +1531,12 @@ export default function ZuweisungsSeite() {
                   }}
                 >
                   {t("filter.unassigned")}
-                </div>
+                </button>
                 {filtered.map((entry) => (
-                  <div
+                  <button
+                    type="button"
                     key={entry.mitarbeiter.mitarbeiterId}
-                    className={`relative px-3 py-1.5 hover:bg-base-200 cursor-pointer flex items-center gap-1 select-none ${
+                    className={`relative w-full px-3 py-1.5 text-left hover:bg-base-200 cursor-pointer flex items-center gap-1 select-none ${
                       current === entry.mitarbeiter.mitarbeiterId
                         ? "bg-primary/10 font-bold"
                         : ""
@@ -1569,10 +1607,10 @@ export default function ZuweisungsSeite() {
                         {t("common.today")})
                       </span>
                     )}
-                  </div>
+                  </button>
                 ))}
                 {filtered.length === 0 && (
-                  <div className="px-3 py-2 text-gray-500">
+                  <div className="px-3 py-2 text-muted">
                     {slotSearch
                       ? t("planning.noResults")
                       : t("planning.noShiftsAssignable")}

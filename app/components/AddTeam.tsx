@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Teams, Link } from "@/app/lib/types";
 import { db } from "@/app/lib/firebase";
 import {
@@ -14,6 +14,7 @@ import {
 import { TrashIcon } from "@/app/components/Icons";
 import ClientTipTap from "@/app/components/ClientTipTap";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 import { useTenant } from "@/app/lib/TenantProvider";
 import {
   mitarbeiterCollection,
@@ -71,6 +72,9 @@ const AddTeam = ({
     setNewLinkTitle("");
     setNewLinkUrl("");
   }, [initialData, isOpen]);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(isOpen, dialogRef, onClose);
 
   if (!isOpen) return null;
 
@@ -173,22 +177,33 @@ const AddTeam = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4">
-      <div className="modal-content">
+    <div
+      className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+      aria-hidden="true"
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="team-modal-title"
+        tabIndex={-1}
+        className="modal-content"
+      >
         <div
           className="w-full h-12 rounded-lg"
           style={{ backgroundColor: color || "#000000" }}
+          aria-hidden="true"
         ></div>
         <div className="modal-header">
-          <h1 className="modal-title">
+          <h2 id="team-modal-title" className="modal-title">
             {initialData
               ? t("teams.editTitle", { name: teamName })
               : t("teams.addTitle")}
-          </h1>
+          </h2>
           <button
             type="button"
             className="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-            aria-label="Close"
+            aria-label={t("common.close")}
             data-overlay="#slide-up-animated-modal"
             onClick={onClose}
           >
@@ -222,6 +237,7 @@ const AddTeam = ({
                   </label>
                   <div className="flex gap-2 mt-2">
                     <input
+                      id="color"
                       type="color"
                       className="w-32 h-10 cursor-pointer"
                       value={color || "#000000"}
@@ -242,7 +258,7 @@ const AddTeam = ({
 
             <div>
               <label className="label-text">{t("teams.infoLabel")}</label>
-              <p className="text-base-content/60 mb-2">{t("teams.infoDesc")}</p>
+              <p className="text-base-content/70 mb-2">{t("teams.infoDesc")}</p>
               <ClientTipTap
                 initialContent={info}
                 onContentChange={setInfo}
@@ -270,6 +286,7 @@ const AddTeam = ({
                   <button
                     type="button"
                     className="btn btn-text btn-error"
+                    aria-label={`${t("common.remove")}: ${link.title}`}
                     onClick={() => handleRemoveLink(index)}
                   >
                     <TrashIcon />
@@ -283,10 +300,12 @@ const AddTeam = ({
                   value={newLinkTitle}
                   onChange={(e) => setNewLinkTitle(e.target.value)}
                   placeholder={t("teams.linkTitlePlaceholder")}
+                  aria-label={t("teams.linkTitlePlaceholder")}
                 />
                 <input
                   type="url"
                   className="input"
+                  aria-label={t("teams.linkUrlPlaceholder")}
                   value={newLinkUrl}
                   onChange={(e) => setNewLinkUrl(e.target.value)}
                   placeholder={t("teams.linkUrlPlaceholder")}

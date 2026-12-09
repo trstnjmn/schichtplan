@@ -33,7 +33,7 @@ export const LanguagesIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--language] size-6 text-grey"
+        className="icon-[tabler--language] size-6 text-muted"
         title="Andere Sprache"
       ></span>
     </>
@@ -44,7 +44,7 @@ export const ChairIcon = () => {
   return (
     <>
       <span
-        className="icon-[tabler--armchair] size-6 text-grey"
+        className="icon-[tabler--armchair] size-6 text-muted"
         title="Dauerposition"
       ></span>
     </>
@@ -112,14 +112,14 @@ export const ExportIcon = () => {
 
 export const HeartIcon = () => (
   <span
-    className="icon-[tabler--heart-filled] size-6 text-red-500"
+    className="icon-[tabler--heart-filled] size-6 text-error"
     title="Als Favorit markiert"
   ></span>
 );
 
 export const HeartIconOutline = () => (
   <span
-    className="icon-[tabler--heart] size-6 text-white"
+    className="icon-[tabler--heart] size-6 text-base-content"
     title="Als Favorit markieren"
   ></span>
 );
@@ -134,15 +134,14 @@ export const TeamHeader: React.FC<TeamHeaderProps> = ({
   color,
 }) => {
   return (
-    <p title={`Team: ${teamHeader}`}>
+    <p title={`Team: ${teamHeader}`} className="flex items-center gap-1">
       Team:{" "}
       <span
-        style={{
-          color: color || "#000000",
-        }}
-      >
-        {teamHeader}
-      </span>
+        aria-hidden="true"
+        className="inline-block size-3 shrink-0 rounded-full"
+        style={{ backgroundColor: color || "var(--color-base-content)" }}
+      />
+      <span className="font-semibold text-base-content">{teamHeader}</span>
     </p>
   );
 };

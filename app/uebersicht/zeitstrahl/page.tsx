@@ -1,4 +1,5 @@
 "use client";
+import { scrollBehavior } from "@/app/lib/motion";
 
 import React, {
   useCallback,
@@ -28,6 +29,7 @@ import {
   TimelineBar,
 } from "@/app/components/ZeitstrahlTimeline";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 
 interface TooltipState {
   item: ShiftItem;
@@ -81,6 +83,7 @@ export default function ZeitstrahlPage() {
   const panScrollLeftRef = useRef(0);
   const panContainerRef = useRef<HTMLDivElement | null>(null);
   const [mobileDetail, setMobileDetail] = useState<ShiftItem | null>(null);
+  const mobileDetailRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [favoriteMitarbeiterId, setFavoriteMitarbeiterId] = useState<string>(
@@ -457,7 +460,10 @@ export default function ZeitstrahlPage() {
     if (!container || nowPct < 0 || nowPct > 100) return;
     const scrollTarget =
       (nowPct / 100) * container.scrollWidth - container.clientWidth / 2;
-    container.scrollTo({ left: Math.max(0, scrollTarget), behavior: "smooth" });
+    container.scrollTo({
+      left: Math.max(0, scrollTarget),
+      behavior: scrollBehavior(),
+    });
   }, [nowPct, getActiveScrollContainer, dayFilter, currentDayName]);
 
   const timelineMinWidth = isMobile ? 48 : 72;
@@ -516,7 +522,7 @@ export default function ZeitstrahlPage() {
   }, [visibleDays, currentDayName, nowMin]);
 
   const handleBlockClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>, item: ShiftItem) => {
+    (e: React.MouseEvent<HTMLElement>, item: ShiftItem) => {
       e.stopPropagation();
       if (isMobile) {
         setMobileDetail((prev) =>
@@ -544,10 +550,18 @@ export default function ZeitstrahlPage() {
     [isMobile],
   );
 
+  useDialogA11y(mobileDetail !== null, mobileDetailRef, () =>
+    setMobileDetail(null),
+  );
+
   if (!dataLoaded) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <span className="loading loading-spinner loading-lg text-primary"></span>
+        <span
+          className="loading loading-spinner loading-lg text-primary"
+          role="status"
+          aria-label={t("common.loading")}
+        ></span>
         <p className="ml-2">{t("common.loading")}</p>
       </div>
     );
@@ -555,6 +569,7 @@ export default function ZeitstrahlPage() {
 
   return (
     <>
+      <h1 className="sr-only">{t("nav.timeline")}</h1>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200 print:p-0 print:bg-white">
           <FilterPanel
@@ -641,6 +656,7 @@ export default function ZeitstrahlPage() {
               )}
               {favoriteMitarbeiterId && (
                 <button
+                  aria-pressed={filterFavorit}
                   className={`btn btn-sm print-hide ${filterFavorit ? "btn-accent" : "btn-outline"}`}
                   onClick={() =>
                     setFilterFavorit((prev) => {
@@ -662,6 +678,7 @@ export default function ZeitstrahlPage() {
               {teamsWithItems.map((team) => (
                 <button
                   key={team}
+                  aria-pressed={teamFilterPositionen === team}
                   className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                     teamFilterPositionen === team
                       ? "opacity-100 font-bold"
@@ -685,6 +702,7 @@ export default function ZeitstrahlPage() {
                 </button>
               ))}
               <button
+                aria-pressed={filterOffeneSchichten}
                 className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                   filterOffeneSchichten
                     ? "opacity-100 font-bold"
@@ -716,6 +734,7 @@ export default function ZeitstrahlPage() {
                   onClick={() => setZoomLevel((p) => Math.max(p - 0.25, 0.5))}
                   className="btn btn-circle btn-sm btn-outline bg-base-100"
                   title={t("planning.zoomOut")}
+                  aria-label={t("planning.zoomOut")}
                 >
                   <span className="icon-[tabler--minus] size-4" />
                 </button>
@@ -723,6 +742,7 @@ export default function ZeitstrahlPage() {
                   onClick={() => setZoomLevel((p) => Math.min(p + 0.25, 3))}
                   className="btn btn-circle btn-sm btn-outline bg-base-100"
                   title={t("planning.zoomIn")}
+                  aria-label={t("planning.zoomIn")}
                 >
                   <span className="icon-[tabler--plus] size-4" />
                 </button>
@@ -788,7 +808,7 @@ export default function ZeitstrahlPage() {
                               hourTicks={hourTicks}
                               startMin={range.startMin}
                               totalMin={totalMin}
-                              labelClassName="text-xs text-base-content/60 leading-none mb-0.5 whitespace-nowrap"
+                              labelClassName="text-xs text-base-content/70 leading-none mb-0.5 whitespace-nowrap"
                             />
                           </div>
                         </div>
@@ -934,12 +954,20 @@ export default function ZeitstrahlPage() {
           className="fixed inset-0 z-50 md:hidden print-hide flex flex-col justify-end"
           onClick={() => setMobileDetail(null)}
         >
-          <div className="absolute inset-0 bg-base-300/60" />
+          <div className="absolute inset-0 bg-base-300/60" aria-hidden="true" />
           <div
+            ref={mobileDetailRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={mobileDetail.positionName}
+            tabIndex={-1}
             className="relative bg-base-100 border-t border-base-300 shadow-2xl rounded-t-2xl p-5 pb-[max(2rem,env(safe-area-inset-bottom))] max-h-[80dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-12 h-1.5 bg-base-300 rounded-full mx-auto mb-4" />
+            <div
+              className="w-12 h-1.5 bg-base-300 rounded-full mx-auto mb-4"
+              aria-hidden="true"
+            />
             <div className="flex items-center gap-2 mb-3">
               <span
                 className="w-3 h-3 rounded-full shrink-0"
@@ -955,7 +983,7 @@ export default function ZeitstrahlPage() {
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.time")}
                 </span>
                 <p className="font-semibold">
@@ -963,25 +991,25 @@ export default function ZeitstrahlPage() {
                 </p>
               </div>
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.day")}
                 </span>
                 <p className="font-semibold">{mobileDetail.day}</p>
               </div>
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.team")}
                 </span>
                 <p className="font-semibold">{mobileDetail.team || "-"}</p>
               </div>
               <div>
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("position.language")}
                 </span>
                 <p className="font-semibold">{mobileDetail.language || "-"}</p>
               </div>
               <div className="col-span-2">
-                <span className="text-base-content/60">
+                <span className="text-base-content/70">
                   {t("statistik.employee")}
                 </span>
                 <p

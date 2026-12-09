@@ -129,6 +129,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
             className="btn btn-outline"
             onClick={toggleExpanded}
             aria-expanded={expanded}
+            aria-controls="filter-panel-extended"
           >
             <span
               className={`icon-[tabler--chevron-down] size-4 transition-transform ${
@@ -147,7 +148,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
       </div>
 
       {expanded && (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-3 items-end">
+        <div
+          id="filter-panel-extended"
+          className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-3 items-end"
+        >
           {team && (
             <TeamFilter
               filterValue={team.value}
@@ -165,6 +169,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
           {day && (
             <div className="flex items-center">
               <select
+                aria-label={t("filter.allDays")}
                 className={`select select-bordered w-full ${day.value ? "border-primary border-2 text-primary font-semibold" : ""}`}
                 value={day.value}
                 onChange={(e) => day.onChange(e.target.value)}

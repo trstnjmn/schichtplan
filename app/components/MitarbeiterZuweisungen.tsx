@@ -66,9 +66,7 @@ export default function MitarbeiterZuweisungen({
             >
               <div className="card-body">
                 <h2 className="card-title text-xl">{mitarbeiter.name}</h2>
-                <p className="text-sm text-gray-500">
-                  Team: {mitarbeiter.team}
-                </p>
+                <p className="text-sm text-muted">Team: {mitarbeiter.team}</p>
                 <div className="mt-4">
                   <h3 className="font-semibold text-lg">Zuweisungen:</h3>
                   {sortedAssignments.length > 0 ? (
@@ -90,7 +88,7 @@ export default function MitarbeiterZuweisungen({
                       })}
                     </ul>
                   ) : (
-                    <p className="text-gray-500 text-sm">Keine Zuweisungen</p>
+                    <p className="text-muted text-sm">Keine Zuweisungen</p>
                   )}
                 </div>
               </div>

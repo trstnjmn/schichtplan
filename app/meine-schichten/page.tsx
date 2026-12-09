@@ -11,6 +11,7 @@ import { Position, TimeSlot } from "@/app/lib/types";
 import { useData } from "@/app/lib/DataProvider";
 import { useTenant } from "@/app/lib/TenantProvider";
 import { useI18n } from "@/app/lib/i18n";
+import { useDialogA11y } from "@/app/lib/useDialogA11y";
 import { useTime } from "@/app/lib/useTime";
 import OffeneSchichtenKarten from "@/app/components/OffeneSchichtenKarten";
 import { getOffeneSchichten } from "@/app/lib/offeneSchichten";
@@ -320,10 +321,9 @@ export default function MeineSchichten() {
   const openModal = (index: number) => setOpenModalIndex(index);
   const closeModal = () => setOpenModalIndex(null);
 
+  useDialogA11y(openModalIndex !== null, modalRef, closeModal);
+
   useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenModalIndex(null);
-    };
     const handleClickOutside = (event: MouseEvent) => {
       if (
         modalRef.current &&
@@ -333,11 +333,9 @@ export default function MeineSchichten() {
       }
     };
     if (openModalIndex !== null) {
-      document.addEventListener("keydown", handleEscape);
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
-      document.removeEventListener("keydown", handleEscape);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [openModalIndex]);
@@ -366,6 +364,7 @@ export default function MeineSchichten() {
 
   return (
     <div className="p-4 bg-base-200">
+      <h1 className="sr-only">{t("nav.myShifts")}</h1>
       {!settings?.active && !isAdmin ? (
         <div className="flex justify-center items-center">
           <div className="alert alert-warning shadow-lg max-w-lg">
@@ -412,7 +411,7 @@ export default function MeineSchichten() {
               </>,
               <>
                 {t("onboarding.myShiftsHint6Prefix")}{" "}
-                <span className="icon-[tabler--armchair] size-5 align-middle text-grey"></span>{" "}
+                <span className="icon-[tabler--armchair] size-5 align-middle text-muted"></span>{" "}
                 {t("onboarding.myShiftsHint6Middle")}
               </>,
               t("onboarding.myShiftsHint7"),
@@ -474,7 +473,7 @@ export default function MeineSchichten() {
                   </div>
                   <div className="card-body flex flex-col gap-4">
                     {currentActiveShift && (
-                      <div className="card p-2 bg-green-200">
+                      <div className="card p-2 bg-green-200 text-black">
                         <p>
                           {t("myShifts.currentShift")}{" "}
                           <span className="font-semibold">
@@ -492,7 +491,10 @@ export default function MeineSchichten() {
                     {nextShiftData.found &&
                       nextShiftData.minutes !== null &&
                       nextShiftData.minutes <= 60 && (
-                        <div className="card p-2  bg-blue-200" role="alert">
+                        <div
+                          className="card p-2 bg-blue-200 text-black"
+                          role="alert"
+                        >
                           <p>
                             {t("myShifts.nextShift")}{" "}
                             <span className="font-semibold">
@@ -586,9 +588,9 @@ export default function MeineSchichten() {
                                     key={zuweisung.timeSlotKey}
                                     className={`card  ${
                                       isActive
-                                        ? "bg-green-200"
+                                        ? "bg-green-200 text-black"
                                         : isNext
-                                          ? "bg-blue-200"
+                                          ? "bg-blue-200 text-black"
                                           : "bg-base-200"
                                     }`}
                                   >
@@ -611,7 +613,7 @@ export default function MeineSchichten() {
                                         <div className="flex flex-row gap-2 items-center ml-auto">
                                           {zuweisung.position?.sitzplatz && (
                                             <span
-                                              className="icon-[tabler--armchair] size-8 text-grey"
+                                              className="icon-[tabler--armchair] size-8 text-muted"
                                               title={t("myShifts.longShift")}
                                             ></span>
                                           )}
@@ -637,14 +639,14 @@ export default function MeineSchichten() {
                                         />
                                         <div className="flex flex-wrap gap-2.5 items-center">
                                           {prevSlot && (
-                                            <span className="text-sm text-base-content/60">
+                                            <span className="text-sm text-base-content/70">
                                               {prevName
                                                 ? `${t("myShifts.before")} ${prevSlot.von}–${prevSlot.bis} (${prevName})`
                                                 : `${t("myShifts.before")} ${prevSlot.von}–${prevSlot.bis}`}
                                             </span>
                                           )}
                                           {nextSlot && (
-                                            <span className="text-sm text-base-content/60">
+                                            <span className="text-sm text-base-content/70">
                                               {nextName
                                                 ? `${t("myShifts.after")} ${nextSlot.von}–${nextSlot.bis} (${nextName})`
                                                 : `${t("myShifts.after")} ${nextSlot.von}–${nextSlot.bis}`}
@@ -669,18 +671,26 @@ export default function MeineSchichten() {
                                     {openModalIndex === index && (
                                       <div
                                         className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
+                                        aria-hidden="true"
                                         onClick={closeModal}
                                       >
                                         <div
+                                          role="dialog"
+                                          aria-modal="true"
+                                          aria-labelledby="meine-schicht-modal-title"
+                                          tabIndex={-1}
                                           className="modal-content"
                                           onClick={(e) => e.stopPropagation()}
                                           ref={modalRef}
                                         >
                                           <div className="modal-header">
                                             <div>
-                                              <h1 className="modal-title">
+                                              <h2
+                                                id="meine-schicht-modal-title"
+                                                className="modal-title"
+                                              >
                                                 {zuweisung.position?.position}
-                                              </h1>
+                                              </h2>
                                               <p className="text-xl">
                                                 <span className="font-semibold">
                                                   {zuweisung.tag}:{" "}
@@ -810,7 +820,7 @@ export default function MeineSchichten() {
                   >
                     <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
                       <h2 className="card-title">{t("myShifts.teamInfo")}</h2>
-                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                      <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                         ›
                       </span>
                     </summary>
@@ -867,7 +877,7 @@ export default function MeineSchichten() {
                       <h2 className="card-title">
                         {t("myShifts.openTeamShifts")}
                       </h2>
-                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                      <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                         ›
                       </span>
                     </summary>
@@ -896,7 +906,7 @@ export default function MeineSchichten() {
                         <h2 className="card-title">
                           {t("myShifts.instanceInfo")}
                         </h2>
-                        <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                        <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                           ›
                         </span>
                       </summary>
@@ -940,7 +950,7 @@ export default function MeineSchichten() {
                       <h2 className="card-title">
                         {t("myShifts.availableTimes")}
                       </h2>
-                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                      <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                         ›
                       </span>
                     </summary>

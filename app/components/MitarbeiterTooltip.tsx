@@ -108,13 +108,13 @@ export default function MitarbeiterTooltip({
         </div>
       )}
       {mitarbeiter.details && (
-        <div className="text-gray-500 mt-2 border-t border-base-300 pt-2">
+        <div className="text-muted mt-2 border-t border-base-300 pt-2">
           <span className="font-bold mr-1">{t("tooltip.info")}</span>
           {mitarbeiter.details}
         </div>
       )}
       {assignedShifts.length === 0 && (
-        <div className="mt-2 border-t border-base-300 pt-2 text-gray-400">
+        <div className="mt-2 border-t border-base-300 pt-2 text-muted">
           {t("tooltip.noShiftsAssigned")}
         </div>
       )}

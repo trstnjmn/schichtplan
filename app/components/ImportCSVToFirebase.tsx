@@ -259,15 +259,17 @@ const ImportCSVToFirebase = () => {
       <div className="card-body">
         <p>{t("settings.import.mitarbeiterDesc")}</p>
         {teams.length === 0 && !uploading && !uploadSuccess && (
-          <p className="text-orange-500 mt-2">
+          <p className="text-warning mt-2">
             {t("settings.import.noTeamsWarning")}
           </p>
         )}
         {uploadSuccess && (
-          <p className="text-green-500">{t("settings.import.success")}</p>
+          <p role="status" className="text-success">
+            {t("settings.import.success")}
+          </p>
         )}
         {uploadError && (
-          <p className="text-red-500">
+          <p role="alert" className="text-error">
             {t("settings.import.importErrorPrefix")}
             {uploadError}
           </p>
@@ -277,6 +279,7 @@ const ImportCSVToFirebase = () => {
             type="file"
             className="input"
             id="fileInputLabel"
+            aria-label={t("settings.import.fileLabel")}
             accept=".csv, .tsv"
             onChange={handleFileChange}
           />

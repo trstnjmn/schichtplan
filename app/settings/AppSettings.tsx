@@ -363,7 +363,7 @@ export default function AppSettings() {
 
   if (!settings) {
     return (
-      <div className="text-center p-4 text-error">
+      <div role="alert" className="text-center p-4 text-error">
         {t("error.loadingSettings")}
       </div>
     );
@@ -374,9 +374,17 @@ export default function AppSettings() {
       case "saving":
         return <span className="text-info">{t("settings.saving")}</span>;
       case "saved":
-        return <span className="text-success">{t("settings.saved")}</span>;
+        return (
+          <span role="status" className="text-success">
+            {t("settings.saved")}
+          </span>
+        );
       case "error":
-        return <span className="text-error">{t("common.error")}!</span>;
+        return (
+          <span role="alert" className="text-error">
+            {t("common.error")}!
+          </span>
+        );
       default:
         return null;
     }
@@ -391,10 +399,10 @@ export default function AppSettings() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.appName")}</h5>
+            <h3 className="card-title">{t("settings.appName")}</h3>
           </div>
           <div className="card-body">
-            <p className="text-base-content/60">{t("settings.appNameDesc")}</p>
+            <p className="text-base-content/70">{t("settings.appNameDesc")}</p>
             <div className="flex items-center gap-2 mb-2">
               <input
                 type="text"
@@ -424,10 +432,10 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.password")}</h5>
+            <h3 className="card-title">{t("settings.password")}</h3>
           </div>
           <div className="card-body">
-            <p className="text-base-content/60">{t("settings.passwordDesc")}</p>
+            <p className="text-base-content/70">{t("settings.passwordDesc")}</p>
             <div className="space-y-2">
               <div className="flex items-center gap-2 mb-6">
                 <input
@@ -455,7 +463,9 @@ export default function AppSettings() {
                 )}
               </div>
               {passwordError && (
-                <p className="text-error text-sm mt-2">{passwordError}</p>
+                <p role="alert" className="text-error text-sm mt-2">
+                  {passwordError}
+                </p>
               )}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-2">
@@ -497,10 +507,10 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.parkingLimit")}</h5>
+            <h3 className="card-title">{t("settings.parkingLimit")}</h3>
           </div>
           <div className="card-body flex flex-col gap-2">
-            <p className="text-base-content/60">
+            <p className="text-base-content/70">
               {t("settings.parkingLimitDesc")}
             </p>
             <input
@@ -514,10 +524,10 @@ export default function AppSettings() {
         </div>
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.demandTitle")}</h5>
+            <h3 className="card-title">{t("settings.demandTitle")}</h3>
           </div>
           <div className="card-body flex flex-col gap-2">
-            <p className="text-base-content/60">{t("settings.demandDesc")}</p>
+            <p className="text-base-content/70">{t("settings.demandDesc")}</p>
             <label className="flex items-center gap-2">
               <span>{t("settings.demandLabel")}</span>
               <input
@@ -537,10 +547,10 @@ export default function AppSettings() {
         </div>
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.activePeriod")}</h5>
+            <h3 className="card-title">{t("settings.activePeriod")}</h3>
           </div>
           <div className="card-body">
-            <p className=" text-base-content/60 mb-3">
+            <p className=" text-base-content/70 mb-3">
               {t("settings.activePeriodDesc")}
             </p>
             <div className="flex flex-wrap gap-4">
@@ -580,17 +590,17 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.activeDays")}</h5>
+            <h3 className="card-title">{t("settings.activeDays")}</h3>
           </div>
           <div className="card-body">
-            <p className=" text-base-content/60 mb-3">
+            <p className=" text-base-content/70 mb-3">
               {t("settings.activeDaysDesc")}
             </p>
             <div className="flex flex-wrap gap-2">
               {weekdays.map((day) => (
                 <label
                   key={day}
-                  className={`badge badge-xl cursor-pointer select-none ${
+                  className={`badge badge-xl cursor-pointer select-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary ${
                     settings.activeDays.includes(day)
                       ? "badge-primary"
                       : "badge-outline"
@@ -598,7 +608,7 @@ export default function AppSettings() {
                 >
                   <input
                     type="checkbox"
-                    className="hidden"
+                    className="sr-only"
                     checked={settings.activeDays.includes(day)}
                     onChange={(e) => {
                       const newDays = e.target.checked
@@ -617,10 +627,10 @@ export default function AppSettings() {
         </div>
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.languages")}</h5>
+            <h3 className="card-title">{t("settings.languages")}</h3>
           </div>
           <div className="card-body">
-            <p className=" text-base-content/60 mb-3">
+            <p className=" text-base-content/70 mb-3">
               {t("settings.languagesDesc")}
             </p>
             <div className="flex flex-wrap gap-2 mb-3 items-center">
@@ -693,7 +703,7 @@ export default function AppSettings() {
                   </div>
                 ))
               ) : (
-                <span className="text-gray-500 italic">
+                <span className="text-muted italic">
                   {t("settings.noLanguages")}
                 </span>
               )}
@@ -703,10 +713,10 @@ export default function AppSettings() {
 
         <div className="card">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.links")}</h5>
+            <h3 className="card-title">{t("settings.links")}</h3>
           </div>
           <div className="card-body">
-            <p className="text-base-content/60 mb-3">
+            <p className="text-base-content/70 mb-3">
               {t("settings.linksDesc")}
             </p>
             <div className="flex flex-wrap gap-2 mb-3 items-center">
@@ -782,7 +792,7 @@ export default function AppSettings() {
                   </div>
                 ))
               ) : (
-                <span className=" text-gray-500 italic">
+                <span className=" text-muted italic">
                   {t("settings.noLinks")}
                 </span>
               )}
@@ -792,10 +802,10 @@ export default function AppSettings() {
 
         <div className="card md:col-span-2 xl:col-span-3">
           <div className="card-header">
-            <h5 className="card-title">{t("settings.info")}</h5>
+            <h3 className="card-title">{t("settings.info")}</h3>
           </div>
           <div className="card-body">
-            <p className="text-base-content/60">{t("settings.infoDesc")}</p>
+            <p className="text-base-content/70">{t("settings.infoDesc")}</p>
             <ClientTipTap
               initialContent={settings.info || ""}
               onContentChange={(content) =>

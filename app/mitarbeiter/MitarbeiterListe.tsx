@@ -222,9 +222,9 @@ const MitarbeiterListe: React.FC<MitarbeiterListeProps> = ({
                   sortDirection={sortDirection}
                   onSort={toggleSort}
                 />
-                <th>Verfügbare Zeiten</th>
-                <th>Eigenschaften</th>
-                <th>Aktionen</th>
+                <th scope="col">Verfügbare Zeiten</th>
+                <th scope="col">Eigenschaften</th>
+                <th scope="col">Aktionen</th>
               </tr>
             </thead>
             <tbody>

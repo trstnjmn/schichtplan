@@ -32,6 +32,7 @@ export default function StatistikPage() {
 
   return (
     <>
+      <h1 className="sr-only">{t("nav.statistics")}</h1>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <FilterPanel

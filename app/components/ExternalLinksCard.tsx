@@ -67,10 +67,10 @@ export default function ExternalLinksCard() {
   return (
     <div className="card">
       <div className="card-header">
-        <h5 className="card-title">{t("settings.links")}</h5>
+        <h3 className="card-title">{t("settings.links")}</h3>
       </div>
       <div className="card-body">
-        <p className="text-base-content/60 mb-3">{t("settings.linksDesc")}</p>
+        <p className="text-base-content/70 mb-3">{t("settings.linksDesc")}</p>
         <div className="flex flex-wrap gap-2 mb-3 items-center">
           <input
             type="text"
@@ -142,9 +142,7 @@ export default function ExternalLinksCard() {
               </div>
             ))
           ) : (
-            <span className="text-gray-500 italic">
-              {t("settings.noLinks")}
-            </span>
+            <span className="text-muted italic">{t("settings.noLinks")}</span>
           )}
         </div>
       </div>
@@ -153,10 +151,14 @@ export default function ExternalLinksCard() {
           <span className="text-info">{t("settings.saving")}</span>
         )}
         {status === "saved" && (
-          <span className="text-success">{t("settings.saved")}</span>
+          <span role="status" className="text-success">
+            {t("settings.saved")}
+          </span>
         )}
         {status === "error" && (
-          <span className="text-error">{t("common.error")}!</span>
+          <span role="alert" className="text-error">
+            {t("common.error")}!
+          </span>
         )}
       </div>
     </div>

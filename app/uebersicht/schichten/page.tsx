@@ -122,6 +122,7 @@ export default function SchichtenPage() {
 
   return (
     <>
+      <h1 className="sr-only">{t("overview.shifts")}</h1>
       {settings?.active || isAdmin ? (
         <div className="p-4 bg-base-200">
           <h2 className="text-2xl font-bold mb-2">{t("overview.shifts")}</h2>
@@ -217,6 +218,7 @@ export default function SchichtenPage() {
               {teams.map((t) => (
                 <button
                   key={t.team}
+                  aria-pressed={teamFilterPositionen === t.team}
                   className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                     teamFilterPositionen === t.team
                       ? "opacity-100 font-bold"
@@ -240,6 +242,7 @@ export default function SchichtenPage() {
                 </button>
               ))}
               <button
+                aria-pressed={showUnassignedOnly}
                 className={`flex items-center gap-1 cursor-pointer bg-transparent border-none ${
                   showUnassignedOnly
                     ? "opacity-100 font-bold"

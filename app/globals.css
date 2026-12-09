@@ -37,39 +37,57 @@
   --foreground: #292929;
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-theme="jworg"] {
-    color-scheme: dark;
-    --color-primary: #9fb9e3;
-    --color-primary-content: #0a224b;
-    --color-secondary: #6385bf;
-    --color-secondary-content: #ffffff;
-    --color-accent: #ffcd5c;
-    --color-accent-content: #292929;
-    --color-neutral: #c0c0c0;
-    --color-neutral-content: #292929;
-    --color-info: #9fb9e3;
-    --color-info-content: #0a224b;
-    --color-success: #9cd36e;
-    --color-success-content: #292929;
-    --color-warning: #ffcd5c;
-    --color-warning-content: #292929;
-    --color-error: #f57b62;
-    --color-error-content: #292929;
-    --color-base-100: #121212;
-    --color-base-200: #292929;
-    --color-base-300: #3c3c3c;
-    --color-base-content: #ffffff;
-    --background: #121212;
-    --foreground: #ffffff;
-  }
+/* Der Modus wird explizit per data-mode gesetzt (Systemwert oder Nutzerwahl),
+   damit der Umschalter ohne Umschreiben der Theme-Variablen funktioniert. */
+[data-theme="jworg"][data-mode="dark"] {
+  color-scheme: dark;
+  --color-primary: #9fb9e3;
+  --color-primary-content: #0a224b;
+  --color-secondary: #6385bf;
+  --color-secondary-content: #0a224b;
+  --color-accent: #ffcd5c;
+  --color-accent-content: #292929;
+  --color-neutral: #c0c0c0;
+  --color-neutral-content: #292929;
+  --color-info: #9fb9e3;
+  --color-info-content: #0a224b;
+  --color-success: #9cd36e;
+  --color-success-content: #292929;
+  --color-warning: #ffcd5c;
+  --color-warning-content: #292929;
+  --color-error: #f57b62;
+  --color-error-content: #292929;
+  --color-base-100: #121212;
+  --color-base-200: #292929;
+  --color-base-300: #3c3c3c;
+  --color-base-content: #ffffff;
+  --background: #121212;
+  --foreground: #ffffff;
+  /* Gedämpfter Sekundärtext: auf #121212 ~7,4:1, auf #292929 ~6,0:1. */
+  --muted: #9ca3af;
+}
+
+[data-theme="jworg"] {
+  --muted: #5b6472;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
   --font-sans: var(--font-noto-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {

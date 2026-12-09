@@ -42,6 +42,7 @@ export default function ParkausweisePage() {
   return (
     <DepartmentGate>
       <>
+        <h1 className="sr-only">{t("nav.parkingPasses")}</h1>
         {settings?.active || isAdmin || isHauptordner ? (
           <div className="p-2 bg-base-200">
             <FilterPanel

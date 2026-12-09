@@ -55,6 +55,7 @@ Die folgenden Hinweise sind projektspezifisch und stehen bewusst **außerhalb** 
 - Als *vorgesehen* dokumentierte Funktionen (Räumungshelfer, Räumungsposition, Toggles „Räumung aktiv"/„Älteste aktiv") sind noch nicht implementiert – nicht als aktuellen Stand behandeln, aber in der Doku erhalten.
 - Performance: keine Firestore-Listener pro Listenelement; teure Berechnungen in `useMemo`; keine Seiteneffekte in State-Updatern; `DataProvider` zentral nutzen.
 - Kleine, fokussierte Änderungen; `.env.local` und Dev-Zugänge nie committen oder auf Vercel setzen.
+- **Regelmäßig committen:** Nach jeder abgeschlossenen, in sich stimmigen Änderung einen eigenen Commit erstellen (ein logischer Schritt = ein Commit), nicht mehrere unabhängige Änderungen sammeln und keine Änderung ungecommittet liegen lassen. Vor dem Commit `npx tsc --noEmit` und `npx eslint .` laufen lassen; bei UI-Änderungen zusätzlich `npm run build`. Pushen nur auf ausdrückliche Anfrage.
 
 ## Bekannte Baustellen (Stand 2026-12-08, noch nicht behoben)
 

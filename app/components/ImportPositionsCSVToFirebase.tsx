@@ -248,16 +248,22 @@ const ImportPositionsCSVToFirebase = () => {
       <div className="card-body">
         <p>{t("settings.import.positionenDesc")}</p>
         {!teams.length && !uploading && (
-          <p className="text-red-500">{t("settings.import.loadingTeams")}</p>
+          <p role="alert" className="text-error">
+            {t("settings.import.loadingTeams")}
+          </p>
         )}
         {teams.length === 0 && !uploading && !uploadError && (
-          <p className="text-red-500">{t("settings.import.noTeamsWarning")}</p>
+          <p role="alert" className="text-error">
+            {t("settings.import.noTeamsWarning")}
+          </p>
         )}
         {uploadSuccess && (
-          <p className="text-green-500">{t("settings.import.success")}</p>
+          <p role="status" className="text-success">
+            {t("settings.import.success")}
+          </p>
         )}
         {uploadError && (
-          <p className="text-red-500">
+          <p role="alert" className="text-error">
             {t("settings.import.importErrorPrefix")}
             {uploadError}
           </p>
@@ -267,6 +273,7 @@ const ImportPositionsCSVToFirebase = () => {
             type="file"
             className="input w-full"
             id="fileInputLabel"
+            aria-label={t("settings.import.fileLabel")}
             accept=".csv, .tsv"
             onChange={handleFileChange}
           />

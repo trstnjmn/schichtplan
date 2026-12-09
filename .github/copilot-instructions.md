@@ -81,11 +81,13 @@ interface AppSettings {
 - Keep German domain terms (`Mitarbeiter`, `Position`, `Schicht`, `Dauerposition`, `Freigabe-Link`, `Zugangscode`). `sitzplatz` is shown as `Dauerposition`. Räumungshelfer / `raeumungsposition` and the toggles „Räumung aktiv" / „Älteste aktiv" are planned features, not present in the current code; docs mark them as *vorgesehen*.
 - Use explicit types and null guards (`strict: true`).
 - Keep expensive work in `useMemo`; never put side effects (Firestore writes, modals) inside state updater functions.
-- Rich-text `info` fields exist on teams (`Teams.info`, edited in `AddTeam.tsx`) and for the whole department (`AppSettings.info`, edited in `AppSettings.tsx`). Both use `ClientTipTap`/`TitTap` and are rendered with `RichTextContent`. Department info is additionally mirrored to `tenants/{id}/public/access.info` because ordinary users cannot read the settings doc; `DataProvider` exposes it as `instanceInfo`. Only render info cards when `hasRichTextContent()` is true.
+- Rich-text `info` fields exist on teams (`Teams.info`, edited in `AddTeam.tsx`) and for the whole department (`AppSettings.info`, edited in `AppSettings.tsx`). Both use `ClientTipTap`/`TipTap` and are rendered with `RichTextContent`. Department info is additionally mirrored to `tenants/{id}/public/access.info` because ordinary users cannot read the settings doc; `DataProvider` exposes it as `instanceInfo`. Only render info cards when `hasRichTextContent()` is true.
 - `/abteilung` is linked from the sidebar for `isAdmin || isHauptordner`. The external links (`settings.links`) are NOT rendered in `Header.tsx` (desktop or drawer); they appear in the collapsible "Information zu meiner Abteilung" card on `/meine-schichten`, which is shown when the info text or any links exist. `/uebersicht/parkausweise` uses `DepartmentGate` and `canEdit = isAdmin || isHauptordner`; no rules change needed (existing `position.assignments` grant covers the park-pass checkboxes).
 - `users/{uid}.name` is the display name for sysadmin/admin/hauptordner: entered at registration (`/api/register`, prefilled from invite), editable by sysadmin in `/sysadmin/users` via PATCH `/api/admin/users` with `{ uid, name }`. The sysadmin API also joins `tenants/{id}.appName` for the department column. Registration is server-side (Admin SDK), so rules do not apply; `create` keys still include `name`.
 - `/abteilung` bundles team management, department info and external links. `DepartmentGate` allows `isAdmin || isHauptordner`; hauptordner get `TeamsList limited` / `AddTeam limited` (info + team links, no add/delete/name/color) and may also edit the department links. Firestore rules allow hauptordner updates only to `settings.info`/`settings.links`, `public/access.info` and `team.info`/`team.links` via `affectedKeys().hasOnly([...])`. `/mitarbeiter` uses `DepartmentGate` with `MitarbeiterListe readOnly` for hauptordner.
 - When features change, update `README.md`, `ANLEITUNG_BENUTZER.md`, `ANLEITUNG_HAUPTORDNER.md`, `ANLEITUNG_ADMIN.md`, `ANLEITUNG_SYSADMIN.md`, this file and the `messages/*.json` keys together.
+- Theme: `data-theme="jworg"` stays on `<html>`; light/dark are selected via `data-mode` (inline script in `app/layout.tsx` + `ThemeSwitcher`, stored in `localStorage.theme-mode`). Use theme tokens (`text-muted`, `text-success`, `text-error`, `text-warning`, `text-base-content/70`) instead of fixed gray/status Tailwind colors so both themes keep sufficient contrast.
+- Accessibility: use the `useDialogA11y` hook for dialogs (Escape, focus trap, focus restore) plus `role="dialog"`/`aria-modal`/`aria-labelledby`; prefer real `<button>` for clickable cards; label inputs/selects; add `aria-pressed` for toggle filters and live regions for dynamic messages. Keep the skip link and `main#main-content` landmark intact.
 - Keep `.env.local` and dev accounts out of commits and never set dev variables on Vercel.
 
 ## Known issues (as of 2026-12-08, not yet fixed)
@@ -96,6 +98,7 @@ interface AppSettings {
 
 ## Making changes safely
 
-- Prefer small, focused commits and verify in the browser (`npm run dev`).
-- Run `npx eslint .` before committing.
+- Commit regularly: one logical change = one commit. Do not leave changes uncommitted or bundle unrelated changes into a single commit.
+- Before committing run `npx tsc --noEmit` and `npx eslint .`; for UI changes also `npm run build` and verify in the browser (`npm run dev`). Push only on explicit request.
+- Prefer small, focused commits.
 - If anything here is unclear, say which area to expand.

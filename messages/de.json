@@ -12,6 +12,11 @@
     "edit": "Bearbeiten",
     "deleting": "Lösche...",
     "close": "Schließen",
+    "dismiss": "Hinweis schließen",
+    "remove": "Entfernen",
+    "timeFrom": "Von",
+    "timeTo": "Bis",
+    "addTimeSlot": "Zeitslot hinzufügen",
     "back": "Zurück",
     "error": "Fehler",
     "search": "Suche",
@@ -25,7 +30,19 @@
     "no": "Nein",
     "today": "Heute",
     "notice": "Hinweis",
-    "positionOrEmployeeNotFound": "Position oder Mitarbeiter nicht gefunden."
+    "positionOrEmployeeNotFound": "Position oder Mitarbeiter nicht gefunden.",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "editor": {
+    "toolbar": "Textformatierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "underline": "Unterstrichen",
+    "bulletList": "Aufzählung",
+    "orderedList": "Nummerierte Liste",
+    "link": "Link",
+    "hardBreak": "Zeilenumbruch",
+    "lineBreak": "Neue Zeile"
   },
   "nav": {
     "myShifts": "Meine Schichten",
@@ -40,7 +57,14 @@
     "logout": "Abmelden",
     "help": "Hilfe",
     "openNav": "Navigation öffnen",
-    "closeNav": "Navigation schließen"
+    "closeNav": "Navigation schließen",
+    "switchToDark": "Zum dunklen Design wechseln",
+    "switchToLight": "Zum hellen Design wechseln",
+    "mainNavigation": "Hauptnavigation",
+    "pagination": "Seitennavigation",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "language": "Sprache wählen"
   },
   "abteilung": {
     "info": "Abteilungs-Info",
@@ -55,6 +79,8 @@
     "accessRequired": "Zugriff benötigt",
     "enterPassword": "Gib bitte das Passwort ein, welches du von deinem Hauptordner bekommen hast.",
     "passwordPlaceholder": "Passwort eingeben",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
     "signIn": "Anmelden",
     "signInWithFirebase": "Melde dich mit deinen Firebase-Zugangsdaten an.",
     "email": "E-Mail",
@@ -67,6 +93,7 @@
     "emailRequired": "E-Mail und Passwort sind erforderlich.",
     "tenant": "Abteilung",
     "tenantPlaceholder": "Zugangscode der Abteilung",
+    "idLabel": "E-Mail oder Zugangscode",
     "idPlaceholder": "E-Mail oder Zugangscode",
     "loginHint": "Hauptordner und Admins melden sich mit ihrer E-Mail an. Benutzer nutzen den Zugangscode ihrer Abteilung.",
     "passwordRequired": "Bitte Passwort eingeben.",
@@ -232,7 +259,10 @@
     "infoTakeOver": "Wenn du einer dieser Schichten übernehmen möchtest dann melde dich bitte bei deinem Hauptordner",
     "teamLabel": "Team:",
     "languageSector": "Sprachsektor:",
-    "links": "Links:"
+    "mitarbeiterLabel": "Mitarbeiter:",
+    "links": "Links:",
+    "addFavorite": "Zu Favoriten hinzufügen",
+    "removeFavorite": "Aus Favoriten entfernen"
   },
   "overview": {
     "shifts": "Übersicht Schichten",
@@ -387,10 +417,12 @@
       "restoreTitle": "Wiederherstellung",
       "restoreDesc": "Stelle ein früheres Backup wieder her. Alle aktuellen Daten werden überschrieben.",
       "restoringButton": "Stelle wieder her...",
-      "restoreButton": "Wiederherstellen"
+      "restoreButton": "Wiederherstellen",
+      "fileLabel": "Backup-Datei auswählen"
     },
     "import": {
       "selectFile": "Bitte wähle eine TSV-Datei aus.",
+      "fileLabel": "TSV-Datei auswählen",
       "readError": "Fehler beim Lesen der Datei.",
       "tsvParseError": "Fehler beim Lesen der TSV-Datei: {{errors}}. Prüfe das Format und die Spaltennamen.",
       "invalidData": "Die TSV-Datei enthält keine gültigen Mitarbeiterdaten oder die Header sind falsch.",
@@ -476,6 +508,7 @@
     "noPositions": "Noch keine Positionen vorhanden.",
     "noMatchingPositions": "Keine passenden Positionen gefunden.",
     "employeeSearch": "Mitarbeiter suchen...",
+    "assignEmployee": "Mitarbeiter einer Schicht zuweisen",
     "assignConfirm": "Bist du sicher, dass du alle Mitarbeiter automatisch zuweisen möchtest?",
     "noOpenShifts": "Keine offenen Schichten gefunden.",
     "noShiftsAssignable": "Es konnten keine Schichten zugewiesen werden. Alle passenden Mitarbeiter sind bereits ausgelastet oder es gibt keine passenden Kandidaten.",
@@ -494,7 +527,9 @@
     "noEmployees": "Keine Mitarbeiter gefunden, die den Kriterien entsprechen."
   },
   "parking": {
-    "team": "Team:"
+    "team": "Team:",
+    "given": "Parkausweis abgegeben",
+    "received": "Parkausweis erhalten"
   },
   "tooltip": {
     "availableTimes": "Verfügbare Zeiten:",

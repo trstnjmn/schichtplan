@@ -179,3 +179,6 @@ Nutze Backups regelmäßig, besonders vor Massenlöschungen und großen Importen
 - **Backup vor Änderungen:** Erstelle immer ein Backup, bevor du Massenlöschungen oder große Importe durchführst.
 - **Freigabe-Link:** Wer ihn öffnet, wird direkt angemeldet. Wenn ein Passwort im Link steht, ist er wie ein Passwort zu behandeln.
 - **Enter-Taste:** Im zentralen Anmelde-Dialog bestätigt Enter Zugangscode/Passwort bzw. E-Mail/Passwort.
+
+
+> **Anzeige & Tastatur:** Oben rechts schaltet das Sonnen-/Mond-Symbol zwischen hellem und dunklem Design (Auswahl wird im Browser gespeichert, sonst gilt die Systemeinstellung). Dialoge lassen sich mit Esc schließen; mit Tab und Enter ist die Oberfläche vollständig bedienbar.

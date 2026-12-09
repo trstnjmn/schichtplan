@@ -12,6 +12,11 @@
     "edit": "Edit",
     "deleting": "Deleting...",
     "close": "Close",
+    "dismiss": "Dismiss hint",
+    "remove": "Remove",
+    "timeFrom": "From",
+    "timeTo": "To",
+    "addTimeSlot": "Add time slot",
     "back": "Back",
     "error": "Error",
     "search": "Search",
@@ -25,7 +30,19 @@
     "no": "No",
     "today": "Today",
     "notice": "Note",
-    "positionOrEmployeeNotFound": "Position or employee not found."
+    "positionOrEmployeeNotFound": "Position or employee not found.",
+    "skipToContent": "Skip to content"
+  },
+  "editor": {
+    "toolbar": "Text formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "bulletList": "Bullet list",
+    "orderedList": "Numbered list",
+    "link": "Link",
+    "hardBreak": "Line break",
+    "lineBreak": "New line"
   },
   "nav": {
     "myShifts": "My Shifts",
@@ -40,7 +57,14 @@
     "logout": "Sign out",
     "help": "Help",
     "openNav": "Open navigation",
-    "closeNav": "Close navigation"
+    "closeNav": "Close navigation",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme",
+    "mainNavigation": "Main navigation",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "language": "Choose language"
   },
   "abteilung": {
     "info": "Department info",
@@ -55,6 +79,8 @@
     "accessRequired": "Access Required",
     "enterPassword": "Please enter the password you received from your head employee.",
     "passwordPlaceholder": "Enter password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "signIn": "Sign In",
     "signInWithFirebase": "Sign in with your Firebase credentials.",
     "email": "Email",
@@ -67,6 +93,7 @@
     "emailRequired": "Email and password are required.",
     "tenant": "Department",
     "tenantPlaceholder": "Department access code",
+    "idLabel": "Email or access code",
     "idPlaceholder": "Email or access code",
     "loginHint": "Congregation organizers and admins sign in with their email. Regular users use their department access code.",
     "passwordRequired": "Please enter your password.",
@@ -230,7 +257,10 @@
     "infoTakeOver": "If you would like to take over one of these shifts, please contact your head warden",
     "teamLabel": "Team:",
     "languageSector": "Language sector:",
-    "links": "Links:"
+    "mitarbeiterLabel": "Employee:",
+    "links": "Links:",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites"
   },
   "overview": {
     "shifts": "Shift Overview",
@@ -385,10 +415,12 @@
       "restoreTitle": "Restoration",
       "restoreDesc": "Restore a previous backup. All current data will be overwritten.",
       "restoringButton": "Restoring...",
-      "restoreButton": "Restore"
+      "restoreButton": "Restore",
+      "fileLabel": "Choose backup file"
     },
     "import": {
       "selectFile": "Please select a TSV file.",
+      "fileLabel": "Choose TSV file",
       "readError": "Error reading file.",
       "tsvParseError": "Error reading TSV file: {{errors}}. Check the format and column names.",
       "invalidData": "The TSV file contains no valid employee data or the headers are wrong.",
@@ -474,6 +506,7 @@
     "noPositions": "No positions yet.",
     "noMatchingPositions": "No matching positions found.",
     "employeeSearch": "Search employees...",
+    "assignEmployee": "Assign an employee to a shift",
     "assignConfirm": "Are you sure you want to automatically assign all employees?",
     "noOpenShifts": "No open shifts found.",
     "noShiftsAssignable": "No shifts could be assigned. All matching employees are already busy or there are no suitable candidates.",
@@ -492,7 +525,9 @@
     "noEmployees": "No employees found matching the criteria."
   },
   "parking": {
-    "team": "Team:"
+    "team": "Team:",
+    "given": "Parking pass handed out",
+    "received": "Parking pass received"
   },
   "tooltip": {
     "availableTimes": "Available times:",

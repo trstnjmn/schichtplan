@@ -223,41 +223,65 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
                 </div>
               )}
               <div className="flex flex-col items-center gap-2 mt-4">
-                <p className="text-sm text-gray-500 text-center">
+                <p className="text-sm text-muted text-center">
                   {t("login.loginHint")}
                 </p>
-                <input
-                  type="text"
-                  className="input input-bordered w-full text-center"
-                  placeholder={t("login.idPlaceholder")}
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") void handleLogin();
-                  }}
-                  autoComplete="username"
-                />
-                <input
-                  type="password"
-                  className="input input-bordered w-full text-center"
-                  placeholder={t("login.passwordPlaceholder")}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") void handleLogin();
-                  }}
-                  autoComplete="current-password"
-                />
-                <div className="flex items-center gap-2">
+                <label className="w-full text-sm" htmlFor="gate-login-id">
+                  {t("login.idLabel")}
                   <input
+                    id="gate-login-id"
+                    type="text"
+                    className="input input-bordered mt-1 w-full text-center"
+                    placeholder={t("login.idPlaceholder")}
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void handleLogin();
+                    }}
+                    autoComplete="username"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? "gate-error" : undefined}
+                  />
+                </label>
+                <label className="w-full text-sm" htmlFor="gate-password">
+                  {t("login.password")}
+                  <input
+                    id="gate-password"
+                    type="password"
+                    className="input input-bordered mt-1 w-full text-center"
+                    placeholder={t("login.passwordPlaceholder")}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void handleLogin();
+                    }}
+                    autoComplete="current-password"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? "gate-error" : undefined}
+                  />
+                </label>
+                <label
+                  className="flex items-center gap-2 text-sm"
+                  htmlFor="gate-remember"
+                >
+                  <input
+                    id="gate-remember"
                     type="checkbox"
                     className="checkbox checkbox-sm"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
                   />
-                  <span className="text-sm">{t("login.rememberMe")}</span>
-                </div>
-                {error && <p className="text-error text-sm">{error}</p>}
+                  {t("login.rememberMe")}
+                </label>
+                {error && (
+                  <p
+                    id="gate-error"
+                    role="alert"
+                    className="text-error text-sm"
+                  >
+                    {error}
+                  </p>
+                )}
                 <button
                   className="btn btn-accent w-full"
                   onClick={() => void handleLogin()}
@@ -279,8 +303,14 @@ function ClientShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <DataProvider>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-[200] focus:rounded focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-content"
+      >
+        {t("common.skipToContent")}
+      </a>
       <Header />
-      {children}
+      <main id="main-content">{children}</main>
     </DataProvider>
   );
 }
