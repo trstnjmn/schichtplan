@@ -377,10 +377,11 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
 
                 return (
                   <div key={index}>
-                    <div
-                      className={`flex flex-col gap-1 justify-between bg-base-200 p-2 rounded-lg pointer ${isActive ? "bg-green-200 text-black hover:bg-green-300" : isNext ? "bg-blue-200 text-black hover:bg-blue-300" : "hover:bg-base-300/10"}`}
+                    <button
+                      type="button"
+                      className={`flex w-full flex-col gap-1 justify-between rounded-lg bg-base-200 p-2 text-left ${isActive ? "bg-green-200 text-black hover:bg-green-300" : isNext ? "bg-blue-200 text-black hover:bg-blue-300" : "hover:bg-base-300/10"}`}
                       onClick={() => openModal(index)}
-                      title="Klicke um mehr anzuzeigen"
+                      aria-label={`${zuweisung.position?.position ?? ""} ${zuweisung.tag}: ${zuweisung.timeSlot.von} - ${zuweisung.timeSlot.bis} – Details anzeigen`}
                     >
                       <div className="flex flex-row">
                         <div className="flex gap-4">
@@ -404,7 +405,7 @@ const MitarbeiterCardUebersicht: React.FC<MitarbeiterCardUebersichtProps> = ({
                           {zuweisung.position?.wegweiser}
                         </div>
                       )}
-                    </div>
+                    </button>
                     {openModalIndex === index && (
                       <div
                         className="fixed inset-0 bg-base-300/60 flex items-center justify-center z-50 p-4"
