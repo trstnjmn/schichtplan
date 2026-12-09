@@ -485,6 +485,7 @@
     "noPositions": "Noch keine Positionen vorhanden.",
     "noMatchingPositions": "Keine passenden Positionen gefunden.",
     "employeeSearch": "Mitarbeiter suchen...",
+    "assignEmployee": "Mitarbeiter einer Schicht zuweisen",
     "assignConfirm": "Bist du sicher, dass du alle Mitarbeiter automatisch zuweisen möchtest?",
     "noOpenShifts": "Keine offenen Schichten gefunden.",
     "noShiftsAssignable": "Es konnten keine Schichten zugewiesen werden. Alle passenden Mitarbeiter sind bereits ausgelastet oder es gibt keine passenden Kandidaten.",
