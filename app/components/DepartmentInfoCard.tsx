@@ -57,7 +57,7 @@ export default function DepartmentInfoCard() {
         <h5 className="card-title">{t("settings.info")}</h5>
       </div>
       <div className="card-body">
-        <p className="text-base-content/60 mb-3">{t("settings.infoDesc")}</p>
+        <p className="text-base-content/70 mb-3">{t("settings.infoDesc")}</p>
         <ClientTipTap
           initialContent={info}
           onContentChange={setInfo}

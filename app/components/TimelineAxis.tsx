@@ -24,7 +24,7 @@ export const TimelineHourLabels = React.memo(function TimelineHourLabels({
   hourTicks,
   startMin,
   totalMin,
-  labelClassName = "text-base-content/60 leading-none mb-0.5 whitespace-nowrap",
+  labelClassName = "text-base-content/70 leading-none mb-0.5 whitespace-nowrap",
 }: TimelineAxisProps) {
   return (
     <>

@@ -437,7 +437,7 @@ const MitarbeiterStatistik: React.FC<MitarbeiterStatistikProps> = ({
                 </span>
               )}
             </h2>
-            <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+            <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
               ›
             </span>
           </summary>

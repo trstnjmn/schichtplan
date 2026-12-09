@@ -70,7 +70,7 @@ export default function ExternalLinksCard() {
         <h5 className="card-title">{t("settings.links")}</h5>
       </div>
       <div className="card-body">
-        <p className="text-base-content/60 mb-3">{t("settings.linksDesc")}</p>
+        <p className="text-base-content/70 mb-3">{t("settings.linksDesc")}</p>
         <div className="flex flex-wrap gap-2 mb-3 items-center">
           <input
             type="text"

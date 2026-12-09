@@ -157,7 +157,7 @@ export default function AdminRegistrieren() {
 
             {invite && (
               <>
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/70">
                   {t("register.invitedFor")}: {invite.tenantId} (
                   {invite.role === "sysadmin"
                     ? t("register.roleSysadmin")

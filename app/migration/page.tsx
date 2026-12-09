@@ -97,7 +97,7 @@ export default function MigrationPage() {
   return (
     <div className="p-4 max-w-2xl space-y-4">
       <h1 className="text-2xl font-bold">{t("migration.title")}</h1>
-      <p className="text-base-content/60">{t("migration.desc")}</p>
+      <p className="text-base-content/70">{t("migration.desc")}</p>
       <input
         className="input input-bordered w-full"
         placeholder={t("sysadmin.tenant")}

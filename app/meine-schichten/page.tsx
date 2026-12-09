@@ -640,14 +640,14 @@ export default function MeineSchichten() {
                                         />
                                         <div className="flex flex-wrap gap-2.5 items-center">
                                           {prevSlot && (
-                                            <span className="text-sm text-base-content/60">
+                                            <span className="text-sm text-base-content/70">
                                               {prevName
                                                 ? `${t("myShifts.before")} ${prevSlot.von}–${prevSlot.bis} (${prevName})`
                                                 : `${t("myShifts.before")} ${prevSlot.von}–${prevSlot.bis}`}
                                             </span>
                                           )}
                                           {nextSlot && (
-                                            <span className="text-sm text-base-content/60">
+                                            <span className="text-sm text-base-content/70">
                                               {nextName
                                                 ? `${t("myShifts.after")} ${nextSlot.von}–${nextSlot.bis} (${nextName})`
                                                 : `${t("myShifts.after")} ${nextSlot.von}–${nextSlot.bis}`}
@@ -813,7 +813,7 @@ export default function MeineSchichten() {
                   >
                     <summary className="card-header p-0 cursor-pointer list-none flex items-center justify-between marker:hidden [&::-webkit-details-marker]:hidden">
                       <h2 className="card-title">{t("myShifts.teamInfo")}</h2>
-                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                      <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                         ›
                       </span>
                     </summary>
@@ -870,7 +870,7 @@ export default function MeineSchichten() {
                       <h2 className="card-title">
                         {t("myShifts.openTeamShifts")}
                       </h2>
-                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                      <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                         ›
                       </span>
                     </summary>
@@ -899,7 +899,7 @@ export default function MeineSchichten() {
                         <h2 className="card-title">
                           {t("myShifts.instanceInfo")}
                         </h2>
-                        <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                        <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                           ›
                         </span>
                       </summary>
@@ -943,7 +943,7 @@ export default function MeineSchichten() {
                       <h2 className="card-title">
                         {t("myShifts.availableTimes")}
                       </h2>
-                      <span className="transition-transform group-open:rotate-90 text-base-content/50 text-xl select-none">
+                      <span className="transition-transform group-open:rotate-90 text-base-content/70 text-xl select-none">
                         ›
                       </span>
                     </summary>

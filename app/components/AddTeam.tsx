@@ -242,7 +242,7 @@ const AddTeam = ({
 
             <div>
               <label className="label-text">{t("teams.infoLabel")}</label>
-              <p className="text-base-content/60 mb-2">{t("teams.infoDesc")}</p>
+              <p className="text-base-content/70 mb-2">{t("teams.infoDesc")}</p>
               <ClientTipTap
                 initialContent={info}
                 onContentChange={setInfo}

@@ -228,7 +228,7 @@ export default function SysadminUsersPage() {
   return (
     <div className="p-4 bg-base-200 space-y-4">
       <h1 className="text-2xl font-bold">{t("sysadmin.usersTitle")}</h1>
-      <p className="text-base-content/60">{t("sysadmin.usersDesc")}</p>
+      <p className="text-base-content/70">{t("sysadmin.usersDesc")}</p>
       <Link href="/sysadmin" className="link link-primary text-sm">
         {t("common.back")}
       </Link>
