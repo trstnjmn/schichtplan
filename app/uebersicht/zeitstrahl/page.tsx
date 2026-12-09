@@ -522,7 +522,7 @@ export default function ZeitstrahlPage() {
   }, [visibleDays, currentDayName, nowMin]);
 
   const handleBlockClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>, item: ShiftItem) => {
+    (e: React.MouseEvent<HTMLElement>, item: ShiftItem) => {
       e.stopPropagation();
       if (isMobile) {
         setMobileDetail((prev) =>

@@ -27,10 +27,7 @@ interface TimelineBarProps {
   teamColor: string;
   favoriteMitarbeiterId: string;
   t: (key: string, params?: Record<string, string | number>) => string;
-  onBlockClick: (
-    event: React.MouseEvent<HTMLDivElement>,
-    item: ShiftItem,
-  ) => void;
+  onBlockClick: (event: React.MouseEvent<HTMLElement>, item: ShiftItem) => void;
 }
 
 export function getTooltipText(
