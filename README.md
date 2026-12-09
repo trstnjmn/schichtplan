@@ -30,6 +30,8 @@ Diese App dient der **Verwaltung von Mitarbeitern und deren Schichtzuteilung** f
 - **Migration:** Alte Daten aus der Single-Instance-Version können unter `/migration` in eine Abteilung kopiert werden.
 - **Sprachen:** Deutsch, Englisch und Russisch (eigene i18n mit `messages/*.json`).
 - **Responsive Design:** Optimiert für Desktop und Mobilgeräte.
+- **Helles/dunkles Design:** Umschalter in der Kopfzeile (Sonnen-/Mond-Symbol). Ohne eigene Wahl gilt die Systemeinstellung; die Auswahl wird im Browser gespeichert.
+- **Barrierefreiheit:** Tastaturbedienung mit sichtbarem Fokus, Skip-Link, Dialoge mit Fokus-Trap und Escape, beschriftete Formularfelder, Live-Regionen für Statusmeldungen und kontrastreiche Theme-Farben in beiden Designs.
 
 ## Technologie-Stack
 
