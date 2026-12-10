@@ -31,6 +31,7 @@ Die folgenden Hinweise sind projektspezifisch und stehen bewusst **außerhalb** 
 ## Kommandos
 
 - `npm run dev`, `npm run build`, `npm run start`.
+- Storybook: `npm run storybook` (http://localhost:6006), `npm run build-storybook` (Artefakt `storybook-static/`). Stories liegen als `*.stories.tsx` neben den Komponenten. `.storybook/main.ts` ersetzt Firebase/`TenantProvider`/`DataProvider` und die `get*`-Adapter durch Mocks, `.storybook/fixtures.ts` liefert Beispieldaten, `.storybook/preview.tsx` bietet Toolbar-Globals `theme`, `locale` und `role`. Neue Komponenten bekommen eine Story.
 - Lint: `npx eslint .` – das Script `npm run lint` verweist noch auf das unter Next 16 nicht mehr gültige `next lint`.
 - Vor Änderungen an Next-APIs/-Conventions die lokale Doku unter `node_modules/next/dist/docs/01-app/` lesen.
 

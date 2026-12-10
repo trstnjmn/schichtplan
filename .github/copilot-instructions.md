@@ -8,6 +8,7 @@ Be concise and make small, safe edits. This file highlights the repository's act
 - Next.js 16.5.1 (App Router), React 19, Node.js ≥ 22.23.4, npm ≥ 10, TypeScript `strict`.
 - Styling: Tailwind CSS 4 + FlyonUI (`app/globals.css`), Iconify/Tabler icons. There is no daisyUI dependency.
 - Scripts: `npm run dev`, `npm run build`, `npm run start`. Use `npx eslint .` for linting – `npm run lint` still points to the removed `next lint` command.
+- Storybook 11 (`@storybook/nextjs-vite`): `npm run storybook` (port 6006), `npm run build-storybook`. Stories are `*.stories.tsx` next to components. `.storybook/main.ts` aliases Firebase/TenantProvider/DataProvider and the `get*` adapters to mocks; `.storybook/fixtures.ts` holds sample data; `.storybook/preview.tsx` adds global `theme`, `locale` and `role` toolbar switches. Every component should have a story.
 - No automated test suite; verify changes in the browser. Read `node_modules/next/dist/docs/01-app/` before changing Next.js APIs or conventions.
 
 ## App architecture
