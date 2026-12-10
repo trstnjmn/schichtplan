@@ -96,6 +96,13 @@ interface AppSettings {
 - `matchesPassword()` returns `true` when no hash is stored; the SHA-256 hash is unsalted and publicly readable.
 - `getPositions.ts` loses legacy assignments; `useTime.ts` triggers a full planning re-render every minute; `computeAvailableMitarbeiter` runs in render on `/schichten`.
 
+## OpenSpec (spec-driven workflow)
+
+- OpenSpec 2.x is set up for planned changes. `openspec/config.yaml` holds the project context and rules; `openspec/specs/` holds the current behavioral contracts; `openspec/changes/` holds in-flight deltas.
+- When a change is planned with specs, use `/openspec-propose`, `/openspec-apply-change` and `/openspec-archive-change`. Read the relevant spec before changing behavior it covers.
+- Specs cover behavioral rules only. User-facing docs stay in README.md and `ANLEITUNG_*.md`; features marked *vorgesehen* (Räumungshelfer, Räumungsposition, "Räumung aktiv"/"Älteste aktiv") are not part of the implemented baseline.
+- Skills are installed machine-globally in `~/.agents/skills/` and are not committed; only `openspec/` is versioned.
+
 ## Making changes safely
 
 - Commit regularly: one logical change = one commit. Do not leave changes uncommitted or bundle unrelated changes into a single commit.

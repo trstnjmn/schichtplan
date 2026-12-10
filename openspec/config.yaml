@@ -1,0 +1,33 @@
+schema: spec-driven
+
+context: |
+  Alle Artefakte (proposal, specs, design, tasks) auf Deutsch schreiben, mit den Fachbegriffen Mitarbeiter, Position, Schicht, Dauerposition, Freigabe-Link und Zugangscode.
+  OpenSpec-Specs beschreiben fachliches Verhalten (Soll-Zustand), Bedienungsanleitungen bleiben in README.md und ANLEITUNG_*.md – keine Doppelpflege.
+  Die Sicherheitsgrenze ist firestore.rules; clientseitige Gates sind nur Komfort. Bei Rollen- oder Mandantenregeln Tenant-Isolation und den erlaubten Update-Pfad benennen.
+  Rollen: sysadmin, admin, hauptordner, member. hauptordner darf auf /schichten nur Position.assignments ändern.
+  Als „vorgesehen" dokumentierte Funktionen (Räumungshelfer, Räumungsposition, Toggles „Räumung aktiv" / „Älteste aktiv") sind NICHT implementiert und dürfen nicht als Ist-Zustand in Specs erscheinen.
+  Kein automatisiertes Test-Setup: Verifikation im Browser (npm run dev). Specs ersetzen keine Tests.
+  Neue UI-Texte gehören in messages/{de,en,ru}.json, nicht in hartcodierte Strings.
+
+rules:
+  proposal:
+    - Benenne betroffene Rollen und Firestore-Pfade und was explizit out of scope bleibt.
+    - Maximal 1–2 Seiten; Begründung statt Implementierungsdetails.
+  specs:
+    - Anforderungen als testbare Szenarien mit WHEN/THEN formulieren; SHALL/MUST für normative Regeln.
+    - Bekannte Abweichungen zum aktuellen Code als bekanntes Problem markieren, nicht als gewünschtes Verhalten verschleiern.
+  design:
+    - Nur anlegen, wenn Architektur, Sicherheit, Migration oder eine externe Abhängigkeit es erfordert.
+  tasks:
+    - Jeder Task mit Prüfbarkeit beschreiben; bei UI-Änderungen npm run build und Browser-Prüfung einplanen.
+    - Bei Feature-Änderungen README.md, ANLEITUNG_*.md, .github/copilot-instructions.md und messages/*.json mitnehmen.
+
+operations:
+  apply:
+    guidance:
+      - Vor Commit npx tsc --noEmit und npx eslint . ausführen, bei UI-Änderungen zusätzlich npm run build und Browser-Prüfung.
+      - Ein logischer Schritt = ein Commit. Nicht pushen ohne ausdrückliche Anfrage.
+  archive:
+    guidance:
+      - Vor dem Archivieren kurz zusammenfassen, welche Anforderungen sich geändert haben und welche Spec-Dateien aktualisiert wurden.
+      - Erst archivieren, nachdem npx tsc --noEmit und npx eslint . erfolgreich waren.
