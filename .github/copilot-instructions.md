@@ -8,6 +8,7 @@ Be concise and make small, safe edits. This file highlights the repository's act
 - Next.js 16.5.1 (App Router), React 19, Node.js ≥ 22.23.4, npm ≥ 10, TypeScript `strict`.
 - Styling: Tailwind CSS 4 + FlyonUI (`app/globals.css`), Iconify/Tabler icons. There is no daisyUI dependency.
 - Scripts: `npm run dev`, `npm run build`, `npm run start`. Use `npx eslint .` for linting – `npm run lint` still points to the removed `next lint` command.
+- Storybook 11 (`@storybook/nextjs-vite`): `npm run storybook` (port 6006), `npm run build-storybook`. Stories are `*.stories.tsx` next to components. `.storybook/main.ts` aliases Firebase/TenantProvider/DataProvider and the `get*` adapters to mocks; `.storybook/fixtures.ts` holds sample data; `.storybook/preview.tsx` adds global `theme`, `locale` and `role` toolbar switches. Every component should have a story.
 - No automated test suite; verify changes in the browser. Read `node_modules/next/dist/docs/01-app/` before changing Next.js APIs or conventions.
 
 ## App architecture
@@ -95,6 +96,13 @@ interface AppSettings {
 - `firestore.rules` allows unauthenticated reads of tenant `mitarbeiter`/`position`/`team`; invite documents accept arbitrary roles (sysadmin escalation risk).
 - `matchesPassword()` returns `true` when no hash is stored; the SHA-256 hash is unsalted and publicly readable.
 - `getPositions.ts` loses legacy assignments; `useTime.ts` triggers a full planning re-render every minute; `computeAvailableMitarbeiter` runs in render on `/schichten`.
+
+## OpenSpec (spec-driven workflow)
+
+- OpenSpec 2.x is set up for planned changes. `openspec/config.yaml` holds the project context and rules; `openspec/specs/` holds the current behavioral contracts; `openspec/changes/` holds in-flight deltas.
+- When a change is planned with specs, use `/openspec-propose`, `/openspec-apply-change` and `/openspec-archive-change`. Read the relevant spec before changing behavior it covers.
+- Specs cover behavioral rules only. User-facing docs stay in README.md and `ANLEITUNG_*.md`; features marked *vorgesehen* (Räumungshelfer, Räumungsposition, "Räumung aktiv"/"Älteste aktiv") are not part of the implemented baseline.
+- Skills are installed machine-globally in `~/.agents/skills/` and are not committed; only `openspec/` is versioned.
 
 ## Making changes safely
 

@@ -1,9 +1,9 @@
 @import "tailwindcss";
+@import "flyonui/src/vendor/flatpickr.css";
 @plugin "flyonui" {
   themes: light --default, dark --prefersdark;
 }
 @plugin "@iconify/tailwind4";
-@import "flyonui/src/vendor/flatpickr.css";
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {

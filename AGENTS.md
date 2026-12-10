@@ -31,6 +31,7 @@ Die folgenden Hinweise sind projektspezifisch und stehen bewusst **außerhalb** 
 ## Kommandos
 
 - `npm run dev`, `npm run build`, `npm run start`.
+- Storybook: `npm run storybook` (http://localhost:6006), `npm run build-storybook` (Artefakt `storybook-static/`). Stories liegen als `*.stories.tsx` neben den Komponenten. `.storybook/main.ts` ersetzt Firebase/`TenantProvider`/`DataProvider` und die `get*`-Adapter durch Mocks, `.storybook/fixtures.ts` liefert Beispieldaten, `.storybook/preview.tsx` bietet Toolbar-Globals `theme`, `locale` und `role`. Neue Komponenten bekommen eine Story.
 - Lint: `npx eslint .` – das Script `npm run lint` verweist noch auf das unter Next 16 nicht mehr gültige `next lint`.
 - Vor Änderungen an Next-APIs/-Conventions die lokale Doku unter `node_modules/next/dist/docs/01-app/` lesen.
 
@@ -52,6 +53,7 @@ Die folgenden Hinweise sind projektspezifisch und stehen bewusst **außerhalb** 
 - Keine Klartext-Passwörter in Firestore, URLs oder Logs. `appPassword` in `AppSettings` ist deprecated; nur `appPasswordHash` verwenden.
 - `firestore.rules` ist die eigentliche Sicherheitsgrenze; clientseitige Gates (`AdminGate`, Login-Card) sind nur Komfort. Änderungen an Regeln immer auf Tenant-Isolation und Rollen prüfen.
 - Bei Feature-Änderungen Doku mitziehen: `README.md`, `ANLEITUNG_BENUTZER.md`, `ANLEITUNG_HAUPTORDNER.md`, `ANLEITUNG_ADMIN.md`, `ANLEITUNG_SYSADMIN.md`, `.github/copilot-instructions.md` und `messages/*.json`.
+- **OpenSpec** ist seit 2026-12-10 für geplante Änderungen eingerichtet: `openspec/config.yaml` enthält den Projektkontext, `openspec/specs/` die fachlichen Soll-Regeln, `openspec/changes/` laufende Änderungen. Workflows: `/openspec-propose`, `/openspec-apply-change`, `/openspec-archive-change`. Specs = Fachverhalten, Bedienung bleibt in `README.md`/`ANLEITUNG_*.md` – keine Doppelpflege. Die Skills liegen global unter `~/.agents/skills/` (nicht im Repo), committet wird nur `openspec/`.
 - Als *vorgesehen* dokumentierte Funktionen (Räumungshelfer, Räumungsposition, Toggles „Räumung aktiv"/„Älteste aktiv") sind noch nicht implementiert – nicht als aktuellen Stand behandeln, aber in der Doku erhalten.
 - Performance: keine Firestore-Listener pro Listenelement; teure Berechnungen in `useMemo`; keine Seiteneffekte in State-Updatern; `DataProvider` zentral nutzen.
 - Kleine, fokussierte Änderungen; `.env.local` und Dev-Zugänge nie committen oder auf Vercel setzen.

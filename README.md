@@ -86,6 +86,10 @@ Druck/PDF läuft über die Browser-Druckfunktion (`window.print()`), nicht über
 
 **Lint:** `npx eslint .` (das Script `npm run lint` verweist noch auf das unter Next 16 nicht mehr gültige `next lint`). Es gibt keine automatisierten Tests.
 
+### Storybook
+
+Komponenten können isoliert mit `npm run storybook` (http://localhost:6006) betrachtet werden; `npm run build-storybook` erzeugt ein statisches Build in `storybook-static/`. Die Konfiguration liegt in `.storybook/`: Firebase, `TenantProvider`, `DataProvider` und die `get*`-Adapter werden durch Mocks ersetzt, Beispieldaten liegen in `.storybook/fixtures.ts`. Über die Toolbar lassen sich **Theme** (hell/dunkel), **Sprache** (de/en/ru) und **Rolle** (admin/hauptordner/member/sysadmin) global umschalten. Stories liegen direkt neben den Komponenten als `*.stories.tsx`.
+
 ### Firebase einrichten
 
 1. Projekt in der [Firebase Console](https://console.firebase.google.com/) anlegen und eine Web-App hinzufügen.
